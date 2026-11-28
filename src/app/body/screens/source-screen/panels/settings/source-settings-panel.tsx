@@ -247,6 +247,7 @@ function SourceSettingsForm({ initialSource, source, sources }: SourceSettingsFo
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4} w="full">
           <CaptionInput caption={t("name")} w="full">
             <TextInput
+              bgColor="bg.info"
               disabled={saving || !sourceEditable}
               onValueChange={(name) =>
                 setDraft((prev) => ({

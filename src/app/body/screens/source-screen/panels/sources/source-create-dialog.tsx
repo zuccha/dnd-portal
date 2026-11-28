@@ -1,9 +1,11 @@
-import { CloseButton, Dialog, Portal, VStack } from "@chakra-ui/react";
+import { Dialog, Portal, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { I18nString } from "~/i18n/i18n-string";
 import type { Source } from "~/models/catalogue/source";
 import { type SourceBundle, sourceBundleResourcesSchema } from "~/models/catalogue/source-bundle";
 import { parseSourceBundle } from "~/models/catalogue/source-bundle-migrations/migrate-source-bundle";
+import { langOptions } from "~/models/lang";
 import { type SourceType, useSourceTypeOptions } from "~/models/types/source-type";
 import { type SourceVersion, useSourceVersionOptions } from "~/models/types/source-version";
 import Button from "~/ui/button";
@@ -33,9 +35,10 @@ export default function SourceCreateDialog({
   const sourceTypeOptions = useSourceTypeOptions();
   const sourceVersionOptions = useSourceVersionOptions();
   const [draft, setDraft] = useState(createSourceDraft);
+  const [editorLang, setEditorLang] = useState(lang);
 
   function submit(): void {
-    const source = sourceDraftToSource(draft, lang);
+    const source = sourceDraftToSource(draft);
     onCreate(createEmptySourceBundle(source));
   }
 
@@ -43,7 +46,10 @@ export default function SourceCreateDialog({
     <Dialog.Root
       lazyMount
       onOpenChange={({ open }) => {
-        if (open) setDraft(createSourceDraft());
+        if (open) {
+          setDraft(createSourceDraft());
+          setEditorLang(lang);
+        }
         onOpenChange(open);
       }}
       open={open}
@@ -53,23 +59,33 @@ export default function SourceCreateDialog({
         <Dialog.Backdrop />
         <Dialog.Positioner>
           <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>{t("create")}</Dialog.Title>
+            <Dialog.Header alignItems="center">
+              <Dialog.Title flex={1}>{t("create")}</Dialog.Title>
+              <Select.Enum
+                onValueChange={setEditorLang}
+                options={langOptions}
+                size="sm"
+                value={editorLang}
+                withinDialog
+                w="8em"
+              />
             </Dialog.Header>
 
             <Dialog.Body>
               <VStack gap={4} w="full">
                 <CaptionInput caption={t("name")} w="full">
                   <TextInput
+                    bgColor="bg.info"
                     disabled={creating}
                     onValueChange={(name) =>
                       setDraft((prev) => ({
                         ...prev,
-                        name,
+                        name: { ...prev.name, [editorLang]: name || null },
                       }))
                     }
+                    placeholder={t("name.placeholder")}
                     size="sm"
-                    value={draft.name}
+                    value={draft.name[editorLang] ?? ""}
                   />
                 </CaptionInput>
 
@@ -82,6 +98,7 @@ export default function SourceCreateDialog({
                         code,
                       }))
                     }
+                    placeholder={t("code.placeholder")}
                     size="sm"
                     value={draft.code}
                   />
@@ -132,10 +149,6 @@ export default function SourceCreateDialog({
                 {t("create")}
               </Button>
             </Dialog.Footer>
-
-            <Dialog.CloseTrigger asChild>
-              <CloseButton position="absolute" right={2} top={2} />
-            </Dialog.CloseTrigger>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>
@@ -149,7 +162,7 @@ export default function SourceCreateDialog({
 
 type SourceDraft = {
   code: string;
-  name: string;
+  name: I18nString;
   type: SourceType;
   version: SourceVersion;
 };
@@ -157,18 +170,20 @@ type SourceDraft = {
 function createSourceDraft(): SourceDraft {
   return {
     code: "",
-    name: "",
+    name: {},
     type: "campaign",
     version: "dnd5_5",
   };
 }
 
-function sourceDraftToSource(draft: SourceDraft, lang: string): Source {
+function sourceDraftToSource(draft: SourceDraft): Source {
   return {
     code: draft.code.trim(),
     id: createUuid(),
     includes: [],
-    name: { [lang]: draft.name.trim() },
+    name: Object.fromEntries(
+      Object.entries(draft.name).map(([lang, name]) => [lang, name?.trim() || null]),
+    ),
     requires: [],
     type: draft.type,
     version: draft.version,
@@ -187,27 +202,35 @@ function createEmptySourceBundle(source: Source): SourceBundle {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  cancel: {
+  "cancel": {
     en: "Cancel",
     it: "Annulla",
   },
-  code: {
+  "code": {
     en: "Code",
     it: "Codice",
   },
-  create: {
+  "create": {
     en: "Create",
     it: "Crea",
   },
-  name: {
+  "name": {
     en: "Name",
     it: "Nome",
   },
-  type: {
+  "name.placeholder": {
+    en: "E.g. Player's Handbook",
+    it: "Es. Manuale del Giocatore",
+  },
+  "code.placeholder": {
+    en: "E.g. PHB24",
+    it: "Es. PHB24",
+  },
+  "type": {
     en: "Type",
     it: "Tipo",
   },
-  version: {
+  "version": {
     en: "Version",
     it: "Versione",
   },
