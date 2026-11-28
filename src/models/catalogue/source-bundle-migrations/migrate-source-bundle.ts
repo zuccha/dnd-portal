@@ -16,6 +16,7 @@ import { migrateSourceBundleVersion8 } from "./migrate-source-bundle-version-8";
 import { migrateSourceBundleVersion9 } from "./migrate-source-bundle-version-9";
 import { migrateSourceBundleVersion10 } from "./migrate-source-bundle-version-10";
 import { migrateSourceBundleVersion11 } from "./migrate-source-bundle-version-11";
+import { migrateSourceBundleVersion12 } from "./migrate-source-bundle-version-12";
 
 //------------------------------------------------------------------------------
 // Raw Bundle
@@ -31,6 +32,10 @@ function isRecord(value: unknown): value is RawBundle {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+//------------------------------------------------------------------------------
+// Source Bundle Migrations
+//------------------------------------------------------------------------------
+
 const sourceBundleMigrations: Record<number, (bundle: RawBundle) => RawBundle> = {
   1: migrateSourceBundleVersion1,
   2: migrateSourceBundleVersion2,
@@ -43,6 +48,7 @@ const sourceBundleMigrations: Record<number, (bundle: RawBundle) => RawBundle> =
   9: migrateSourceBundleVersion9,
   10: migrateSourceBundleVersion10,
   11: migrateSourceBundleVersion11,
+  12: migrateSourceBundleVersion12,
 };
 
 //------------------------------------------------------------------------------

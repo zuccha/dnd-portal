@@ -66,7 +66,7 @@ const columns = createResourcesTableColumns<Spell, LocalizedSpell>([
 
 export const resourceModule = createResourceModule(
   spellStore,
-  { initialPaletteName: "rose", initialView: "cards", path: Route.ResourcesOptionsSpells },
+  { initialPaletteName: "rose", initialView: "cards", path: Route.ResourcesCharacterSpells },
   {
     album: { AlbumCard: SpellCard },
     detail: { Detail: SpellDetail },

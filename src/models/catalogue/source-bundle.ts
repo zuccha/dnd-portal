@@ -3,6 +3,8 @@ import { backgroundSchema } from "../resources/backgrounds/background";
 import { calendarSchema } from "../resources/calendars/calendar";
 import { campaignSessionSchema } from "../resources/campaign-sessions/campaign-session";
 import { characterClassSchema } from "../resources/character-classes/character-class";
+import { characterOptionTypeSchema } from "../resources/character-option-types/character-option-type";
+import { characterOptionSchema } from "../resources/character-options/character-option";
 import { characterSubclassSchema } from "../resources/character-subclasses/character-subclass";
 import { chronicleEntrySchema } from "../resources/chronicle-entries/chronicle-entry";
 import { creatureFamilySchema } from "../resources/creature-families/creature-family";
@@ -11,7 +13,6 @@ import { creatureTagSchema } from "../resources/creature-tags/creature-tag";
 import { creatureTreasureSchema } from "../resources/creature-treasures/creature-treasure";
 import { creatureSchema } from "../resources/creatures/creature";
 import { deitySchema } from "../resources/deities/deity";
-import { eldritchInvocationSchema } from "../resources/eldritch-invocations/eldritch-invocation";
 import { armorSchema } from "../resources/equipment/armors/armor";
 import { itemSchema } from "../resources/equipment/items/item";
 import { toolSchema } from "../resources/equipment/tools/tool";
@@ -20,8 +21,6 @@ import { factionSchema } from "../resources/factions/faction";
 import { featSchema } from "../resources/feats/feat";
 import { featureSchema } from "../resources/features/feature";
 import { languageSchema } from "../resources/languages/language";
-import { maneuverSchema } from "../resources/maneuvers/maneuver";
-import { metamagicSchema } from "../resources/metamagics/metamagic";
 import { armorModifierSchema } from "../resources/modifiers/equipment/armors/armor-modifier";
 import { itemModifierSchema } from "../resources/modifiers/equipment/items/item-modifier";
 import { toolModifierSchema } from "../resources/modifiers/equipment/tools/tool-modifier";
@@ -56,6 +55,8 @@ export const sourceBundleResourcesSchema = z.object({
   calendars: calendarSchema.array().default([]),
   campaign_sessions: campaignSessionSchema.array().default([]),
   character_classes: characterClassSchema.array().default([]),
+  character_options: characterOptionSchema.array().default([]),
+  character_option_types: characterOptionTypeSchema.array().default([]),
   character_subclasses: characterSubclassSchema.array().default([]),
   chronicle_entries: chronicleEntrySchema.array().default([]),
   creature_tags: creatureTagSchema.array().default([]),
@@ -64,15 +65,12 @@ export const sourceBundleResourcesSchema = z.object({
   creature_families: creatureFamilySchema.array().default([]),
   creature_habitats: creatureHabitatSchema.array().default([]),
   deities: deitySchema.array().default([]),
-  eldritch_invocations: eldritchInvocationSchema.array().default([]),
   factions: factionSchema.array().default([]),
   feats: featSchema.array().default([]),
   features: featureSchema.array().default([]),
   item_modifiers: itemModifierSchema.array().default([]),
   items: itemSchema.array().default([]),
   languages: languageSchema.array().default([]),
-  maneuvers: maneuverSchema.array().default([]),
-  metamagics: metamagicSchema.array().default([]),
   npcs: npcSchema.array().default([]),
   pcs: pcSchema.array().default([]),
   places: placeSchema.array().default([]),
@@ -92,7 +90,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 12;
+export const sourceBundleVersion = 13;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema
@@ -147,6 +145,8 @@ export const sourceBundleResourceKeyByKind = {
   calendar: "calendars",
   campaign_session: "campaign_sessions",
   character_class: "character_classes",
+  character_option: "character_options",
+  character_option_type: "character_option_types",
   character_subclass: "character_subclasses",
   chronicle_entry: "chronicle_entries",
   creature: "creatures",
@@ -155,15 +155,12 @@ export const sourceBundleResourceKeyByKind = {
   creature_tag: "creature_tags",
   creature_treasure: "creature_treasures",
   deity: "deities",
-  eldritch_invocation: "eldritch_invocations",
   faction: "factions",
   feat: "feats",
   feature: "features",
   item: "items",
   item_modifier: "item_modifiers",
   language: "languages",
-  maneuver: "maneuvers",
-  metamagic: "metamagics",
   npc: "npcs",
   pc: "pcs",
   place: "places",

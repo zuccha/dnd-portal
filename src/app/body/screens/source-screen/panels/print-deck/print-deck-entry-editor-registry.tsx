@@ -3,20 +3,19 @@ import ArmorModifierPrintDeckEntryEditor from "./editors/armor-modifier-print-de
 import ArmorPrintDeckEntryEditor from "./editors/armor-print-deck-entry-editor";
 import BackgroundPrintDeckEntryEditor from "./editors/background-print-deck-entry-editor";
 import CharacterClassPrintDeckEntryEditor from "./editors/character-class-print-deck-entry-editor";
+import CharacterOptionPrintDeckEntryEditor from "./editors/character-option-print-deck-entry-editor";
+import CharacterOptionTypePrintDeckEntryEditor from "./editors/character-option-type-print-deck-entry-editor";
 import CharacterSubclassPrintDeckEntryEditor from "./editors/character-subclass-print-deck-entry-editor";
 import CreatureFamilyPrintDeckEntryEditor from "./editors/creature-family-print-deck-entry-editor";
 import CreatureHabitatPrintDeckEntryEditor from "./editors/creature-habitat-print-deck-entry-editor";
 import CreaturePrintDeckEntryEditor from "./editors/creature-print-deck-entry-editor";
 import CreatureTagPrintDeckEntryEditor from "./editors/creature-tag-print-deck-entry-editor";
 import CreatureTreasurePrintDeckEntryEditor from "./editors/creature-treasure-print-deck-entry-editor";
-import EldritchInvocationPrintDeckEntryEditor from "./editors/eldritch-invocation-print-deck-entry-editor";
 import FeatPrintDeckEntryEditor from "./editors/feat-print-deck-entry-editor";
 import FeaturePrintDeckEntryEditor from "./editors/feature-print-deck-entry-editor";
 import ItemModifierPrintDeckEntryEditor from "./editors/item-modifier-print-deck-entry-editor";
 import ItemPrintDeckEntryEditor from "./editors/item-print-deck-entry-editor";
 import LanguagePrintDeckEntryEditor from "./editors/language-print-deck-entry-editor";
-import ManeuverPrintDeckEntryEditor from "./editors/maneuver-print-deck-entry-editor";
-import MetamagicPrintDeckEntryEditor from "./editors/metamagic-print-deck-entry-editor";
 import PlanePrintDeckEntryEditor from "./editors/plane-print-deck-entry-editor";
 import ServicePrintDeckEntryEditor from "./editors/service-print-deck-entry-editor";
 import SpeciesPrintDeckEntryEditor from "./editors/species-print-deck-entry-editor";
@@ -57,20 +56,19 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   armor_modifier: ArmorModifierPrintDeckEntryEditor,
   background: BackgroundPrintDeckEntryEditor,
   character_class: CharacterClassPrintDeckEntryEditor,
+  character_option: CharacterOptionPrintDeckEntryEditor,
+  character_option_type: CharacterOptionTypePrintDeckEntryEditor,
   character_subclass: CharacterSubclassPrintDeckEntryEditor,
   creature: CreaturePrintDeckEntryEditor,
   creature_family: CreatureFamilyPrintDeckEntryEditor,
   creature_habitat: CreatureHabitatPrintDeckEntryEditor,
   creature_tag: CreatureTagPrintDeckEntryEditor,
   creature_treasure: CreatureTreasurePrintDeckEntryEditor,
-  eldritch_invocation: EldritchInvocationPrintDeckEntryEditor,
   feat: FeatPrintDeckEntryEditor,
   feature: FeaturePrintDeckEntryEditor,
   item: ItemPrintDeckEntryEditor,
   item_modifier: ItemModifierPrintDeckEntryEditor,
   language: LanguagePrintDeckEntryEditor,
-  maneuver: ManeuverPrintDeckEntryEditor,
-  metamagic: MetamagicPrintDeckEntryEditor,
   plane: PlanePrintDeckEntryEditor,
   service: ServicePrintDeckEntryEditor,
   species: SpeciesPrintDeckEntryEditor,

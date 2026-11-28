@@ -72,6 +72,8 @@ export type RelatedResourceEntriesByKind = {
     features: FeatureRelatedEntry<"feature">;
     spells: RelatedEntry<"spell">;
   };
+  character_option: {};
+  character_option_type: {};
   character_subclass: {
     features: FeatureRelatedEntry<"feature">;
   };
@@ -91,7 +93,6 @@ export type RelatedResourceEntriesByKind = {
     families: RelatedEntry<"creature_family">;
   };
   deity: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
-  eldritch_invocation: {};
   faction: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   feat: {};
   feature: {
@@ -101,8 +102,6 @@ export type RelatedResourceEntriesByKind = {
   item: {};
   item_modifier: {};
   language: {};
-  maneuver: {};
-  metamagic: {};
   npc: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   pc: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   place: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
@@ -165,6 +164,8 @@ export const relationGroupByResourceKind = {
     features: "character_classes_and_features",
     spells: "character_classes_and_spells",
   },
+  character_option: {},
+  character_option_type: {},
   character_subclass: {
     features: "character_subclasses_and_features",
   },
@@ -181,7 +182,6 @@ export const relationGroupByResourceKind = {
     families: "creature_families_and_creature_treasures",
   },
   deity: { chronicle_entries: "chronicle_entries_and_world_resources" },
-  eldritch_invocation: {},
   faction: { chronicle_entries: "chronicle_entries_and_world_resources" },
   feat: {},
   feature: {
@@ -191,8 +191,6 @@ export const relationGroupByResourceKind = {
   item: {},
   item_modifier: {},
   language: {},
-  maneuver: {},
-  metamagic: {},
   npc: { chronicle_entries: "chronicle_entries_and_world_resources" },
   pc: { chronicle_entries: "chronicle_entries_and_world_resources" },
   place: { chronicle_entries: "chronicle_entries_and_world_resources" },

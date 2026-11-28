@@ -66,6 +66,22 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "character_option",
+    route: Route.ResourcesCharacterOptions,
+    searchNames: {
+      en: "character option options eldritch invocation invocations maneuver maneuvers metamagic",
+      it: "opzione opzioni del personaggio supplica suppliche occulta occulte manovra manovre metamagia",
+    },
+  },
+  {
+    kind: "character_option_type",
+    route: Route.ResourcesCharacterOptionTypes,
+    searchNames: {
+      en: "character option type types",
+      it: "tipo tipi di opzione opzioni",
+    },
+  },
+  {
     kind: "character_subclass",
     route: Route.ResourcesCharacterSubclasses,
     searchNames: {
@@ -130,14 +146,6 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
-    kind: "eldritch_invocation",
-    route: Route.ResourcesOptionsEldritchInvocations,
-    searchNames: {
-      en: "eldritch invocation invocations",
-      it: "supplica suppliche occulta occulte",
-    },
-  },
-  {
     kind: "faction",
     route: Route.ResourcesWorldFactions,
     searchNames: {
@@ -183,22 +191,6 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     searchNames: {
       en: "language languages",
       it: "lingua lingue linguaggio linguaggi",
-    },
-  },
-  {
-    kind: "maneuver",
-    route: Route.ResourcesOptionsManeuvers,
-    searchNames: {
-      en: "maneuver maneuvers",
-      it: "manovra manovre",
-    },
-  },
-  {
-    kind: "metamagic",
-    route: Route.ResourcesOptionsMetamagic,
-    searchNames: {
-      en: "metamagic",
-      it: "metamagia",
     },
   },
   {
@@ -259,7 +251,7 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
   },
   {
     kind: "spell",
-    route: Route.ResourcesOptionsSpells,
+    route: Route.ResourcesCharacterSpells,
     searchNames: {
       en: "spell spells",
       it: "incantesimo incantesimi",

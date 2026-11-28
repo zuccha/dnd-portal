@@ -2,6 +2,8 @@ import { resourceModule as backgrounds } from "./backgrounds/backgrounds-module"
 import { resourceModule as calendars } from "./calendars/calendars-module";
 import { resourceModule as campaignSessions } from "./campaign-sessions/campaign-sessions-module";
 import { resourceModule as characterClasses } from "./character-classes/character-classes-module";
+import { resourceModule as characterOptionTypes } from "./character-option-types/character-option-types-module";
+import { resourceModule as characterOptions } from "./character-options/character-options-module";
 import { resourceModule as characterSubclasses } from "./character-subclasses/character-subclasses-module";
 import { resourceModule as chronicleEntries } from "./chronicle-entries/chronicle-entries-module";
 import { resourceModule as creatureFamilies } from "./creature-families/creature-families-module";
@@ -10,7 +12,6 @@ import { resourceModule as creatureTags } from "./creature-tags/creature-tags-mo
 import { resourceModule as creatureTreasures } from "./creature-treasures/creature-treasures-module";
 import { resourceModule as creatures } from "./creatures/creatures-module";
 import { resourceModule as deities } from "./deities/deities-module";
-import { resourceModule as eldritchInvocations } from "./eldritch-invocations/eldritch-invocations-module";
 import { resourceModule as armors } from "./equipment/armors/armors-module";
 import { resourceModule as items } from "./equipment/items/items-module";
 import { resourceModule as tools } from "./equipment/tools/tools-module";
@@ -19,8 +20,6 @@ import { resourceModule as factions } from "./factions/factions-module";
 import { resourceModule as feats } from "./feats/feats-module";
 import { resourceModule as features } from "./features/features-module";
 import { resourceModule as languages } from "./languages/languages-module";
-import { resourceModule as maneuvers } from "./maneuvers/maneuvers-module";
-import { resourceModule as metamagics } from "./metamagics/metamagics-module";
 import { resourceModule as armorModifiers } from "./modifiers/equipment/armors/armor-modifiers-module";
 import { resourceModule as itemModifiers } from "./modifiers/equipment/items/item-modifiers-module";
 import { resourceModule as toolModifiers } from "./modifiers/equipment/tools/tool-modifiers-module";
@@ -48,6 +47,8 @@ export const resourceModules: ResourceModule[] = [
   campaignSessions,
   chronicleEntries,
   characterClasses,
+  characterOptions,
+  characterOptionTypes,
   characterSubclasses,
   creatureFamilies,
   creatureHabitats,
@@ -55,15 +56,12 @@ export const resourceModules: ResourceModule[] = [
   creatureTreasures,
   creatures,
   deities,
-  eldritchInvocations,
   factions,
   feats,
   features,
   itemModifiers,
   items,
   languages,
-  maneuvers,
-  metamagics,
   npcs,
   pcs,
   places,

@@ -5,6 +5,8 @@ import { BackgroundCard } from "../../../../resource-modules/backgrounds/panel/b
 import { CalendarCard } from "../../../../resource-modules/calendars/panel/calendar-card.tsx";
 import { CampaignSessionCard } from "../../../../resource-modules/campaign-sessions/panel/campaign-session-card.tsx";
 import { CharacterClassCard } from "../../../../resource-modules/character-classes/panel/character-class-card.tsx";
+import { CharacterOptionTypeCard } from "../../../../resource-modules/character-option-types/panel/character-option-type-card.tsx";
+import { CharacterOptionCard } from "../../../../resource-modules/character-options/panel/character-option-card.tsx";
 import { CharacterSubclassCard } from "../../../../resource-modules/character-subclasses/panel/character-subclass-card.tsx";
 import { ChronicleEntryCard } from "../../../../resource-modules/chronicle-entries/panel/chronicle-entry-card.tsx";
 import { CreatureFamilyCard } from "../../../../resource-modules/creature-families/panel/creature-family-card.tsx";
@@ -13,7 +15,6 @@ import { CreatureTagCard } from "../../../../resource-modules/creature-tags/pane
 import { CreatureTreasureCard } from "../../../../resource-modules/creature-treasures/panel/creature-treasure-card.tsx";
 import { CreatureCard } from "../../../../resource-modules/creatures/panel/creature-card.tsx";
 import { DeityCard } from "../../../../resource-modules/deities/panel/deity-card.tsx";
-import { EldritchInvocationCard } from "../../../../resource-modules/eldritch-invocations/panel/eldritch-invocation-card.tsx";
 import { ArmorCard } from "../../../../resource-modules/equipment/armors/panel/armor-card.tsx";
 import { ItemCard } from "../../../../resource-modules/equipment/items/panel/item-card.tsx";
 import { ToolCard } from "../../../../resource-modules/equipment/tools/panel/tool-card.tsx";
@@ -22,8 +23,6 @@ import { FactionCard } from "../../../../resource-modules/factions/panel/faction
 import { FeatCard } from "../../../../resource-modules/feats/panel/feat-card.tsx";
 import { FeatureCard } from "../../../../resource-modules/features/panel/feature-card.tsx";
 import { LanguageCard } from "../../../../resource-modules/languages/panel/language-card.tsx";
-import { ManeuverCard } from "../../../../resource-modules/maneuvers/panel/maneuver-card.tsx";
-import { MetamagicCard } from "../../../../resource-modules/metamagics/panel/metamagic-card.tsx";
 import { ArmorModifierCard } from "../../../../resource-modules/modifiers/equipment/armors/panel/armor-modifier-card.tsx";
 import { ItemModifierCard } from "../../../../resource-modules/modifiers/equipment/items/panel/item-modifier-card.tsx";
 import { ToolModifierCard } from "../../../../resource-modules/modifiers/equipment/tools/panel/tool-modifier-card.tsx";
@@ -96,6 +95,8 @@ export const printDeckRegistry = {
   calendar: CalendarCard,
   campaign_session: CampaignSessionCard,
   character_class: CharacterClassCard,
+  character_option: CharacterOptionCard,
+  character_option_type: CharacterOptionTypeCard,
   character_subclass: CharacterSubclassCard,
   chronicle_entry: ChronicleEntryCard,
   creature: CreatureCard,
@@ -104,15 +105,12 @@ export const printDeckRegistry = {
   creature_tag: CreatureTagCard,
   creature_treasure: CreatureTreasureCard,
   deity: DeityCard,
-  eldritch_invocation: EldritchInvocationCard,
   faction: FactionCard,
   feat: FeatCard,
   feature: FeatureCard,
   item: ItemCard,
   item_modifier: ItemModifierCard,
   language: LanguageCard,
-  maneuver: ManeuverCard,
-  metamagic: MetamagicCard,
   npc: NpcCard,
   pc: PcCard,
   place: PlaceCard,

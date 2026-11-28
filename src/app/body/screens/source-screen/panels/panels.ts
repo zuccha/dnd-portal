@@ -1,6 +1,5 @@
 import {
   AwardIcon,
-  BookOpenTextIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
   CornerDownRightIcon,
@@ -20,7 +19,6 @@ import {
   SailboatIcon,
   SparklesIcon,
   ScrollTextIcon,
-  SplitIcon,
   SwordIcon,
   TagIcon,
   TreesIcon,
@@ -100,6 +98,9 @@ export const characterPanelIds = [
   panelItem(Route.ResourcesCharacterSpecies, DnaIcon),
   panelItem(Route.ResourcesCharacterFeats, AwardIcon),
   panelItem(Route.ResourcesBlocksFeatures, KeyRoundIcon),
+  panelItem(Route.ResourcesCharacterSpells, ScrollTextIcon),
+  panelItem(Route.ResourcesCharacterOptions, WandSparklesIcon),
+  panelItem(Route.ResourcesCharacterOptionTypes, CornerDownRightIcon, { modifier: true }),
 ] as const;
 
 //------------------------------------------------------------------------------
@@ -160,23 +161,6 @@ export const marketPanelIds = [
 export type MarketPanelId = (typeof marketPanelIds)[number]["route"];
 
 //------------------------------------------------------------------------------
-// Option Panel Ids
-//------------------------------------------------------------------------------
-
-export const optionsPanelIds = [
-  panelItem(Route.ResourcesOptionsSpells, ScrollTextIcon),
-  panelItem(Route.ResourcesOptionsEldritchInvocations, BookOpenTextIcon),
-  panelItem(Route.ResourcesOptionsManeuvers, SplitIcon),
-  panelItem(Route.ResourcesOptionsMetamagic, WandSparklesIcon),
-] as const;
-
-//------------------------------------------------------------------------------
-// Option Panel Id
-//------------------------------------------------------------------------------
-
-export type OptionsPanelId = (typeof optionsPanelIds)[number]["route"];
-
-//------------------------------------------------------------------------------
 // World Panel Ids
 //------------------------------------------------------------------------------
 
@@ -202,7 +186,6 @@ export type WorldPanelId = (typeof worldPanelIds)[number]["route"];
 
 export const resourcePanels = [
   { id: Route.ResourcesCharacter, items: characterPanelIds },
-  { id: Route.ResourcesOptions, items: optionsPanelIds },
   { id: Route.ResourcesBestiary, items: bestiaryPanelIds },
   { id: Route.ResourcesEquipment, items: equipmentPanelIds },
   { id: Route.ResourcesMarket, items: marketPanelIds },

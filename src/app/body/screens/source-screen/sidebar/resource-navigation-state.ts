@@ -50,7 +50,7 @@ export const resourceFavoriteRoutesStore = createLocalStore(
   "sidebar.resource_favorites",
   [
     Route.ResourcesBestiaryMonsters,
-    Route.ResourcesOptionsSpells,
+    Route.ResourcesCharacterSpells,
     Route.ResourcesEquipmentItems,
     Route.ResourcesEquipmentWeapons,
     Route.ResourcesEquipmentArmors,

@@ -35,6 +35,8 @@ import type { Background } from "../resources/backgrounds/background";
 import type { Calendar } from "../resources/calendars/calendar";
 import type { CampaignSession } from "../resources/campaign-sessions/campaign-session";
 import type { CharacterClass } from "../resources/character-classes/character-class";
+import type { CharacterOptionType } from "../resources/character-option-types/character-option-type";
+import type { CharacterOption } from "../resources/character-options/character-option";
 import type { CharacterSubclass } from "../resources/character-subclasses/character-subclass";
 import type { ChronicleEntry } from "../resources/chronicle-entries/chronicle-entry";
 import type { CreatureFamily } from "../resources/creature-families/creature-family";
@@ -43,7 +45,6 @@ import type { CreatureTag } from "../resources/creature-tags/creature-tag";
 import type { CreatureTreasure } from "../resources/creature-treasures/creature-treasure";
 import type { Creature } from "../resources/creatures/creature";
 import type { Deity } from "../resources/deities/deity";
-import type { EldritchInvocation } from "../resources/eldritch-invocations/eldritch-invocation";
 import type { Armor } from "../resources/equipment/armors/armor";
 import type { Item } from "../resources/equipment/items/item";
 import type { Tool } from "../resources/equipment/tools/tool";
@@ -52,8 +53,6 @@ import type { Faction } from "../resources/factions/faction";
 import type { Feat } from "../resources/feats/feat";
 import type { Feature } from "../resources/features/feature";
 import type { Language } from "../resources/languages/language";
-import type { Maneuver } from "../resources/maneuvers/maneuver";
-import type { Metamagic } from "../resources/metamagics/metamagic";
 import type { ArmorModifier } from "../resources/modifiers/equipment/armors/armor-modifier";
 import type { ItemModifier } from "../resources/modifiers/equipment/items/item-modifier";
 import type { ToolModifier } from "../resources/modifiers/equipment/tools/tool-modifier";
@@ -190,6 +189,8 @@ export function createCatalogue(id: string) {
     calendar: createResourcesById<Calendar>("calendar"),
     campaign_session: createResourcesById<CampaignSession>("campaign_session"),
     character_class: createResourcesById<CharacterClass>("character_class"),
+    character_option: createResourcesById<CharacterOption>("character_option"),
+    character_option_type: createResourcesById<CharacterOptionType>("character_option_type"),
     character_subclass: createResourcesById<CharacterSubclass>("character_subclass"),
     chronicle_entry: createResourcesById<ChronicleEntry>("chronicle_entry"),
     creature: createResourcesById<Creature>("creature"),
@@ -198,15 +199,12 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
     creature_treasure: createResourcesById<CreatureTreasure>("creature_treasure"),
     deity: createResourcesById<Deity>("deity"),
-    eldritch_invocation: createResourcesById<EldritchInvocation>("eldritch_invocation"),
     faction: createResourcesById<Faction>("faction"),
     feat: createResourcesById<Feat>("feat"),
     feature: createResourcesById<Feature>("feature"),
     item: createResourcesById<Item>("item"),
     item_modifier: createResourcesById<ItemModifier>("item_modifier"),
     language: createResourcesById<Language>("language"),
-    maneuver: createResourcesById<Maneuver>("maneuver"),
-    metamagic: createResourcesById<Metamagic>("metamagic"),
     npc: createResourcesById<Npc>("npc"),
     pc: createResourcesById<Pc>("pc"),
     place: createResourcesById<Place>("place"),
@@ -233,6 +231,8 @@ export function createCatalogue(id: string) {
     calendar: createResourcesIdsBySourceId("calendar"),
     campaign_session: createResourcesIdsBySourceId("campaign_session"),
     character_class: createResourcesIdsBySourceId("character_class"),
+    character_option: createResourcesIdsBySourceId("character_option"),
+    character_option_type: createResourcesIdsBySourceId("character_option_type"),
     character_subclass: createResourcesIdsBySourceId("character_subclass"),
     chronicle_entry: createResourcesIdsBySourceId("chronicle_entry"),
     creature: createResourcesIdsBySourceId("creature"),
@@ -241,15 +241,12 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
     creature_treasure: createResourcesIdsBySourceId("creature_treasure"),
     deity: createResourcesIdsBySourceId("deity"),
-    eldritch_invocation: createResourcesIdsBySourceId("eldritch_invocation"),
     faction: createResourcesIdsBySourceId("faction"),
     feat: createResourcesIdsBySourceId("feat"),
     feature: createResourcesIdsBySourceId("feature"),
     item: createResourcesIdsBySourceId("item"),
     item_modifier: createResourcesIdsBySourceId("item_modifier"),
     language: createResourcesIdsBySourceId("language"),
-    maneuver: createResourcesIdsBySourceId("maneuver"),
-    metamagic: createResourcesIdsBySourceId("metamagic"),
     npc: createResourcesIdsBySourceId("npc"),
     pc: createResourcesIdsBySourceId("pc"),
     place: createResourcesIdsBySourceId("place"),
@@ -276,6 +273,8 @@ export function createCatalogue(id: string) {
     calendar: createResourcesBySourceId("calendar"),
     campaign_session: createResourcesBySourceId("campaign_session"),
     character_class: createResourcesBySourceId("character_class"),
+    character_option: createResourcesBySourceId("character_option"),
+    character_option_type: createResourcesBySourceId("character_option_type"),
     character_subclass: createResourcesBySourceId("character_subclass"),
     chronicle_entry: createResourcesBySourceId("chronicle_entry"),
     creature: createResourcesBySourceId("creature"),
@@ -284,15 +283,12 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesBySourceId("creature_tag"),
     creature_treasure: createResourcesBySourceId("creature_treasure"),
     deity: createResourcesBySourceId("deity"),
-    eldritch_invocation: createResourcesBySourceId("eldritch_invocation"),
     faction: createResourcesBySourceId("faction"),
     feat: createResourcesBySourceId("feat"),
     feature: createResourcesBySourceId("feature"),
     item: createResourcesBySourceId("item"),
     item_modifier: createResourcesBySourceId("item_modifier"),
     language: createResourcesBySourceId("language"),
-    maneuver: createResourcesBySourceId("maneuver"),
-    metamagic: createResourcesBySourceId("metamagic"),
     npc: createResourcesBySourceId("npc"),
     pc: createResourcesBySourceId("pc"),
     place: createResourcesBySourceId("place"),
@@ -1122,6 +1118,8 @@ export function createCatalogue(id: string) {
       ["calendar", importedBundle.resources.calendars],
       ["campaign_session", importedBundle.resources.campaign_sessions],
       ["character_class", importedBundle.resources.character_classes],
+      ["character_option", importedBundle.resources.character_options],
+      ["character_option_type", importedBundle.resources.character_option_types],
       ["character_subclass", importedBundle.resources.character_subclasses],
       ["chronicle_entry", importedBundle.resources.chronicle_entries],
       ["creature", importedBundle.resources.creatures],
@@ -1130,15 +1128,12 @@ export function createCatalogue(id: string) {
       ["creature_tag", importedBundle.resources.creature_tags],
       ["creature_treasure", importedBundle.resources.creature_treasures],
       ["deity", importedBundle.resources.deities],
-      ["eldritch_invocation", importedBundle.resources.eldritch_invocations],
       ["faction", importedBundle.resources.factions],
       ["feat", importedBundle.resources.feats],
       ["feature", importedBundle.resources.features],
       ["item", importedBundle.resources.items],
       ["item_modifier", importedBundle.resources.item_modifiers],
       ["language", importedBundle.resources.languages],
-      ["maneuver", importedBundle.resources.maneuvers],
-      ["metamagic", importedBundle.resources.metamagics],
       ["npc", importedBundle.resources.npcs],
       ["pc", importedBundle.resources.pcs],
       ["place", importedBundle.resources.places],

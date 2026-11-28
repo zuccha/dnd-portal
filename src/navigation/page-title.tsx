@@ -62,22 +62,6 @@ const i18nContext = {
     en: "Sign up",
     it: "Registrati",
   },
-  [Route.ResourcesOptionsEldritchInvocations]: {
-    en: "Eldritch Invocations",
-    it: "Suppliche Occulte",
-  },
-  [Route.ResourcesOptionsManeuvers]: {
-    en: "Maneuvers",
-    it: "Manovre",
-  },
-  [Route.ResourcesOptionsMetamagic]: {
-    en: "Metamagic",
-    it: "Metamagia",
-  },
-  [Route.ResourcesOptionsSpells]: {
-    en: "Spells",
-    it: "Incantesimi",
-  },
   [Route.ResourcesBestiaryMonsters]: {
     en: "Creatures",
     it: "Creature",
@@ -114,9 +98,21 @@ const i18nContext = {
     en: "Feats",
     it: "Talenti",
   },
+  [Route.ResourcesCharacterOptions]: {
+    en: "Options",
+    it: "Opzioni",
+  },
+  [Route.ResourcesCharacterOptionTypes]: {
+    en: "Option Types",
+    it: "Tipi di Opzione",
+  },
   [Route.ResourcesCharacterSpecies]: {
     en: "Species",
     it: "Specie",
+  },
+  [Route.ResourcesCharacterSpells]: {
+    en: "Spells",
+    it: "Incantesimi",
   },
   [Route.ResourcesCharacterSubclasses]: {
     en: "Subclasses",

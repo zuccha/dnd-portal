@@ -5,7 +5,7 @@ import { Route } from "~/navigation/routes";
 //------------------------------------------------------------------------------
 
 export const resourcePanelTranslations = {
-  [Route.ResourcesOptionsSpells]: { en: "Spells", it: "Incantesimi" },
+  [Route.ResourcesCharacterSpells]: { en: "Spells", it: "Incantesimi" },
   [Route.ResourcesBestiary]: { en: "Bestiary", it: "Bestiario" },
   [Route.ResourcesBestiaryMonsters]: { en: "Creatures", it: "Creature" },
   [Route.ResourcesBestiaryFamilies]: { en: "Families", it: "Famiglie" },
@@ -37,13 +37,8 @@ export const resourcePanelTranslations = {
   [Route.ResourcesMarket]: { en: "Market", it: "Mercato" },
   [Route.ResourcesMarketServices]: { en: "Services", it: "Servizi" },
   [Route.ResourcesMarketVehicles]: { en: "Vehicles", it: "Veicoli" },
-  [Route.ResourcesOptions]: { en: "Options", it: "Opzioni" },
-  [Route.ResourcesOptionsEldritchInvocations]: {
-    en: "Eldritch Invocations",
-    it: "Suppliche Occulte",
-  },
-  [Route.ResourcesOptionsManeuvers]: { en: "Maneuvers", it: "Manovre" },
-  [Route.ResourcesOptionsMetamagic]: { en: "Metamagic", it: "Metamagia" },
+  [Route.ResourcesCharacterOptions]: { en: "Options", it: "Opzioni" },
+  [Route.ResourcesCharacterOptionTypes]: { en: "Types", it: "Tipi" },
   [Route.ResourcesWorld]: { en: "Setting", it: "Ambientazione" },
   [Route.ResourcesWorldDeities]: { en: "Deities", it: "Divinità" },
   [Route.ResourcesWorldFactions]: { en: "Factions", it: "Fazioni" },

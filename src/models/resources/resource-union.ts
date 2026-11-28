@@ -7,6 +7,10 @@ import { campaignSessionSchema } from "./campaign-sessions/campaign-session";
 import { localizedCampaignSessionSchema } from "./campaign-sessions/localized-campaign-session";
 import { characterClassSchema } from "./character-classes/character-class";
 import { localizedCharacterClassSchema } from "./character-classes/localized-character-class";
+import { characterOptionTypeSchema } from "./character-option-types/character-option-type";
+import { localizedCharacterOptionTypeSchema } from "./character-option-types/localized-character-option-type";
+import { characterOptionSchema } from "./character-options/character-option";
+import { localizedCharacterOptionSchema } from "./character-options/localized-character-option";
 import { characterSubclassSchema } from "./character-subclasses/character-subclass";
 import { localizedCharacterSubclassSchema } from "./character-subclasses/localized-character-subclass";
 import { chronicleEntrySchema } from "./chronicle-entries/chronicle-entry";
@@ -23,8 +27,6 @@ import { creatureSchema } from "./creatures/creature";
 import { localizedCreatureSchema } from "./creatures/localized-creature";
 import { deitySchema } from "./deities/deity";
 import { localizedDeitySchema } from "./deities/localized-deity";
-import { eldritchInvocationSchema } from "./eldritch-invocations/eldritch-invocation";
-import { localizedEldritchInvocationSchema } from "./eldritch-invocations/localized-eldritch-invocation";
 import { equipmentUnionSchema, localizedEquipmentUnionSchema } from "./equipment/equipment-union";
 import { factionSchema } from "./factions/faction";
 import { localizedFactionSchema } from "./factions/localized-faction";
@@ -34,10 +36,6 @@ import { featureSchema } from "./features/feature";
 import { localizedFeatureSchema } from "./features/localized-feature";
 import { languageSchema } from "./languages/language";
 import { localizedLanguageSchema } from "./languages/localized-language";
-import { localizedManeuverSchema } from "./maneuvers/localized-maneuver";
-import { maneuverSchema } from "./maneuvers/maneuver";
-import { localizedMetamagicSchema } from "./metamagics/localized-metamagic";
-import { metamagicSchema } from "./metamagics/metamagic";
 import { localizedModifierUnionSchema, modifierUnionSchema } from "./modifiers/modifier-union";
 import { localizedNpcSchema } from "./npcs/localized-npc";
 import { npcSchema } from "./npcs/npc";
@@ -68,6 +66,8 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   campaignSessionSchema,
   chronicleEntrySchema,
   characterClassSchema,
+  characterOptionSchema,
+  characterOptionTypeSchema,
   characterSubclassSchema,
   creatureTagSchema,
   creatureTreasureSchema,
@@ -75,14 +75,11 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   creatureFamilySchema,
   creatureHabitatSchema,
   deitySchema,
-  eldritchInvocationSchema,
   equipmentUnionSchema,
   factionSchema,
   featSchema,
   featureSchema,
   languageSchema,
-  maneuverSchema,
-  metamagicSchema,
   npcSchema,
   pcSchema,
   modifierUnionSchema,
@@ -111,6 +108,8 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedCampaignSessionSchema,
   localizedCharacterClassSchema,
   localizedCharacterSubclassSchema,
+  localizedCharacterOptionSchema,
+  localizedCharacterOptionTypeSchema,
   localizedChronicleEntrySchema,
   localizedCreatureTagSchema,
   localizedCreatureTreasureSchema,
@@ -118,14 +117,11 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedCreatureFamilySchema,
   localizedCreatureHabitatSchema,
   localizedDeitySchema,
-  localizedEldritchInvocationSchema,
   localizedEquipmentUnionSchema,
   localizedFactionSchema,
   localizedFeatSchema,
   localizedFeatureSchema,
   localizedLanguageSchema,
-  localizedManeuverSchema,
-  localizedMetamagicSchema,
   localizedNpcSchema,
   localizedPcSchema,
   localizedModifierUnionSchema,
