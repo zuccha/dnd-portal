@@ -4,7 +4,10 @@
 
 CREATE TYPE public.source_type AS ENUM (
   'core',
-  'module',
+  'supplement',
+  'setting',
+  'adventure',
+  'miscellaneous',
   'campaign'
 );
 

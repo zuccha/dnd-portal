@@ -1,5 +1,5 @@
 import type { Source } from "~/models/catalogue/source";
-import type { SourceType } from "~/models/types/source-type";
+import { sourceTypes, type SourceType } from "~/models/types/source-type";
 
 //------------------------------------------------------------------------------
 // Source Status
@@ -92,8 +92,6 @@ export const colorBySourceStatus = {
 //------------------------------------------------------------------------------
 
 export function groupSourcesByType(sources: SourceListEntry[], lang: string): SourceGroup[] {
-  const sourceTypes: SourceType[] = ["core", "module", "campaign"];
-
   return sourceTypes.flatMap((type) => {
     const groupSources = sources
       .filter(({ source }) => source.type === type)

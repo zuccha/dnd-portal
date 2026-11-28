@@ -15,6 +15,10 @@ const i18nContext = {
     en: "Campaign",
     it: "Campagna",
   },
+  "adventure": {
+    en: "Adventure",
+    it: "Avventura",
+  },
   "cancel": {
     en: "Cancel",
     it: "Annulla",
@@ -171,9 +175,17 @@ const i18nContext = {
     en: "Replace local source?",
     it: "Sostituire la fonte locale?",
   },
-  "module": {
-    en: "Module",
-    it: "Modulo",
+  "miscellaneous": {
+    en: "Miscellaneous",
+    it: "Varie",
+  },
+  "setting": {
+    en: "Setting",
+    it: "Ambientazione",
+  },
+  "supplement": {
+    en: "Supplement",
+    it: "Supplemento",
   },
   "my_sources": {
     en: "My Sources",

@@ -10,6 +10,7 @@ import catalogue, {
 } from "~/models/catalogue/catalogue";
 import { type Source, canPublishSource } from "~/models/catalogue/source";
 import { publishSourceBundle } from "~/models/catalogue/source-bundle-sync";
+import { sourceTypes } from "~/models/types/source-type";
 import { type SourceVersion, useTranslateSourceVersion } from "~/models/types/source-version";
 import { Route } from "~/navigation/routes";
 import CaptionInput from "~/ui/caption-input";
@@ -58,40 +59,17 @@ export default function SidebarSourceSelector({ versions }: SidebarSourceSelecto
   }, [selectedSource, t]);
 
   const [sourceOptions, sourceCategories] = useMemo(() => {
-    const cores = sources.filter(({ type }) => type === "core");
-    const modules = sources.filter(({ type }) => type === "module");
-    const campaigns = sources.filter(({ type }) => type === "campaign");
-    const coreItems = itemizeSources(cores, versions, lang, translateSourceVersion);
-    const moduleItems = itemizeSources(modules, versions, lang, translateSourceVersion);
-    const campaignItems = itemizeSources(campaigns, versions, lang, translateSourceVersion);
-    const items = [...coreItems, ...moduleItems, ...campaignItems];
+    const categories = sourceTypes.flatMap((type) => {
+      const items = itemizeSources(
+        sources.filter((source) => source.type === type),
+        versions,
+        lang,
+        translateSourceVersion,
+      );
 
-    const categories: {
-      id: string;
-      items: { label: string; value: string }[];
-      title: string;
-    }[] = [];
-
-    if (coreItems.length)
-      categories.push({
-        id: "cores",
-        items: coreItems,
-        title: t("select.cores"),
-      });
-
-    if (moduleItems.length)
-      categories.push({
-        id: "modules",
-        items: moduleItems,
-        title: t("select.modules"),
-      });
-
-    if (campaignItems.length)
-      categories.push({
-        id: "campaigns",
-        items: campaignItems,
-        title: t("select.campaigns"),
-      });
+      return items.length ? [{ id: type, items, title: t(`select.${type}`) }] : [];
+    });
+    const items = categories.flatMap(({ items }) => items);
 
     return [items, categories];
   }, [sources, versions, lang, translateSourceVersion, t]);
@@ -215,17 +193,29 @@ const i18nContext = {
     en: "Read-only",
     it: "Sola lettura",
   },
-  "select.campaigns": {
+  "select.adventure": {
+    en: "Adventures",
+    it: "Avventure",
+  },
+  "select.campaign": {
     en: "Campaigns",
     it: "Campagne",
   },
-  "select.cores": {
+  "select.core": {
     en: "Core",
     it: "Core",
   },
-  "select.modules": {
-    en: "Modules",
-    it: "Moduli",
+  "select.miscellaneous": {
+    en: "Miscellaneous",
+    it: "Varie",
+  },
+  "select.setting": {
+    en: "Settings",
+    it: "Ambientazioni",
+  },
+  "select.supplement": {
+    en: "Supplements",
+    it: "Supplementi",
   },
   "sources": {
     en: "Source",

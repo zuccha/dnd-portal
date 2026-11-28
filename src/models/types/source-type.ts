@@ -5,7 +5,14 @@ import { createTypeTranslationHooks } from "./_base";
 // Source Type
 //------------------------------------------------------------------------------
 
-export const sourceTypeSchema = z.enum(["core", "module", "campaign"]);
+export const sourceTypeSchema = z.enum([
+  "core",
+  "supplement",
+  "setting",
+  "adventure",
+  "miscellaneous",
+  "campaign",
+]);
 
 export const sourceTypes = sourceTypeSchema.options;
 
@@ -17,7 +24,10 @@ export type SourceType = z.infer<typeof sourceTypeSchema>;
 
 export const { useOptions: useSourceTypeOptions, useTranslate: useTranslateSourceType } =
   createTypeTranslationHooks(sourceTypes, {
+    adventure: { en: "Adventure", it: "Avventura" },
     campaign: { en: "Campaign", it: "Campagna" },
     core: { en: "Core", it: "Core" },
-    module: { en: "Module", it: "Modulo" },
+    miscellaneous: { en: "Miscellaneous", it: "Varie" },
+    setting: { en: "Setting", it: "Ambientazione" },
+    supplement: { en: "Supplement", it: "Supplemento" },
   });

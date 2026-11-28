@@ -8,6 +8,7 @@ import type { Source, SourceDependency } from "~/models/catalogue/source";
 import { updateRegistrySourceVisibility } from "~/models/registry/registry";
 import {
   type SourceType,
+  sourceTypes,
   useSourceTypeOptions,
   useTranslateSourceType,
 } from "~/models/types/source-type";
@@ -436,8 +437,6 @@ function SourceDependencyEditor({
   }, [lang, selectedIds, sourceId, sources]);
 
   const categories = useMemo(() => {
-    const sourceTypes: SourceType[] = ["core", "module", "campaign"];
-
     return sourceTypes.flatMap((type) => {
       const items = options.filter((option) => option.type === type);
       return items.length ? [{ id: type, items, title: translateSourceType(type) }] : [];
