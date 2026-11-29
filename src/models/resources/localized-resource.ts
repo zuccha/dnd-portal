@@ -6,8 +6,8 @@ import { translateNumber } from "~/i18n/i18n-number";
 import { translate } from "~/i18n/i18n-string";
 import { resourceVisibilitySchema } from "../types/resource-visibility";
 import { type SourceVersion, useTranslateSourceVersion } from "../types/source-version";
+import { resourceNameI18nContext, type Resource } from "./resource";
 import type { ResourceKind } from "../types/resource-kind";
-import type { Resource } from "./resource";
 
 //------------------------------------------------------------------------------
 // Localized Field
@@ -133,11 +133,8 @@ export function formatDescription(...details: string[]): string {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  "name.missing": {
-    en: "<Untitled>",
-    it: "<Senza nome>",
-  },
-  "page": {
+  ...resourceNameI18nContext,
+  page: {
     en: "<1>", // 1 = page
     it: "<1>", // 1 = page
   },

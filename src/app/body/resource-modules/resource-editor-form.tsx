@@ -6,7 +6,11 @@ import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue"
 import type { EquipmentBundle } from "~/models/other/equipment-bundle";
 import type { LanguageEntry } from "~/models/other/language-entries";
 import type { FeatureEntry } from "~/models/resources/features/feature-entry";
-import type { Resource, ResourceOption } from "~/models/resources/resource";
+import {
+  resourceNameI18nContext,
+  type Resource,
+  type ResourceOption,
+} from "~/models/resources/resource";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import {
   type CreatureLanguageMode,
@@ -62,15 +66,15 @@ export function createSingleResourceField({
     const options = useOptions(sourceId);
     const { lang } = useResourceEditorLang();
     const { error, disabled, onValueChange, value } = useField(defaultValue);
-    const { t } = useI18nLangContext(i18nContext);
+    const { t } = useI18nLangContext({ ...resourceNameI18nContext, ...i18nContext });
     const message = error ? t(error) : undefined;
     const localizedOptions = useMemo(
       () =>
         options.map((option) => {
-          const label = translate(option.name, lang);
-          return { ...option, label, name: { [lang]: label } };
+          const label = translate(option.name, lang) || t("name.missing");
+          return { ...option, label };
         }),
-      [lang, options],
+      [lang, options, t],
     );
 
     return (

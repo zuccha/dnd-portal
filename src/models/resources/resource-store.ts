@@ -1,5 +1,6 @@
 import { useCallback, useContext, useMemo } from "react";
 import { useI18nLang } from "~/i18n/i18n-lang";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { type I18nString, translate } from "~/i18n/i18n-string";
 import catalogue, {
   useActiveSourceRelationGroups,
@@ -30,7 +31,12 @@ import { updateSourceBundle } from "~/models/catalogue/source-bundle-indexed-db"
 import { compareObjects } from "~/utils/object";
 import { normalizeString } from "~/utils/string";
 import { createUuid } from "~/utils/uuid";
-import { type Resource, type ResourceOption, type TranslationFields } from "./resource";
+import {
+  type Resource,
+  type ResourceOption,
+  type TranslationFields,
+  resourceNameI18nContext,
+} from "./resource";
 import { createResourceFilterStore } from "./resource-filter-store";
 import {
   type ResourceComparator,
@@ -646,6 +652,7 @@ export function createResourceStore<
 
   function useResourceOptions(): ResourceOption<R["kind"]>[] {
     const [lang] = useI18nLang();
+    const { t } = useI18nLangContext(resourceNameI18nContext);
     const resourceIds = useCatalogueActiveSourceReferenceResourceIds();
 
     return resourceIds
@@ -653,7 +660,7 @@ export function createResourceStore<
       .filter((resource): resource is R => resource !== undefined)
       .map((resource) => ({
         kind: resource.kind,
-        label: translate(resource.name, lang),
+        label: translate(resource.name, lang) || t("name.missing"),
         name: resource.name,
         value: resource.id,
       }))

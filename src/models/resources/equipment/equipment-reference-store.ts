@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 import type { I18nLang } from "~/i18n/i18n-lang";
 import { useI18nLang } from "~/i18n/i18n-lang";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translate } from "~/i18n/i18n-string";
 import catalogue from "~/models/catalogue/catalogue";
 import { compareObjects } from "~/utils/object";
-import type { ResourceOption } from "../resource";
+import { resourceNameI18nContext, type ResourceOption } from "../resource";
 import type { Equipment } from "./equipment";
 
 //------------------------------------------------------------------------------
@@ -81,14 +82,20 @@ function useLocalizedEquipmentEntries(lang: I18nLang) {
 
 function useResourceOptions(): ResourceOption<Equipment["kind"]>[] {
   const [lang] = useI18nLang();
+  const { t } = useI18nLangContext(resourceNameI18nContext);
   const equipments = useEquipmentReferenceResources();
 
   return useMemo(
     () =>
       equipments
-        .map(({ id, kind, name }) => ({ kind, label: translate(name, lang), name, value: id }))
+        .map(({ id, kind, name }) => ({
+          kind,
+          label: translate(name, lang) || t("name.missing"),
+          name,
+          value: id,
+        }))
         .sort(compareObjects("label")),
-    [equipments, lang],
+    [equipments, lang, t],
   );
 }
 

@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useI18nLang } from "~/i18n/i18n-lang";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Resource } from "~/models/resources/resource";
+import { resourceNameI18nContext } from "~/models/resources/resource";
 import { matchesName } from "~/models/resources/resource-filtering";
 import { useTranslateResourceKind } from "~/models/types/resource-kind";
 import Button from "~/ui/button";
@@ -36,7 +37,7 @@ export default function ResourceLinkSearchDialog({
   const inputId = `resource-link-search-input-${id}`;
   const resultsId = `resource-link-search-results-${id}`;
   const [lang] = useI18nLang();
-  const { t } = useI18nLangContext(i18nContext);
+  const { t } = useI18nLangContext({ ...resourceNameI18nContext, ...i18nContext });
   const translateKind = useTranslateResourceKind(lang);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -49,7 +50,7 @@ export default function ResourceLinkSearchDialog({
           isExactMatch: Object.values(resource.name).some(
             (name) => name && normalizeString(name) === normalizedQuery,
           ),
-          localizedName: resource.name[lang] || "",
+          localizedName: resource.name[lang] || t("name.missing"),
           resource,
         }))
         .sort((a, b) => {
@@ -58,7 +59,7 @@ export default function ResourceLinkSearchDialog({
         })
         .slice(0, 10)
         .map(({ resource }) => resource),
-    [lang, normalizedQuery, resources],
+    [lang, normalizedQuery, resources, t],
   );
 
   useEffect(() => {
@@ -156,7 +157,7 @@ export default function ResourceLinkSearchDialog({
                             textOverflow="ellipsis"
                             whiteSpace={{ base: "normal", sm: "nowrap" }}
                           >
-                            {resource.name[lang] || ""}
+                            {resource.name[lang] || t("name.missing")}
                           </Text>
                           <Text color="fg.muted" fontSize="xs" lineHeight="shorter">
                             {resource.source_code}

@@ -57,6 +57,17 @@ export type TranslationFields<R extends Resource> = KeysOfType<
 export const resourceTranslationFields: TranslationFields<Resource>[] = ["name", "page"];
 
 //------------------------------------------------------------------------------
+// Resource Name Context
+//------------------------------------------------------------------------------
+
+export const resourceNameI18nContext = {
+  "name.missing": {
+    en: "<Unnamed>",
+    it: "<Senza Nome>",
+  },
+};
+
+//------------------------------------------------------------------------------
 // Resource Option
 //------------------------------------------------------------------------------
 

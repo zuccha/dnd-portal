@@ -9,6 +9,7 @@ import catalogue, {
   useActiveSourceReferenceResources,
   useSources,
 } from "~/models/catalogue/catalogue";
+import { resourceNameI18nContext } from "~/models/resources/resource";
 import { matchesName } from "~/models/resources/resource-filtering";
 import { useTranslateResourceKind } from "~/models/types/resource-kind";
 import { useTranslateSourceType } from "~/models/types/source-type";
@@ -28,7 +29,11 @@ type SearchMode = "resources" | "sources" | "kinds";
 
 export default function ResourceSearch() {
   const [lang] = useI18nLang();
-  const { t } = useI18nLangContext({ ...resourcePanelTranslations, ...i18nContext });
+  const { t } = useI18nLangContext({
+    ...resourcePanelTranslations,
+    ...resourceNameI18nContext,
+    ...i18nContext,
+  });
   const navigate = useNavigate();
   const activeSource = useActiveSource();
   const resources = useActiveSourceReferenceResources();
@@ -50,7 +55,7 @@ export default function ResourceSearch() {
         isExactMatch: Object.values(resource.name).some(
           (name) => name && normalizeString(name) === normalizedQuery,
         ),
-        localizedName: resource.name[lang] || "",
+        localizedName: resource.name[lang] || t("name.missing"),
         resource,
       }))
       .sort((a, b) => {
@@ -59,7 +64,7 @@ export default function ResourceSearch() {
       })
       .slice(0, 10)
       .map(({ resource }) => resource);
-  }, [lang, normalizedQuery, resources]);
+  }, [lang, normalizedQuery, resources, t]);
 
   const sourceResults = useMemo(() => {
     if (!normalizedQuery) return [];
@@ -309,7 +314,7 @@ export default function ResourceSearch() {
                           index={index}
                           key={`${resource.kind}:${resource.id}`}
                           kind={translateKind(resource.kind)}
-                          name={resource.name[lang] || ""}
+                          name={resource.name[lang] || t("name.missing")}
                           onClick={() => openResult(index)}
                           onMouseMove={() => setSelectedIndex(index)}
                           selected={selectedIndex === index}

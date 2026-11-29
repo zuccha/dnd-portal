@@ -50,6 +50,7 @@ export default function ResourceSearch({
       const normalizedFilter = normalizeString(search);
       if (showSelected === true && !valueSet.has(option.value)) return false;
       if (showSelected === false && valueSet.has(option.value)) return false;
+      if (!normalizedFilter) return true;
       return Object.values(option.name)
         .filter((name) => name)
         .some((name) => normalizeString(name!).includes(normalizedFilter));
