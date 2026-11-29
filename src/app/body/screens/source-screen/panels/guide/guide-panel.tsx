@@ -493,7 +493,7 @@ const documentation: Record<string, DocumentationContent> = {
             type: "paragraph",
           },
           {
-            text: "The left sidebar has `All` and `Favorites` tabs. Use the star at the top of a resource panel's filters sidebar to add or remove that resource kind from Favorites; this marks the whole kind, not individual resources. Favorites lists the selected kinds alphabetically. The favorite kinds and selected tab are saved in this browser.",
+            text: "The left sidebar has `Resources` and `Decks` tabs. `Resources` shows the resource navigation. The `Decks` tab is currently empty.",
             type: "paragraph",
           },
           {
@@ -837,7 +837,7 @@ const documentation: Record<string, DocumentationContent> = {
             type: "paragraph",
           },
           {
-            text: "La sidebar sinistra contiene le schede `Tutti` e `Preferiti`. Usa la stella in cima alla sidebar dei filtri di un pannello per aggiungere o rimuovere quel tipo di risorsa dai Preferiti: la scelta riguarda l'intero tipo, non le singole risorse. Preferiti mostra i tipi selezionati in ordine alfabetico. I tipi preferiti e la scheda selezionata vengono salvati in questo browser.",
+            text: "La sidebar sinistra contiene le schede `Risorse` e `Mazzi`. `Risorse` mostra la navigazione delle risorse. La scheda `Mazzi` è per ora vuota.",
             type: "paragraph",
           },
           {
