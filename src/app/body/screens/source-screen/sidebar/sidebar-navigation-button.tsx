@@ -35,6 +35,7 @@ export default function SidebarNavigationButton({
       fontWeight={active && activeStyle === "text" ? "bold" : undefined}
       justifyContent="space-between"
       onClick={onClick}
+      px={3.5}
       size="sm"
       variant="ghost"
       w="full"
