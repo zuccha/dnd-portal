@@ -2,6 +2,7 @@ import { Badge, Box, CloseButton, Dialog, Portal, Text, VStack } from "@chakra-u
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Source, SourceDependency } from "~/models/catalogue/source";
 import Button from "~/ui/button";
+import Checkbox from "~/ui/checkbox";
 import i18nContext from "./sources-i18n";
 
 //------------------------------------------------------------------------------
@@ -19,6 +20,9 @@ type SourceDependenciesDialogProps = {
   onOpenChange: (open: boolean) => void;
   open: boolean;
   registryDependencies: Source[];
+  resourceDeckCount?: number;
+  removeResourceDecks?: boolean;
+  onRemoveResourceDecksChange?: (value: boolean) => void;
   source: Source;
 };
 
@@ -37,6 +41,9 @@ export default function SourceDependenciesDialog({
   onRemove,
   open,
   registryDependencies,
+  resourceDeckCount = 0,
+  removeResourceDecks = false,
+  onRemoveResourceDecksChange,
   source,
 }: SourceDependenciesDialogProps) {
   const { lang, t, ti } = useI18nLangContext(i18nContext);
@@ -95,6 +102,24 @@ export default function SourceDependenciesDialog({
                     <Text color="fg.muted" fontSize="sm">
                       {t("remove.dependents_description")}
                     </Text>
+                  </VStack>
+                )}
+
+                {mode === "remove" && resourceDeckCount > 0 && (
+                  <VStack align="flex-start" gap={2} w="full">
+                    <Text color="fg.muted" fontSize="sm">
+                      {ti(
+                        resourceDeckCount === 1
+                          ? "remove.decks_description_one"
+                          : "remove.decks_description_many",
+                        String(resourceDeckCount),
+                      )}
+                    </Text>
+                    <Checkbox
+                      label={t("remove.decks_checkbox")}
+                      onValueChange={onRemoveResourceDecksChange}
+                      value={removeResourceDecks}
+                    />
                   </VStack>
                 )}
 

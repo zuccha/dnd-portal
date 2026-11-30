@@ -1,10 +1,11 @@
-import { EditIcon, PrinterIcon, SaveIcon, Trash2Icon } from "lucide-react";
+import { EditIcon, FolderPlusIcon, PrinterIcon, SaveIcon, Trash2Icon } from "lucide-react";
 import { useCallback } from "react";
 import { useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translate } from "~/i18n/i18n-string";
-import { useSourceEditable } from "~/models/catalogue/catalogue";
+import { useActiveSourceId, useSourceEditable } from "~/models/catalogue/catalogue";
 import { printDeck } from "~/models/print-deck/print-deck-store";
+import { openResourceDeckAddDialog } from "~/models/resource-decks/resource-deck-dialog-request";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFilters } from "~/models/resources/resource-filters";
@@ -52,6 +53,7 @@ export function createResourceDetailInteractive<
   }) {
     const { lang, t } = useI18nLangContext(i18nContext);
     const navigate = useNavigate();
+    const activeSourceId = useActiveSourceId();
     const sourceEditable = useSourceEditable(resource?.source_id ?? nilUuid);
     const paletteName = usePaletteName();
     const deleteResource = useResourceDelete(
@@ -80,6 +82,13 @@ export function createResourceDetailInteractive<
       });
     }, [lang, localizedResource, paletteName, resource, t]);
 
+    const addToResourceDeck = useCallback(() => {
+      if (!activeSourceId || !resource || !localizedResource) return;
+      openResourceDeckAddDialog(activeSourceId, [
+        { id: resource.id, kind: resource.kind, name: localizedResource.name },
+      ]);
+    }, [activeSourceId, localizedResource, resource]);
+
     const makePersistent = useCallback(async () => {
       if (!resource || !localizedResource) return;
 
@@ -107,6 +116,15 @@ export function createResourceDetailInteractive<
         label: t("print_deck.add"),
         onClick: addToPrintDeck,
       },
+      ...(activeSourceId
+        ? [
+            {
+              Icon: FolderPlusIcon,
+              label: t("resource_deck.add"),
+              onClick: addToResourceDeck,
+            },
+          ]
+        : []),
       ...(sourceEditable && resource.is_virtual
         ? [{ Icon: SaveIcon, label: t("persistent.make"), onClick: () => void makePersistent() }]
         : []),
@@ -170,6 +188,10 @@ const i18nContext = {
   "print_deck.add": {
     en: "Add to print deck",
     it: "Prepara per la stampa",
+  },
+  "resource_deck.add": {
+    en: "Add to a deck",
+    it: "Aggiungi a un mazzo",
   },
   "print_deck.added": {
     en: "Added to print deck",

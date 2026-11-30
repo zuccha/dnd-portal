@@ -3,6 +3,7 @@ import {
   EditIcon,
   EyeClosedIcon,
   EyeIcon,
+  FolderPlusIcon,
   Trash2Icon,
   type LucideIcon,
   PrinterIcon,
@@ -13,8 +14,9 @@ import { useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { type I18nString, translate } from "~/i18n/i18n-string";
 import { resolveSystemText, useI18nSystem } from "~/i18n/i18n-system";
-import { useSourceEditable } from "~/models/catalogue/catalogue";
+import { useActiveSourceId, useSourceEditable } from "~/models/catalogue/catalogue";
 import { printDeck } from "~/models/print-deck/print-deck-store";
+import { openResourceDeckAddDialog } from "~/models/resource-decks/resource-deck-dialog-request";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFilters } from "~/models/resources/resource-filters";
@@ -103,6 +105,7 @@ export function createResourcesTableRow<
     resource: R;
   }) {
     const { lang, t } = useI18nLangContext(i18nContext);
+    const activeSourceId = useActiveSourceId();
     const [system] = useI18nSystem();
     const richTextPatterns = useResourceLinkPatterns(resourceReferences);
     const navigate = useNavigate();
@@ -185,6 +188,13 @@ export function createResourcesTableRow<
         title: t("print_deck.added"),
       });
     }, [lang, localizedResource, paletteName, t]);
+
+    const addToResourceDeck = useCallback(() => {
+      if (!activeSourceId) return;
+      openResourceDeckAddDialog(activeSourceId, [
+        { id: resource.id, kind: resource.kind, name: localizedResource.name },
+      ]);
+    }, [activeSourceId, localizedResource.name, resource.id, resource.kind]);
 
     const makePersistent = useCallback(async () => {
       const error = await store.setResourceTemporary(localizedResource.id, false);
@@ -291,6 +301,19 @@ export function createResourcesTableRow<
                   size="2xs"
                   variant="ghost"
                 />
+
+                {activeSourceId && (
+                  <IconButton
+                    Icon={FolderPlusIcon}
+                    label={t("resource_deck.add")}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addToResourceDeck();
+                    }}
+                    size="2xs"
+                    variant="ghost"
+                  />
+                )}
 
                 {sourceEditable && localizedResource.is_virtual && (
                   <IconButton
@@ -433,6 +456,10 @@ const i18nContext = {
   "print_deck.added": {
     en: "Added to print deck",
     it: "Aggiunto al mazzo di stampa",
+  },
+  "resource_deck.add": {
+    en: "Add to a deck",
+    it: "Aggiungi a un mazzo",
   },
   "remove": {
     en: "Delete",

@@ -26,7 +26,11 @@ export default function PageTitle({ title }: { title?: string }) {
 //------------------------------------------------------------------------------
 
 function isDynamicTitlePath(pathname: string): boolean {
-  return /^\/sources\/[^/]+\/?$/.test(pathname) || /^\/resources\/[^/]+\/[^/]+\/?$/.test(pathname);
+  return (
+    /^\/decks\/[^/]+\/?$/.test(pathname) ||
+    /^\/sources\/[^/]+\/?$/.test(pathname) ||
+    /^\/resources\/[^/]+\/[^/]+\/?$/.test(pathname)
+  );
 }
 
 //------------------------------------------------------------------------------
@@ -49,6 +53,10 @@ const i18nContext = {
   [Route.PrintDeck]: {
     en: "Print",
     it: "Stampa",
+  },
+  [Route.ResourceDecks]: {
+    en: "Decks",
+    it: "Mazzi",
   },
   [Route.Sources]: {
     en: "Sources",

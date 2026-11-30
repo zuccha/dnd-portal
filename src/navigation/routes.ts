@@ -9,6 +9,7 @@ export const Route = {
   About: "/about",
   Guide: "/guide",
   PrintDeck: "/print-deck",
+  ResourceDecks: "/decks",
   Resources: "/resources",
   ResourcesBestiary: "/resources/bestiary",
   ResourcesBestiaryMonsters: "/resources/creatures",
@@ -118,4 +119,12 @@ export function sourceSettingsRoute(sourceId: string): string {
 
 export function resourceDetailRoute(kind: ResourceKind, resourceId: string): string {
   return `${RouteByKind[kind]}/${encodeURIComponent(resourceId)}`;
+}
+
+//------------------------------------------------------------------------------
+// Resource Deck Route
+//------------------------------------------------------------------------------
+
+export function resourceDeckRoute(deckId: string): string {
+  return `${Route.ResourceDecks}/${encodeURIComponent(deckId)}`;
 }

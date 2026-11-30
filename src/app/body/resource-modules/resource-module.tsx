@@ -5,6 +5,10 @@ import type { ResourceFilters } from "~/models/resources/resource-filters";
 import type { ResourceStore } from "~/models/resources/resource-store";
 import type { ResourceKind } from "~/models/types/resource-kind";
 import type { PaletteName } from "~/utils/palette";
+import {
+  type ResourceDeckGroupProps,
+  createResourceDeckGroup,
+} from "../resource-decks/resource-deck-group";
 import { createResourceDetailInteractive } from "./resource-detail-interactive";
 import ResourceDetailNotFound from "./resource-detail-not-found";
 import { type ResourceCreatorExtra, createResourceDialogCreator } from "./resource-dialog-creator";
@@ -26,6 +30,7 @@ import type { ComponentType, FC } from "react";
 //------------------------------------------------------------------------------
 
 export type ResourceModule = {
+  DeckGroup: ComponentType<ResourceDeckGroupProps>;
   Detail: ComponentType<{ resourceId: string }>;
   Panel: FC<{ sourceId: string }>;
   kind: ResourceKind;
@@ -81,6 +86,7 @@ export function createResourceModule<
   const ResourcesSidebar = createResourcesSidebar(store, context, filters, path);
   const ResourceDetailInteractive = createResourceDetailInteractive(store, context, detail, path);
 
+  const ResourceDeckGroup = createResourceDeckGroup(store, album.AlbumCard, context.usePaletteName);
   const { useView } = context;
   const { useLocalizedResource, useResource } = store;
 
@@ -127,6 +133,7 @@ export function createResourceModule<
   }
 
   return {
+    DeckGroup: ResourceDeckGroup,
     Detail: ResourceDetail,
     Panel: ResourcesPanel,
     kind: store.kind,

@@ -35,6 +35,7 @@ import {
   fetchRegistrySources,
   registerRegistrySourceBundle,
 } from "~/models/registry/registry";
+import { resourceDeckStore } from "~/models/resource-decks/resource-deck-store";
 import { useTranslateSourceVersion } from "~/models/types/source-version";
 import { sourceSettingsRoute } from "~/navigation/routes";
 import Button from "~/ui/button";
@@ -74,6 +75,7 @@ type SourceDependencyPrompt = {
 
 type SourceRemovalPrompt = {
   dependentSources: Source[];
+  resourceDeckCount: number;
   source: Source;
 };
 
@@ -123,6 +125,7 @@ export default function SourcesPanel() {
   const [importing, setImporting] = useState(false);
   const [importPrompt, setImportPrompt] = useState<SourceImportPrompt>();
   const [removalPrompt, setRemovalPrompt] = useState<SourceRemovalPrompt>();
+  const [removeSourceDecks, setRemoveSourceDecks] = useState(false);
   const [confirmationPrompt, setConfirmationPrompt] = useState<SourceConfirmationPrompt>();
   const localSourcesById = useMemo(
     () => new Map(sources.map((source) => [source.id, source])),
@@ -381,7 +384,12 @@ export default function SourcesPanel() {
         ),
     );
 
-    setRemovalPrompt({ dependentSources, source });
+    setRemoveSourceDecks(false);
+    setRemovalPrompt({
+      dependentSources,
+      resourceDeckCount: resourceDeckStore.getResourceDecks(source.id).length,
+      source,
+    });
   };
 
   //----------------------------------------------------------------------------
@@ -398,6 +406,9 @@ export default function SourcesPanel() {
 
     try {
       await deleteSourceBundle(prompt.source.id);
+      if (removeSourceDecks) resourceDeckStore.deleteSourceResourceDecks(prompt.source.id);
+      else if (prompt.resourceDeckCount > 0)
+        resourceDeckStore.markSourceResourceDecksOrphaned(prompt.source);
       catalogue.removeSourceBundle(prompt.source.id);
     } catch (e) {
       console.error(e);
@@ -850,8 +861,11 @@ export default function SourcesPanel() {
             if (!open) setRemovalPrompt(undefined);
           }}
           onRemove={completeSourceRemoval}
+          onRemoveResourceDecksChange={setRemoveSourceDecks}
           open
           registryDependencies={[]}
+          removeResourceDecks={removeSourceDecks}
+          resourceDeckCount={removalPrompt.resourceDeckCount}
           source={removalPrompt.source}
         />
       )}

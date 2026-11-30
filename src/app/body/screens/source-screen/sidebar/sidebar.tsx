@@ -67,15 +67,11 @@ export default function Sidebar() {
           <SidebarSourceSelector versions={selectedSourceVersions} />
         </HStack>
 
-        {sourceId ? (
-          <VStack flex={1} gap={0} w="full">
-            <Separator w="full" />
-            <SidebarSource />
-            <Separator mt={1} w="full" />
-          </VStack>
-        ) : (
+        <VStack flex={1} gap={0} w="full">
           <Separator w="full" />
-        )}
+          <SidebarSource sourceId={sourceId} />
+          <Separator mt={1} w="full" />
+        </VStack>
 
         <HStack px={6} w="full" wrap="wrap">
           <LanguageSelect />

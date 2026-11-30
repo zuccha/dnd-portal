@@ -9,6 +9,8 @@ import AboutPanel from "./body/screens/source-screen/panels/about/about-panel";
 import GuidePanel from "./body/screens/source-screen/panels/guide/guide-panel";
 import HomePanel from "./body/screens/source-screen/panels/home/home-panel";
 import PrintDeckPanel from "./body/screens/source-screen/panels/print-deck/print-deck-panel";
+import ResourceDeckPanel from "./body/screens/source-screen/panels/resource-decks/resource-deck-panel";
+import ResourceDecksRoute from "./body/screens/source-screen/panels/resource-decks/resource-decks-route";
 import ResourceDetailRoute from "./body/screens/source-screen/panels/resource-detail/resource-detail-route";
 import ResourcesRoute from "./body/screens/source-screen/panels/resources/resources-route";
 import SourceSettingsRoute from "./body/screens/source-screen/panels/settings/source-settings-route";
@@ -33,6 +35,8 @@ export default function AppRouter() {
           <RouterRoute element={<SourcesPanel />} path="sources" />
           <RouterRoute element={<SourceSettingsRoute />} path="sources/:sourceId" />
           <RouterRoute element={<PrintDeckPanel />} path="print-deck" />
+          <RouterRoute element={<ResourceDecksRoute />} path="decks" />
+          <RouterRoute element={<ResourceDeckPanel />} path="decks/:deckId" />
           {resourceModules.map(({ Detail, Panel, path }) => (
             <Fragment key={path}>
               <RouterRoute

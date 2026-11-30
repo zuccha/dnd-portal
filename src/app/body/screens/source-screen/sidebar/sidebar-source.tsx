@@ -6,6 +6,7 @@ import { resourcePanelTranslations } from "../panels/panel-translations";
 import { resourcePanels } from "../panels/panels";
 import { smallScreenMediaQuery } from "../responsive-sidebar-default";
 import { resourceNavigationTabStore } from "./resource-navigation-state";
+import SidebarResourceDecks from "./sidebar-resource-decks";
 import SidebarSection from "./sidebar-section";
 import { useSidebarSetCollapsed } from "./sidebar-state";
 
@@ -13,12 +14,13 @@ import { useSidebarSetCollapsed } from "./sidebar-state";
 // Sidebar Source
 //------------------------------------------------------------------------------
 
-export default function SidebarSource() {
+export default function SidebarSource({ sourceId }: { sourceId?: string }) {
   const { t } = useI18nLangContext({ ...resourcePanelTranslations, ...sidebarContext });
   const route = useLocation().pathname;
   const navigateRoute = useNavigate();
   const setSidebarCollapsed = useSidebarSetCollapsed();
   const [tab, setTab] = resourceNavigationTabStore.use();
+  const selectedTab = sourceId ? tab : "decks";
 
   //------------------------------------------------------------------------------
   // Navigate to Resource Panel
@@ -57,12 +59,18 @@ export default function SidebarSource() {
         mx={-2}
         onValueChange={({ value }) => setTab(value as "resources" | "decks")}
         size="sm"
-        value={tab}
+        value={selectedTab}
         variant="enclosed"
         w="calc(100% + 1rem)"
       >
         <Tabs.List borderRadius={0} padding={1} w="full">
-          <Tabs.Trigger borderRadius={0} flex={1} justifyContent="center" value="resources">
+          <Tabs.Trigger
+            borderRadius={0}
+            disabled={!sourceId}
+            flex={1}
+            justifyContent="center"
+            value="resources"
+          >
             {t("resources")}
           </Tabs.Trigger>
           <Tabs.Trigger borderRadius={0} flex={1} justifyContent="center" value="decks">
@@ -71,12 +79,15 @@ export default function SidebarSource() {
         </Tabs.List>
         <Tabs.Content value="resources">
           <VStack align="stretch" flex={1} gap={0} px={2} w="full">
-            {localizedResourcePanels.map(({ id, items }) => (
-              <SidebarSection id={id} items={items} key={id} title={t(id)} />
-            ))}
+            {sourceId &&
+              localizedResourcePanels.map(({ id, items }) => (
+                <SidebarSection id={id} items={items} key={id} title={t(id)} />
+              ))}
           </VStack>
         </Tabs.Content>
-        <Tabs.Content value="decks" />
+        <Tabs.Content value="decks">
+          <SidebarResourceDecks sourceId={sourceId} />
+        </Tabs.Content>
       </Tabs.Root>
     </VStack>
   );

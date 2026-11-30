@@ -31,7 +31,9 @@ export default function Topbar() {
   const hasResourcesSidebar =
     route === Route.Resources ||
     (route.startsWith(`${Route.Resources}/`) && routeSegments.length === 2) ||
-    route === Route.PrintDeck;
+    route === Route.PrintDeck ||
+    route === Route.ResourceDecks ||
+    route.startsWith(`${Route.ResourceDecks}/`);
 
   return (
     <Grid

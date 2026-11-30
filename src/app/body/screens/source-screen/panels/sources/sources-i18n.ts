@@ -219,6 +219,18 @@ const i18nContext = {
     en: "Sources that depend on it",
     it: "Fonti che dipendono da essa",
   },
+  "remove.decks_checkbox": {
+    en: "Also delete these decks",
+    it: "Elimina anche questi mazzi",
+  },
+  "remove.decks_description_many": {
+    en: "This source has <1> personal decks. You can keep them as orphaned decks or delete them now.",
+    it: "Questa fonte ha <1> mazzi personali. Puoi conservarli come mazzi senza fonte o eliminarli ora.",
+  },
+  "remove.decks_description_one": {
+    en: "This source has <1> personal deck. You can keep it as an orphaned deck or delete it now.",
+    it: "Questa fonte ha <1> mazzo personale. Puoi conservarlo come mazzo senza fonte o eliminarlo ora.",
+  },
   "remove.dependents_description": {
     en: "Removing this source may make content from these sources unavailable.",
     it: "La rimozione di questa fonte potrebbe rendere non disponibili i contenuti di queste fonti.",

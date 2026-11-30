@@ -9,7 +9,7 @@ import IconButton from "~/ui/icon-button";
 //------------------------------------------------------------------------------
 
 export type SectionButtonProps = {
-  Icon: IconProps["Icon"];
+  Icon?: IconProps["Icon"];
   active?: boolean;
   collapsed?: boolean;
   indent?: number;
@@ -53,7 +53,7 @@ export default function SectionButton({
         variant="ghost"
         w="full"
       >
-        <Icon Icon={icon} boxSize={3} mr={2} />
+        {icon && <Icon Icon={icon} boxSize={3} mr={2} />}
         {label}
       </Button>
       {onToggleCollapse && toggleLabel && (

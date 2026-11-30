@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useSourceEditable } from "~/models/catalogue/catalogue";
+import { openResourceDeckAddDialog } from "~/models/resource-decks/resource-deck-dialog-request";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFilters } from "~/models/resources/resource-filters";
@@ -32,12 +33,23 @@ export function createResourcesActions<
     const { t, tp, tpi } = useI18nLangContext(i18nContext);
     const filteredResourceIds = useFilteredResourceIds(sourceId);
     const selectedFilteredResourceIds = useSelectedResourceIds(filteredResourceIds);
+    const selectedResourceNames = store.useLocalizedResourceNames(selectedFilteredResourceIds);
     const sourceEditable = useSourceEditable(sourceId);
     const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
 
     const addNew = useCallback(() => {
       context.setCreatedResource(store.defaultResource);
     }, []);
+
+    const addSelectedToDeck = useCallback(() => {
+      const resources = selectedFilteredResourceIds.flatMap((id, index) => {
+        const resource = store.getResource(id);
+        if (!resource) return [];
+        return [{ id, kind: resource.kind, name: selectedResourceNames[index] ?? "" }];
+      });
+      if (!resources.length) return;
+      openResourceDeckAddDialog(sourceId, resources);
+    }, [selectedFilteredResourceIds, selectedResourceNames, sourceId]);
 
     const removeSelected = useCallback(async () => {
       const selectedResources = selectedFilteredResourceIds
@@ -70,6 +82,15 @@ export function createResourcesActions<
               {t("add")}
             </Button>
           )}
+          <Button
+            disabled={!hasSelection}
+            onClick={addSelectedToDeck}
+            size="sm"
+            variant="outline"
+            w="full"
+          >
+            {t("deck.add_selected")}
+          </Button>
           <Button
             disabled={allFilteredSelected}
             onClick={() => selectResources(filteredResourceIds)}
@@ -129,13 +150,17 @@ const i18nContext = {
     en: "Actions",
     it: "Azioni",
   },
+  "add": {
+    en: "Add new",
+    it: "Crea nuovo",
+  },
   "cancel": {
     en: "Cancel",
     it: "Annulla",
   },
-  "add": {
-    en: "Add new",
-    it: "Crea nuovo",
+  "deck.add_selected": {
+    en: "Add to deck",
+    it: "Aggiungi al mazzo",
   },
   "deselect_all": {
     en: "Deselect all",
