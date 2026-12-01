@@ -2,7 +2,9 @@ import { HStack, type StackProps, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { creatureStore } from "~/models/resources/creatures/creature-store";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
+import { useCreatureHabitatOptions } from "~/models/types/creature-habitat";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
+import { useCreatureTreasureOptions } from "~/models/types/creature-treasure";
 import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import CaptionInput from "~/ui/caption-input";
 import InclusionSelect from "~/ui/inclusion-select";
@@ -20,7 +22,9 @@ export default function CreaturesFilters(props: StackProps) {
 
   const typeOptions = useCreatureTypeOptions();
   const alignmentOptions = useCreatureAlignmentOptions();
+  const habitatOptions = useCreatureHabitatOptions();
   const sizeOptions = useCreatureSizeOptions();
+  const treasureOptions = useCreatureTreasureOptions();
 
   return (
     <VStack {...props}>
@@ -59,12 +63,35 @@ export default function CreaturesFilters(props: StackProps) {
         />
       </CaptionInput>
 
+      <CaptionInput caption={t("habitats")} w="full">
+        <InclusionSelect
+          includes={filters.habitats ?? {}}
+          onValueChange={(partial) => setFilters({ habitats: { ...filters.habitats, ...partial } })}
+          options={habitatOptions}
+          placeholder={t("habitats")}
+          size="sm"
+          w="full"
+        />
+      </CaptionInput>
+
+      <CaptionInput caption={t("treasures")} w="full">
+        <InclusionSelect
+          includes={filters.treasures ?? {}}
+          onValueChange={(partial) =>
+            setFilters({ treasures: { ...filters.treasures, ...partial } })
+          }
+          options={treasureOptions}
+          placeholder={t("treasures")}
+          size="sm"
+          w="full"
+        />
+      </CaptionInput>
+
       <HStack w="full">
         <CaptionInput caption={t("cr_min")} flex={1}>
           <NumberInput
             inputProps={{ minW: "4em" }}
             max={filters.challenge_rating_maximum}
-            min={0}
             onValueChange={(value) => setFilters({ challenge_rating_minimum: value })}
             size="sm"
             value={filters.challenge_rating_minimum}
@@ -102,9 +129,17 @@ const i18nContext = {
     en: "Min CR",
     it: "GS Min",
   },
+  habitats: {
+    en: "Habitats",
+    it: "Habitat",
+  },
   sizes: {
     en: "Sizes",
     it: "Taglie",
+  },
+  treasures: {
+    en: "Treasures",
+    it: "Tesori",
   },
   types: {
     en: "Types",
