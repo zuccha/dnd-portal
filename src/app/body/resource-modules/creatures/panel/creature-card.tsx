@@ -233,7 +233,7 @@ type CreatureStatsProps = {
 //------------------------------------------------------------------------------
 
 function StatsSummoned({ localizedResource }: CreatureStatsProps) {
-  const showSpellLevelLegend = Boolean(localizedResource.spell_level_legend);
+  const showArmorClassFormula = Boolean(localizedResource.armor_class.value_with_spell_level);
 
   return (
     <SimpleGrid
@@ -241,10 +241,10 @@ function StatsSummoned({ localizedResource }: CreatureStatsProps) {
       columnGap={PokerCard.rem0750}
       px={PokerCard.rem1000}
       templateColumns="auto minmax(0, 1fr)"
-      templateRows={showSpellLevelLegend ? "repeat(2, 1fr) auto" : "repeat(2, 1fr)"}
+      templateRows={showArmorClassFormula ? "repeat(3, 1fr)" : "repeat(2, 1fr)"}
       w="full"
     >
-      <GridItem rowSpan={showSpellLevelLegend ? 3 : 2}>
+      <GridItem rowSpan={showArmorClassFormula ? 3 : 2}>
         <StatIcon
           icon={shieldIcon}
           label={localizedResource.armor_class.short_label}
@@ -254,29 +254,20 @@ function StatsSummoned({ localizedResource }: CreatureStatsProps) {
           value={localizedResource.armor_class.value}
         />
       </GridItem>
-      <VStack align="flex-start" gap={0} textAlign="left" w="full">
-        <Span lineHeight="shorter">
-          <b>{localizedResource.hit_points.card_label}</b>{" "}
-          <Span>{localizedResource.hit_points.value}</Span>
+      {showArmorClassFormula && (
+        <Span lineHeight="shorter" textAlign="left" w="full">
+          <b>{localizedResource.armor_class.short_label}</b>{" "}
+          {localizedResource.armor_class.value_with_spell_level}
         </Span>
-      </VStack>
+      )}
+      <Span lineHeight="shorter" textAlign="left" w="full">
+        <b>{localizedResource.hit_points.card_label}</b>{" "}
+        <Span>{localizedResource.hit_points.value}</Span>
+      </Span>
       <Span textAlign="left" w="full">
         <b>{localizedResource.proficiency_bonus.card_label}</b>{" "}
         <Span>{localizedResource.proficiency_bonus.value}</Span>
       </Span>
-      {showSpellLevelLegend && (
-        <GridItem colStart={2}>
-          <Span
-            display="block"
-            fontSize={PokerCard.rem0625}
-            lineHeight="shorter"
-            textAlign="left"
-            w="full"
-          >
-            <Span fontStyle="italic">{localizedResource.spell_level_legend}</Span>
-          </Span>
-        </GridItem>
-      )}
     </SimpleGrid>
   );
 }

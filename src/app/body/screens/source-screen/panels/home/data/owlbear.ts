@@ -46,6 +46,7 @@ const owlbear: Record<string, LocalizedCreature> = {
       label: "Armor Class",
       short_label: "AC",
       value: "13",
+      value_with_spell_level: "",
     },
     challenge_rating: { label: "Challenge Rating", short_label: "CR", value: "3" },
     experience: {
@@ -80,7 +81,6 @@ const owlbear: Record<string, LocalizedCreature> = {
     sizes: "Large",
     skills: { label: "Skills", value: "Perception +5" },
     speed: { label: "Speed", value: "12 m, climb 12 m" },
-    spell_level_legend: "",
     summoned_from_spell: false,
     tags: { label: "Tags", resources: [], value: "" },
     type: "Monstrosity",
@@ -127,6 +127,7 @@ const owlbear: Record<string, LocalizedCreature> = {
       label: "Classe Armatura",
       short_label: "CA",
       value: "13",
+      value_with_spell_level: "",
     },
     challenge_rating: { label: "Grado di Sfida", short_label: "GS", value: "3" },
     experience: {
@@ -161,7 +162,6 @@ const owlbear: Record<string, LocalizedCreature> = {
     sizes: "Grande",
     skills: { label: "Abilità", value: "Percezione +5" },
     speed: { label: "Velocità", value: "12 m, scalata 12 m" },
-    spell_level_legend: "",
     summoned_from_spell: false,
     tags: { label: "Tag", resources: [], value: "" },
     type: "Mostruosità",

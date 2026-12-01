@@ -120,6 +120,7 @@ export const localizedCreatureSchema = localizedResourceSchema(
   armor_class: localizedFieldSchema.extend({
     short_label: z.string(),
     value_with_natural_armor: z.string().optional(),
+    value_with_spell_level: z.string(),
   }),
   challenge_rating: localizedFieldSchema.extend({ short_label: z.string() }),
   experience: localizedFieldSchema.extend({
@@ -165,7 +166,6 @@ export const localizedCreatureSchema = localizedResourceSchema(
   sizes: z.string(),
   skills: localizedFieldSchema,
   speed: localizedFieldSchema,
-  spell_level_legend: z.string(),
   summoned_from_spell: z.boolean(),
   tags: localizedFieldSchema.extend({
     resources: z.array(localizedCreatureTagReferenceSchema),
@@ -775,7 +775,7 @@ export function localizeCreature(
   const formattedLairExp = formatNumber(lair_exp, lang);
   const hitPointsValue =
     creature.hit_points < 0
-      ? "*"
+      ? "✶"
       : creature.additional_hp_per_level > 0
         ? additionalHpBase >= 0
           ? additionalHpBase > 0
@@ -784,18 +784,19 @@ export function localizeCreature(
                 `${additionalHpBase}`,
                 `${creature.additional_hp_per_level}`,
               )
-            : `${creature.additional_hp_per_level} × 𝑋`
-          : `${creature.hit_points} ${ti(
-              "hp.additional.short",
+            : ti("hp.additional.direct_short", `${creature.additional_hp_per_level}`)
+          : ti(
+              "hp.additional.indirect",
+              `${creature.hit_points}`,
               `${creature.additional_hp_per_level}`,
               `${additionalHpThreshold}`,
-            )}`
+            )
         : `${creature.hit_points}`;
   const hitPointsFormula = creature.is_summoned_from_spell ? "" : creature.hit_points_formula;
   const armorClass =
-    creature.armor_class < 0
-      ? "*"
-      : `${creature.armor_class}${creature.adds_spell_level_to_armor_class ? "＋X" : ""}`;
+    creature.armor_class < 0 || creature.adds_spell_level_to_armor_class
+      ? `✶`
+      : `${creature.armor_class}`;
   const naturalArmorLabel = context.t("natural_armor");
   const valueWithLair =
     creature.has_lair && exp !== lair_exp
@@ -819,6 +820,9 @@ export function localizeCreature(
       value_with_natural_armor: creature.has_natural_armor
         ? `${armorClass} (${naturalArmorLabel})`
         : armorClass,
+      value_with_spell_level: creature.adds_spell_level_to_armor_class
+        ? ti("armor_class.with_spell_level", `${creature.armor_class}`)
+        : "",
     },
     challenge_rating: {
       label: context.t("challenge_rating"),
@@ -881,10 +885,6 @@ export function localizeCreature(
     sizes,
     skills: skillsInfo,
     speed: { label: context.t("speed"), value: speed },
-    spell_level_legend:
-      creature.adds_spell_level_to_armor_class || creature.additional_hp_per_level > 0
-        ? context.t("spell_level_legend")
-        : "",
     summoned_from_spell: creature.is_summoned_from_spell,
     tags: {
       label: context.t("tags"),
@@ -916,6 +916,10 @@ const i18nContext = {
   "armor_class.short": {
     en: "AC",
     it: "CA",
+  },
+  "armor_class.with_spell_level": {
+    en: "<1> + Spell Level",
+    it: "<1> + Livello Incantesimo",
   },
   "challenge_rating": {
     en: "Challenge Rating",
@@ -994,12 +998,16 @@ const i18nContext = {
     it: "PF",
   },
   "hp.additional.direct": {
-    en: "<1> + <2> × 𝑋",
-    it: "<1> + <2> × 𝑋",
+    en: "<1> + <2> × Spell Level",
+    it: "<1> + <2> × Livello Incantesimo",
   },
-  "hp.additional.short": {
-    en: "+ <1> × (𝑋 − <2>)",
-    it: "+ <1> × (𝑋 − <2>)",
+  "hp.additional.direct_short": {
+    en: "<1> × Spell Level",
+    it: "<1> × Livello Incantesimo",
+  },
+  "hp.additional.indirect": {
+    en: "<1> + <2> × (Spell Level − <3>)",
+    it: "<1> + <2> × (Livello Incantesimo − <3>)",
   },
   "info.gear/*": {
     en: "Gear",
@@ -1172,10 +1180,6 @@ const i18nContext = {
   "speed.walk": {
     en: "<1>",
     it: "<1>",
-  },
-  "spell_level_legend": {
-    en: "𝑋 = spell level",
-    it: "𝑋 = livello dell'incantesimo",
   },
   "subtitle.with_tags": {
     en: "<1> <2> (<4>), <3>", // 1 = size, 2 = type, 3 = alignment

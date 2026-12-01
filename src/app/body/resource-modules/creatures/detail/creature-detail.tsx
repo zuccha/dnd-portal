@@ -39,6 +39,14 @@ export default function CreatureDetail({
         { ...creature.senses, detailParts: undefined },
       ].filter(({ value }) => value)
     : [];
+  const armorClassValue = creature
+    ? creature.armor_class.value_with_spell_level
+      ? (creature.armor_class.value_with_natural_armor?.replace(
+          creature.armor_class.value,
+          creature.armor_class.value_with_spell_level,
+        ) ?? creature.armor_class.value_with_spell_level)
+      : (creature.armor_class.value_with_natural_armor ?? creature.armor_class.value)
+    : "";
 
   return (
     <ResourceDetail actions={actions} resource={creature}>
@@ -58,7 +66,7 @@ export default function CreatureDetail({
 
           <SimpleGrid columns={{ base: 1, md: 3 }} columnGap={6} rowGap={3}>
             <ResourceDetailField label={creature.armor_class.label}>
-              {creature.armor_class.value_with_natural_armor ?? creature.armor_class.value}
+              {armorClassValue}
             </ResourceDetailField>
             <ResourceDetailField label={creature.hit_points.label}>
               {creature.hit_points.value_with_formula}

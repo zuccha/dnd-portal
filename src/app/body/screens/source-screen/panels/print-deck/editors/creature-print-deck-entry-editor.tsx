@@ -131,12 +131,17 @@ export default function CreaturePrintDeckEntryEditor({
               </Field>
             </HStack>
             <VStack align="stretch" flex={1} gap={1}>
-              <Field label={t("spell_level_legend")}>
+              <Field label={t("armor_class.formula")}>
                 <Input
                   disabled={!localizedResource.summoned_from_spell}
-                  onValueChange={(value) => onLocalizedResourceUpdate("spell_level_legend", value)}
-                  placeholder={t("spell_level_legend.placeholder")}
-                  value={localizedResource.spell_level_legend}
+                  onValueChange={(value) =>
+                    onLocalizedResourceUpdate("armor_class", {
+                      ...localizedResource.armor_class,
+                      value_with_spell_level: value,
+                    })
+                  }
+                  placeholder={t("armor_class.formula.placeholder")}
+                  value={localizedResource.armor_class.value_with_spell_level}
                 />
               </Field>
               <Switch
@@ -377,6 +382,14 @@ const i18nContext = {
     en: "Armor Class",
     it: "Classe Armatura",
   },
+  "armor_class.formula": {
+    en: "Armor Class Formula",
+    it: "Formula CA",
+  },
+  "armor_class.formula.placeholder": {
+    en: "E.g. 14 + Spell Level",
+    it: "Es. 14 + Livello Incantesimo",
+  },
   "challenge_rating.placeholder": {
     en: "E.g. 1/4",
     it: "Es. 1/4",
@@ -480,14 +493,6 @@ const i18nContext = {
   "skills": {
     en: "Skills",
     it: "Abilità",
-  },
-  "spell_level_legend": {
-    en: "Spell level legend",
-    it: "Legenda del livello dell'incantesimo",
-  },
-  "spell_level_legend.placeholder": {
-    en: "E.g. X = spell level",
-    it: "Es. X = livello dell'incantesimo",
   },
   "speed.placeholder": {
     en: "E.g. 30 ft., fly 60 ft.",
