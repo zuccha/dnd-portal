@@ -93,6 +93,7 @@ function Frame({
       }}
       onPointerDown={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
+      textAlign={compact ? "left" : undefined}
     >
       {name}
     </Span>
