@@ -1,9 +1,9 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
+import { creatureHabitatSchema } from "../../types/creature-habitat";
+import { creatureTreasureSchema } from "../../types/creature-treasure";
 import {
-  createIdRelationEndpointUpdates,
   createResourceFormDataPatch,
-  type ResourceFormOutput,
   resourceFormDataSchema,
   resourceFormDataToResource,
 } from "../resource-form";
@@ -14,9 +14,9 @@ import type { CreatureFamily } from "./creature-family";
 //------------------------------------------------------------------------------
 
 export const creatureFamilyFormDataSchema = resourceFormDataSchema.extend({
-  habitat_ids: z.array(z.uuid()).default([]),
+  habitats: z.array(creatureHabitatSchema).default([]),
   plane_ids: z.array(z.uuid()).default([]),
-  treasure_ids: z.array(z.uuid()).default([]),
+  treasures: z.array(creatureTreasureSchema).default([]),
 });
 
 //------------------------------------------------------------------------------
@@ -32,18 +32,15 @@ export type CreatureFamilyFormData = z.infer<typeof creatureFamilyFormDataSchema
 export function creatureFamilyFormDataToResource(
   data: Partial<CreatureFamilyFormData>,
   lang: string,
-): ResourceFormOutput<CreatureFamily> {
-  const { habitat_ids, treasure_ids, ...resourceData } = data;
-  const resource = createResourceFormDataPatch({
-    ...resourceFormDataToResource(resourceData, lang),
-    plane_ids: data.plane_ids,
-  });
-  const relations = [
-    ...createIdRelationEndpointUpdates("creature_families_and_creature_habitats", habitat_ids),
-    ...createIdRelationEndpointUpdates("creature_families_and_creature_treasures", treasure_ids),
-  ];
+): Partial<CreatureFamily> {
+  const { habitats, plane_ids, treasures, ...resourceData } = data;
 
-  return { resource, relations };
+  return createResourceFormDataPatch({
+    ...resourceFormDataToResource(resourceData, lang),
+    habitats,
+    plane_ids,
+    treasures,
+  });
 }
 
 //------------------------------------------------------------------------------

@@ -40,9 +40,7 @@ import type { CharacterOption } from "../resources/character-options/character-o
 import type { CharacterSubclass } from "../resources/character-subclasses/character-subclass";
 import type { ChronicleEntry } from "../resources/chronicle-entries/chronicle-entry";
 import type { CreatureFamily } from "../resources/creature-families/creature-family";
-import type { CreatureHabitat } from "../resources/creature-habitats/creature-habitat";
 import type { CreatureTag } from "../resources/creature-tags/creature-tag";
-import type { CreatureTreasure } from "../resources/creature-treasures/creature-treasure";
 import type { Creature } from "../resources/creatures/creature";
 import type { Deity } from "../resources/deities/deity";
 import type { Armor } from "../resources/equipment/armors/armor";
@@ -195,9 +193,7 @@ export function createCatalogue(id: string) {
     chronicle_entry: createResourcesById<ChronicleEntry>("chronicle_entry"),
     creature: createResourcesById<Creature>("creature"),
     creature_family: createResourcesById<CreatureFamily>("creature_family"),
-    creature_habitat: createResourcesById<CreatureHabitat>("creature_habitat"),
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
-    creature_treasure: createResourcesById<CreatureTreasure>("creature_treasure"),
     deity: createResourcesById<Deity>("deity"),
     faction: createResourcesById<Faction>("faction"),
     feat: createResourcesById<Feat>("feat"),
@@ -237,9 +233,7 @@ export function createCatalogue(id: string) {
     chronicle_entry: createResourcesIdsBySourceId("chronicle_entry"),
     creature: createResourcesIdsBySourceId("creature"),
     creature_family: createResourcesIdsBySourceId("creature_family"),
-    creature_habitat: createResourcesIdsBySourceId("creature_habitat"),
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
-    creature_treasure: createResourcesIdsBySourceId("creature_treasure"),
     deity: createResourcesIdsBySourceId("deity"),
     faction: createResourcesIdsBySourceId("faction"),
     feat: createResourcesIdsBySourceId("feat"),
@@ -279,9 +273,7 @@ export function createCatalogue(id: string) {
     chronicle_entry: createResourcesBySourceId("chronicle_entry"),
     creature: createResourcesBySourceId("creature"),
     creature_family: createResourcesBySourceId("creature_family"),
-    creature_habitat: createResourcesBySourceId("creature_habitat"),
     creature_tag: createResourcesBySourceId("creature_tag"),
-    creature_treasure: createResourcesBySourceId("creature_treasure"),
     deity: createResourcesBySourceId("deity"),
     faction: createResourcesBySourceId("faction"),
     feat: createResourcesBySourceId("feat"),
@@ -1124,9 +1116,7 @@ export function createCatalogue(id: string) {
       ["chronicle_entry", importedBundle.resources.chronicle_entries],
       ["creature", importedBundle.resources.creatures],
       ["creature_family", importedBundle.resources.creature_families],
-      ["creature_habitat", importedBundle.resources.creature_habitats],
       ["creature_tag", importedBundle.resources.creature_tags],
-      ["creature_treasure", importedBundle.resources.creature_treasures],
       ["deity", importedBundle.resources.deities],
       ["faction", importedBundle.resources.factions],
       ["feat", importedBundle.resources.feats],

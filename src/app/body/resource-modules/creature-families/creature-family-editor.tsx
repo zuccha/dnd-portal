@@ -1,14 +1,14 @@
 import type { CreatureFamily } from "~/models/resources/creature-families/creature-family";
 import type { CreatureFamilyFormData } from "~/models/resources/creature-families/creature-family-form";
-import { creatureFamilyStore } from "~/models/resources/creature-families/creature-family-store";
-import { creatureHabitatStore } from "~/models/resources/creature-habitats/creature-habitat-store";
-import { creatureTreasureStore } from "~/models/resources/creature-treasures/creature-treasure-store";
 import { planeStore } from "~/models/resources/planes/plane-store";
+import { useCreatureHabitatOptions } from "~/models/types/creature-habitat";
+import { useCreatureTreasureOptions } from "~/models/types/creature-treasure";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
-import { createMultipleSelectIdsField } from "../resource-editor-form";
-
-const useCreatureFamilyRelatedIds = creatureFamilyStore.useRelatedIds;
+import {
+  createMultipleSelectEnumField,
+  createMultipleSelectIdsField,
+} from "../resource-editor-form";
 
 //------------------------------------------------------------------------------
 // Create Creature Family Editor
@@ -16,21 +16,21 @@ const useCreatureFamilyRelatedIds = creatureFamilyStore.useRelatedIds;
 
 export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
   const ResourceEditor = createResourceEditor(form);
-  const HabitatsField = createMultipleSelectIdsField({
+  const HabitatsField = createMultipleSelectEnumField({
     i18nContext: {
       label: { en: "Habitats", it: "Habitat" },
       placeholder: { en: "None", it: "Nessuno" },
     },
-    useField: form.createUseField("habitat_ids"),
-    useOptions: creatureHabitatStore.useResourceOptions,
+    useField: form.createUseField("habitats"),
+    useOptions: useCreatureHabitatOptions,
   });
-  const TreasuresField = createMultipleSelectIdsField({
+  const TreasuresField = createMultipleSelectEnumField({
     i18nContext: {
       label: { en: "Treasures", it: "Tesori" },
       placeholder: { en: "None", it: "Nessuno" },
     },
-    useField: form.createUseField("treasure_ids"),
-    useOptions: creatureTreasureStore.useResourceOptions,
+    useField: form.createUseField("treasures"),
+    useOptions: useCreatureTreasureOptions,
   });
   const PlaneIdsField = createMultipleSelectIdsField({
     i18nContext: {
@@ -48,13 +48,10 @@ export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
     resource: CreatureFamily;
     sourceId: string;
   }) {
-    const habitatIds = useCreatureFamilyRelatedIds(resource.id, "habitats");
-    const treasureIds = useCreatureFamilyRelatedIds(resource.id, "treasures");
-
     return (
       <ResourceEditor resource={resource}>
-        <HabitatsField defaultValue={habitatIds} sourceId={sourceId} />
-        <TreasuresField defaultValue={treasureIds} sourceId={sourceId} />
+        <HabitatsField defaultValue={resource.habitats} />
+        <TreasuresField defaultValue={resource.treasures} />
         <PlaneIdsField defaultValue={resource.plane_ids} sourceId={sourceId} />
       </ResourceEditor>
     );

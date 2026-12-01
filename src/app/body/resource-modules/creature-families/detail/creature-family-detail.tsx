@@ -1,7 +1,6 @@
-import { GridItem, SimpleGrid, VStack } from "@chakra-ui/react";
+import { SimpleGrid } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { creatureFamilyStore } from "~/models/resources/creature-families/creature-family-store";
-import { resourceDetailRoute } from "~/navigation/routes";
-import RouterLink from "~/ui/router-link";
 import ResourceDetail, { type ResourceDetailAction } from "../../resource-detail";
 import ResourceDetailField from "../../resource-detail-field";
 import ResourceDetailLinks from "../../resource-detail-links";
@@ -24,41 +23,35 @@ export default function CreatureFamilyDetail({
   resource: CreatureFamilyDetailResource;
 }) {
   const family = resource;
+  const { t } = useI18nLangContext(i18nContext);
 
   return (
     <ResourceDetail actions={actions} resource={family}>
       {family && (
-        <SimpleGrid columns={{ base: 1, sm: 2 }} columnGap={6} rowGap={3}>
-          {family.habitats.resources.length > 0 && (
-            <ResourceDetailField label={family.habitats.label}>
-              <ResourceDetailLinks resources={family.habitats.resources} />
-            </ResourceDetailField>
-          )}
-          {family.planes.resources.length > 0 && (
-            <ResourceDetailField label={family.planes.label}>
+        <SimpleGrid columns={{ base: 1, sm: 1 }} columnGap={6} rowGap={3}>
+          <ResourceDetailField label={family.treasures.label}>
+            {family.treasures.value || t("none")}
+          </ResourceDetailField>
+          <ResourceDetailField label={family.habitats.label}>
+            {family.habitats.value || t("none")}
+          </ResourceDetailField>
+          <ResourceDetailField label={family.planes.label}>
+            {family.planes.resources.length > 0 ? (
               <ResourceDetailLinks resources={family.planes.resources} />
-            </ResourceDetailField>
-          )}
-          {family.treasures.resources.length > 0 && (
-            <ResourceDetailField label={family.treasures.label}>
-              <ResourceDetailLinks resources={family.treasures.resources} />
-            </ResourceDetailField>
-          )}
-          {family.creatures.resources.length > 0 && (
-            <GridItem colSpan={{ base: 1, sm: 2 }}>
-              <ResourceDetailField label={family.creatures.label}>
-                <VStack align="flex-start" gap={1}>
-                  {family.creatures.resources.map(({ id, name }) => (
-                    <RouterLink key={id} to={resourceDetailRoute("creature", id)}>
-                      {name}
-                    </RouterLink>
-                  ))}
-                </VStack>
-              </ResourceDetailField>
-            </GridItem>
-          )}
+            ) : (
+              t("none")
+            )}
+          </ResourceDetailField>
         </SimpleGrid>
       )}
     </ResourceDetail>
   );
 }
+
+//------------------------------------------------------------------------------
+// I18n Context
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  none: { en: "None", it: "Nessuno" },
+};

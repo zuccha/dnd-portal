@@ -7,10 +7,8 @@ import CharacterOptionPrintDeckEntryEditor from "./editors/character-option-prin
 import CharacterOptionTypePrintDeckEntryEditor from "./editors/character-option-type-print-deck-entry-editor";
 import CharacterSubclassPrintDeckEntryEditor from "./editors/character-subclass-print-deck-entry-editor";
 import CreatureFamilyPrintDeckEntryEditor from "./editors/creature-family-print-deck-entry-editor";
-import CreatureHabitatPrintDeckEntryEditor from "./editors/creature-habitat-print-deck-entry-editor";
 import CreaturePrintDeckEntryEditor from "./editors/creature-print-deck-entry-editor";
 import CreatureTagPrintDeckEntryEditor from "./editors/creature-tag-print-deck-entry-editor";
-import CreatureTreasurePrintDeckEntryEditor from "./editors/creature-treasure-print-deck-entry-editor";
 import FeatPrintDeckEntryEditor from "./editors/feat-print-deck-entry-editor";
 import FeaturePrintDeckEntryEditor from "./editors/feature-print-deck-entry-editor";
 import ItemModifierPrintDeckEntryEditor from "./editors/item-modifier-print-deck-entry-editor";
@@ -61,9 +59,7 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   character_subclass: CharacterSubclassPrintDeckEntryEditor,
   creature: CreaturePrintDeckEntryEditor,
   creature_family: CreatureFamilyPrintDeckEntryEditor,
-  creature_habitat: CreatureHabitatPrintDeckEntryEditor,
   creature_tag: CreatureTagPrintDeckEntryEditor,
-  creature_treasure: CreatureTreasurePrintDeckEntryEditor,
   feat: FeatPrintDeckEntryEditor,
   feature: FeaturePrintDeckEntryEditor,
   item: ItemPrintDeckEntryEditor,

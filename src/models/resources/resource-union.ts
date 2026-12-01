@@ -17,12 +17,8 @@ import { chronicleEntrySchema } from "./chronicle-entries/chronicle-entry";
 import { localizedChronicleEntrySchema } from "./chronicle-entries/localized-chronicle-entry";
 import { creatureFamilySchema } from "./creature-families/creature-family";
 import { localizedCreatureFamilySchema } from "./creature-families/localized-creature-family";
-import { creatureHabitatSchema } from "./creature-habitats/creature-habitat";
-import { localizedCreatureHabitatSchema } from "./creature-habitats/localized-creature-habitat";
 import { creatureTagSchema } from "./creature-tags/creature-tag";
 import { localizedCreatureTagSchema } from "./creature-tags/localized-creature-tag";
-import { creatureTreasureSchema } from "./creature-treasures/creature-treasure";
-import { localizedCreatureTreasureSchema } from "./creature-treasures/localized-creature-treasure";
 import { creatureSchema } from "./creatures/creature";
 import { localizedCreatureSchema } from "./creatures/localized-creature";
 import { deitySchema } from "./deities/deity";
@@ -70,10 +66,8 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   characterOptionTypeSchema,
   characterSubclassSchema,
   creatureTagSchema,
-  creatureTreasureSchema,
   creatureSchema,
   creatureFamilySchema,
-  creatureHabitatSchema,
   deitySchema,
   equipmentUnionSchema,
   factionSchema,
@@ -112,10 +106,8 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedCharacterOptionTypeSchema,
   localizedChronicleEntrySchema,
   localizedCreatureTagSchema,
-  localizedCreatureTreasureSchema,
   localizedCreatureSchema,
   localizedCreatureFamilySchema,
-  localizedCreatureHabitatSchema,
   localizedDeitySchema,
   localizedEquipmentUnionSchema,
   localizedFactionSchema,

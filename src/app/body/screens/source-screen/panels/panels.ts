@@ -21,7 +21,6 @@ import {
   ScrollTextIcon,
   SwordIcon,
   TagIcon,
-  TreesIcon,
   UserGroupIcon,
   UserIcon,
   UserRoundKeyIcon,
@@ -30,7 +29,6 @@ import {
   WandSparklesIcon,
   type LucideIcon,
   ShieldPlusIcon,
-  ChessQueenIcon,
 } from "lucide-react";
 import { Route } from "~/navigation/routes";
 
@@ -62,8 +60,6 @@ export const bestiaryPanelIds = [
   panelItem(Route.ResourcesBestiaryMonsters, PawPrintIcon),
   panelItem(Route.ResourcesBestiaryFamilies, UserGroupIcon),
   panelItem(Route.ResourcesBestiaryTags, TagIcon),
-  panelItem(Route.ResourcesBestiaryHabitats, TreesIcon),
-  panelItem(Route.ResourcesBestiaryTreasures, ChessQueenIcon),
 ] as const;
 
 //------------------------------------------------------------------------------

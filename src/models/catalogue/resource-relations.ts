@@ -33,11 +33,6 @@ export type RelationGroupRows = {
     "chronicle_entry",
     "plane" | "place" | "faction" | "npc" | "deity" | "relic" | "pc"
   >;
-  creature_families_and_creature_habitats: ResourceRelation<"creature_family", "creature_habitat">;
-  creature_families_and_creature_treasures: ResourceRelation<
-    "creature_family",
-    "creature_treasure"
-  >;
   character_subclasses_and_features: FeatureRelation<"character_subclass">;
 };
 
@@ -81,17 +76,8 @@ export type RelatedResourceEntriesByKind = {
     subjects: RelatedEntry<"plane" | "place" | "faction" | "npc" | "deity" | "relic" | "pc">;
   };
   creature: {};
-  creature_family: {
-    habitats: RelatedEntry<"creature_habitat">;
-    treasures: RelatedEntry<"creature_treasure">;
-  };
-  creature_habitat: {
-    families: RelatedEntry<"creature_family">;
-  };
+  creature_family: {};
   creature_tag: {};
-  creature_treasure: {
-    families: RelatedEntry<"creature_family">;
-  };
   deity: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   faction: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   feat: {};
@@ -170,17 +156,8 @@ export const relationGroupByResourceKind = {
     features: "character_subclasses_and_features",
   },
   creature: {},
-  creature_family: {
-    habitats: "creature_families_and_creature_habitats",
-    treasures: "creature_families_and_creature_treasures",
-  },
-  creature_habitat: {
-    families: "creature_families_and_creature_habitats",
-  },
+  creature_family: {},
   creature_tag: {},
-  creature_treasure: {
-    families: "creature_families_and_creature_treasures",
-  },
   deity: { chronicle_entries: "chronicle_entries_and_world_resources" },
   faction: { chronicle_entries: "chronicle_entries_and_world_resources" },
   feat: {},
@@ -280,8 +257,6 @@ const relationEndpointKinds: Record<RelationGroup, [ResourceKind[], ResourceKind
     ["chronicle_entry"],
     ["plane", "place", "faction", "npc", "deity", "relic", "pc"],
   ],
-  creature_families_and_creature_habitats: [["creature_family"], ["creature_habitat"]],
-  creature_families_and_creature_treasures: [["creature_family"], ["creature_treasure"]],
   character_subclasses_and_features: [["character_subclass"], ["feature"]],
 };
 
@@ -468,22 +443,6 @@ export const resourceRelationsSchema = z.object({
     })
     .array()
     .default([]),
-  creature_families_and_creature_habitats: z
-    .object({
-      ...relationFields,
-      resource_1_kind: z.literal("creature_family"),
-      resource_2_kind: z.literal("creature_habitat"),
-    })
-    .array()
-    .default([]),
-  creature_families_and_creature_treasures: z
-    .object({
-      ...relationFields,
-      resource_1_kind: z.literal("creature_family"),
-      resource_2_kind: z.literal("creature_treasure"),
-    })
-    .array()
-    .default([]),
   character_subclasses_and_features: featureRelationSchema("character_subclass")
     .array()
     .default([]),
@@ -497,7 +456,5 @@ export const emptyResourceRelations: ResourceRelations = {
   character_classes_and_features: [],
   character_classes_and_spells: [],
   chronicle_entries_and_world_resources: [],
-  creature_families_and_creature_habitats: [],
-  creature_families_and_creature_treasures: [],
   character_subclasses_and_features: [],
 };

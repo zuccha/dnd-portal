@@ -114,27 +114,11 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
-    kind: "creature_habitat",
-    route: Route.ResourcesBestiaryHabitats,
-    searchNames: {
-      en: "habitat habitats",
-      it: "habitat",
-    },
-  },
-  {
     kind: "creature_tag",
     route: Route.ResourcesBestiaryTags,
     searchNames: {
       en: "group groups tag tags creature creatures",
       it: "gruppo gruppi tag creatura creature",
-    },
-  },
-  {
-    kind: "creature_treasure",
-    route: Route.ResourcesBestiaryTreasures,
-    searchNames: {
-      en: "treasure treasures creature creatures",
-      it: "tesoro tesori creatura creature",
     },
   },
   {

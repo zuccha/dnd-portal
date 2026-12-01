@@ -38,15 +38,6 @@ export default function CreatureFamilyPrintDeckEntryEditor({
           value={localizedResource.treasures.value}
         />
       </Field>
-      <Field label={t("creatures")}>
-        <Input
-          onValueChange={(value) =>
-            onLocalizedResourceUpdate("creatures", { ...localizedResource.creatures, value })
-          }
-          placeholder={t("creatures.placeholder")}
-          value={localizedResource.creatures.value}
-        />
-      </Field>
     </ResourcePrintDeckEntryEditor>
   );
 }
@@ -56,14 +47,6 @@ export default function CreatureFamilyPrintDeckEntryEditor({
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  "creatures": {
-    en: "Creatures",
-    it: "Creature",
-  },
-  "creatures.placeholder": {
-    en: "E.g. Owlbear, Winter Wolf",
-    it: "Es. Orsogufo, Lupo Invernale",
-  },
   "habitats": {
     en: "Habitats",
     it: "Habitat",

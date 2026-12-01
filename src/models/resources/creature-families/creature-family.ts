@@ -1,4 +1,6 @@
 import z from "zod";
+import { creatureHabitatSchema } from "../../types/creature-habitat";
+import { creatureTreasureSchema } from "../../types/creature-treasure";
 import {
   type TranslationFields,
   defaultResource,
@@ -11,8 +13,10 @@ import {
 //------------------------------------------------------------------------------
 
 export const creatureFamilySchema = resourceSchema.extend({
+  habitats: z.array(creatureHabitatSchema).default([]),
   kind: z.literal("creature_family"),
   plane_ids: z.array(z.uuid()).default([]),
+  treasures: z.array(creatureTreasureSchema).default([]),
 });
 
 //------------------------------------------------------------------------------
@@ -27,8 +31,10 @@ export type CreatureFamily = z.infer<typeof creatureFamilySchema>;
 
 export const defaultCreatureFamily: CreatureFamily = {
   ...defaultResource,
+  habitats: [],
   kind: "creature_family",
   plane_ids: [],
+  treasures: [],
 };
 
 //------------------------------------------------------------------------------

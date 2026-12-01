@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import z from "zod";
-import { creatureHabitatStore } from "../creature-habitats/creature-habitat-store";
-import { creatureTreasureStore } from "../creature-treasures/creature-treasure-store";
+import { useTranslateCreatureHabitat } from "../../types/creature-habitat";
+import { useTranslateCreatureTreasure } from "../../types/creature-treasure";
 import { creatureStore } from "../creatures/creature-store";
 import {
   type ResourceLocalizationContext,
@@ -12,15 +12,15 @@ import {
   useResourceLocalizationContext,
 } from "../localized-resource";
 import { planeStore } from "../planes/plane-store";
+import { serializeResourceLink } from "../resource-link";
 import { type CreatureFamily, creatureFamilySchema } from "./creature-family";
-import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
 
 //------------------------------------------------------------------------------
 // Localized Creature Family Link
 //------------------------------------------------------------------------------
 
 const localizedCreatureFamilyLinkSchema = localizedResourceLinkSchema(
-  z.enum(["creature", "creature_habitat", "creature_treasure", "plane"]),
+  z.enum(["creature", "plane"]),
 );
 
 //------------------------------------------------------------------------------
@@ -39,10 +39,9 @@ export const localizedCreatureFamilySchema = localizedResourceSchema(
   creatureFamilySchema,
   z.literal("creature_family"),
 ).extend({
-  creatures: localizedCreatureFamilyListFieldSchema,
-  habitats: localizedCreatureFamilyListFieldSchema,
+  habitats: localizedFieldSchema,
   planes: localizedCreatureFamilyListFieldSchema,
-  treasures: localizedCreatureFamilyListFieldSchema,
+  treasures: localizedFieldSchema,
 });
 
 //------------------------------------------------------------------------------
@@ -60,16 +59,13 @@ type CreatureFamilyLocalizationContext = ResourceLocalizationContext & {
   creatureResources: ReturnType<typeof creatureStore.useResources>;
   habitatNames: string[];
   planeNames: string[];
-  related: RelatedResourceEntries<"creature_family">;
   treasureNames: string[];
 };
 
 const useCreatureResourceIds = creatureStore.useResourceIds;
 const useCreatureResources = creatureStore.useResources;
 const useLocalizedCreatureNames = creatureStore.useLocalizedResourceNames;
-const useLocalizedHabitatNames = creatureHabitatStore.useLocalizedResourceNames;
 const useLocalizedPlaneNames = planeStore.useLocalizedResourceNames;
-const useLocalizedTreasureNames = creatureTreasureStore.useLocalizedResourceNames;
 
 //------------------------------------------------------------------------------
 // Use Creature Family Localization Context
@@ -77,7 +73,6 @@ const useLocalizedTreasureNames = creatureTreasureStore.useLocalizedResourceName
 
 export function useCreatureFamilyLocalizationContext(
   family: CreatureFamily,
-  related: RelatedResourceEntries<"creature_family">,
 ): CreatureFamilyLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
   const creatureIds = useCreatureResourceIds(family.source_id);
@@ -85,9 +80,17 @@ export function useCreatureFamilyLocalizationContext(
     (creature) => creature.family_id === family.id,
   );
   const creatureNames = useLocalizedCreatureNames(creatureResources.map(({ id }) => id));
-  const habitatNames = useLocalizedHabitatNames(related.habitats.map(({ id }) => id));
+  const habitatTranslate = useTranslateCreatureHabitat(context.lang);
+  const habitatNames = useMemo(
+    () => family.habitats.map(habitatTranslate),
+    [family.habitats, habitatTranslate],
+  );
   const planeNames = useLocalizedPlaneNames(family.plane_ids);
-  const treasureNames = useLocalizedTreasureNames(related.treasures.map(({ id }) => id));
+  const treasureTranslate = useTranslateCreatureTreasure(context.lang);
+  const treasureNames = useMemo(
+    () => family.treasures.map(treasureTranslate),
+    [family.treasures, treasureTranslate],
+  );
 
   return useMemo(
     () => ({
@@ -96,10 +99,9 @@ export function useCreatureFamilyLocalizationContext(
       creatureResources,
       habitatNames,
       planeNames,
-      related,
       treasureNames,
     }),
-    [context, creatureNames, creatureResources, habitatNames, planeNames, related, treasureNames],
+    [context, creatureNames, creatureResources, habitatNames, planeNames, treasureNames],
   );
 }
 
@@ -111,12 +113,9 @@ export function localizeCreatureFamily(
   family: CreatureFamily,
   context: CreatureFamilyLocalizationContext,
 ): LocalizedCreatureFamily {
-  const createField = (
+  const createLinkField = (
     label: string,
-    entries: {
-      id: string;
-      kind: "creature" | "creature_habitat" | "creature_treasure" | "plane";
-    }[],
+    entries: { id: string; kind: "creature" | "plane" }[],
     names: string[],
   ) => {
     const resources = entries
@@ -133,11 +132,20 @@ export function localizeCreatureFamily(
     };
   };
 
-  const creatures = context.creatureResources.map(({ id }, index) => ({
-    id,
-    kind: "creature" as const,
-    name: context.creatureNames[index] ?? "",
-  }));
+  const creatures = context.creatureResources
+    .map((resource, index) => ({
+      name: context.creatureNames[index] ?? "",
+      resource,
+    }))
+    .filter(({ name }) => name)
+    .sort((first, second) => first.name.localeCompare(second.name, context.lang));
+  const localizedResource = localizeResource(family, context);
+  const creatureSection = creatures.length
+    ? `##${context.tp("creatures", creatures.length)}##\n${creatures
+        .map(({ name, resource }) => `• ${serializeResourceLink(resource, name)}`)
+        .join("\n")}`
+    : "";
+  const description = [localizedResource.description, creatureSection].filter(Boolean).join("\n");
   const planes = family.plane_ids.map((id, index) => ({
     id,
     kind: "plane" as const,
@@ -145,28 +153,22 @@ export function localizeCreatureFamily(
   }));
 
   return {
-    ...localizeResource(family, context),
+    ...localizedResource,
+    description,
 
-    creatures: createField(
-      context.tp("creatures", creatures.length),
-      creatures,
-      creatures.map(({ name }) => name),
-    ),
-    habitats: createField(
-      context.tp("habitats", context.related.habitats.length),
-      context.related.habitats,
-      context.habitatNames,
-    ),
-    planes: createField(
+    habitats: {
+      label: context.tp("habitats", context.habitatNames.length),
+      value: context.habitatNames.join(", "),
+    },
+    planes: createLinkField(
       context.tp("planes", family.plane_ids.length),
       planes,
       planes.map(({ name }) => name),
     ),
-    treasures: createField(
-      context.tp("treasures", context.related.treasures.length),
-      context.related.treasures,
-      context.treasureNames,
-    ),
+    treasures: {
+      label: context.tp("treasures", context.treasureNames.length),
+      value: context.treasureNames.join(", "),
+    },
   };
 }
 
