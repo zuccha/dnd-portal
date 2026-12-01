@@ -1,19 +1,23 @@
-import { Box, Table, Wrap } from "@chakra-ui/react";
+import { Badge, Box, Flex, HStack, Table, Wrap } from "@chakra-ui/react";
 import { Trash2Icon } from "lucide-react";
 import { useCallback, useState, type ComponentType, type MouseEvent } from "react";
 import { useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { translate } from "~/i18n/i18n-string";
 import type { ResourceDeckEntry } from "~/models/resource-decks/resource-deck-store";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFilters } from "~/models/resources/resource-filters";
 import type { ResourceStore } from "~/models/resources/resource-store";
 import { resourceDetailRoute } from "~/navigation/routes";
+import Checkbox from "~/ui/checkbox";
+import Icon from "~/ui/icon";
 import IconButton from "~/ui/icon-button";
 import Link from "~/ui/link";
 import { palettes, type Palette } from "~/utils/palette";
 import type { ResourcesAlbumExtra } from "../resource-modules/resources-album";
 import type { ResourcesContext } from "../resource-modules/resources-context";
+import type { ResourcesTableExtra } from "../resource-modules/resources-table";
 
 //------------------------------------------------------------------------------
 // Resource Deck Group Props
@@ -27,6 +31,15 @@ export type ResourceDeckGroupProps = {
   showImage: boolean;
   view: "cards" | "table";
   zoom: number;
+};
+
+//------------------------------------------------------------------------------
+// Resource Deck Group Extra
+//------------------------------------------------------------------------------
+
+type ResourceDeckGroupExtra<R extends Resource, L extends LocalizedResource<R>> = {
+  album: Omit<ResourcesAlbumExtra<R, L>, "path">;
+  table: Pick<ResourcesTableExtra<R, L>, "columns">;
 };
 
 //------------------------------------------------------------------------------
@@ -53,10 +66,13 @@ export function createResourceDeckGroup<
   F extends ResourceFilters,
 >(
   store: ResourceStore<R, L, F>,
-  Card: ResourcesAlbumExtra<R, L>["AlbumCard"],
-  usePaletteName: ResourcesContext<R>["usePaletteName"],
+  context: ResourcesContext<R>,
+  extra: ResourceDeckGroupExtra<R, L>,
 ) {
   const { useLocalizedResource, useResource } = store;
+  const { usePaletteName } = context;
+  const { album, table } = extra;
+  const { AlbumCard } = album;
 
   function ResourceDeckGroup({
     cardMode,
@@ -67,7 +83,7 @@ export function createResourceDeckGroup<
     view,
     zoom,
   }: ResourceDeckGroupProps) {
-    const { t } = useI18nLangContext(i18nContext);
+    const { lang } = useI18nLangContext(i18nContext);
     const palette = usePaletteName();
 
     if (view === "cards")
@@ -89,20 +105,54 @@ export function createResourceDeckGroup<
       );
 
     return (
-      <Table.Root size="sm" variant="line">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeader>{t("name")}</Table.ColumnHeader>
-            <Table.ColumnHeader>{t("source")}</Table.ColumnHeader>
-            <Table.ColumnHeader />
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {resourceIds.map((resourceId) => (
-            <ResourceDeckTableRow key={resourceId} onRemove={onRemove} resourceId={resourceId} />
-          ))}
-        </Table.Body>
-      </Table.Root>
+      <Box minW={0} w="full">
+        <Flex bgColor="bg.subtle" minW={0} overflow="auto" w="full">
+          <Box bgColor="bg.subtle" minW="max-content" w="full">
+            <Table.Root
+              borderCollapse="separate"
+              borderSpacing={0}
+              showColumnBorder
+              size="sm"
+              stickyHeader
+              variant="line"
+            >
+              <Table.Header>
+                <Table.Row>
+                  {table.columns.map(({ icon, key, label, ...rest }) => (
+                    <Table.ColumnHeader
+                      key={String(key)}
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      whiteSpace="nowrap"
+                      {...rest}
+                      borderColor="border"
+                      borderTopWidth={1}
+                    >
+                      {icon ? <Icon Icon={icon} size="sm" /> : translate(label, lang)}
+                    </Table.ColumnHeader>
+                  ))}
+                  <Table.ColumnHeader
+                    borderColor="border"
+                    borderTopWidth={1}
+                    textAlign="center"
+                    w="1%"
+                  />
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {resourceIds.map((resourceId) => (
+                  <ResourceDeckTableRow
+                    key={resourceId}
+                    columns={table.columns}
+                    onRemove={onRemove}
+                    resourceId={resourceId}
+                  />
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </Box>
+        </Flex>
+      </Box>
     );
   }
 
@@ -144,13 +194,13 @@ export function createResourceDeckGroup<
     return (
       <Box
         className="group"
-        h={`${Card.h}in`}
+        h={`${AlbumCard.h}in`}
         onClick={selectPage}
         position="relative"
-        w={`${Card.w}in`}
+        w={`${AlbumCard.w}in`}
         zoom={zoom}
       >
-        <Card
+        <AlbumCard
           left={0}
           localizedResource={localizedResource}
           mode={cardMode}
@@ -183,9 +233,11 @@ export function createResourceDeckGroup<
   }
 
   function ResourceDeckTableRow({
+    columns,
     onRemove,
     resourceId,
   }: {
+    columns: ResourcesTableExtra<R, L>["columns"];
     onRemove: ResourceDeckGroupProps["onRemove"];
     resourceId: string;
   }) {
@@ -197,19 +249,50 @@ export function createResourceDeckGroup<
 
     return (
       <Table.Row>
-        <Table.Cell>
-          <Link onClick={() => navigate(resourceDetailRoute(resource.kind, resource.id))}>
-            {localizedResource.name || t("name.missing")}
-          </Link>
-        </Table.Cell>
-        <Table.Cell>{localizedResource.source_code}</Table.Cell>
-        <Table.Cell textAlign="right">
+        {columns.map(({ icon: _icon, key, label: _label, ...rest }) => {
+          const value = localizedResource[key];
+          const displayValue =
+            value &&
+            typeof value === "object" &&
+            "value" in value &&
+            typeof value.value === "string"
+              ? value.value
+              : value;
+
+          return (
+            <Table.Cell
+              key={String(key)}
+              overflow="hidden"
+              textOverflow="ellipsis"
+              whiteSpace="nowrap"
+              {...rest}
+            >
+              {key === "name" ? (
+                <HStack gap={2} minW={0}>
+                  {localizedResource.is_virtual && (
+                    <Badge colorPalette="orange" size="xs" variant="solid">
+                      {t("temporary")}
+                    </Badge>
+                  )}
+                  <Link onClick={() => navigate(resourceDetailRoute(resource.kind, resource.id))}>
+                    {String(value) || t("name.missing")}
+                  </Link>
+                </HStack>
+              ) : typeof displayValue === "boolean" ? (
+                <Checkbox disabled mt={0.5} size="sm" value={displayValue} />
+              ) : (
+                String(displayValue) || "-"
+              )}
+            </Table.Cell>
+          );
+        })}
+        <Table.Cell textAlign="center" w="1%" whiteSpace="nowrap">
           <IconButton
             Icon={Trash2Icon}
             colorPalette="red"
             label={t("remove")}
             onClick={() => onRemove({ id: resource.id, kind: resource.kind })}
-            size="xs"
+            size="2xs"
             variant="ghost"
           />
         </Table.Cell>
@@ -237,8 +320,8 @@ const i18nContext = {
     en: "Remove from deck",
     it: "Rimuovi dal mazzo",
   },
-  "source": {
-    en: "Source",
-    it: "Fonte",
+  "temporary": {
+    en: "Temporary",
+    it: "Temporanea",
   },
 };

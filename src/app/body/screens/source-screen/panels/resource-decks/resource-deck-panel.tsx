@@ -66,7 +66,15 @@ export default function ResourceDeckPanel() {
 
   return (
     <HStack align="stretch" flex={1} gap={0} h="full" minW={0} overflow="hidden">
-      <VStack align="stretch" flex={1} gap={0} h="full" minW={0} overflow="auto" p={6}>
+      <VStack
+        align="stretch"
+        flex={1}
+        gap={0}
+        h="full"
+        minW={0}
+        overflow="auto"
+        p={deck.view === "table" ? 0 : 6}
+      >
         {deck.entries.length === 0 ? (
           <ResourceDecksEmpty subtitle={t("empty.subtitle")} title={t("empty.title")} />
         ) : visibleResourceCount === 0 ? (
@@ -79,8 +87,15 @@ export default function ResourceDeckPanel() {
             const resourceIds = entriesByKind.get(module.kind) ?? [];
             if (!resourceIds.length) return null;
             return (
-              <VStack align="stretch" gap={3} key={module.kind} mb={6}>
-                <Heading size="md">{translateRoute(resourceRouteByKind[module.kind])}</Heading>
+              <VStack align="stretch" gap={deck.view === "table" ? 0 : 3} key={module.kind} mb={6}>
+                <Heading
+                  mb={deck.view === "table" ? 3 : undefined}
+                  px={deck.view === "table" ? 6 : undefined}
+                  pt={deck.view === "table" ? 6 : undefined}
+                  size="md"
+                >
+                  {translateRoute(resourceRouteByKind[module.kind])}
+                </Heading>
                 <module.DeckGroup
                   onRemove={(entry) =>
                     resourceDeckStore.removeResourceFromDeck(sourceId, deck.id, entry)

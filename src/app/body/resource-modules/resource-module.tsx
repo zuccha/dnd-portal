@@ -86,7 +86,7 @@ export function createResourceModule<
   const ResourcesSidebar = createResourcesSidebar(store, context, filters, path);
   const ResourceDetailInteractive = createResourceDetailInteractive(store, context, detail, path);
 
-  const ResourceDeckGroup = createResourceDeckGroup(store, album.AlbumCard, context.usePaletteName);
+  const ResourceDeckGroup = createResourceDeckGroup(store, context, { album, table });
   const { useView } = context;
   const { useLocalizedResource, useResource } = store;
 
