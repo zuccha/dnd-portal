@@ -240,34 +240,49 @@ function StatsSummoned({ localizedResource }: CreatureStatsProps) {
       alignItems="center"
       columnGap={PokerCard.rem0750}
       px={PokerCard.rem1000}
-      templateColumns="auto minmax(0, 1fr)"
-      templateRows={showArmorClassFormula ? "repeat(3, 1fr)" : "repeat(2, 1fr)"}
+      templateColumns={showArmorClassFormula ? "minmax(0, 1fr)" : "auto minmax(0, 1fr)"}
+      templateRows={showArmorClassFormula ? "1fr" : "repeat(2, 1fr)"}
       w="full"
     >
-      <GridItem rowSpan={showArmorClassFormula ? 3 : 2}>
-        <StatIcon
-          icon={shieldIcon}
-          label={localizedResource.armor_class.short_label}
-          valueFontSize={
-            localizedResource.armor_class.value.length > 2 ? PokerCard.rem0700 : undefined
-          }
-          value={localizedResource.armor_class.value}
-        />
-      </GridItem>
-      {showArmorClassFormula && (
-        <Span lineHeight="shorter" textAlign="left" w="full">
-          <b>{localizedResource.armor_class.short_label}</b>{" "}
-          {localizedResource.armor_class.value_with_spell_level}
-        </Span>
+      {showArmorClassFormula ? (
+        <GridItem justifySelf="center" maxW="full">
+          <VStack align="flex-start" gap={0} maxW="full" w="fit-content">
+            <Span lineHeight="shorter" textAlign="left">
+              <b>{localizedResource.armor_class.short_label}</b>{" "}
+              {localizedResource.armor_class.value_with_spell_level}
+            </Span>
+            <Span lineHeight="shorter" textAlign="left">
+              <b>{localizedResource.hit_points.card_label}</b>{" "}
+              <Span>{localizedResource.hit_points.value}</Span>
+            </Span>
+            <Span textAlign="left">
+              <b>{localizedResource.proficiency_bonus.card_label}</b>{" "}
+              <Span>{localizedResource.proficiency_bonus.value}</Span>
+            </Span>
+          </VStack>
+        </GridItem>
+      ) : (
+        <>
+          <GridItem rowSpan={2}>
+            <StatIcon
+              icon={shieldIcon}
+              label={localizedResource.armor_class.short_label}
+              valueFontSize={
+                localizedResource.armor_class.value.length > 2 ? PokerCard.rem0700 : undefined
+              }
+              value={localizedResource.armor_class.value}
+            />
+          </GridItem>
+          <Span lineHeight="shorter" textAlign="left" w="full">
+            <b>{localizedResource.hit_points.card_label}</b>{" "}
+            <Span>{localizedResource.hit_points.value}</Span>
+          </Span>
+          <Span textAlign="left" w="full">
+            <b>{localizedResource.proficiency_bonus.card_label}</b>{" "}
+            <Span>{localizedResource.proficiency_bonus.value}</Span>
+          </Span>
+        </>
       )}
-      <Span lineHeight="shorter" textAlign="left" w="full">
-        <b>{localizedResource.hit_points.card_label}</b>{" "}
-        <Span>{localizedResource.hit_points.value}</Span>
-      </Span>
-      <Span textAlign="left" w="full">
-        <b>{localizedResource.proficiency_bonus.card_label}</b>{" "}
-        <Span>{localizedResource.proficiency_bonus.value}</Span>
-      </Span>
     </SimpleGrid>
   );
 }
