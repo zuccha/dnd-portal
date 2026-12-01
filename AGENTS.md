@@ -6,6 +6,8 @@
 
 - When a requested constraint creates an implementation obstacle, do not work around it with a more complex design without first consulting the user about the available options.
 
+- Never make changes unrelated to the current request. If you notice an unrelated issue or unusual state, report it without changing it.
+
 - Before creating a React context, ask the user for explicit approval. Do not introduce a context without that approval.
 
 - In a component file, declare the component props type first, then the component, then its utility functions and variables.
