@@ -49,5 +49,5 @@ export const {
   prone: { en: "Prone", it: "Prono" },
   restrained: { en: "Restrained", it: "Trattenuto" },
   stunned: { en: "Stunned", it: "Stordito" },
-  unconscious: { en: "Unconscious", it: "Privo di sensi" },
+  unconscious: { en: "Unconscious", it: "Privo di Sensi" },
 });
