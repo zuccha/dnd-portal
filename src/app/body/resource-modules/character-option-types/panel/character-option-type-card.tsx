@@ -17,9 +17,7 @@ export function CharacterOptionTypeCard({
   palette,
   ...rest
 }: CharacterOptionTypeCardProps) {
-  const fields = [localizedResource.currency, localizedResource.currency_plural].filter(
-    ({ value }) => value,
-  );
+  const fields = [localizedResource.currency].filter(({ value }) => value);
 
   return (
     <ResourcePokerCard

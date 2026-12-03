@@ -27,11 +27,6 @@ export default function CharacterOptionTypeDetail({
               {resource.currency.value}
             </ResourceDetailField>
           )}
-          {resource.currency_plural.value && (
-            <ResourceDetailField label={resource.currency_plural.label}>
-              {resource.currency_plural.value}
-            </ResourceDetailField>
-          )}
         </SimpleGrid>
       )}
     </ResourceDetail>
