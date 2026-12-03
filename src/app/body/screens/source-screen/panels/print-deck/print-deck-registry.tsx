@@ -1,6 +1,7 @@
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
+import { ActionOptionCard } from "../../../../resource-modules/action-options/panel/action-option-card.tsx";
 import { ActionCard } from "../../../../resource-modules/actions/panel/action-card.tsx";
 import { BackgroundCard } from "../../../../resource-modules/backgrounds/panel/background-card.tsx";
 import { CalendarCard } from "../../../../resource-modules/calendars/panel/calendar-card.tsx";
@@ -91,6 +92,7 @@ export type PrintDeckRegistry = {
 
 export const printDeckRegistry = {
   action: ActionCard,
+  action_option: ActionOptionCard,
   armor: ArmorCard,
   armor_modifier: ArmorModifierCard,
   background: BackgroundCard,

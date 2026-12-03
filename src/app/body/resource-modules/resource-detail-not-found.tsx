@@ -47,6 +47,7 @@ export default function ResourceDetailNotFound({
 
 const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   action: { en: "Actions", it: "Azioni" },
+  action_option: { en: "Action Options", it: "Opzioni d'Azione" },
   armor: { en: "Armors", it: "Armature" },
   armor_modifier: { en: "Armor Variants", it: "Varianti armature" },
   background: { en: "Backgrounds", it: "Background" },

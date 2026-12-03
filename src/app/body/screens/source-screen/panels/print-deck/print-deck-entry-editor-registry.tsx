@@ -1,4 +1,5 @@
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
+import ActionOptionPrintDeckEntryEditor from "./editors/action-option-print-deck-entry-editor";
 import ActionPrintDeckEntryEditor from "./editors/action-print-deck-entry-editor";
 import ArmorModifierPrintDeckEntryEditor from "./editors/armor-modifier-print-deck-entry-editor";
 import ArmorPrintDeckEntryEditor from "./editors/armor-print-deck-entry-editor";
@@ -54,6 +55,7 @@ type PrintDeckEntryEditorRegistry = Partial<{
 
 export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   action: ActionPrintDeckEntryEditor,
+  action_option: ActionOptionPrintDeckEntryEditor,
   armor: ArmorPrintDeckEntryEditor,
   armor_modifier: ArmorModifierPrintDeckEntryEditor,
   background: BackgroundPrintDeckEntryEditor,

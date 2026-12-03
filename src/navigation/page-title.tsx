@@ -174,6 +174,10 @@ const i18nContext = {
     en: "Vehicles",
     it: "Veicoli",
   },
+  [Route.ResourcesRulesActionOptions]: {
+    en: "Action Options",
+    it: "Opzioni d'Azione",
+  },
   [Route.ResourcesRulesActions]: {
     en: "Actions",
     it: "Azioni",

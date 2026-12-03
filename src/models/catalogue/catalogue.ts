@@ -31,6 +31,7 @@ import {
 } from "./source-bundle-indexed-db";
 import type { OptionalStoreSet } from "../../store/optional-set/optional-store-set";
 import type { StoreSet } from "../../store/set/store-set";
+import type { ActionOption } from "../resources/action-options/action-option";
 import type { Action } from "../resources/actions/action";
 import type { Background } from "../resources/backgrounds/background";
 import type { Calendar } from "../resources/calendars/calendar";
@@ -185,6 +186,7 @@ export function createCatalogue(id: string) {
 
   const resourcesByIdByKind = {
     action: createResourcesById<Action>("action"),
+    action_option: createResourcesById<ActionOption>("action_option"),
     armor: createResourcesById<Armor>("armor"),
     armor_modifier: createResourcesById<ArmorModifier>("armor_modifier"),
     background: createResourcesById<Background>("background"),
@@ -228,6 +230,7 @@ export function createCatalogue(id: string) {
 
   const resourceIdsBySourceIdByKind = {
     action: createResourcesIdsBySourceId("action"),
+    action_option: createResourcesIdsBySourceId("action_option"),
     armor: createResourcesIdsBySourceId("armor"),
     armor_modifier: createResourcesIdsBySourceId("armor_modifier"),
     background: createResourcesIdsBySourceId("background"),
@@ -271,6 +274,7 @@ export function createCatalogue(id: string) {
 
   const resourcesBySourceIdByKind = {
     action: createResourcesBySourceId("action"),
+    action_option: createResourcesBySourceId("action_option"),
     armor: createResourcesBySourceId("armor"),
     armor_modifier: createResourcesBySourceId("armor_modifier"),
     background: createResourcesBySourceId("background"),
@@ -1117,6 +1121,7 @@ export function createCatalogue(id: string) {
     const source = importedBundle.source;
     const resourceImports = [
       ["action", importedBundle.resources.actions],
+      ["action_option", importedBundle.resources.action_options],
       ["armor", importedBundle.resources.armors],
       ["armor_modifier", importedBundle.resources.armor_modifiers],
       ["background", importedBundle.resources.backgrounds],
