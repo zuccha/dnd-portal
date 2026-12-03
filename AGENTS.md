@@ -10,9 +10,11 @@
 
 - Before creating a React context, ask the user for explicit approval. Do not introduce a context without that approval.
 
+- Give each resource kind its own card and detail components, even when they only wrap the shared base components.
+
 - In a component file, declare the component props type first, then the component, then its utility functions and variables.
 
-- In resource editor factories, separate the editor component and each field component with labeled section separators, following the existing editor pattern.
+- Define resource editor field components inside the editor factory, not at module level. Separate the editor component and each field component with labeled section separators, following the existing editor pattern.
 
 - Add a section separator before every top-level type, function, or exported variable declaration, using this format:
 
