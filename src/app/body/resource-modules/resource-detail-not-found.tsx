@@ -78,6 +78,7 @@ const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   tool_modifier: { en: "Tool Variants", it: "Varianti strumenti" },
   vehicle: { en: "Vehicles", it: "Veicoli" },
   weapon: { en: "Weapons", it: "Armi" },
+  weapon_mastery: { en: "Weapon Masteries", it: "Padronanze d'Armi" },
   weapon_modifier: { en: "Weapon Variants", it: "Varianti armi" },
 };
 

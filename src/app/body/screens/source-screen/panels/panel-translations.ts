@@ -31,6 +31,7 @@ export const resourcePanelTranslations = {
   [Route.ResourcesEquipmentTools]: { en: "Tools", it: "Strumenti" },
   [Route.ResourcesEquipmentToolModifiers]: { en: "Variants", it: "Varianti" },
   [Route.ResourcesEquipmentWeapons]: { en: "Weapons", it: "Armi" },
+  [Route.ResourcesEquipmentWeaponMasteries]: { en: "Masteries", it: "Padronanze" },
   [Route.ResourcesEquipmentWeaponModifiers]: { en: "Variants", it: "Varianti" },
   [Route.ResourcesMarket]: { en: "Market", it: "Mercato" },
   [Route.ResourcesMarketServices]: { en: "Services", it: "Servizi" },

@@ -131,6 +131,7 @@ export const equipmentPanelIds = [
   panelItem(Route.ResourcesEquipmentArmorModifiers, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesEquipmentWeapons, SwordIcon),
   panelItem(Route.ResourcesEquipmentWeaponModifiers, CornerDownRightIcon, { modifier: true }),
+  panelItem(Route.ResourcesEquipmentWeaponMasteries, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesEquipmentTools, HammerIcon),
   panelItem(Route.ResourcesEquipmentToolModifiers, CornerDownRightIcon, { modifier: true }),
 ] as const;

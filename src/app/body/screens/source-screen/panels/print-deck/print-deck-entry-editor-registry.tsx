@@ -21,6 +21,7 @@ import SpellPrintDeckEntryEditor from "./editors/spell-print-deck-entry-editor";
 import ToolModifierPrintDeckEntryEditor from "./editors/tool-modifier-print-deck-entry-editor";
 import ToolPrintDeckEntryEditor from "./editors/tool-print-deck-entry-editor";
 import VehiclePrintDeckEntryEditor from "./editors/vehicle-print-deck-entry-editor";
+import WeaponMasteryPrintDeckEntryEditor from "./editors/weapon-mastery-print-deck-entry-editor";
 import WeaponModifierPrintDeckEntryEditor from "./editors/weapon-modifier-print-deck-entry-editor";
 import WeaponPrintDeckEntryEditor from "./editors/weapon-print-deck-entry-editor";
 import type { PrintDeckEntryEditorProps } from "./print-deck-entry-editor-props";
@@ -73,5 +74,6 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   tool_modifier: ToolModifierPrintDeckEntryEditor,
   vehicle: VehiclePrintDeckEntryEditor,
   weapon: WeaponPrintDeckEntryEditor,
+  weapon_mastery: WeaponMasteryPrintDeckEntryEditor,
   weapon_modifier: WeaponModifierPrintDeckEntryEditor,
 };

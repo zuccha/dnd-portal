@@ -2,7 +2,7 @@ import { type StackProps } from "@chakra-ui/react";
 import { BowArrowIcon, SwordsIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
-import { useWeaponMasteryOptions } from "~/models/types/weapon-mastery";
+import { weaponMasteryStore } from "~/models/resources/weapon-masteries/weapon-mastery-store";
 import { useWeaponPropertyOptions } from "~/models/types/weapon-property";
 import { useWeaponTypeOptions } from "~/models/types/weapon-type";
 import CaptionInput from "~/ui/caption-input";
@@ -14,6 +14,12 @@ import EquipmentFilters from "../../panel/equipment-filters";
 //------------------------------------------------------------------------------
 // Weapons Filters
 //------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+// Weapon Mastery Options
+//------------------------------------------------------------------------------
+
+const useWeaponMasteryOptions = weaponMasteryStore.useResourceOptions;
 
 const useWeaponFilters = weaponStore.useFilters;
 
@@ -59,7 +65,7 @@ export default function WeaponsFilters(props: StackProps) {
           onValueChange={(partial) =>
             setFilters({ masteries: { ...filters.masteries, ...partial } })
           }
-          options={masteryOptions}
+          options={[{ label: t("no_mastery"), value: "null" }, ...masteryOptions]}
           placeholder={t("masteries")}
           size="sm"
           w="full"
@@ -92,6 +98,7 @@ export default function WeaponsFilters(props: StackProps) {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  no_mastery: { en: "None", it: "Nessuna" },
   masteries: {
     en: "Masteries",
     it: "Padronanze",

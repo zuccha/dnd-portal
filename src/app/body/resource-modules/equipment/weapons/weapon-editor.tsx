@@ -3,8 +3,8 @@ import { equipmentReferenceStore } from "~/models/resources/equipment/equipment-
 import type { Weapon } from "~/models/resources/equipment/weapons/weapon";
 import type { WeaponFormData } from "~/models/resources/equipment/weapons/weapon-form";
 import { weaponModifierStore } from "~/models/resources/modifiers/equipment/weapons/weapon-modifier-store";
+import { weaponMasteryStore } from "~/models/resources/weapon-masteries/weapon-mastery-store";
 import { useDamageTypeOptions } from "~/models/types/damage-type";
-import { useWeaponMasteryOptions } from "~/models/types/weapon-mastery";
 import { useWeaponPropertyOptions } from "~/models/types/weapon-property";
 import { useWeaponTypeOptions } from "~/models/types/weapon-type";
 import type { Form } from "~/utils/form";
@@ -14,6 +14,7 @@ import {
   createMultipleSelectEnumField,
   createResourceSearchField,
   createSelectEnumField,
+  createSingleResourceField,
   createSwitchField,
 } from "../../resource-editor-form";
 import { createEquipmentEditor } from "../equipment-editor";
@@ -26,6 +27,16 @@ export type WeaponEditorProps = {
   resource: Weapon;
   sourceId: string;
 };
+
+//------------------------------------------------------------------------------
+// Weapon Mastery Options
+//------------------------------------------------------------------------------
+
+const useWeaponMasteryOptions = weaponMasteryStore.useResourceOptions;
+
+//------------------------------------------------------------------------------
+// Create Weapon Editor
+//------------------------------------------------------------------------------
 
 export function createWeaponEditor(form: Form<WeaponFormData>) {
   //----------------------------------------------------------------------------
@@ -83,9 +94,12 @@ export function createWeaponEditor(form: Form<WeaponFormData>) {
   // Mastery
   //----------------------------------------------------------------------------
 
-  const MasteryField = createSelectEnumField({
-    i18nContext: { label: { en: "Mastery", it: "Padronanza" } },
-    useField: form.createUseField("mastery"),
+  const MasteryField = createSingleResourceField({
+    i18nContext: {
+      label: { en: "Mastery", it: "Padronanza" },
+      placeholder: { en: "Search masteries", it: "Cerca padronanze" },
+    },
+    useField: form.createUseField("mastery_id"),
     useOptions: useWeaponMasteryOptions,
   });
 
@@ -157,7 +171,7 @@ export function createWeaponEditor(form: Form<WeaponFormData>) {
         <HStack align="flex-start" gap={4}>
           <TypeField defaultValue={resource.type} />
           <PropertiesField defaultValue={resource.properties} />
-          <MasteryField defaultValue={resource.mastery} />
+          <MasteryField defaultValue={resource.mastery_id} sourceId={sourceId} />
         </HStack>
 
         <HStack align="flex-start" gap={4}>

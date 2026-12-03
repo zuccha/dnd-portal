@@ -65,6 +65,7 @@ import type { Service } from "../resources/services/service";
 import type { Species } from "../resources/species/species";
 import type { Spell } from "../resources/spells/spell";
 import type { Vehicle } from "../resources/vehicles/vehicle";
+import type { WeaponMastery } from "../resources/weapon-masteries/weapon-mastery";
 import type { ResourceKind } from "../types/resource-kind";
 
 //------------------------------------------------------------------------------
@@ -213,6 +214,7 @@ export function createCatalogue(id: string) {
     tool_modifier: createResourcesById<ToolModifier>("tool_modifier"),
     vehicle: createResourcesById<Vehicle>("vehicle"),
     weapon: createResourcesById<Weapon>("weapon"),
+    weapon_mastery: createResourcesById<WeaponMastery>("weapon_mastery"),
     weapon_modifier: createResourcesById<WeaponModifier>("weapon_modifier"),
   };
 
@@ -253,6 +255,7 @@ export function createCatalogue(id: string) {
     tool_modifier: createResourcesIdsBySourceId("tool_modifier"),
     vehicle: createResourcesIdsBySourceId("vehicle"),
     weapon: createResourcesIdsBySourceId("weapon"),
+    weapon_mastery: createResourcesIdsBySourceId("weapon_mastery"),
     weapon_modifier: createResourcesIdsBySourceId("weapon_modifier"),
   };
 
@@ -293,6 +296,7 @@ export function createCatalogue(id: string) {
     tool_modifier: createResourcesBySourceId("tool_modifier"),
     vehicle: createResourcesBySourceId("vehicle"),
     weapon: createResourcesBySourceId("weapon"),
+    weapon_mastery: createResourcesBySourceId("weapon_mastery"),
     weapon_modifier: createResourcesBySourceId("weapon_modifier"),
   };
 
@@ -1136,6 +1140,7 @@ export function createCatalogue(id: string) {
       ["tool_modifier", importedBundle.resources.tool_modifiers],
       ["vehicle", importedBundle.resources.vehicles],
       ["weapon", importedBundle.resources.weapons],
+      ["weapon_mastery", importedBundle.resources.weapon_masteries],
       ["weapon_modifier", importedBundle.resources.weapon_modifiers],
     ] as const satisfies readonly [ResourceKind, readonly Resource[]][];
 

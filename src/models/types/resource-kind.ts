@@ -38,6 +38,7 @@ export const resourceKindSchema = z.enum([
   "tool_modifier",
   "vehicle",
   "weapon",
+  "weapon_mastery",
   "weapon_modifier",
 ]);
 
@@ -91,5 +92,6 @@ export const { useOptions: useResourceKindOptions, useTranslate: useTranslateRes
     tool_modifier: { en: "Tool Modifier", it: "Modificatore Strumento" },
     vehicle: { en: "Vehicle", it: "Veicolo" },
     weapon: { en: "Weapon", it: "Arma" },
+    weapon_mastery: { en: "Weapon Mastery", it: "Padronanza d'Armi" },
     weapon_modifier: { en: "Weapon Modifier", it: "Modificatore Arma" },
   });

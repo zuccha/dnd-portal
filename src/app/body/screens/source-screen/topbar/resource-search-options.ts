@@ -26,6 +26,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "weapon_mastery",
+    route: Route.ResourcesEquipmentWeaponMasteries,
+    searchNames: {
+      en: "weapon mastery masteries",
+      it: "padronanza padronanze d'arma d'armi arma armi",
+    },
+  },
+  {
     kind: "armor_modifier",
     route: Route.ResourcesEquipmentArmorModifiers,
     searchNames: {

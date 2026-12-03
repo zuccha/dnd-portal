@@ -182,6 +182,7 @@ export const relationGroupByResourceKind = {
   tool_modifier: {},
   vehicle: {},
   weapon: {},
+  weapon_mastery: {},
   weapon_modifier: {},
 } as const satisfies {
   [K in ResourceKind]: Record<RelatedResourceName<K>, RelationGroup>;

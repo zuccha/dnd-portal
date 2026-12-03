@@ -30,6 +30,7 @@ import { PcCard } from "../../../../resource-modules/pcs/panel/pc-card.tsx";
 import { PlaceCard } from "../../../../resource-modules/places/panel/place-card.tsx";
 import { PlaneCard } from "../../../../resource-modules/planes/panel/plane-card.tsx";
 import { RelicCard } from "../../../../resource-modules/relics/panel/relic-card.tsx";
+import { ResourcePokerCard } from "../../../../resource-modules/resource-poker-card";
 import { ServiceCard } from "../../../../resource-modules/services/panel/service-card.tsx";
 import { SpeciesCard } from "../../../../resource-modules/species/panel/species-card.tsx";
 import { SpellCard } from "../../../../resource-modules/spells/panel/spell-card.tsx";
@@ -119,6 +120,7 @@ export const printDeckRegistry = {
   tool_modifier: ToolModifierCard,
   vehicle: VehicleCard,
   weapon: WeaponCard,
+  weapon_mastery: ResourcePokerCard,
   weapon_modifier: WeaponModifierCard,
 } satisfies PrintDeckRegistry;
 

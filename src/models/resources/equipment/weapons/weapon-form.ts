@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import { damageTypeSchema } from "../../../types/damage-type";
-import { weaponMasterySchema } from "../../../types/weapon-mastery";
 import { weaponPropertySchema } from "../../../types/weapon-property";
 import { weaponTypeSchema } from "../../../types/weapon-type";
 import { createResourceFormDataPatch, type ResourceFormOutput } from "../../resource-form";
@@ -19,7 +18,7 @@ export const weaponFormDataSchema = equipmentFormDataSchema.extend({
   damage_versatile: z.string().default(""),
   is_melee: z.boolean().default(true),
   is_ranged: z.boolean().default(false),
-  mastery: weaponMasterySchema.default("cleave"),
+  mastery_id: z.uuid().nullable().default(null),
   properties: z.array(weaponPropertySchema).default([]),
   range_long: z.number().default(0),
   range_short: z.number().default(0),
@@ -45,7 +44,7 @@ export function weaponFormDataToResource(
     damage_versatile: data.damage_versatile,
     is_melee: data.is_melee,
     is_ranged: data.is_ranged,
-    mastery: data.mastery,
+    mastery_id: data.mastery_id,
     properties: data.properties,
     range_long: data.range_long,
     range_short: data.range_short,

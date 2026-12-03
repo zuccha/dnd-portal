@@ -1,6 +1,5 @@
 import z from "zod";
 import { damageTypeSchema } from "../../../types/damage-type";
-import { weaponMasterySchema } from "../../../types/weapon-mastery";
 import { weaponPropertySchema } from "../../../types/weapon-property";
 import { weaponTypeSchema } from "../../../types/weapon-type";
 import { defaultEquipment, equipmentSchema, equipmentTranslationFields } from "../equipment";
@@ -18,7 +17,7 @@ export const weaponSchema = equipmentSchema.extend({
   kind: z.literal("weapon"),
   is_melee: z.boolean(),
   is_ranged: z.boolean(),
-  mastery: weaponMasterySchema,
+  mastery_id: z.uuid().nullable().default(null),
   properties: z.array(weaponPropertySchema),
   range_long: z.number().nullish(),
   range_short: z.number().nullish(),
@@ -40,7 +39,7 @@ export const defaultWeapon: Weapon = {
   kind: "weapon",
   is_melee: true,
   is_ranged: false,
-  mastery: "cleave",
+  mastery_id: null,
   properties: [],
   range_long: undefined,
   range_short: undefined,

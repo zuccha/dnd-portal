@@ -154,6 +154,10 @@ const i18nContext = {
     en: "Tools",
     it: "Strumenti",
   },
+  [Route.ResourcesEquipmentWeaponMasteries]: {
+    en: "Weapon Masteries",
+    it: "Padronanze d'Arma",
+  },
   [Route.ResourcesEquipmentWeaponModifiers]: {
     en: "Weapon Variants",
     it: "Varianti armi",

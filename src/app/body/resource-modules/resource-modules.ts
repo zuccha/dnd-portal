@@ -31,6 +31,7 @@ import { resourceModule as services } from "./services/services-module";
 import { resourceModule as species } from "./species/species-module";
 import { resourceModule as spells } from "./spells/spells-module";
 import { resourceModule as vehicles } from "./vehicles/vehicles-module";
+import { resourceModule as weaponMasteries } from "./weapon-masteries/weapon-masteries-module";
 import type { ResourceModule } from "./resource-module";
 
 //------------------------------------------------------------------------------
@@ -69,6 +70,7 @@ export const resourceModules: ResourceModule[] = [
   toolModifiers,
   tools,
   vehicles,
+  weaponMasteries,
   weaponModifiers,
   weapons,
 ];

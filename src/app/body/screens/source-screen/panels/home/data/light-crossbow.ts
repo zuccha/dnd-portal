@@ -28,7 +28,7 @@ const lightCrossbow = weaponSchema.parse({
   damage: "1d8",
   damage_type: "piercing",
   damage_versatile: null,
-  mastery: "slow",
+  mastery_id: "f685c156-d0be-48e1-8d7e-80705e8901a5",
   is_melee: false,
   properties: ["ammunition", "two-handed", "loading"],
   range_long: 9600,

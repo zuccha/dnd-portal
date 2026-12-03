@@ -51,6 +51,8 @@ import { localizedSpellSchema } from "./spells/localized-spell";
 import { spellSchema } from "./spells/spell";
 import { localizedVehicleSchema } from "./vehicles/localized-vehicle";
 import { vehicleSchema } from "./vehicles/vehicle";
+import { localizedWeaponMasterySchema } from "./weapon-masteries/localized-weapon-mastery";
+import { weaponMasterySchema } from "./weapon-masteries/weapon-mastery";
 
 //------------------------------------------------------------------------------
 // Resource Union
@@ -84,6 +86,7 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   speciesSchema,
   spellSchema,
   vehicleSchema,
+  weaponMasterySchema,
 ]);
 
 //------------------------------------------------------------------------------
@@ -124,6 +127,7 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedSpeciesSchema,
   localizedSpellSchema,
   localizedVehicleSchema,
+  localizedWeaponMasterySchema,
 ]);
 
 //------------------------------------------------------------------------------

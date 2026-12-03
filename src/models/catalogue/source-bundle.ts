@@ -32,6 +32,7 @@ import { serviceSchema } from "../resources/services/service";
 import { speciesSchema } from "../resources/species/species";
 import { spellSchema } from "../resources/spells/spell";
 import { vehicleSchema } from "../resources/vehicles/vehicle";
+import { weaponMasterySchema } from "../resources/weapon-masteries/weapon-mastery";
 import { resourceRelationsSchema } from "./resource-relations";
 import {
   type RelationEndpointUpdate,
@@ -78,6 +79,7 @@ export const sourceBundleResourcesSchema = z.object({
   tool_modifiers: toolModifierSchema.array().default([]),
   tools: toolSchema.array().default([]),
   vehicles: vehicleSchema.array().default([]),
+  weapon_masteries: weaponMasterySchema.array().default([]),
   weapon_modifiers: weaponModifierSchema.array().default([]),
   weapons: weaponSchema.array().default([]),
 });
@@ -86,7 +88,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 13;
+export const sourceBundleVersion = 14;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema
@@ -167,6 +169,7 @@ export const sourceBundleResourceKeyByKind = {
   tool_modifier: "tool_modifiers",
   vehicle: "vehicles",
   weapon: "weapons",
+  weapon_mastery: "weapon_masteries",
   weapon_modifier: "weapon_modifiers",
 } as const satisfies Record<ResourceKind, keyof SourceBundle["resources"]>;
 

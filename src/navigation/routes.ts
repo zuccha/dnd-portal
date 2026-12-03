@@ -38,6 +38,7 @@ export const Route = {
   ResourcesEquipmentItems: "/resources/items",
   ResourcesEquipmentToolModifiers: "/resources/tool-modifiers",
   ResourcesEquipmentTools: "/resources/tools",
+  ResourcesEquipmentWeaponMasteries: "/resources/weapon-masteries",
   ResourcesEquipmentWeaponModifiers: "/resources/weapon-modifiers",
   ResourcesEquipmentWeapons: "/resources/weapons",
   ResourcesMarket: "/resources/market",
@@ -98,6 +99,7 @@ export const RouteByKind = {
   tool_modifier: Route.ResourcesEquipmentToolModifiers,
   vehicle: Route.ResourcesMarketVehicles,
   weapon: Route.ResourcesEquipmentWeapons,
+  weapon_mastery: Route.ResourcesEquipmentWeaponMasteries,
   weapon_modifier: Route.ResourcesEquipmentWeaponModifiers,
 } satisfies Record<ResourceKind, Route>;
 

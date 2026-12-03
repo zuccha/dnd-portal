@@ -1,14 +1,12 @@
 import { useMemo } from "react";
 import z from "zod";
+import { translate } from "~/i18n/i18n-string";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import { cmToDistanceValue } from "~/measures/distance";
 import { heading } from "~/ui/rich-text-page";
 import { formatNumber } from "~/utils/number";
+import { nilUuid } from "~/utils/uuid";
 import { useTranslateDamageType } from "../../../types/damage-type";
-import {
-  useTranslateWeaponMastery,
-  useTranslateWeaponMasteryRuling,
-} from "../../../types/weapon-mastery";
 import { useTranslateWeaponProperty } from "../../../types/weapon-property";
 import { useTranslateWeaponType } from "../../../types/weapon-type";
 import {
@@ -16,6 +14,8 @@ import {
   localizedFieldSchema,
   localizedResourceLinkSchema,
 } from "../../localized-resource";
+import { serializeResourceLink } from "../../resource-link";
+import { weaponMasteryStore } from "../../weapon-masteries/weapon-mastery-store";
 import { equipmentReferenceStore } from "../equipment-reference-store";
 import {
   type EquipmentLocalizationContext,
@@ -24,6 +24,13 @@ import {
   useEquipmentLocalizationContext,
 } from "../localized-equipment";
 import { type Weapon, weaponSchema } from "./weapon";
+import type { WeaponMastery } from "../../weapon-masteries/weapon-mastery";
+
+//------------------------------------------------------------------------------
+// Weapon Mastery Resource
+//------------------------------------------------------------------------------
+
+const useWeaponMastery = weaponMasteryStore.useResource;
 
 const useLocalizedEquipmentEntries = equipmentReferenceStore.useLocalizedEquipmentEntries;
 
@@ -62,8 +69,7 @@ type WeaponLocalizationContext = EquipmentLocalizationContext & {
   >;
   system: ReturnType<typeof useI18nSystem>[0];
   translateDamageType: ReturnType<typeof useTranslateDamageType>;
-  translateWeaponMastery: ReturnType<typeof useTranslateWeaponMastery>;
-  translateWeaponMasteryRuling: ReturnType<typeof useTranslateWeaponMasteryRuling>;
+  weaponMastery: WeaponMastery | undefined;
   translateWeaponProperty: ReturnType<typeof useTranslateWeaponProperty>;
   translateWeaponType: ReturnType<typeof useTranslateWeaponType>;
 };
@@ -79,8 +85,7 @@ export function useWeaponLocalizationContext(
   const context = useEquipmentLocalizationContext(weapon, related, i18nContext);
   const [system] = useI18nSystem();
   const translateDamageType = useTranslateDamageType(context.lang);
-  const translateWeaponMastery = useTranslateWeaponMastery(context.lang);
-  const translateWeaponMasteryRuling = useTranslateWeaponMasteryRuling(context.lang);
+  const weaponMastery = useWeaponMastery(weapon.mastery_id ?? nilUuid);
   const translateWeaponProperty = useTranslateWeaponProperty(context.lang);
   const translateWeaponType = useTranslateWeaponType(context.lang);
   const localizedEquipmentEntries = useLocalizedEquipmentEntries(context.lang);
@@ -91,20 +96,18 @@ export function useWeaponLocalizationContext(
       localizedEquipmentEntries,
       system,
       translateDamageType,
-      translateWeaponMastery,
-      translateWeaponMasteryRuling,
       translateWeaponProperty,
       translateWeaponType,
+      weaponMastery,
     }),
     [
       context,
       localizedEquipmentEntries,
       system,
       translateDamageType,
-      translateWeaponMastery,
-      translateWeaponMasteryRuling,
       translateWeaponProperty,
       translateWeaponType,
+      weaponMastery,
     ],
   );
 }
@@ -153,7 +156,9 @@ export function localizeWeapon(
     .map(context.translateWeaponProperty)
     .sort((a, b) => a.localeCompare(b, context.lang))
     .join(", ");
-  const masteryValue = context.translateWeaponMastery(weapon.mastery);
+  const mastery = context.weaponMastery;
+  const masteryValue = mastery ? translate(mastery.name, context.lang) : "";
+  const masteryDescription = mastery ? translate(mastery.description, context.lang) : "";
   const equipment = localizeEquipment(weapon, context);
   const type = context.translateWeaponType(weapon.type);
 
@@ -162,11 +167,11 @@ export function localizeWeapon(
     descriptor: weapon.is_magic ? context.ti("subtitle.magic", type, equipment.rarity.value) : type,
     description: formatDescription(
       equipment.description,
-      weapon.mastery !== "none"
+      mastery
         ? context.ti(
             "mastery.details",
-            masteryValue,
-            context.translateWeaponMasteryRuling(weapon.mastery),
+            serializeResourceLink(mastery, masteryValue),
+            masteryDescription,
           )
         : "",
     ),
