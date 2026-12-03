@@ -632,6 +632,7 @@ export type ResourceSearchFieldProps = Props<string[]> & { sourceId: string };
 
 export function createResourceSearchField({
   hideFilter,
+  hideSelectedTags,
   i18nContext,
   i18nContextExtra,
   translatable,
@@ -639,6 +640,7 @@ export function createResourceSearchField({
   useField,
 }: {
   hideFilter?: boolean;
+  hideSelectedTags?: boolean;
   i18nContext: I18nFieldContext<"label" | "placeholder">;
   i18nContextExtra?: Record<string, I18nString>;
   translatable?: boolean;
@@ -659,6 +661,7 @@ export function createResourceSearchField({
         <ResourceSearch
           bgColor={translatable ? "bg.info" : undefined}
           hideFilter={hideFilter}
+          hideSelectedTags={hideSelectedTags}
           options={options}
           withinDialog
           {...field}

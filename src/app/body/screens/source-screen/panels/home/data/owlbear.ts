@@ -65,7 +65,7 @@ const owlbear: Record<string, LocalizedCreature> = {
       value: "59",
       value_with_formula: "59 (7d10 + 21)",
     },
-    immunities: { label: "Immunities", value: "" },
+    immunities: { conditions: [], damages: [], label: "Immunities", value: "" },
     initiative: { label: "Initiative", passive: "11", value: "+1" },
     languages: { label: "Languages", resources: [], value: "" },
     languages_info: {
@@ -76,7 +76,7 @@ const owlbear: Record<string, LocalizedCreature> = {
     passive_perception: { label: "Passive Perception", value: "15" },
     perception: { label: "Perception", passive: "15", value: "+5" },
     proficiency_bonus: { card_label: "PB", label: "Proficiency Bonus", value: "+2" },
-    resistances: { label: "Resistances", value: "" },
+    resistances: { conditions: [], damages: [], label: "Resistances", value: "" },
     senses: { label: "Senses", value: "Darkvision 18 m" },
     sizes: "Large",
     skills: { label: "Skills", value: "Perception +5" },
@@ -84,7 +84,7 @@ const owlbear: Record<string, LocalizedCreature> = {
     summoned_from_spell: false,
     tags: { label: "Tags", resources: [], value: "" },
     type: "Monstrosity",
-    vulnerabilities: { label: "Vulnerabilities", value: "" },
+    vulnerabilities: { conditions: [], damages: [], label: "Vulnerabilities", value: "" },
   },
   it: {
     descriptor: "Mostruosità Grande, Senza Allineamento",
@@ -146,7 +146,7 @@ const owlbear: Record<string, LocalizedCreature> = {
       value: "59",
       value_with_formula: "59 (7d10 + 21)",
     },
-    immunities: { label: "Immunità", value: "" },
+    immunities: { conditions: [], damages: [], label: "Immunità", value: "" },
     initiative: { label: "Iniziativa", passive: "11", value: "+1" },
     languages: { label: "Lingue", resources: [], value: "" },
     languages_info: {
@@ -157,7 +157,7 @@ const owlbear: Record<string, LocalizedCreature> = {
     passive_perception: { label: "Percezione passiva", value: "15" },
     perception: { label: "Percezione", passive: "15", value: "+5" },
     proficiency_bonus: { card_label: "BC", label: "Bonus di Competenza", value: "+2" },
-    resistances: { label: "Resistenze", value: "" },
+    resistances: { conditions: [], damages: [], label: "Resistenze", value: "" },
     senses: { label: "Sensi", value: "Scurovisione 18 m" },
     sizes: "Grande",
     skills: { label: "Abilità", value: "Percezione +5" },
@@ -165,7 +165,7 @@ const owlbear: Record<string, LocalizedCreature> = {
     summoned_from_spell: false,
     tags: { label: "Tag", resources: [], value: "" },
     type: "Mostruosità",
-    vulnerabilities: { label: "Vulnerabilità", value: "" },
+    vulnerabilities: { conditions: [], damages: [], label: "Vulnerabilità", value: "" },
   },
 };
 

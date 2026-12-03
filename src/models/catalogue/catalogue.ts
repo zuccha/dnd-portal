@@ -39,6 +39,7 @@ import type { CharacterOptionType } from "../resources/character-option-types/ch
 import type { CharacterOption } from "../resources/character-options/character-option";
 import type { CharacterSubclass } from "../resources/character-subclasses/character-subclass";
 import type { ChronicleEntry } from "../resources/chronicle-entries/chronicle-entry";
+import type { CreatureCondition } from "../resources/creature-conditions/creature-condition";
 import type { CreatureFamily } from "../resources/creature-families/creature-family";
 import type { CreatureTag } from "../resources/creature-tags/creature-tag";
 import type { Creature } from "../resources/creatures/creature";
@@ -193,6 +194,7 @@ export function createCatalogue(id: string) {
     character_subclass: createResourcesById<CharacterSubclass>("character_subclass"),
     chronicle_entry: createResourcesById<ChronicleEntry>("chronicle_entry"),
     creature: createResourcesById<Creature>("creature"),
+    creature_condition: createResourcesById<CreatureCondition>("creature_condition"),
     creature_family: createResourcesById<CreatureFamily>("creature_family"),
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
     deity: createResourcesById<Deity>("deity"),
@@ -234,6 +236,7 @@ export function createCatalogue(id: string) {
     character_subclass: createResourcesIdsBySourceId("character_subclass"),
     chronicle_entry: createResourcesIdsBySourceId("chronicle_entry"),
     creature: createResourcesIdsBySourceId("creature"),
+    creature_condition: createResourcesIdsBySourceId("creature_condition"),
     creature_family: createResourcesIdsBySourceId("creature_family"),
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
     deity: createResourcesIdsBySourceId("deity"),
@@ -275,6 +278,7 @@ export function createCatalogue(id: string) {
     character_subclass: createResourcesBySourceId("character_subclass"),
     chronicle_entry: createResourcesBySourceId("chronicle_entry"),
     creature: createResourcesBySourceId("creature"),
+    creature_condition: createResourcesBySourceId("creature_condition"),
     creature_family: createResourcesBySourceId("creature_family"),
     creature_tag: createResourcesBySourceId("creature_tag"),
     deity: createResourcesBySourceId("deity"),
@@ -1119,6 +1123,7 @@ export function createCatalogue(id: string) {
       ["character_subclass", importedBundle.resources.character_subclasses],
       ["chronicle_entry", importedBundle.resources.chronicle_entries],
       ["creature", importedBundle.resources.creatures],
+      ["creature_condition", importedBundle.resources.creature_conditions],
       ["creature_family", importedBundle.resources.creature_families],
       ["creature_tag", importedBundle.resources.creature_tags],
       ["deity", importedBundle.resources.deities],

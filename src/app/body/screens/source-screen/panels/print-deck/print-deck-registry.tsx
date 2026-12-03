@@ -99,6 +99,7 @@ export const printDeckRegistry = {
   character_subclass: CharacterSubclassCard,
   chronicle_entry: ChronicleEntryCard,
   creature: CreatureCard,
+  creature_condition: ResourcePokerCard,
   creature_family: CreatureFamilyCard,
   creature_tag: CreatureTagCard,
   deity: DeityCard,

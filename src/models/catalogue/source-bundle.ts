@@ -7,6 +7,7 @@ import { characterOptionTypeSchema } from "../resources/character-option-types/c
 import { characterOptionSchema } from "../resources/character-options/character-option";
 import { characterSubclassSchema } from "../resources/character-subclasses/character-subclass";
 import { chronicleEntrySchema } from "../resources/chronicle-entries/chronicle-entry";
+import { creatureConditionSchema } from "../resources/creature-conditions/creature-condition";
 import { creatureFamilySchema } from "../resources/creature-families/creature-family";
 import { creatureTagSchema } from "../resources/creature-tags/creature-tag";
 import { creatureSchema } from "../resources/creatures/creature";
@@ -60,6 +61,7 @@ export const sourceBundleResourcesSchema = z.object({
   chronicle_entries: chronicleEntrySchema.array().default([]),
   creature_tags: creatureTagSchema.array().default([]),
   creatures: creatureSchema.array().default([]),
+  creature_conditions: creatureConditionSchema.array().default([]),
   creature_families: creatureFamilySchema.array().default([]),
   deities: deitySchema.array().default([]),
   factions: factionSchema.array().default([]),
@@ -88,7 +90,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 14;
+export const sourceBundleVersion = 15;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema
@@ -148,6 +150,7 @@ export const sourceBundleResourceKeyByKind = {
   character_subclass: "character_subclasses",
   chronicle_entry: "chronicle_entries",
   creature: "creatures",
+  creature_condition: "creature_conditions",
   creature_family: "creature_families",
   creature_tag: "creature_tags",
   deity: "deities",

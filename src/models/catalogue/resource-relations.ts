@@ -156,6 +156,7 @@ export const relationGroupByResourceKind = {
     features: "character_subclasses_and_features",
   },
   creature: {},
+  creature_condition: {},
   creature_family: {},
   creature_tag: {},
   deity: { chronicle_entries: "chronicle_entries_and_world_resources" },

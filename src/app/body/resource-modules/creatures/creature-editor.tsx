@@ -1,6 +1,7 @@
 import { HStack, VStack } from "@chakra-ui/react";
 import { PlusIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import { creatureFamilyStore } from "~/models/resources/creature-families/creature-family-store";
 import { creatureTagStore } from "~/models/resources/creature-tags/creature-tag-store";
 import { type Creature } from "~/models/resources/creatures/creature";
@@ -17,7 +18,6 @@ import {
   stringifyCreatureChallengeRating,
   useCreatureChallengeRatingOptions,
 } from "~/models/types/creature-challenge-rating";
-import { useCreatureConditionOptions } from "~/models/types/creature-condition";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 import { useCreatureTypeOptions } from "~/models/types/creature-type";
@@ -44,6 +44,12 @@ import {
   createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+
+//------------------------------------------------------------------------------
+// Creature Condition Options
+//------------------------------------------------------------------------------
+
+const useCreatureConditionOptions = creatureConditionStore.useResourceOptions;
 
 //------------------------------------------------------------------------------
 // Create Creature Editor
@@ -167,7 +173,9 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
   // Conditions
   //----------------------------------------------------------------------------
 
-  const ConditionImmunitiesField = createMultipleSelectEnumField({
+  const ConditionImmunitiesField = createResourceSearchField({
+    hideFilter: true,
+    hideSelectedTags: true,
     i18nContext: {
       label: {
         en: "Condition Immunities",
@@ -178,11 +186,13 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
         it: "Nessuna",
       },
     },
-    useField: form.createUseField("condition_immunities"),
+    useField: form.createUseField("condition_immunity_ids"),
     useOptions: useCreatureConditionOptions,
   });
 
-  const ConditionResistancesField = createMultipleSelectEnumField({
+  const ConditionResistancesField = createResourceSearchField({
+    hideFilter: true,
+    hideSelectedTags: true,
     i18nContext: {
       label: {
         en: "Condition Resistances",
@@ -193,11 +203,13 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
         it: "Nessuna",
       },
     },
-    useField: form.createUseField("condition_resistances"),
+    useField: form.createUseField("condition_resistance_ids"),
     useOptions: useCreatureConditionOptions,
   });
 
-  const ConditionVulnerabilitiesField = createMultipleSelectEnumField({
+  const ConditionVulnerabilitiesField = createResourceSearchField({
+    hideFilter: true,
+    hideSelectedTags: true,
     i18nContext: {
       label: {
         en: "Condition Vulnerabilities",
@@ -208,7 +220,7 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
         it: "Nessuna",
       },
     },
-    useField: form.createUseField("condition_vulnerabilities"),
+    useField: form.createUseField("condition_vulnerability_ids"),
     useOptions: useCreatureConditionOptions,
   });
 
@@ -764,9 +776,18 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
 
         {/* Condition Interactions */}
         <HStack align="flex-start" gap={4} w="full">
-          <ConditionImmunitiesField defaultValue={resource.condition_immunities} />
-          <ConditionResistancesField defaultValue={resource.condition_resistances} />
-          <ConditionVulnerabilitiesField defaultValue={resource.condition_vulnerabilities} />
+          <ConditionImmunitiesField
+            defaultValue={resource.condition_immunity_ids}
+            sourceId={sourceId}
+          />
+          <ConditionResistancesField
+            defaultValue={resource.condition_resistance_ids}
+            sourceId={sourceId}
+          />
+          <ConditionVulnerabilitiesField
+            defaultValue={resource.condition_vulnerability_ids}
+            sourceId={sourceId}
+          />
         </HStack>
 
         {/* Senses */}

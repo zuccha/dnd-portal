@@ -57,6 +57,7 @@ const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   character_option_type: { en: "Option Types", it: "Tipi di Opzione" },
   character_subclass: { en: "Subclasses", it: "Sottoclassi" },
   creature: { en: "Creatures", it: "Creature" },
+  creature_condition: { en: "Conditions", it: "Condizioni" },
   creature_family: { en: "Creature Families", it: "Famiglie di creature" },
   creature_tag: { en: "Groups", it: "Gruppi" },
   deity: { en: "Deities", it: "Divinità" },

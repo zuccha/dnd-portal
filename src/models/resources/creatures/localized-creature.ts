@@ -14,14 +14,11 @@ import {
   useTranslateCreatureAbilityShort,
 } from "../../types/creature-ability";
 import { useTranslateCreatureAlignment } from "../../types/creature-alignment";
-import {
-  type CreatureCondition,
-  useTranslateCreatureCondition,
-} from "../../types/creature-condition";
 import { creatureSizes, useTranslateCreatureSize } from "../../types/creature-size";
 import { type CreatureSkill, useTranslateCreatureSkill } from "../../types/creature-skill";
 import { useTranslateCreatureType } from "../../types/creature-type";
 import { type DamageType, useTranslateDamageTypeShort } from "../../types/damage-type";
+import { creatureConditionStore } from "../creature-conditions/creature-condition-store";
 import { creatureTagStore } from "../creature-tags/creature-tag-store";
 import { equipmentReferenceStore } from "../equipment/equipment-reference-store";
 import { languageStore } from "../languages/language-store";
@@ -36,6 +33,12 @@ import {
 import { type Creature, creatureSchema } from "./creature";
 import type { CreatureAbility } from "../../types/creature-ability";
 import type { CreatureFamily } from "../creature-families/creature-family";
+
+//------------------------------------------------------------------------------
+// Creature Condition Resources
+//------------------------------------------------------------------------------
+
+const useCreatureConditionResources = creatureConditionStore.useResources;
 
 const useLocalizedEquipmentEntries = equipmentReferenceStore.useLocalizedEquipmentEntries;
 const useLocalizedLanguageNames = languageStore.useLocalizedResourceNames;
@@ -62,6 +65,15 @@ const localizedCreatureFamilyReferenceSchema = localizedResourceLinkSchema(
   z.literal("creature_family"),
 );
 const localizedCreatureLanguageReferenceSchema = localizedResourceLinkSchema(z.literal("language"));
+
+//------------------------------------------------------------------------------
+// Localized Creature Damage and Condition Field
+//------------------------------------------------------------------------------
+
+const localizedCreatureDamageAndConditionFieldSchema = localizedFieldSchema.extend({
+  conditions: z.array(localizedResourceLinkSchema(z.literal("creature_condition"))).default([]),
+  damages: z.array(z.object({ value: z.string() })).default([]),
+});
 
 //------------------------------------------------------------------------------
 // Localized Creature Detail Part
@@ -150,7 +162,7 @@ export const localizedCreatureSchema = localizedResourceSchema(
     formula: z.string(),
     value_with_formula: z.string(),
   }),
-  immunities: localizedFieldSchema,
+  immunities: localizedCreatureDamageAndConditionFieldSchema,
   initiative: localizedFieldSchema.extend({ passive: z.string() }),
   languages: localizedFieldSchema.extend({
     resources: z.array(localizedCreatureLanguageReferenceSchema),
@@ -161,7 +173,7 @@ export const localizedCreatureSchema = localizedResourceSchema(
   passive_perception: localizedFieldSchema,
   perception: localizedFieldSchema.extend({ passive: z.string() }),
   proficiency_bonus: localizedFieldSchema.extend({ card_label: z.string() }),
-  resistances: localizedFieldSchema,
+  resistances: localizedCreatureDamageAndConditionFieldSchema,
   senses: localizedFieldSchema,
   sizes: z.string(),
   skills: localizedFieldSchema,
@@ -171,7 +183,7 @@ export const localizedCreatureSchema = localizedResourceSchema(
     resources: z.array(localizedCreatureTagReferenceSchema),
   }),
   type: z.string(),
-  vulnerabilities: localizedFieldSchema,
+  vulnerabilities: localizedCreatureDamageAndConditionFieldSchema,
 });
 
 export type LocalizedCreature = z.infer<typeof localizedCreatureSchema>;
@@ -184,6 +196,7 @@ type CreatureLocalizationContext = ResourceLocalizationContext & {
   formatCm: ReturnType<typeof useFormatCm>;
   formatCp: ReturnType<typeof useFormatCp>;
   family: z.infer<typeof localizedCreatureFamilyReferenceSchema> | null;
+  localizedConditionNames: Record<string, string>;
   localizedEquipmentEntries: ReturnType<typeof useLocalizedEquipmentEntries>;
   localizedLanguageNames: Record<string, string>;
   localizedTagNames: Record<string, string>;
@@ -191,7 +204,6 @@ type CreatureLocalizationContext = ResourceLocalizationContext & {
   translateCreatureAbility: ReturnType<typeof useTranslateCreatureAbility>;
   translateCreatureAbilityShort: ReturnType<typeof useTranslateCreatureAbilityShort>;
   translateCreatureAlignment: ReturnType<typeof useTranslateCreatureAlignment>;
-  translateCreatureCondition: ReturnType<typeof useTranslateCreatureCondition>;
   translateCreatureSize: ReturnType<typeof useTranslateCreatureSize>;
   translateCreatureSkill: ReturnType<typeof useTranslateCreatureSkill>;
   translateCreatureType: ReturnType<typeof useTranslateCreatureType>;
@@ -207,6 +219,23 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
   const [system] = useI18nSystem();
   const formatCp = useFormatCp();
   const formatCm = useFormatCm();
+  const conditionIds = useMemo(
+    () => [
+      ...creature.condition_immunity_ids,
+      ...creature.condition_resistance_ids,
+      ...creature.condition_vulnerability_ids,
+    ],
+    [
+      creature.condition_immunity_ids,
+      creature.condition_resistance_ids,
+      creature.condition_vulnerability_ids,
+    ],
+  );
+  const conditions = useCreatureConditionResources(conditionIds);
+  const localizedConditionNames = useMemo(
+    () => Object.fromEntries(conditions.map(({ id, name }) => [id, translate(name, context.lang)])),
+    [conditions, context.lang],
+  );
   const localizedEquipmentEntries = useLocalizedEquipmentEntries(context.lang);
   const languageIds = creature.language_entries.map(({ language_id }) => language_id);
   const languageNames = useLocalizedLanguageNames(languageIds);
@@ -240,7 +269,6 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
   const translateCreatureSize = useTranslateCreatureSize(context.lang);
   const translateCreatureAlignment = useTranslateCreatureAlignment(context.lang);
   const translateCreatureSkill = useTranslateCreatureSkill(context.lang);
-  const translateCreatureCondition = useTranslateCreatureCondition(context.lang);
   const translateDamageTypeShort = useTranslateDamageTypeShort(context.lang);
 
   return useMemo(
@@ -249,6 +277,7 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       family,
       formatCm,
       formatCp,
+      localizedConditionNames,
       localizedEquipmentEntries,
       localizedLanguageNames,
       localizedTagNames,
@@ -256,7 +285,6 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       translateCreatureAbility,
       translateCreatureAbilityShort,
       translateCreatureAlignment,
-      translateCreatureCondition,
       translateCreatureSize,
       translateCreatureSkill,
       translateCreatureType,
@@ -267,6 +295,7 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       family,
       formatCm,
       formatCp,
+      localizedConditionNames,
       localizedEquipmentEntries,
       localizedLanguageNames,
       localizedTagNames,
@@ -274,7 +303,6 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       translateCreatureAlignment,
       translateCreatureAbility,
       translateCreatureAbilityShort,
-      translateCreatureCondition,
       translateCreatureSize,
       translateCreatureSkill,
       translateCreatureType,
@@ -296,6 +324,7 @@ export function localizeCreature(
     formatCp,
     lang,
     family,
+    localizedConditionNames,
     localizedEquipmentEntries,
     localizedLanguageNames,
     localizedTagNames,
@@ -307,7 +336,6 @@ export function localizeCreature(
     translateCreatureAlignment,
     translateCreatureAbility,
     translateCreatureAbilityShort,
-    translateCreatureCondition,
     translateCreatureSize,
     translateCreatureSkill,
     translateCreatureType,
@@ -498,52 +526,52 @@ export function localizeCreature(
   };
 
   // Immunities, Resistances, Vulnerabilities
-  const formatDamagesAndConditions = (
-    damages: DamageType[],
-    conditions: CreatureCondition[],
-  ): string =>
-    [
-      damages.map(translateDamageTypeShort).sort().join(", "),
-      conditions.map(translateCreatureCondition).sort().join(", "),
-    ]
-      .filter((value) => value)
-      .join("; ");
+  const localizeDamageAndConditionField = (
+    label: string,
+    damageTypes: DamageType[],
+    conditionIds: string[],
+  ): z.infer<typeof localizedCreatureDamageAndConditionFieldSchema> => {
+    const damages = damageTypes
+      .map(translateDamageTypeShort)
+      .sort()
+      .map((value) => ({ value }));
+    const conditions = conditionIds
+      .flatMap((id) => {
+        const name = localizedConditionNames[id];
+        return name ? [{ id, kind: "creature_condition" as const, name }] : [];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, lang));
 
-  const immunities = formatDamagesAndConditions(
+    return {
+      conditions,
+      damages,
+      label: tp(label, damages.length + conditionIds.length),
+      value: [
+        damages.map(({ value }) => value).join(", "),
+        conditions.map(({ name }) => name).join(", "),
+      ]
+        .filter(Boolean)
+        .join("; "),
+    };
+  };
+
+  const immunitiesInfo = localizeDamageAndConditionField(
+    "info.immunities",
     creature.damage_immunities,
-    creature.condition_immunities,
+    creature.condition_immunity_ids,
   );
-  const immunitiesInfo = {
-    label: tp(
-      "info.immunities",
-      creature.damage_immunities.length + creature.condition_immunities.length,
-    ),
-    value: immunities,
-  };
 
-  const resistances = formatDamagesAndConditions(
+  const resistancesInfo = localizeDamageAndConditionField(
+    "info.resistances",
     creature.damage_resistances,
-    creature.condition_resistances,
+    creature.condition_resistance_ids,
   );
-  const resistancesInfo = {
-    label: tp(
-      "info.resistances",
-      creature.damage_resistances.length + creature.condition_resistances.length,
-    ),
-    value: resistances,
-  };
 
-  const vulnerabilities = formatDamagesAndConditions(
+  const vulnerabilitiesInfo = localizeDamageAndConditionField(
+    "info.vulnerabilities",
     creature.damage_vulnerabilities,
-    creature.condition_vulnerabilities,
+    creature.condition_vulnerability_ids,
   );
-  const vulnerabilitiesInfo = {
-    label: tp(
-      "info.vulnerabilities",
-      creature.damage_vulnerabilities.length + creature.condition_vulnerabilities.length,
-    ),
-    value: vulnerabilities,
-  };
 
   // Gear
   const gearItems = creature.gear.equipments.map(({ id, notes, quantity }) => {

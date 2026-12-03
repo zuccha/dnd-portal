@@ -5,7 +5,6 @@ import { languageEntrySchema } from "../../other/language-entries";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
 import { creatureChallengeRatingSchema } from "../../types/creature-challenge-rating";
-import { creatureConditionSchema } from "../../types/creature-condition";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
@@ -41,9 +40,9 @@ export const creatureBaseSchema = resourceSchema.extend({
   bonus_actions: i18nStringSchema,
   can_hover: z.boolean(),
   challenge_rating: creatureChallengeRatingSchema,
-  condition_immunities: z.array(creatureConditionSchema),
-  condition_resistances: z.array(creatureConditionSchema),
-  condition_vulnerabilities: z.array(creatureConditionSchema),
+  condition_immunity_ids: z.array(z.uuid()),
+  condition_resistance_ids: z.array(z.uuid()),
+  condition_vulnerability_ids: z.array(z.uuid()),
   damage_immunities: z.array(damageTypeSchema),
   damage_resistances: z.array(damageTypeSchema),
   damage_vulnerabilities: z.array(damageTypeSchema),
@@ -113,9 +112,9 @@ export const defaultCreature: Creature = {
   bonus_actions: {},
   can_hover: false,
   challenge_rating: 0,
-  condition_immunities: [],
-  condition_resistances: [],
-  condition_vulnerabilities: [],
+  condition_immunity_ids: [],
+  condition_resistance_ids: [],
+  condition_vulnerability_ids: [],
   damage_immunities: [],
   damage_resistances: [],
   damage_vulnerabilities: [],

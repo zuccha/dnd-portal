@@ -7,6 +7,7 @@ import ResourceDetail, { type ResourceDetailAction } from "../../resource-detail
 import ResourceDetailField from "../../resource-detail-field";
 import ResourceDetailLinks from "../../resource-detail-links";
 import CreatureDetailAbilityScoreTable from "./creature-detail-ability-score-table";
+import type { ReactNode } from "react";
 
 type CreatureDetailResource = ReturnType<typeof creatureStore.useLocalizedResource>;
 
@@ -22,18 +23,31 @@ export default function CreatureDetail({
   resource: CreatureDetailResource;
 }) {
   const creature = resource;
+  const damageAndConditionFields = creature
+    ? [creature.immunities, creature.resistances, creature.vulnerabilities].map((field) => ({
+        label: field.label,
+        value:
+          field.conditions.length > 0 ? (
+            <>
+              {field.damages.length > 0 &&
+                `${field.damages.map(({ value }) => value).join(", ")}; `}
+              <ResourceDetailLinks resources={field.conditions} />
+            </>
+          ) : (
+            field.value
+          ),
+      }))
+    : [];
   const infoFields: {
     currency?: string;
     detailParts?: NonNullable<CreatureDetailResource>["languages_info"]["detail_parts"];
     entries?: NonNullable<CreatureDetailResource>["gear"]["entries"];
     label: string;
-    value: string;
+    value: ReactNode;
   }[] = creature
     ? [
         { ...creature.skills, detailParts: undefined },
-        { ...creature.immunities, detailParts: undefined },
-        { ...creature.resistances, detailParts: undefined },
-        { ...creature.vulnerabilities, detailParts: undefined },
+        ...damageAndConditionFields,
         creature.gear,
         creature.languages_info,
         { ...creature.senses, detailParts: undefined },

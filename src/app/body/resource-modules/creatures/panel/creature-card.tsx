@@ -31,11 +31,25 @@ export function CreatureCard({
     },
     [onPageCountChange],
   );
-  const fields = [
-    localizedResource.skills,
+  const damageAndConditionFields = [
     localizedResource.immunities,
     localizedResource.resistances,
     localizedResource.vulnerabilities,
+  ].map((field) => ({
+    label: field.label,
+    value:
+      linkResources && field.conditions.length > 0 ? (
+        <>
+          {field.damages.length > 0 && `${field.damages.map(({ value }) => value).join(", ")}; `}
+          <PokerCard.Links palette={palette} resources={field.conditions} />
+        </>
+      ) : (
+        field.value
+      ),
+  }));
+  const fields = [
+    localizedResource.skills,
+    ...damageAndConditionFields,
     {
       ...localizedResource.gear,
       value: linkResources

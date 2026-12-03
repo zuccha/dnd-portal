@@ -20,6 +20,7 @@ import {
   SparklesIcon,
   ScrollTextIcon,
   SwordIcon,
+  CircleAlertIcon,
   TagIcon,
   UserGroupIcon,
   UserIcon,
@@ -130,8 +131,8 @@ export const equipmentPanelIds = [
   panelItem(Route.ResourcesEquipmentArmors, ShieldPlusIcon),
   panelItem(Route.ResourcesEquipmentArmorModifiers, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesEquipmentWeapons, SwordIcon),
-  panelItem(Route.ResourcesEquipmentWeaponModifiers, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesEquipmentWeaponMasteries, CornerDownRightIcon, { modifier: true }),
+  panelItem(Route.ResourcesEquipmentWeaponModifiers, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesEquipmentTools, HammerIcon),
   panelItem(Route.ResourcesEquipmentToolModifiers, CornerDownRightIcon, { modifier: true }),
 ] as const;
@@ -178,6 +179,12 @@ export const worldPanelIds = [
 export type WorldPanelId = (typeof worldPanelIds)[number]["route"];
 
 //------------------------------------------------------------------------------
+// Rules Panel IDs
+//------------------------------------------------------------------------------
+
+export const rulesPanelIds = [panelItem(Route.ResourcesRulesConditions, CircleAlertIcon)] as const;
+
+//------------------------------------------------------------------------------
 // Resource Panels
 //------------------------------------------------------------------------------
 
@@ -189,4 +196,5 @@ export const resourcePanels = [
   { id: Route.ResourcesWorld, items: worldPanelIds },
   { id: Route.ResourcesCampaign, items: campaignPanelIds },
   { id: Route.ResourcesChronology, items: chronologyPanelIds },
+  { id: Route.ResourcesRules, items: rulesPanelIds },
 ] as const;

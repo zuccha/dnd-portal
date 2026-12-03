@@ -5,7 +5,6 @@ import { languageEntrySchema } from "../../other/language-entries";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
 import { creatureChallengeRatingSchema } from "../../types/creature-challenge-rating";
-import { creatureConditionSchema } from "../../types/creature-condition";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
@@ -42,9 +41,9 @@ export const creatureFormDataSchema = resourceFormDataSchema.extend({
   bonus_actions: z.string().default(""),
   can_hover: z.boolean().default(false),
   challenge_rating: creatureChallengeRatingSchema.default(1),
-  condition_immunities: z.array(creatureConditionSchema).default([]),
-  condition_resistances: z.array(creatureConditionSchema).default([]),
-  condition_vulnerabilities: z.array(creatureConditionSchema).default([]),
+  condition_immunity_ids: z.array(z.uuid()).default([]),
+  condition_resistance_ids: z.array(z.uuid()).default([]),
+  condition_vulnerability_ids: z.array(z.uuid()).default([]),
   damage_immunities: z.array(damageTypeSchema).default([]),
   damage_resistances: z.array(damageTypeSchema).default([]),
   damage_vulnerabilities: z.array(damageTypeSchema).default([]),
@@ -114,9 +113,9 @@ export function creatureFormDataToResource(
     bonus_actions: createResourceFormDataI18nValue(data.bonus_actions, lang),
     can_hover: data.can_hover,
     challenge_rating: data.challenge_rating,
-    condition_immunities: data.condition_immunities,
-    condition_resistances: data.condition_resistances,
-    condition_vulnerabilities: data.condition_vulnerabilities,
+    condition_immunity_ids: data.condition_immunity_ids,
+    condition_resistance_ids: data.condition_resistance_ids,
+    condition_vulnerability_ids: data.condition_vulnerability_ids,
     damage_immunities: data.damage_immunities,
     damage_resistances: data.damage_resistances,
     damage_vulnerabilities: data.damage_vulnerabilities,

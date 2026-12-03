@@ -26,6 +26,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "creature_condition",
+    route: Route.ResourcesRulesConditions,
+    searchNames: {
+      en: "condition conditions",
+      it: "condizione condizioni",
+    },
+  },
+  {
     kind: "weapon_mastery",
     route: Route.ResourcesEquipmentWeaponMasteries,
     searchNames: {

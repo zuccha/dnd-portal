@@ -174,6 +174,10 @@ const i18nContext = {
     en: "Vehicles",
     it: "Veicoli",
   },
+  [Route.ResourcesRulesConditions]: {
+    en: "Conditions",
+    it: "Condizioni",
+  },
   [Route.ResourcesWorldDeities]: {
     en: "Deities",
     it: "Divinità",

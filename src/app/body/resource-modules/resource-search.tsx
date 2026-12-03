@@ -18,6 +18,7 @@ import { normalizeString } from "~/utils/string";
 export type ResourceSearchProps = StackProps & {
   disabled?: boolean;
   hideFilter?: boolean;
+  hideSelectedTags?: boolean;
   onValueChange: (value: string[]) => void;
   options: ResourceOption[];
   single?: boolean;
@@ -28,6 +29,7 @@ export type ResourceSearchProps = StackProps & {
 export default function ResourceSearch({
   disabled,
   hideFilter,
+  hideSelectedTags,
   onValueChange,
   options,
   single,
@@ -93,7 +95,7 @@ export default function ResourceSearch({
         )}
       </HStack>
 
-      {!single && value.length > 0 && (
+      {!single && !hideSelectedTags && value.length > 0 && (
         <HStack gap={1} w="full" wrap="wrap">
           {value.map((id) => (
             <Tag

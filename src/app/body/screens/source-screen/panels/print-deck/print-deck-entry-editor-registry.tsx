@@ -6,6 +6,7 @@ import CharacterClassPrintDeckEntryEditor from "./editors/character-class-print-
 import CharacterOptionPrintDeckEntryEditor from "./editors/character-option-print-deck-entry-editor";
 import CharacterOptionTypePrintDeckEntryEditor from "./editors/character-option-type-print-deck-entry-editor";
 import CharacterSubclassPrintDeckEntryEditor from "./editors/character-subclass-print-deck-entry-editor";
+import CreatureConditionPrintDeckEntryEditor from "./editors/creature-condition-print-deck-entry-editor";
 import CreatureFamilyPrintDeckEntryEditor from "./editors/creature-family-print-deck-entry-editor";
 import CreaturePrintDeckEntryEditor from "./editors/creature-print-deck-entry-editor";
 import CreatureTagPrintDeckEntryEditor from "./editors/creature-tag-print-deck-entry-editor";
@@ -58,6 +59,7 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   character_option: CharacterOptionPrintDeckEntryEditor,
   character_option_type: CharacterOptionTypePrintDeckEntryEditor,
   character_subclass: CharacterSubclassPrintDeckEntryEditor,
+  creature_condition: CreatureConditionPrintDeckEntryEditor,
   creature: CreaturePrintDeckEntryEditor,
   creature_family: CreatureFamilyPrintDeckEntryEditor,
   creature_tag: CreatureTagPrintDeckEntryEditor,

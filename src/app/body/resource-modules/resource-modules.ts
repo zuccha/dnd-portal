@@ -6,6 +6,7 @@ import { resourceModule as characterOptionTypes } from "./character-option-types
 import { resourceModule as characterOptions } from "./character-options/character-options-module";
 import { resourceModule as characterSubclasses } from "./character-subclasses/character-subclasses-module";
 import { resourceModule as chronicleEntries } from "./chronicle-entries/chronicle-entries-module";
+import { resourceModule as creatureConditions } from "./creature-conditions/creature-conditions-module";
 import { resourceModule as creatureFamilies } from "./creature-families/creature-families-module";
 import { resourceModule as creatureTags } from "./creature-tags/creature-tags-module";
 import { resourceModule as creatures } from "./creatures/creatures-module";
@@ -49,6 +50,7 @@ export const resourceModules: ResourceModule[] = [
   characterOptions,
   characterOptionTypes,
   characterSubclasses,
+  creatureConditions,
   creatureFamilies,
   creatureTags,
   creatures,
