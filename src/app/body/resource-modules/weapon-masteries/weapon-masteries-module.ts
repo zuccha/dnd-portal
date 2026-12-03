@@ -8,7 +8,7 @@ import ResourceDetail from "../resource-detail";
 import { createResourceModule } from "../resource-module";
 import { ResourcePokerCard } from "../resource-poker-card";
 import { createResourcesTableColumns } from "../resources-table-columns";
-import WeaponMasteryEditor from "./weapon-mastery-editor";
+import { createWeaponMasteryEditor } from "./weapon-mastery-editor";
 
 //------------------------------------------------------------------------------
 // Weapon Masteries Module
@@ -22,7 +22,7 @@ export const resourceModule = createResourceModule(
     detail: { Detail: ResourceDetail },
     filters: { Filters: () => null },
     form: {
-      Editor: WeaponMasteryEditor,
+      Editor: createWeaponMasteryEditor(weaponMasteryForm),
       form: weaponMasteryForm,
       parseFormData: weaponMasteryFormDataToResource,
     },

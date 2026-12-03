@@ -8,7 +8,7 @@ import ResourceDetail from "../resource-detail";
 import { createResourceModule } from "../resource-module";
 import { ResourcePokerCard } from "../resource-poker-card";
 import { createResourcesTableColumns } from "../resources-table-columns";
-import CreatureConditionEditor from "./creature-condition-editor";
+import { createCreatureConditionEditor } from "./creature-condition-editor";
 
 //------------------------------------------------------------------------------
 // Conditions Module
@@ -22,7 +22,7 @@ export const resourceModule = createResourceModule(
     detail: { Detail: ResourceDetail },
     filters: { Filters: () => null },
     form: {
-      Editor: CreatureConditionEditor,
+      Editor: createCreatureConditionEditor(creatureConditionForm),
       form: creatureConditionForm,
       parseFormData: creatureConditionFormDataToResource,
     },
