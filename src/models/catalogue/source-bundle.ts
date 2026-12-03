@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { actionOptionSchema } from "../resources/action-options/action-option";
 import { actionSchema } from "../resources/actions/action";
+import { attitudeSchema } from "../resources/attitudes/attitude";
 import { backgroundSchema } from "../resources/backgrounds/background";
 import { calendarSchema } from "../resources/calendars/calendar";
 import { campaignSessionSchema } from "../resources/campaign-sessions/campaign-session";
@@ -55,6 +56,7 @@ export const sourceBundleResourcesSchema = z.object({
   actions: actionSchema.array().default([]),
   armor_modifiers: armorModifierSchema.array().default([]),
   armors: armorSchema.array().default([]),
+  attitudes: attitudeSchema.array().default([]),
   backgrounds: backgroundSchema.array().default([]),
   calendars: calendarSchema.array().default([]),
   campaign_sessions: campaignSessionSchema.array().default([]),
@@ -147,6 +149,7 @@ export const sourceBundleResourceKeyByKind = {
   action_option: "action_options",
   armor: "armors",
   armor_modifier: "armor_modifiers",
+  attitude: "attitudes",
   background: "backgrounds",
   calendar: "calendars",
   campaign_session: "campaign_sessions",

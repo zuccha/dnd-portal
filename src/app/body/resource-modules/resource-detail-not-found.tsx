@@ -50,6 +50,7 @@ const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   action_option: { en: "Action Options", it: "Opzioni d'Azione" },
   armor: { en: "Armors", it: "Armature" },
   armor_modifier: { en: "Armor Variants", it: "Varianti armature" },
+  attitude: { en: "Attitudes", it: "Atteggiamenti" },
   background: { en: "Backgrounds", it: "Background" },
   calendar: { en: "Calendars", it: "Calendari" },
   campaign_session: { en: "Campaign Sessions", it: "Sessioni" },

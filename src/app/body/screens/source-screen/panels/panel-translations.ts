@@ -41,6 +41,7 @@ export const resourcePanelTranslations = {
   [Route.ResourcesRules]: { en: "Rules", it: "Regole" },
   [Route.ResourcesRulesActionOptions]: { en: "Options", it: "Opzioni" },
   [Route.ResourcesRulesActions]: { en: "Actions", it: "Azioni" },
+  [Route.ResourcesRulesAttitudes]: { en: "Attitudes", it: "Atteggiamenti" },
   [Route.ResourcesRulesConditions]: { en: "Conditions", it: "Condizioni" },
   [Route.ResourcesWorld]: { en: "Setting", it: "Ambientazione" },
   [Route.ResourcesWorldDeities]: { en: "Deities", it: "Divinità" },

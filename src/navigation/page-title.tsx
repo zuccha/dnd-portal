@@ -182,6 +182,10 @@ const i18nContext = {
     en: "Actions",
     it: "Azioni",
   },
+  [Route.ResourcesRulesAttitudes]: {
+    en: "Attitudes",
+    it: "Atteggiamenti",
+  },
   [Route.ResourcesRulesConditions]: {
     en: "Conditions",
     it: "Condizioni",

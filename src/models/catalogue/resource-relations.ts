@@ -144,6 +144,7 @@ export const relationGroupByResourceKind = {
   action_option: {},
   armor: {},
   armor_modifier: {},
+  attitude: {},
   background: {},
   calendar: {},
   campaign_session: {},

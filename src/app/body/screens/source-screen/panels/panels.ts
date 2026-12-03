@@ -3,6 +3,7 @@ import {
   CalendarDaysIcon,
   CalendarRangeIcon,
   CornerDownRightIcon,
+  DramaIcon,
   DnaIcon,
   EarthIcon,
   GemIcon,
@@ -186,6 +187,7 @@ export type WorldPanelId = (typeof worldPanelIds)[number]["route"];
 export const rulesPanelIds = [
   panelItem(Route.ResourcesRulesActions, ZapIcon),
   panelItem(Route.ResourcesRulesActionOptions, CornerDownRightIcon, { modifier: true }),
+  panelItem(Route.ResourcesRulesAttitudes, DramaIcon),
   panelItem(Route.ResourcesRulesConditions, CircleAlertIcon),
 ] as const;
 

@@ -26,6 +26,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "attitude",
+    route: Route.ResourcesRulesAttitudes,
+    searchNames: {
+      en: "attitude attitudes",
+      it: "atteggiamento atteggiamenti",
+    },
+  },
+  {
     kind: "action_option",
     route: Route.ResourcesRulesActionOptions,
     searchNames: {

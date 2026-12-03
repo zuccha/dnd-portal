@@ -33,6 +33,7 @@ import type { OptionalStoreSet } from "../../store/optional-set/optional-store-s
 import type { StoreSet } from "../../store/set/store-set";
 import type { ActionOption } from "../resources/action-options/action-option";
 import type { Action } from "../resources/actions/action";
+import type { Attitude } from "../resources/attitudes/attitude";
 import type { Background } from "../resources/backgrounds/background";
 import type { Calendar } from "../resources/calendars/calendar";
 import type { CampaignSession } from "../resources/campaign-sessions/campaign-session";
@@ -189,6 +190,7 @@ export function createCatalogue(id: string) {
     action_option: createResourcesById<ActionOption>("action_option"),
     armor: createResourcesById<Armor>("armor"),
     armor_modifier: createResourcesById<ArmorModifier>("armor_modifier"),
+    attitude: createResourcesById<Attitude>("attitude"),
     background: createResourcesById<Background>("background"),
     calendar: createResourcesById<Calendar>("calendar"),
     campaign_session: createResourcesById<CampaignSession>("campaign_session"),
@@ -233,6 +235,7 @@ export function createCatalogue(id: string) {
     action_option: createResourcesIdsBySourceId("action_option"),
     armor: createResourcesIdsBySourceId("armor"),
     armor_modifier: createResourcesIdsBySourceId("armor_modifier"),
+    attitude: createResourcesIdsBySourceId("attitude"),
     background: createResourcesIdsBySourceId("background"),
     calendar: createResourcesIdsBySourceId("calendar"),
     campaign_session: createResourcesIdsBySourceId("campaign_session"),
@@ -277,6 +280,7 @@ export function createCatalogue(id: string) {
     action_option: createResourcesBySourceId("action_option"),
     armor: createResourcesBySourceId("armor"),
     armor_modifier: createResourcesBySourceId("armor_modifier"),
+    attitude: createResourcesBySourceId("attitude"),
     background: createResourcesBySourceId("background"),
     calendar: createResourcesBySourceId("calendar"),
     campaign_session: createResourcesBySourceId("campaign_session"),
@@ -1124,6 +1128,7 @@ export function createCatalogue(id: string) {
       ["action_option", importedBundle.resources.action_options],
       ["armor", importedBundle.resources.armors],
       ["armor_modifier", importedBundle.resources.armor_modifiers],
+      ["attitude", importedBundle.resources.attitudes],
       ["background", importedBundle.resources.backgrounds],
       ["calendar", importedBundle.resources.calendars],
       ["campaign_session", importedBundle.resources.campaign_sessions],

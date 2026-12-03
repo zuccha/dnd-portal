@@ -3,6 +3,7 @@ import type { Resource } from "~/models/resources/resource";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import { ActionOptionCard } from "../../../../resource-modules/action-options/panel/action-option-card.tsx";
 import { ActionCard } from "../../../../resource-modules/actions/panel/action-card.tsx";
+import { AttitudeCard } from "../../../../resource-modules/attitudes/panel/attitude-card.tsx";
 import { BackgroundCard } from "../../../../resource-modules/backgrounds/panel/background-card.tsx";
 import { CalendarCard } from "../../../../resource-modules/calendars/panel/calendar-card.tsx";
 import { CampaignSessionCard } from "../../../../resource-modules/campaign-sessions/panel/campaign-session-card.tsx";
@@ -95,6 +96,7 @@ export const printDeckRegistry = {
   action_option: ActionOptionCard,
   armor: ArmorCard,
   armor_modifier: ArmorModifierCard,
+  attitude: AttitudeCard,
   background: BackgroundCard,
   calendar: CalendarCard,
   campaign_session: CampaignSessionCard,

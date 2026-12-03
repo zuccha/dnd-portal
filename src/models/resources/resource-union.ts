@@ -3,6 +3,8 @@ import { actionOptionSchema } from "./action-options/action-option";
 import { localizedActionOptionSchema } from "./action-options/localized-action-option";
 import { actionSchema } from "./actions/action";
 import { localizedActionSchema } from "./actions/localized-action";
+import { attitudeSchema } from "./attitudes/attitude";
+import { localizedAttitudeSchema } from "./attitudes/localized-attitude";
 import { backgroundSchema } from "./backgrounds/background";
 import { localizedBackgroundSchema } from "./backgrounds/localized-background";
 import { calendarSchema } from "./calendars/calendar";
@@ -67,6 +69,7 @@ import { weaponMasterySchema } from "./weapon-masteries/weapon-mastery";
 export const resourceUnionSchema = z.discriminatedUnion("kind", [
   actionSchema,
   actionOptionSchema,
+  attitudeSchema,
   backgroundSchema,
   calendarSchema,
   campaignSessionSchema,
@@ -111,6 +114,7 @@ export type ResourceUnion = z.infer<typeof resourceUnionSchema>;
 export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedActionSchema,
   localizedActionOptionSchema,
+  localizedAttitudeSchema,
   localizedBackgroundSchema,
   localizedCalendarSchema,
   localizedCampaignSessionSchema,

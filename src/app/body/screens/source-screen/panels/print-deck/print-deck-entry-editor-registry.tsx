@@ -3,6 +3,7 @@ import ActionOptionPrintDeckEntryEditor from "./editors/action-option-print-deck
 import ActionPrintDeckEntryEditor from "./editors/action-print-deck-entry-editor";
 import ArmorModifierPrintDeckEntryEditor from "./editors/armor-modifier-print-deck-entry-editor";
 import ArmorPrintDeckEntryEditor from "./editors/armor-print-deck-entry-editor";
+import AttitudePrintDeckEntryEditor from "./editors/attitude-print-deck-entry-editor";
 import BackgroundPrintDeckEntryEditor from "./editors/background-print-deck-entry-editor";
 import CharacterClassPrintDeckEntryEditor from "./editors/character-class-print-deck-entry-editor";
 import CharacterOptionPrintDeckEntryEditor from "./editors/character-option-print-deck-entry-editor";
@@ -58,6 +59,7 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   action_option: ActionOptionPrintDeckEntryEditor,
   armor: ArmorPrintDeckEntryEditor,
   armor_modifier: ArmorModifierPrintDeckEntryEditor,
+  attitude: AttitudePrintDeckEntryEditor,
   background: BackgroundPrintDeckEntryEditor,
   character_class: CharacterClassPrintDeckEntryEditor,
   character_option: CharacterOptionPrintDeckEntryEditor,
