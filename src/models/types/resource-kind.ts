@@ -6,6 +6,7 @@ import { createTypeTranslationHooks } from "./_base";
 //------------------------------------------------------------------------------
 
 export const resourceKindSchema = z.enum([
+  "action",
   "armor",
   "armor_modifier",
   "background",
@@ -61,6 +62,7 @@ export type ResourceKind = z.infer<typeof resourceKindSchema>;
 
 export const { useOptions: useResourceKindOptions, useTranslate: useTranslateResourceKind } =
   createTypeTranslationHooks(resourceKinds, {
+    action: { en: "Action", it: "Azione" },
     armor: { en: "Armor", it: "Armatura" },
     armor_modifier: { en: "Armor Modifier", it: "Modificatore Armatura" },
     background: { en: "Background", it: "Background" },

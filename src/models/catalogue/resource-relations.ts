@@ -140,6 +140,7 @@ export type RelatedResourceEntries<K extends ResourceKind> = {
 //------------------------------------------------------------------------------
 
 export const relationGroupByResourceKind = {
+  action: {},
   armor: {},
   armor_modifier: {},
   background: {},

@@ -1,3 +1,4 @@
+import { resourceModule as actions } from "./actions/actions-module";
 import { resourceModule as backgrounds } from "./backgrounds/backgrounds-module";
 import { resourceModule as calendars } from "./calendars/calendars-module";
 import { resourceModule as campaignSessions } from "./campaign-sessions/campaign-sessions-module";
@@ -40,6 +41,7 @@ import type { ResourceModule } from "./resource-module";
 //------------------------------------------------------------------------------
 
 export const resourceModules: ResourceModule[] = [
+  actions,
   armorModifiers,
   armors,
   backgrounds,

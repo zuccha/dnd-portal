@@ -28,6 +28,7 @@ import {
   UserRoundIcon,
   UserStarIcon,
   WandSparklesIcon,
+  ZapIcon,
   type LucideIcon,
   ShieldPlusIcon,
 } from "lucide-react";
@@ -182,7 +183,10 @@ export type WorldPanelId = (typeof worldPanelIds)[number]["route"];
 // Rules Panel IDs
 //------------------------------------------------------------------------------
 
-export const rulesPanelIds = [panelItem(Route.ResourcesRulesConditions, CircleAlertIcon)] as const;
+export const rulesPanelIds = [
+  panelItem(Route.ResourcesRulesActions, ZapIcon),
+  panelItem(Route.ResourcesRulesConditions, CircleAlertIcon),
+] as const;
 
 //------------------------------------------------------------------------------
 // Resource Panels

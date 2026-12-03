@@ -45,6 +45,7 @@ export const Route = {
   ResourcesMarketServices: "/resources/services",
   ResourcesMarketVehicles: "/resources/vehicles",
   ResourcesRules: "/resources/rules",
+  ResourcesRulesActions: "/resources/actions",
   ResourcesRulesConditions: "/resources/conditions",
   ResourcesWorld: "/resources/world",
   ResourcesWorldDeities: "/resources/deities",
@@ -69,6 +70,7 @@ export const routes = Object.values(Route);
 //------------------------------------------------------------------------------
 
 export const RouteByKind = {
+  action: Route.ResourcesRulesActions,
   armor: Route.ResourcesEquipmentArmors,
   armor_modifier: Route.ResourcesEquipmentArmorModifiers,
   background: Route.ResourcesCharacterBackgrounds,

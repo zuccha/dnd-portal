@@ -88,6 +88,7 @@ export type PrintDeckRegistry = {
 //------------------------------------------------------------------------------
 
 export const printDeckRegistry = {
+  action: ResourcePokerCard,
   armor: ArmorCard,
   armor_modifier: ArmorModifierCard,
   background: BackgroundCard,

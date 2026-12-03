@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { actionSchema } from "../resources/actions/action";
 import { backgroundSchema } from "../resources/backgrounds/background";
 import { calendarSchema } from "../resources/calendars/calendar";
 import { campaignSessionSchema } from "../resources/campaign-sessions/campaign-session";
@@ -49,6 +50,7 @@ import type { ResourceKind } from "../types/resource-kind";
 //------------------------------------------------------------------------------
 
 export const sourceBundleResourcesSchema = z.object({
+  actions: actionSchema.array().default([]),
   armor_modifiers: armorModifierSchema.array().default([]),
   armors: armorSchema.array().default([]),
   backgrounds: backgroundSchema.array().default([]),
@@ -139,6 +141,7 @@ export type SourceBundleExportOptions = {
 //------------------------------------------------------------------------------
 
 export const sourceBundleResourceKeyByKind = {
+  action: "actions",
   armor: "armors",
   armor_modifier: "armor_modifiers",
   background: "backgrounds",

@@ -18,6 +18,14 @@ export type ResourceKindSearchOption = {
 
 export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
   {
+    kind: "action",
+    route: Route.ResourcesRulesActions,
+    searchNames: {
+      en: "action actions",
+      it: "azione azioni",
+    },
+  },
+  {
     kind: "armor",
     route: Route.ResourcesEquipmentArmors,
     searchNames: {
