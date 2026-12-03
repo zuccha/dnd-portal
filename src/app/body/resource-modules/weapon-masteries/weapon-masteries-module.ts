@@ -4,10 +4,10 @@ import {
 } from "~/models/resources/weapon-masteries/weapon-mastery-form";
 import { weaponMasteryStore } from "~/models/resources/weapon-masteries/weapon-mastery-store";
 import { Route } from "~/navigation/routes";
-import ResourceDetail from "../resource-detail";
 import { createResourceModule } from "../resource-module";
-import { ResourcePokerCard } from "../resource-poker-card";
 import { createResourcesTableColumns } from "../resources-table-columns";
+import WeaponMasteryDetail from "./detail/weapon-mastery-detail";
+import { WeaponMasteryCard } from "./panel/weapon-mastery-card";
 import { createWeaponMasteryEditor } from "./weapon-mastery-editor";
 
 //------------------------------------------------------------------------------
@@ -18,8 +18,8 @@ export const resourceModule = createResourceModule(
   weaponMasteryStore,
   { initialPaletteName: "sage", path: Route.ResourcesEquipmentWeaponMasteries },
   {
-    album: { AlbumCard: ResourcePokerCard },
-    detail: { Detail: ResourceDetail },
+    album: { AlbumCard: WeaponMasteryCard },
+    detail: { Detail: WeaponMasteryDetail },
     filters: { Filters: () => null },
     form: {
       Editor: createWeaponMasteryEditor(weaponMasteryForm),

@@ -1,6 +1,7 @@
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
+import { ActionCard } from "../../../../resource-modules/actions/panel/action-card.tsx";
 import { BackgroundCard } from "../../../../resource-modules/backgrounds/panel/background-card.tsx";
 import { CalendarCard } from "../../../../resource-modules/calendars/panel/calendar-card.tsx";
 import { CampaignSessionCard } from "../../../../resource-modules/campaign-sessions/panel/campaign-session-card.tsx";
@@ -9,6 +10,7 @@ import { CharacterOptionTypeCard } from "../../../../resource-modules/character-
 import { CharacterOptionCard } from "../../../../resource-modules/character-options/panel/character-option-card.tsx";
 import { CharacterSubclassCard } from "../../../../resource-modules/character-subclasses/panel/character-subclass-card.tsx";
 import { ChronicleEntryCard } from "../../../../resource-modules/chronicle-entries/panel/chronicle-entry-card.tsx";
+import { CreatureConditionCard } from "../../../../resource-modules/creature-conditions/panel/creature-condition-card.tsx";
 import { CreatureFamilyCard } from "../../../../resource-modules/creature-families/panel/creature-family-card.tsx";
 import { CreatureTagCard } from "../../../../resource-modules/creature-tags/panel/creature-tag-card.tsx";
 import { CreatureCard } from "../../../../resource-modules/creatures/panel/creature-card.tsx";
@@ -30,11 +32,11 @@ import { PcCard } from "../../../../resource-modules/pcs/panel/pc-card.tsx";
 import { PlaceCard } from "../../../../resource-modules/places/panel/place-card.tsx";
 import { PlaneCard } from "../../../../resource-modules/planes/panel/plane-card.tsx";
 import { RelicCard } from "../../../../resource-modules/relics/panel/relic-card.tsx";
-import { ResourcePokerCard } from "../../../../resource-modules/resource-poker-card";
 import { ServiceCard } from "../../../../resource-modules/services/panel/service-card.tsx";
 import { SpeciesCard } from "../../../../resource-modules/species/panel/species-card.tsx";
 import { SpellCard } from "../../../../resource-modules/spells/panel/spell-card.tsx";
 import { VehicleCard } from "../../../../resource-modules/vehicles/panel/vehicle-card.tsx";
+import { WeaponMasteryCard } from "../../../../resource-modules/weapon-masteries/panel/weapon-mastery-card.tsx";
 import type { ResourcePokerCardProps } from "../../../../resource-modules/resource-poker-card.tsx";
 import type { ComponentType } from "react";
 
@@ -88,7 +90,7 @@ export type PrintDeckRegistry = {
 //------------------------------------------------------------------------------
 
 export const printDeckRegistry = {
-  action: ResourcePokerCard,
+  action: ActionCard,
   armor: ArmorCard,
   armor_modifier: ArmorModifierCard,
   background: BackgroundCard,
@@ -100,7 +102,7 @@ export const printDeckRegistry = {
   character_subclass: CharacterSubclassCard,
   chronicle_entry: ChronicleEntryCard,
   creature: CreatureCard,
-  creature_condition: ResourcePokerCard,
+  creature_condition: CreatureConditionCard,
   creature_family: CreatureFamilyCard,
   creature_tag: CreatureTagCard,
   deity: DeityCard,
@@ -122,7 +124,7 @@ export const printDeckRegistry = {
   tool_modifier: ToolModifierCard,
   vehicle: VehicleCard,
   weapon: WeaponCard,
-  weapon_mastery: ResourcePokerCard,
+  weapon_mastery: WeaponMasteryCard,
   weapon_modifier: WeaponModifierCard,
 } satisfies PrintDeckRegistry;
 
