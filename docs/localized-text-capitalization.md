@@ -67,12 +67,12 @@ The English form is the capitalization reference. Italian forms are searchable v
 
 | English         | Italian                                    |
 | --------------- | ------------------------------------------ |
-| Tiny            | Minuscolo                                  |
-| Small           | Piccolo                                    |
+| Tiny            | Minuscolo, Minuscola                       |
+| Small           | Piccolo, Piccola                           |
 | Medium          | Medio, Media                               |
 | Large           | Grande                                     |
 | Huge            | Enorme                                     |
-| Gargantuan      | Mastodontico                               |
+| Gargantuan      | Mastodontico, Mastodontica                 |
 | Any Alignment   | Qualsiasi Allineamento                     |
 | Chaotic Evil    | Caotico Malvagio                           |
 | Chaotic Good    | Caotico Buono                              |
@@ -251,8 +251,8 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Spell Save DC         | CD del Tiro Salvezza sull'Incantesimo        |
 | Spell Attack Modifier | Modificatore di Attacco dell'Incantesimo     |
 | Difficult Terrain     | Terreno Difficile                            |
-| Half Cover            | Copertura per Metà                           |
-| Three-Quarters Cover  | Copertura per Tre Quarti                     |
+| Half Cover            | Mezza Copertura                              |
+| Three-Quarters Cover  | Tre Quarti di Copertura                      |
 | Total Cover           | Copertura Totale                             |
 | Material component    | componente Materiale                         |
 | Material components   | componenti Materiali                         |

@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 
 //------------------------------------------------------------------------------
 // Normalize Localized Text Capitalization
@@ -170,8 +171,10 @@ async function main() {
     }
 
     function normalizeGlossary(value, location) {
-      const english = maskLinkMetadata(value.en);
-      const italian = maskLinkMetadata(value.it);
+      const englishText = maskLinkMetadata(value.en);
+      const italianText = maskLinkMetadata(value.it);
+      const english = maskEmphasis(maskActionTitles(maskResourceLinks(value.en)));
+      const italian = maskEmphasis(maskActionTitles(maskResourceLinks(value.it)));
       const byEnglishTerm = groupMatches(
         collectMatches(english, glossary, ({ english }) => [english], "gu"),
       );
@@ -183,27 +186,33 @@ async function main() {
 
       for (const [term, source] of byEnglishTerm) {
         const target = byItalianTerm.get(term) ?? [];
+        const addReportEntry = (reason, englishMatches = source) => {
+          report.push({
+            bundle: bundlePath,
+            englishCount: source.length,
+            englishExcerpts: formatExcerpts(englishText, englishMatches),
+            italianCount: target.length,
+            italianExcerpts: formatExcerpts(italianText, target),
+            italianText: target.length ? undefined : italianText,
+            location,
+            reason,
+            term,
+            variants: source[0].entry.variants,
+          });
+        };
         const usages = new Set(
           term === "Reach" || term === "Range"
-            ? source.map((match) => usesWeaponProperty(term, english, match))
+            ? source.map((match) => usesWeaponProperty(term, englishText, match))
             : [],
         );
         if (source.length !== target.length || usages.size > 1) {
           stats.unmatchedTermCounts++;
-          report.push({
-            bundle: bundlePath,
-            english: source.length,
-            italian: target.length,
-            location,
-            reason: mismatchReason(target, usages),
-            term,
-            variants: source[0].entry.variants,
-          });
+          addReportEntry(mismatchReason(target, usages));
           continue;
         }
         const termReplacements = target
           .map((match) => {
-            const initial = isSentenceStart(italian, match.start);
+            const initial = isSentenceStart(italianText, match.start);
             const text = value.it.slice(match.start, match.end);
             const replacement = formatItalianTerm(text, initial, term, usages.has(true));
             return { ...match, replacement, text };
@@ -212,17 +221,16 @@ async function main() {
         if (!termReplacements.length) continue;
 
         const englishPattern = new RegExp(`(?<![\\p{L}])${escapeRegExp(term)}(?![\\p{L}])`, "giu");
-        if ([...english.matchAll(englishPattern)].some(([text]) => text !== term)) {
+        const englishMatches = [...english.matchAll(englishPattern)];
+        if (englishMatches.some(([text]) => text !== term)) {
           stats.unmatchedTermCounts++;
-          report.push({
-            bundle: bundlePath,
-            english: source.length,
-            italian: target.length,
-            location,
-            reason: "termine inglese con capitalizzazione mista",
-            term,
-            variants: source[0].entry.variants,
-          });
+          addReportEntry(
+            "termine inglese con capitalizzazione mista",
+            englishMatches.map((match) => ({
+              end: match.index + match[0].length,
+              start: match.index,
+            })),
+          );
           continue;
         }
         replacements.push(...termReplacements);
@@ -298,8 +306,7 @@ async function main() {
         ) {
           stats.richTextValues++;
           const name = value.name?.it || value.name?.en;
-          const location = `${[...path, key].join(".")}${name ? ` (${name})` : ""}`;
-          normalizeGlossary(child, location);
+          normalizeGlossary(child, { field: key, name, resource: path.join(".") });
           normalizeHeadingInitials(child);
         }
         visit(child, [...path, key]);
@@ -315,18 +322,132 @@ async function main() {
       );
     }
   }
-  const lines = report.map(
-    ({ bundle, english, italian, location, reason, term, variants }) =>
-      `${bundle} | ${location} | ${term} (EN: ${english}, IT: ${italian}) | ${reason} | ${variants.join(", ")}`,
-  );
+  const output = formatReport(report, bundlePaths);
   if (reportArg) {
-    await writeFile(
-      reportArg.slice("--report=".length),
-      lines.length ? `${lines.join("\n")}\n` : "",
-    );
-  } else if (lines.length) {
-    console.warn(lines.join("\n"));
+    await writeFile(reportArg.slice("--report=".length), output);
+  } else if (report.length) {
+    console.warn(output.trimEnd());
   }
+}
+
+//------------------------------------------------------------------------------
+// Mask Resource Links
+//------------------------------------------------------------------------------
+
+function maskResourceLinks(text) {
+  return text.replace(/\[\[[\s\S]+?\]\]/g, (link) => link.replace(/[^\r\n]/g, " "));
+}
+
+//------------------------------------------------------------------------------
+// Mask Action Titles
+//------------------------------------------------------------------------------
+
+function maskActionTitles(text) {
+  return text.replace(
+    /^([ \t]*:::action[ \t]+)([^\r\n]+)/gm,
+    (_, prefix, title) => `${prefix}${" ".repeat(title.length)}`,
+  );
+}
+
+//------------------------------------------------------------------------------
+// Mask Emphasis
+//------------------------------------------------------------------------------
+
+function maskEmphasis(text) {
+  return text.replace(/(\*\*|__)(.+?)\1/g, (match) => " ".repeat(match.length));
+}
+
+//------------------------------------------------------------------------------
+// Format Excerpts
+//------------------------------------------------------------------------------
+
+function formatExcerpts(text, matches) {
+  const contextLength = 60;
+  const groups = [];
+  for (const match of matches) {
+    const start = Math.max(0, match.start - contextLength);
+    const end = Math.min(text.length, match.end + contextLength);
+    const previous = groups.at(-1);
+    if (previous && start <= previous.end) {
+      previous.end = end;
+      previous.matches.push(match);
+    } else {
+      groups.push({ end, matches: [match], start });
+    }
+  }
+  return groups.map(({ end, matches, start }) => {
+    let cursor = start;
+    const parts = matches.map((match) => {
+      const part = `${text.slice(cursor, match.start)}>>>${text.slice(match.start, match.end)}<<<`;
+      cursor = match.end;
+      return part;
+    });
+    parts.push(text.slice(cursor, end));
+    const excerpt = parts.join("").replace(/\s+/gu, " ").trim();
+    return `${start ? "..." : ""}${excerpt}${end < text.length ? "..." : ""}`;
+  });
+}
+
+//------------------------------------------------------------------------------
+// Format Report
+//------------------------------------------------------------------------------
+
+function formatReport(report, bundlePaths) {
+  const lines = [
+    "Verifica della capitalizzazione",
+    "Solo casi non risolti automaticamente. >>>...<<< evidenzia le occorrenze.",
+    "EN conta le occorrenze con la grafia del glossario; IT conta le varianti riconosciute.",
+  ];
+  for (const path of bundlePaths) {
+    const entries = report.filter(({ bundle }) => bundle === path);
+    if (lines.at(-1) !== "") lines.push("");
+    lines.push(`=== ${basename(path, ".json")} | ${entries.length} da verificare ===`, "");
+    let previousResource;
+    let previousField;
+    let includedItalianText = false;
+    for (const {
+      englishCount,
+      englishExcerpts,
+      italianCount,
+      italianExcerpts,
+      italianText,
+      location,
+      reason,
+      term,
+      variants,
+    } of entries) {
+      const { field, name, resource } = location;
+      if (resource !== previousResource) {
+        lines.push(name ? `${name} [${resource}]` : resource);
+        previousResource = resource;
+        previousField = undefined;
+      }
+      if (field !== previousField) {
+        lines.push(`  ${field}`);
+        includedItalianText = false;
+        previousField = field;
+      }
+      lines.push(
+        `    ${term} | EN: ${englishCount}, IT: ${italianCount} | ${reason}`,
+        `      Varianti cercate: ${variants.join(", ")}`,
+        ...englishExcerpts.map((excerpt) => `      EN: ${excerpt}`),
+        ...italianExcerpts.map((excerpt) => `      IT: ${excerpt}`),
+      );
+      if (italianText !== undefined && !includedItalianText) {
+        lines.push(
+          "      IT (testo del campo, nessuna corrispondenza):",
+          ...italianText
+            .split(/[\r\n]+/u)
+            .map((line) => `        ${line.replace(/\s+/gu, " ").trim()}`),
+        );
+        includedItalianText = true;
+      } else if (italianText !== undefined) {
+        lines.push("      IT: nessuna corrispondenza; vedi il testo del campo sopra.");
+      }
+      lines.push("");
+    }
+  }
+  return `${lines.join("\n").trimEnd()}\n`;
 }
 
 main().catch((error) => {
