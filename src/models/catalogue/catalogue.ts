@@ -52,6 +52,7 @@ import type { Armor } from "../resources/equipment/armors/armor";
 import type { Item } from "../resources/equipment/items/item";
 import type { Tool } from "../resources/equipment/tools/tool";
 import type { Weapon } from "../resources/equipment/weapons/weapon";
+import type { Era } from "../resources/eras/era";
 import type { Faction } from "../resources/factions/faction";
 import type { Feat } from "../resources/feats/feat";
 import type { Feature } from "../resources/features/feature";
@@ -207,6 +208,7 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
     deity: createResourcesById<Deity>("deity"),
     deity_domain: createResourcesById<DeityDomain>("deity_domain"),
+    era: createResourcesById<Era>("era"),
     faction: createResourcesById<Faction>("faction"),
     feat: createResourcesById<Feat>("feat"),
     feature: createResourcesById<Feature>("feature"),
@@ -254,6 +256,7 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
     deity: createResourcesIdsBySourceId("deity"),
     deity_domain: createResourcesIdsBySourceId("deity_domain"),
+    era: createResourcesIdsBySourceId("era"),
     faction: createResourcesIdsBySourceId("faction"),
     feat: createResourcesIdsBySourceId("feat"),
     feature: createResourcesIdsBySourceId("feature"),
@@ -301,6 +304,7 @@ export function createCatalogue(id: string) {
     creature_tag: createResourcesBySourceId("creature_tag"),
     deity: createResourcesBySourceId("deity"),
     deity_domain: createResourcesBySourceId("deity_domain"),
+    era: createResourcesBySourceId("era"),
     faction: createResourcesBySourceId("faction"),
     feat: createResourcesBySourceId("feat"),
     feature: createResourcesBySourceId("feature"),
@@ -1151,6 +1155,7 @@ export function createCatalogue(id: string) {
       ["creature_tag", importedBundle.resources.creature_tags],
       ["deity", importedBundle.resources.deities],
       ["deity_domain", importedBundle.resources.deity_domains],
+      ["era", importedBundle.resources.eras],
       ["faction", importedBundle.resources.factions],
       ["feat", importedBundle.resources.feats],
       ["feature", importedBundle.resources.features],

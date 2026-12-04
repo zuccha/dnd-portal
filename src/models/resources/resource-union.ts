@@ -34,6 +34,8 @@ import { localizedDeitySchema } from "./deities/localized-deity";
 import { deityDomainSchema } from "./deity-domains/deity-domain";
 import { localizedDeityDomainSchema } from "./deity-domains/localized-deity-domain";
 import { equipmentUnionSchema, localizedEquipmentUnionSchema } from "./equipment/equipment-union";
+import { eraSchema } from "./eras/era";
+import { localizedEraSchema } from "./eras/localized-era";
 import { factionSchema } from "./factions/faction";
 import { localizedFactionSchema } from "./factions/localized-faction";
 import { featSchema } from "./feats/feat";
@@ -89,6 +91,7 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   deitySchema,
   deityDomainSchema,
   equipmentUnionSchema,
+  eraSchema,
   factionSchema,
   featSchema,
   featureSchema,
@@ -136,6 +139,7 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedDeitySchema,
   localizedDeityDomainSchema,
   localizedEquipmentUnionSchema,
+  localizedEraSchema,
   localizedFactionSchema,
   localizedFeatSchema,
   localizedFeatureSchema,

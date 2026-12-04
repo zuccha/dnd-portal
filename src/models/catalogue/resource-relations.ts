@@ -80,6 +80,7 @@ export type RelatedResourceEntriesByKind = {
   creature_tag: {};
   deity: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   deity_domain: {};
+  era: {};
   faction: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   feat: {};
   feature: {
@@ -166,6 +167,7 @@ export const relationGroupByResourceKind = {
   creature_tag: {},
   deity: { chronicle_entries: "chronicle_entries_and_world_resources" },
   deity_domain: {},
+  era: {},
   faction: { chronicle_entries: "chronicle_entries_and_world_resources" },
   feat: {},
   feature: {

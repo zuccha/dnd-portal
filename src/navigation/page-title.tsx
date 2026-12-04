@@ -130,6 +130,10 @@ const i18nContext = {
     en: "Events",
     it: "Eventi",
   },
+  [Route.ResourcesChronologyEras]: {
+    en: "Eras",
+    it: "Epoche",
+  },
   [Route.ResourcesEquipmentArmorModifiers]: {
     en: "Armor Variants",
     it: "Varianti armature",

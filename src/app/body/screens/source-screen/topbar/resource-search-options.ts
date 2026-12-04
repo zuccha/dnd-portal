@@ -186,6 +186,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "era",
+    route: Route.ResourcesChronologyEras,
+    searchNames: {
+      en: "era eras epoch epochs",
+      it: "epoca epoche era ere",
+    },
+  },
+  {
     kind: "faction",
     route: Route.ResourcesWorldFactions,
     searchNames: {

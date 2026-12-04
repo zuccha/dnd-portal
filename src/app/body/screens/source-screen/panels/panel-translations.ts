@@ -17,6 +17,7 @@ export const resourcePanelTranslations = {
   [Route.ResourcesChronology]: { en: "Chronology", it: "Cronologia" },
   [Route.ResourcesChronologyCalendars]: { en: "Calendars", it: "Calendari" },
   [Route.ResourcesChronologyEntries]: { en: "Events", it: "Eventi" },
+  [Route.ResourcesChronologyEras]: { en: "Eras", it: "Epoche" },
   [Route.ResourcesCharacter]: { en: "Character", it: "Personaggio" },
   [Route.ResourcesCharacterBackgrounds]: { en: "Backgrounds", it: "Background" },
   [Route.ResourcesCharacterClasses]: { en: "Classes", it: "Classi" },

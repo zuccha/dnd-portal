@@ -19,6 +19,7 @@ import { resourceModule as armors } from "./equipment/armors/armors-module";
 import { resourceModule as items } from "./equipment/items/items-module";
 import { resourceModule as tools } from "./equipment/tools/tools-module";
 import { resourceModule as weapons } from "./equipment/weapons/weapons-module";
+import { resourceModule as eras } from "./eras/eras-module";
 import { resourceModule as factions } from "./factions/factions-module";
 import { resourceModule as feats } from "./feats/feats-module";
 import { resourceModule as features } from "./features/features-module";
@@ -63,6 +64,7 @@ export const resourceModules: ResourceModule[] = [
   creatureTags,
   creatures,
   deities,
+  eras,
   deityDomains,
   factions,
   feats,

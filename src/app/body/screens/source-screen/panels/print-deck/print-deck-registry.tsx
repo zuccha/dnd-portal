@@ -22,6 +22,7 @@ import { ArmorCard } from "../../../../resource-modules/equipment/armors/panel/a
 import { ItemCard } from "../../../../resource-modules/equipment/items/panel/item-card.tsx";
 import { ToolCard } from "../../../../resource-modules/equipment/tools/panel/tool-card.tsx";
 import { WeaponCard } from "../../../../resource-modules/equipment/weapons/panel/weapon-card.tsx";
+import { EraCard } from "../../../../resource-modules/eras/panel/era-card.tsx";
 import { FactionCard } from "../../../../resource-modules/factions/panel/faction-card.tsx";
 import { FeatCard } from "../../../../resource-modules/feats/panel/feat-card.tsx";
 import { FeatureCard } from "../../../../resource-modules/features/panel/feature-card.tsx";
@@ -113,6 +114,7 @@ export const printDeckRegistry = {
   creature_tag: CreatureTagCard,
   deity: DeityCard,
   deity_domain: DeityDomainCard,
+  era: EraCard,
   faction: FactionCard,
   feat: FeatCard,
   feature: FeatureCard,

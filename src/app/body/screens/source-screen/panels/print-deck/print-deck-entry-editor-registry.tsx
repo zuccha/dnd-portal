@@ -14,6 +14,7 @@ import CreatureFamilyPrintDeckEntryEditor from "./editors/creature-family-print-
 import CreaturePrintDeckEntryEditor from "./editors/creature-print-deck-entry-editor";
 import CreatureTagPrintDeckEntryEditor from "./editors/creature-tag-print-deck-entry-editor";
 import DeityDomainPrintDeckEntryEditor from "./editors/deity-domain-print-deck-entry-editor";
+import EraPrintDeckEntryEditor from "./editors/era-print-deck-entry-editor";
 import FeatPrintDeckEntryEditor from "./editors/feat-print-deck-entry-editor";
 import FeaturePrintDeckEntryEditor from "./editors/feature-print-deck-entry-editor";
 import HazardPrintDeckEntryEditor from "./editors/hazard-print-deck-entry-editor";
@@ -72,6 +73,7 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   creature_family: CreatureFamilyPrintDeckEntryEditor,
   creature_tag: CreatureTagPrintDeckEntryEditor,
   deity_domain: DeityDomainPrintDeckEntryEditor,
+  era: EraPrintDeckEntryEditor,
   feat: FeatPrintDeckEntryEditor,
   feature: FeaturePrintDeckEntryEditor,
   hazard: HazardPrintDeckEntryEditor,

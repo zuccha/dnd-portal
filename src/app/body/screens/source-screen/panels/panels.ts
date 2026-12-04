@@ -11,6 +11,7 @@ import {
   HandCoinsIcon,
   HammerIcon,
   HistoryIcon,
+  HourglassIcon,
   ImageIcon,
   KeyRoundIcon,
   LanguagesIcon,
@@ -114,6 +115,7 @@ export type CharacterPanelId = (typeof characterPanelIds)[number]["route"];
 //------------------------------------------------------------------------------
 
 export const chronologyPanelIds = [
+  panelItem(Route.ResourcesChronologyEras, HourglassIcon),
   panelItem(Route.ResourcesChronologyCalendars, CalendarDaysIcon),
   panelItem(Route.ResourcesChronologyEntries, HistoryIcon),
 ] as const;
