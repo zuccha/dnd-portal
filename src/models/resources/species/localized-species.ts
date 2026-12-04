@@ -1,7 +1,5 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
-import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCmWithUnit } from "~/measures/distance";
 import { useTranslateCreatureSize } from "../../types/creature-size";
 import { useTranslateCreatureType } from "../../types/creature-type";
@@ -11,6 +9,7 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Species, speciesSchema } from "./species";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -53,8 +52,7 @@ export function useSpeciesLocalizationContext(
   const translateCreatureSize = useTranslateCreatureSize(context.lang);
   const translateCreatureType = useTranslateCreatureType(context.lang);
 
-  const [system] = useI18nSystem();
-  const formatCm = useFormatCmWithUnit(system === "metric" ? "m" : "ft");
+  const formatCm = useFormatCmWithUnit(context.system === "metric" ? "m" : "ft");
 
   return useMemo(
     () => ({
@@ -75,7 +73,7 @@ export function localizeSpecies(
   species: Species,
   context: SpeciesLocalizationContext,
 ): LocalizedSpecies {
-  const description = translate(species.description, context.lang);
+  const description = localizeResourceText(species.description, context);
   const sizes = species.sizes.map(context.translateCreatureSize).join("/");
   const type = context.translateCreatureType(species.type);
   const speed = context.formatCm(species.speed);

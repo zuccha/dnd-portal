@@ -1,10 +1,10 @@
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import {
   localizeResource,
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { weaponMasterySchema, type WeaponMastery } from "./weapon-mastery";
 
@@ -37,7 +37,7 @@ export function localizeWeaponMastery(
 ): LocalizedWeaponMastery {
   return {
     ...localizeResource(mastery, context),
-    description: translate(mastery.description, context.lang),
+    description: localizeResourceText(mastery.description, context),
     descriptor: context.t("weapon_mastery"),
   };
 }

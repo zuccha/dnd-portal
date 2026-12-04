@@ -4,7 +4,6 @@ import { useLocation } from "react-router";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
 import type { ResourceKind } from "~/models/types/resource-kind";
 import { useI18nLangContext } from "../../../i18n/i18n-lang-context";
-import { resolveSystemText, useI18nSystem } from "../../../i18n/i18n-system";
 import PageTitle from "../../../navigation/page-title";
 import Icon from "../../../ui/icon";
 import IconButton, { type IconButtonProps } from "../../../ui/icon-button";
@@ -68,16 +67,13 @@ export default function ResourceDetail({
   resource: ResourceDetailHeader | undefined;
 }) {
   const { t, ti } = useI18nLangContext({ ...resourcePanelTranslations, ...i18nContext });
-  const [system] = useI18nSystem();
   const resourceReferences = useActiveSourceReferenceResources();
   const resourceLinkPatterns = useResourceLinkPatterns(resourceReferences);
   const listPath = `/${useLocation().pathname.split("/").filter(Boolean).slice(0, 2).join("/")}`;
 
   if (!resource) return null;
 
-  const details = replaceRichTextPageBreaksWithNewlines(
-    resolveSystemText(resource.description, system),
-  );
+  const details = replaceRichTextPageBreaksWithNewlines(resource.description);
   const patterns = [detailRichTextHeadingPattern, ...resourceLinkPatterns];
   const detailBlocks = renderRichTextBlocks(details, [
     createRichTextActionBlockPattern(patterns),

@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import catalogue from "~/models/catalogue/catalogue";
 import type { RelatedResourceEntries } from "~/models/catalogue/resource-relations";
 import { formatChronicleDate } from "~/models/other/chronicle-date";
@@ -14,6 +13,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { speciesStore } from "../species/species-store";
 import { type Npc, npcSchema } from "./npc";
@@ -104,7 +104,7 @@ export function localizeNpc(npc: Npc, context: NpcLocalizationContext): Localize
   return {
     ...localizeResource(npc, context),
     description: appendChronicleEntriesToDescription(
-      translate(npc.description, context.lang),
+      localizeResourceText(npc.description, context),
       context.chronicleEntries,
       context.lang,
     ),

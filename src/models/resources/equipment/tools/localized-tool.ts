@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import { heading } from "~/ui/rich-text-page";
 import { compareObjects } from "~/utils/object";
 import { useTranslateCreatureAbility } from "../../../types/creature-ability";
 import { useTranslateToolType } from "../../../types/tool-type";
-import { formatDescription, localizedFieldSchema } from "../../localized-resource";
+import {
+  formatDescription,
+  localizedFieldSchema,
+  localizeResourceText,
+} from "../../localized-resource";
 import { equipmentReferenceStore } from "../equipment-reference-store";
 import {
   type EquipmentLocalizationContext,
@@ -84,7 +87,7 @@ export function localizeTool(tool: Tool, context: ToolLocalizationContext): Loca
       .sort(compareObjects("name"))
       .map((entry) => serializeResourceLink(entry, entry.name))
       .join(", ") + ".";
-  const utilize = translate(tool.utilize, context.lang);
+  const utilize = localizeResourceText(tool.utilize, context);
   const utilizeCount = utilize ? (utilize.includes(",") ? 2 : 1) : 0;
 
   return {

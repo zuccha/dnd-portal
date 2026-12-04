@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import catalogue from "~/models/catalogue/catalogue";
 import type { RelatedResourceEntries } from "~/models/catalogue/resource-relations";
 import { useTranslateRelicType } from "../../types/relic-type";
@@ -14,6 +13,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Relic, relicSchema } from "./relic";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -84,7 +84,7 @@ export function localizeRelic(relic: Relic, context: RelicLocalizationContext): 
   return {
     ...localizeResource(relic, context),
     description: appendChronicleEntriesToDescription(
-      translate(relic.description, context.lang),
+      localizeResourceText(relic.description, context),
       context.chronicleEntries,
       context.lang,
     ),

@@ -1,10 +1,10 @@
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import {
   localizeResource,
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { attitudeSchema, type Attitude } from "./attitude";
 
@@ -37,7 +37,7 @@ export function localizeAttitude(
 ): LocalizedAttitude {
   return {
     ...localizeResource(attitude, context),
-    description: translate(attitude.description, context.lang),
+    description: localizeResourceText(attitude.description, context),
     descriptor: context.t("attitude"),
   };
 }

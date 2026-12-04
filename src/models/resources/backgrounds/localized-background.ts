@@ -17,6 +17,7 @@ import {
   type ResourceLocalizationContext,
   formatDescription,
   localizeResource,
+  localizeResourceText,
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
@@ -135,7 +136,7 @@ export function localizeBackground(
             ...option.equipments.map(({ id, notes, quantity }) => {
               const equipment = context.localizedEquipmentEntries.find((entry) => entry.id === id);
               const name = equipment?.name ?? "";
-              const notesText = translate(notes, context.lang);
+              const notesText = localizeResourceText(notes, context);
               const nameWithNotes = equipment
                 ? `${serializeResourceLink(equipment, name)}${notesText ? ` (${notesText})` : ""}`
                 : formatEquipmentNameWithNotes(name, notes, context.lang);

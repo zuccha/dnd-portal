@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { translate } from "~/i18n/i18n-string";
-import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCp } from "~/measures/cost";
 import { useFormatCm } from "~/measures/distance";
 import catalogue from "~/models/catalogue/catalogue";
@@ -29,6 +28,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Creature, creatureSchema } from "./creature";
 import type { CreatureAbility } from "../../types/creature-ability";
@@ -200,7 +200,6 @@ type CreatureLocalizationContext = ResourceLocalizationContext & {
   localizedEquipmentEntries: ReturnType<typeof useLocalizedEquipmentEntries>;
   localizedLanguageNames: Record<string, string>;
   localizedTagNames: Record<string, string>;
-  system: ReturnType<typeof useI18nSystem>[0];
   translateCreatureAbility: ReturnType<typeof useTranslateCreatureAbility>;
   translateCreatureAbilityShort: ReturnType<typeof useTranslateCreatureAbilityShort>;
   translateCreatureAlignment: ReturnType<typeof useTranslateCreatureAlignment>;
@@ -216,7 +215,6 @@ type CreatureLocalizationContext = ResourceLocalizationContext & {
 
 export function useCreatureLocalizationContext(creature: Creature): CreatureLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
-  const [system] = useI18nSystem();
   const formatCp = useFormatCp();
   const formatCm = useFormatCm();
   const conditionIds = useMemo(
@@ -281,7 +279,6 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       localizedEquipmentEntries,
       localizedLanguageNames,
       localizedTagNames,
-      system,
       translateCreatureAbility,
       translateCreatureAbilityShort,
       translateCreatureAlignment,
@@ -299,7 +296,6 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
       localizedEquipmentEntries,
       localizedLanguageNames,
       localizedTagNames,
-      system,
       translateCreatureAlignment,
       translateCreatureAbility,
       translateCreatureAbilityShort,
@@ -756,27 +752,27 @@ export function localizeCreature(
   // Description section
   const details_parts: string[] = [];
 
-  const traits = translate(creature.traits, lang);
+  const traits = localizeResourceText(creature.traits, context);
   if (traits) {
     details_parts.push(t("description.traits") + "\r" + traits);
   }
 
-  const actions = translate(creature.actions, lang);
+  const actions = localizeResourceText(creature.actions, context);
   if (actions) {
     details_parts.push(t("description.actions") + "\r" + actions);
   }
 
-  const bonus_actions = translate(creature.bonus_actions, lang);
+  const bonus_actions = localizeResourceText(creature.bonus_actions, context);
   if (bonus_actions) {
     details_parts.push(t("description.bonus_actions") + "\r" + bonus_actions);
   }
 
-  const reactions = translate(creature.reactions, lang);
+  const reactions = localizeResourceText(creature.reactions, context);
   if (reactions) {
     details_parts.push(t("description.reactions") + "\r" + reactions);
   }
 
-  const legendary_actions = translate(creature.legendary_actions, lang);
+  const legendary_actions = localizeResourceText(creature.legendary_actions, context);
   if (legendary_actions) {
     const lac = creature.legendary_actions_count
       ? formatNumber(creature.legendary_actions_count, lang)
@@ -792,7 +788,7 @@ export function localizeCreature(
     details_parts.push(title + (legendary_actions ? "\r" + legendary_actions : ""));
   }
 
-  const lair_effects = translate(creature.lair_effects, lang);
+  const lair_effects = localizeResourceText(creature.lair_effects, context);
   if (lair_effects) {
     details_parts.push(t("description.lair_effects") + "\r" + lair_effects);
   }

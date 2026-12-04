@@ -11,6 +11,7 @@ import {
   localizedFieldSchema,
   localizedResourceLinkSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../../localized-resource";
 import {
   type ModifierLocalizationContext,
@@ -92,11 +93,11 @@ export function localizeEquipmentModifier<EM extends EquipmentModifier>(
   context: EquipmentModifierLocalizationContext,
 ): LocalizedEquipmentModifier<EM> {
   const appliesTo = translate(equipmentModifier.applies_to, context.lang);
-  const attunementNotes = translate(equipmentModifier.attunement_notes_delta, context.lang);
+  const attunementNotes = localizeResourceText(equipmentModifier.attunement_notes_delta, context);
   const attunementNotesDelta = attunementNotes
     ? italic(`${context.t("requires_attunement")} ${attunementNotes}`)
     : "";
-  const descriptionDelta = translate(equipmentModifier.description_delta, context.lang);
+  const descriptionDelta = localizeResourceText(equipmentModifier.description_delta, context);
   const rarityMinimum = equipmentModifier.rarity_minimum
     ? context.translateRarity(equipmentModifier.rarity_minimum)
     : "";

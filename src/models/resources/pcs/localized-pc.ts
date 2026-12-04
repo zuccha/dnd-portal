@@ -19,6 +19,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Pc, pcSchema } from "./pc";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -112,7 +113,7 @@ export function localizePc(pc: Pc, context: PcLocalizationContext): LocalizedPc 
   return {
     ...localizeResource(pc, context),
     description: appendChronicleEntriesToDescription(
-      translate(pc.description, context.lang),
+      localizeResourceText(pc.description, context),
       context.chronicleEntries,
       context.lang,
     ),

@@ -40,6 +40,7 @@ type RichTextFormat =
 //------------------------------------------------------------------------------
 
 export type RichTextTextareaFieldProps = TextareaProps & {
+  allowMetricImperial?: boolean;
   error?: string;
   fieldProps?: StackProps;
   label: ReactNode;
@@ -51,7 +52,15 @@ export type RichTextTextareaFieldProps = TextareaProps & {
 //------------------------------------------------------------------------------
 
 export default function RichTextTextareaField(props: RichTextTextareaFieldProps) {
-  const { error, fieldProps, label, onLinkRequest, onValueChange, ...textareaProps } = props;
+  const {
+    allowMetricImperial = true,
+    error,
+    fieldProps,
+    label,
+    onLinkRequest,
+    onValueChange,
+    ...textareaProps
+  } = props;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useI18nLangContext(i18nContext);
   const isMac = isMacOS();
@@ -191,7 +200,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
           format = event.altKey ? "header" : "italic";
           break;
         case "KeyM":
-          if (event.altKey) format = "metric_imperial";
+          if (event.altKey && allowMetricImperial) format = "metric_imperial";
           break;
       }
 
@@ -199,7 +208,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
       event.preventDefault();
       formatSelection(format);
     },
-    [formatSelection, onLinkRequest, requestLink],
+    [allowMetricImperial, formatSelection, onLinkRequest, requestLink],
   );
 
   const handleToolbarMouseDown = useCallback((event: MouseEvent) => {
@@ -240,15 +249,17 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               size="xs"
               variant="ghost"
             />
-            <IconButton
-              Icon={ArrowLeftRightIcon}
-              label={`${t("metric_imperial")} (${shortcutModifier}+${shortcutAlt}+M)`}
-              onClick={() => formatSelection("metric_imperial")}
-              onMouseDown={handleToolbarMouseDown}
-              rounded="sm"
-              size="xs"
-              variant="ghost"
-            />
+            {allowMetricImperial && (
+              <IconButton
+                Icon={ArrowLeftRightIcon}
+                label={`${t("metric_imperial")} (${shortcutModifier}+${shortcutAlt}+M)`}
+                onClick={() => formatSelection("metric_imperial")}
+                onMouseDown={handleToolbarMouseDown}
+                rounded="sm"
+                size="xs"
+                variant="ghost"
+              />
+            )}
             {onLinkRequest && (
               <IconButton
                 Icon={Link2Icon}

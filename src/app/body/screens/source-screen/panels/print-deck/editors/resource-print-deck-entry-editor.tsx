@@ -38,6 +38,7 @@ export default function ResourcePrintDeckEntryEditor({
       {children}
 
       <RichTextTextareaField
+        allowMetricImperial={false}
         label={t("details")}
         onValueChange={(value) => onLocalizedResourceUpdate("description", value)}
         placeholder={t("details.placeholder")}

@@ -3,7 +3,8 @@ import z, { ZodType } from "zod";
 import type { I18nLang, I18nLangContext } from "~/i18n/i18n-lang";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translateNumber } from "~/i18n/i18n-number";
-import { translate } from "~/i18n/i18n-string";
+import { type I18nString, translate } from "~/i18n/i18n-string";
+import { type I18nSystem, resolveSystemText, useI18nSystem } from "~/i18n/i18n-system";
 import { resourceVisibilitySchema } from "../types/resource-visibility";
 import { type SourceVersion, useTranslateSourceVersion } from "../types/source-version";
 import { resourceNameI18nContext, type Resource } from "./resource";
@@ -71,6 +72,7 @@ export type LocalizedResource<R extends Resource> = z.infer<
 
 export type ResourceLocalizationContext = {
   lang: I18nLang;
+  system: I18nSystem;
   t: (key: string) => string;
   ti: (key: string, ...args: string[]) => string;
   tp: (key: string, count: number) => string;
@@ -87,11 +89,12 @@ export function useResourceLocalizationContext(
 ): ResourceLocalizationContext {
   const mergedI18nContext = useMemo(() => ({ ...i18nContext, ...context }), [context]);
   const { lang, t, ti, tp, tpi } = useI18nLangContext(mergedI18nContext);
+  const [system] = useI18nSystem();
   const translateSourceVersion = useTranslateSourceVersion(lang);
 
   return useMemo(
-    () => ({ lang, t, ti, tp, tpi, translateSourceVersion }),
-    [lang, t, ti, tp, tpi, translateSourceVersion],
+    () => ({ lang, system, t, ti, tp, tpi, translateSourceVersion }),
+    [lang, system, t, ti, tp, tpi, translateSourceVersion],
   );
 }
 
@@ -118,6 +121,17 @@ export function localizeResource<R extends Resource>(
     source_version: context.translateSourceVersion(resource.source_version),
     visibility: resource.visibility,
   };
+}
+
+//------------------------------------------------------------------------------
+// Localize Resource Text
+//------------------------------------------------------------------------------
+
+export function localizeResourceText(
+  text: I18nString | null | undefined,
+  { lang, system }: Pick<ResourceLocalizationContext, "lang" | "system">,
+): string {
+  return text ? resolveSystemText(translate(text, lang), system) : "";
 }
 
 //------------------------------------------------------------------------------

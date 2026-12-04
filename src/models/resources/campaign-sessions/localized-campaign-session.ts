@@ -1,11 +1,11 @@
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import {
   type ResourceLocalizationContext,
   localizeResource,
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type CampaignSession, campaignSessionSchema } from "./campaign-session";
 
@@ -59,7 +59,7 @@ export function localizeCampaignSession(
 
   return {
     ...localizeResource(session, context),
-    description: translate(session.description, context.lang),
+    description: localizeResourceText(session.description, context),
 
     number: {
       label: context.t("number"),

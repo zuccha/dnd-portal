@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import catalogue from "~/models/catalogue/catalogue";
 import type { RelatedResourceEntries } from "~/models/catalogue/resource-relations";
 import { type FactionType, useTranslateFactionType } from "../../types/faction-type";
@@ -11,6 +10,7 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Faction, factionSchema } from "./faction";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -77,7 +77,7 @@ export function localizeFaction(
   return {
     ...localizeResource(faction, context),
     description: appendChronicleEntriesToDescription(
-      translate(faction.description, context.lang),
+      localizeResourceText(faction.description, context),
       context.chronicleEntries,
       context.lang,
     ),

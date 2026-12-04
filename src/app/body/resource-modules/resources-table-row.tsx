@@ -13,7 +13,6 @@ import { useCallback, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { type I18nString, translate } from "~/i18n/i18n-string";
-import { resolveSystemText, useI18nSystem } from "~/i18n/i18n-system";
 import { useActiveSourceId, useSourceEditable } from "~/models/catalogue/catalogue";
 import { printDeck } from "~/models/print-deck/print-deck-store";
 import { openResourceDeckAddDialog } from "~/models/resource-decks/resource-deck-dialog-request";
@@ -106,7 +105,6 @@ export function createResourcesTableRow<
   }) {
     const { lang, t } = useI18nLangContext(i18nContext);
     const activeSourceId = useActiveSourceId();
-    const [system] = useI18nSystem();
     const richTextPatterns = useResourceLinkPatterns(resourceReferences);
     const navigate = useNavigate();
 
@@ -135,10 +133,7 @@ export function createResourcesTableRow<
       localizedResource.name,
       sourceEditable,
     );
-    const description =
-      extra.hasDescription && localizedResource.description
-        ? resolveSystemText(String(localizedResource.description), system)
-        : "";
+    const description = extra.hasDescription ? localizedResource.description : "";
     const descriptionBlocks = renderRichTextBlocks(description, [
       richTextPageBreakBlockPattern,
       createRichTextActionBlockPattern(descriptionPatterns),

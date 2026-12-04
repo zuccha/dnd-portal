@@ -18,6 +18,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type ChronicleEntry, chronicleEntrySchema } from "./chronicle-entry";
 import type { Resource } from "../resource";
@@ -129,7 +130,7 @@ export function localizeChronicleEntry(
   return {
     ...localizeResource(entry, context),
     date: { label: context.t("date"), value: date },
-    description: translate(entry.description, context.lang),
+    description: localizeResourceText(entry.description, context),
 
     subjects: {
       label: context.t("subjects"),

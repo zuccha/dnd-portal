@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translate } from "~/i18n/i18n-string";
+import type { I18nSystem } from "~/i18n/i18n-system";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import { heading } from "~/ui/rich-text-page";
 import { defaultFeature, type Feature } from "../resources/features/feature";
 import { featureStore } from "../resources/features/feature-store";
+import { localizeResourceText } from "../resources/localized-resource";
 import type { FeatureEntry } from "../resources/features/feature-entry";
 
 //------------------------------------------------------------------------------
@@ -23,6 +25,7 @@ function formatFeatureEntries(
   featureEntries: FeatureEntry[],
   features: Feature[],
   lang: string,
+  system: I18nSystem,
   ti: (key: string, ...args: string[]) => string,
   options: FeatureEntryFormatOptions,
 ): string {
@@ -36,7 +39,7 @@ function formatFeatureEntries(
       const linkedName = options.linkNames
         ? serializeResourceLink({ id: entry.id, kind: "feature" }, name, name)
         : name;
-      const description = translate(feature.description, lang);
+      const description = localizeResourceText(feature.description, { lang, system });
 
       return [
         entry.minimum_level
@@ -59,6 +62,7 @@ const useFeatureResources = featureStore.useResources;
 
 export function useLocalizedFeatureEntries(
   featureEntries: FeatureEntry[],
+  system: I18nSystem,
   options: FeatureEntryFormatOptions = {},
 ): string {
   const { lang, ti } = useI18nLangContext(i18nContext);
@@ -70,10 +74,10 @@ export function useLocalizedFeatureEntries(
   const features = useFeatureResources(featureIds);
   return useMemo(
     () =>
-      formatFeatureEntries(featureEntries, features, lang, ti, {
+      formatFeatureEntries(featureEntries, features, lang, system, ti, {
         linkNames,
       }),
-    [featureEntries, features, lang, linkNames, ti],
+    [featureEntries, features, lang, linkNames, system, ti],
   );
 }
 

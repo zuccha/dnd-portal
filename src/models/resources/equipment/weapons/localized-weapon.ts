@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import z from "zod";
 import { translate } from "~/i18n/i18n-string";
-import { useI18nSystem } from "~/i18n/i18n-system";
 import { cmToDistanceValue } from "~/measures/distance";
 import { heading } from "~/ui/rich-text-page";
 import { formatNumber } from "~/utils/number";
@@ -13,6 +12,7 @@ import {
   formatDescription,
   localizedFieldSchema,
   localizedResourceLinkSchema,
+  localizeResourceText,
 } from "../../localized-resource";
 import { serializeResourceLink } from "../../resource-link";
 import { weaponMasteryStore } from "../../weapon-masteries/weapon-mastery-store";
@@ -67,7 +67,6 @@ type WeaponLocalizationContext = EquipmentLocalizationContext & {
   localizedEquipmentEntries: ReturnType<
     typeof equipmentReferenceStore.useLocalizedEquipmentEntries
   >;
-  system: ReturnType<typeof useI18nSystem>[0];
   translateDamageType: ReturnType<typeof useTranslateDamageType>;
   weaponMastery: WeaponMastery | undefined;
   translateWeaponProperty: ReturnType<typeof useTranslateWeaponProperty>;
@@ -83,7 +82,6 @@ export function useWeaponLocalizationContext(
   related: Parameters<typeof useEquipmentLocalizationContext>[1],
 ): WeaponLocalizationContext {
   const context = useEquipmentLocalizationContext(weapon, related, i18nContext);
-  const [system] = useI18nSystem();
   const translateDamageType = useTranslateDamageType(context.lang);
   const weaponMastery = useWeaponMastery(weapon.mastery_id ?? nilUuid);
   const translateWeaponProperty = useTranslateWeaponProperty(context.lang);
@@ -94,7 +92,6 @@ export function useWeaponLocalizationContext(
     () => ({
       ...context,
       localizedEquipmentEntries,
-      system,
       translateDamageType,
       translateWeaponProperty,
       translateWeaponType,
@@ -103,7 +100,6 @@ export function useWeaponLocalizationContext(
     [
       context,
       localizedEquipmentEntries,
-      system,
       translateDamageType,
       translateWeaponProperty,
       translateWeaponType,
@@ -158,7 +154,7 @@ export function localizeWeapon(
     .join(", ");
   const mastery = context.weaponMastery;
   const masteryValue = mastery ? translate(mastery.name, context.lang) : "";
-  const masteryDescription = mastery ? translate(mastery.description, context.lang) : "";
+  const masteryDescription = mastery ? localizeResourceText(mastery.description, context) : "";
   const equipment = localizeEquipment(weapon, context);
   const type = context.translateWeaponType(weapon.type);
 

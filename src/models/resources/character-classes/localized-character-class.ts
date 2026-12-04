@@ -19,6 +19,7 @@ import {
   type ResourceLocalizationContext,
   formatDescription,
   localizeResource,
+  localizeResourceText,
   localizedFieldSchema,
   localizedResourceLinkSchema,
   localizedResourceSchema,
@@ -80,7 +81,9 @@ export function useCharacterClassLocalizationContext(
 ): CharacterClassLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
   const formatCp = useFormatCp();
-  const featureEntries = useLocalizedFeatureEntries(related.features, { linkNames: true });
+  const featureEntries = useLocalizedFeatureEntries(related.features, context.system, {
+    linkNames: true,
+  });
   const localizedEquipmentEntries = useLocalizedEquipmentEntries(context.lang);
   const toolNames = useLocalizedToolNames(characterClass.tool_proficiency_ids);
   const localizedToolNames = useMemo(
@@ -212,7 +215,7 @@ export function localizeCharacterClass(
             ...option.equipments.map(({ id, notes, quantity }) => {
               const equipment = context.localizedEquipmentEntries.find((entry) => entry.id === id);
               const name = equipment?.name ?? "";
-              const notesText = translate(notes, context.lang);
+              const notesText = localizeResourceText(notes, context);
               const name2 = equipment
                 ? `${serializeResourceLink(equipment, name)}${notesText ? ` (${notesText})` : ""}`
                 : formatEquipmentNameWithNotes(name, notes, context.lang);

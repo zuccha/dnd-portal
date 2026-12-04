@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import { useFormatCp } from "~/measures/cost";
 import { useFormatCmh } from "~/measures/speed";
 import { useFormatGrams } from "~/measures/weight";
@@ -11,6 +10,7 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Vehicle, vehicleSchema } from "./vehicle";
 
@@ -75,7 +75,7 @@ export function localizeVehicle(
   return {
     ...localizeResource(vehicle, context),
     descriptor: context.t("descriptor"),
-    description: translate(vehicle.description, context.lang),
+    description: localizeResourceText(vehicle.description, context),
 
     armor_class: {
       label: context.t("armor_class"),

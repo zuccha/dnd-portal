@@ -1,10 +1,10 @@
 import z from "zod";
-import { translate } from "~/i18n/i18n-string";
 import {
   localizeResource,
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { creatureConditionSchema, type CreatureCondition } from "./creature-condition";
 
@@ -37,7 +37,7 @@ export function localizeCreatureCondition(
 ): LocalizedCreatureCondition {
   return {
     ...localizeResource(condition, context),
-    description: translate(condition.description, context.lang),
+    description: localizeResourceText(condition.description, context),
     descriptor: context.t("creature_condition"),
   };
 }

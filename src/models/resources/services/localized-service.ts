@@ -3,13 +3,13 @@ import z from "zod";
 import { translate } from "~/i18n/i18n-string";
 import { useFormatCp } from "~/measures/cost";
 import { useTranslateServiceCategory } from "~/models/types/service-category";
-import { useI18nSystem } from "../../../i18n/i18n-system";
 import {
   type ResourceLocalizationContext,
   localizeResource,
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Service, serviceSchema } from "./service";
 
@@ -34,7 +34,6 @@ export type LocalizedService = z.infer<typeof localizedServiceSchema>;
 
 type ServiceLocalizationContext = ResourceLocalizationContext & {
   formatCost: ReturnType<typeof useFormatCp>;
-  system: ReturnType<typeof useI18nSystem>[0];
   translateCategory: (value: Service["category"]) => string;
 };
 
@@ -44,13 +43,12 @@ type ServiceLocalizationContext = ResourceLocalizationContext & {
 
 export function useServiceLocalizationContext(_service: Service): ServiceLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
-  const [system] = useI18nSystem();
   const formatCost = useFormatCp();
   const translateCategory = useTranslateServiceCategory(context.lang);
 
   return useMemo(
-    () => ({ ...context, formatCost, system, translateCategory }),
-    [context, formatCost, system, translateCategory],
+    () => ({ ...context, formatCost, translateCategory }),
+    [context, formatCost, translateCategory],
   );
 }
 
@@ -77,7 +75,7 @@ export function localizeService(
   return {
     ...localizeResource(service, context),
     descriptor: category,
-    description: translate(service.description, context.lang),
+    description: localizeResourceText(service.description, context),
 
     availability: { label: context.t("availability"), value: availability },
     category: { label: context.t("category"), value: category },

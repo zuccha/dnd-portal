@@ -46,7 +46,9 @@ export function useCharacterSubclassLocalizationContext(
 ): CharacterSubclassLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
   const characterClassName = useLocalizedCharacterClassName(characterSubclass.character_class_id);
-  const featureEntries = useLocalizedFeatureEntries(related.features, { linkNames: true });
+  const featureEntries = useLocalizedFeatureEntries(related.features, context.system, {
+    linkNames: true,
+  });
 
   return useMemo(
     () => ({ ...context, characterClassName, featureEntries }),

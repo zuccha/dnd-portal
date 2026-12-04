@@ -12,6 +12,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Place, placeSchema } from "./place";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -137,7 +138,7 @@ export function localizePlace(place: Place, context: PlaceLocalizationContext): 
   return {
     ...localizeResource(place, context),
     description: appendChronicleEntriesToDescription(
-      translate(place.description, context.lang),
+      localizeResourceText(place.description, context),
       context.chronicleEntries,
       context.lang,
     ),

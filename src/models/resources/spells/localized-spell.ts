@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { translate } from "~/i18n/i18n-string";
-import { resolveSystemText, useI18nSystem, type I18nSystem } from "~/i18n/i18n-system";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatSeconds } from "~/measures/time";
 import { heading } from "../../../ui/rich-text-page";
@@ -19,6 +18,7 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Spell, spellSchema } from "./spell";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -62,7 +62,6 @@ type SpellLocalizationContext = ResourceLocalizationContext & {
   formatRange: ReturnType<typeof useFormatCm>;
   formatTime: ReturnType<typeof useFormatSeconds>;
   localizedCharacterClassAbbreviations: Record<string, string>;
-  system: I18nSystem;
   translateSpellCastingTime: (value: Spell["casting_time"]) => string;
   translateSpellDuration: (value: Spell["duration"]) => string;
   translateSpellRange: (value: Spell["range"]) => string;
@@ -78,7 +77,6 @@ export function useSpellLocalizationContext(
   related: RelatedResourceEntries<"spell">,
 ): SpellLocalizationContext {
   const context = useResourceLocalizationContext(i18nContext);
-  const [system] = useI18nSystem();
   const translateSpellSchool = useTranslateSpellSchool(context.lang);
   const translateSpellCastingTime = useTranslateSpellCastingTime(context.lang);
   const translateSpellDuration = useTranslateSpellDuration(context.lang);
@@ -127,7 +125,6 @@ export function useSpellLocalizationContext(
       formatRange,
       formatTime,
       localizedCharacterClassAbbreviations,
-      system,
       translateSpellCastingTime,
       translateSpellDuration,
       translateSpellRange,
@@ -139,7 +136,6 @@ export function useSpellLocalizationContext(
       formatRange,
       formatTime,
       localizedCharacterClassAbbreviations,
-      system,
       translateSpellCastingTime,
       translateSpellDuration,
       translateSpellRange,
@@ -171,11 +167,9 @@ export function localizeSpell(spell: Spell, context: SpellLocalizationContext): 
     ? context.formatRange(spell.range_value)
     : context.translateSpellRange(spell.range);
 
-  const details = translate(spell.description, context.lang);
-  const upgrade = spell.upgrade ? translate(spell.upgrade, context.lang) : "";
-  const materialsValue = spell.materials
-    ? resolveSystemText(translate(spell.materials, context.lang), context.system)
-    : "";
+  const details = localizeResourceText(spell.description, context);
+  const upgrade = localizeResourceText(spell.upgrade, context);
+  const materialsValue = localizeResourceText(spell.materials, context);
   const school = context.translateSpellSchool(spell.school);
 
   return {

@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import z, { ZodType } from "zod";
 import type { I18nLangContext } from "~/i18n/i18n-lang";
-import { translate } from "~/i18n/i18n-string";
 import { useFormatCp } from "~/measures/cost";
 import { useFormatGrams } from "~/measures/weight";
 import { italic } from "~/ui/rich-text-page";
@@ -13,6 +12,7 @@ import {
   localizeResource,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Equipment } from "./equipment";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -83,7 +83,7 @@ export function localizeEquipment<E extends Equipment>(
   context: EquipmentLocalizationContext,
 ): LocalizedEquipment<E> {
   const rarity = context.translateRarity(equipment.rarity);
-  const attunementNotes = translate(equipment.attunement_notes, context.lang);
+  const attunementNotes = localizeResourceText(equipment.attunement_notes, context);
   const attunementSlots = equipment.required_attunement_slots;
   const attunement =
     equipment.is_magic && attunementSlots > 0
@@ -96,7 +96,7 @@ export function localizeEquipment<E extends Equipment>(
           )
         : context.tpi("attunement", attunementSlots, `${attunementSlots}`)
       : "";
-  const notes = translate(equipment.description, context.lang);
+  const notes = localizeResourceText(equipment.description, context);
   const cost = equipment.cost === null ? "" : context.formatCost(equipment.cost);
   const attunementValue =
     attunementSlots <= 0

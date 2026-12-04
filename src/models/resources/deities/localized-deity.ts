@@ -13,6 +13,7 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
+  localizeResourceText,
 } from "../localized-resource";
 import { type Deity, deitySchema } from "./deity";
 
@@ -80,7 +81,7 @@ export function localizeDeity(deity: Deity, context: DeityLocalizationContext): 
   return {
     ...localizeResource(deity, context),
     description: appendChronicleEntriesToDescription(
-      translate(deity.description, context.lang),
+      localizeResourceText(deity.description, context),
       context.chronicleEntries,
       context.lang,
     ),

@@ -1,7 +1,6 @@
 import { AbsoluteCenter, Box, Spinner, type StackProps, VStack } from "@chakra-ui/react";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import usePaginatedContent from "~/hooks/use-paginated-content";
-import { resolveSystemText, useI18nSystem } from "~/i18n/i18n-system";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
 import PokerCard from "~/ui/poker-card";
@@ -58,7 +57,6 @@ export function ResourcePokerCard<R extends Resource, L extends LocalizedResourc
   const imageUrl = localizedResource.image_url?.trim() ?? "";
   const hasImage = showImage && imageUrl.length > 0;
   const firstPageIndexWithoutImage = hasImage ? 1 : 0;
-  const [system] = useI18nSystem();
   const renderCardResourceLink = useCallback<ResourceLinkRenderer>(
     (resource, children) => (
       <PokerCard.Link id={resource.id} kind={resource.kind} palette={palette}>
@@ -81,10 +79,7 @@ export function ResourcePokerCard<R extends Resource, L extends LocalizedResourc
     [firstPageIndexWithoutImage, onPageCountChange],
   );
 
-  const details = useMemo(
-    () => resolveSystemText(localizedResource.description, system),
-    [localizedResource.description, system],
-  );
+  const details = localizedResource.description;
 
   if (mode === "scroll")
     return (
