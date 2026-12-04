@@ -190,6 +190,10 @@ const i18nContext = {
     en: "Conditions",
     it: "Condizioni",
   },
+  [Route.ResourcesRulesHazards]: {
+    en: "Hazards",
+    it: "Pericoli",
+  },
   [Route.ResourcesWorldDeities]: {
     en: "Deities",
     it: "Divinità",

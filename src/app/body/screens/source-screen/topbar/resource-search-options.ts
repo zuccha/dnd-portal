@@ -58,6 +58,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "hazard",
+    route: Route.ResourcesRulesHazards,
+    searchNames: {
+      en: "hazard hazards",
+      it: "pericolo pericoli",
+    },
+  },
+  {
     kind: "weapon_mastery",
     route: Route.ResourcesEquipmentWeaponMasteries,
     searchNames: {

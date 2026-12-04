@@ -38,6 +38,8 @@ import { featSchema } from "./feats/feat";
 import { localizedFeatSchema } from "./feats/localized-feat";
 import { featureSchema } from "./features/feature";
 import { localizedFeatureSchema } from "./features/localized-feature";
+import { hazardSchema } from "./hazards/hazard";
+import { localizedHazardSchema } from "./hazards/localized-hazard";
 import { languageSchema } from "./languages/language";
 import { localizedLanguageSchema } from "./languages/localized-language";
 import { localizedModifierUnionSchema, modifierUnionSchema } from "./modifiers/modifier-union";
@@ -87,6 +89,7 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   factionSchema,
   featSchema,
   featureSchema,
+  hazardSchema,
   languageSchema,
   npcSchema,
   pcSchema,
@@ -132,6 +135,7 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedFactionSchema,
   localizedFeatSchema,
   localizedFeatureSchema,
+  localizedHazardSchema,
   localizedLanguageSchema,
   localizedNpcSchema,
   localizedPcSchema,

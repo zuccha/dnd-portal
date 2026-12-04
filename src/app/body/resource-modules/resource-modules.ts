@@ -21,6 +21,7 @@ import { resourceModule as weapons } from "./equipment/weapons/weapons-module";
 import { resourceModule as factions } from "./factions/factions-module";
 import { resourceModule as feats } from "./feats/feats-module";
 import { resourceModule as features } from "./features/features-module";
+import { resourceModule as hazards } from "./hazards/hazards-module";
 import { resourceModule as languages } from "./languages/languages-module";
 import { resourceModule as armorModifiers } from "./modifiers/equipment/armors/armor-modifiers-module";
 import { resourceModule as itemModifiers } from "./modifiers/equipment/items/item-modifiers-module";
@@ -64,6 +65,7 @@ export const resourceModules: ResourceModule[] = [
   factions,
   feats,
   features,
+  hazards,
   itemModifiers,
   items,
   languages,

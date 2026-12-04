@@ -22,6 +22,7 @@ import { weaponSchema } from "../resources/equipment/weapons/weapon";
 import { factionSchema } from "../resources/factions/faction";
 import { featSchema } from "../resources/feats/feat";
 import { featureSchema } from "../resources/features/feature";
+import { hazardSchema } from "../resources/hazards/hazard";
 import { languageSchema } from "../resources/languages/language";
 import { armorModifierSchema } from "../resources/modifiers/equipment/armors/armor-modifier";
 import { itemModifierSchema } from "../resources/modifiers/equipment/items/item-modifier";
@@ -73,6 +74,7 @@ export const sourceBundleResourcesSchema = z.object({
   factions: factionSchema.array().default([]),
   feats: featSchema.array().default([]),
   features: featureSchema.array().default([]),
+  hazards: hazardSchema.array().default([]),
   item_modifiers: itemModifierSchema.array().default([]),
   items: itemSchema.array().default([]),
   languages: languageSchema.array().default([]),
@@ -166,6 +168,7 @@ export const sourceBundleResourceKeyByKind = {
   faction: "factions",
   feat: "feats",
   feature: "features",
+  hazard: "hazards",
   item: "items",
   item_modifier: "item_modifiers",
   language: "languages",

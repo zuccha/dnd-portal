@@ -54,6 +54,7 @@ import type { Weapon } from "../resources/equipment/weapons/weapon";
 import type { Faction } from "../resources/factions/faction";
 import type { Feat } from "../resources/feats/feat";
 import type { Feature } from "../resources/features/feature";
+import type { Hazard } from "../resources/hazards/hazard";
 import type { Language } from "../resources/languages/language";
 import type { ArmorModifier } from "../resources/modifiers/equipment/armors/armor-modifier";
 import type { ItemModifier } from "../resources/modifiers/equipment/items/item-modifier";
@@ -207,6 +208,7 @@ export function createCatalogue(id: string) {
     faction: createResourcesById<Faction>("faction"),
     feat: createResourcesById<Feat>("feat"),
     feature: createResourcesById<Feature>("feature"),
+    hazard: createResourcesById<Hazard>("hazard"),
     item: createResourcesById<Item>("item"),
     item_modifier: createResourcesById<ItemModifier>("item_modifier"),
     language: createResourcesById<Language>("language"),
@@ -252,6 +254,7 @@ export function createCatalogue(id: string) {
     faction: createResourcesIdsBySourceId("faction"),
     feat: createResourcesIdsBySourceId("feat"),
     feature: createResourcesIdsBySourceId("feature"),
+    hazard: createResourcesIdsBySourceId("hazard"),
     item: createResourcesIdsBySourceId("item"),
     item_modifier: createResourcesIdsBySourceId("item_modifier"),
     language: createResourcesIdsBySourceId("language"),
@@ -297,6 +300,7 @@ export function createCatalogue(id: string) {
     faction: createResourcesBySourceId("faction"),
     feat: createResourcesBySourceId("feat"),
     feature: createResourcesBySourceId("feature"),
+    hazard: createResourcesBySourceId("hazard"),
     item: createResourcesBySourceId("item"),
     item_modifier: createResourcesBySourceId("item_modifier"),
     language: createResourcesBySourceId("language"),
@@ -1145,6 +1149,7 @@ export function createCatalogue(id: string) {
       ["faction", importedBundle.resources.factions],
       ["feat", importedBundle.resources.feats],
       ["feature", importedBundle.resources.features],
+      ["hazard", importedBundle.resources.hazards],
       ["item", importedBundle.resources.items],
       ["item_modifier", importedBundle.resources.item_modifiers],
       ["language", importedBundle.resources.languages],

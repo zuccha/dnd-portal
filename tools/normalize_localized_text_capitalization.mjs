@@ -49,7 +49,7 @@ async function main() {
       ...new Set([...(glossaryGroups.get(english) ?? []), ...variants]),
     ]);
   }
-  const glossary = [...glossaryGroups].map(([english, variants]) => ({ english, variants }));
+  const glossary = buildGlossary(glossaryGroups);
   const report = [];
 
   for (const bundlePath of bundlePaths) {
@@ -105,12 +105,14 @@ async function main() {
       });
     }
 
-    function collectMatches(text, entries, patterns, flags, discardAmbiguousTies = false) {
+    function collectMatches(text, entries, patterns, flags, onAmbiguous) {
       const matches = [];
       for (const entry of entries) {
         for (const pattern of patterns(entry)) {
           const regex = new RegExp(`(?<![\\p{L}])${escapeRegExp(pattern)}(?![\\p{L}])`, flags);
           for (const match of text.matchAll(regex)) {
+            const contextualTerm = onAmbiguous && getItalianContextTerm(entry.english, text, match);
+            if (contextualTerm && contextualTerm !== entry.english) continue;
             matches.push({
               end: match.index + match[0].length,
               entry,
@@ -134,10 +136,12 @@ async function main() {
           sameSpan.push(matches[i]);
           i++;
         }
-        if (discardAmbiguousTies && new Set(sameSpan.map(({ entry }) => entry.english)).size > 1)
-          continue;
         const best = sameSpan[0];
         if (!selected.some((existing) => best.start < existing.end && existing.start < best.end)) {
+          if (onAmbiguous && new Set(sameSpan.map(({ entry }) => entry.english)).size > 1) {
+            onAmbiguous(sameSpan);
+            continue;
+          }
           selected.push(best);
         }
       }
@@ -173,41 +177,73 @@ async function main() {
     function normalizeGlossary(value, location) {
       const englishText = maskLinkMetadata(value.en);
       const italianText = maskLinkMetadata(value.it);
-      const english = maskEmphasis(maskActionTitles(maskResourceLinks(value.en)));
-      const italian = maskEmphasis(maskActionTitles(maskResourceLinks(value.it)));
+      const englishProse = maskEmphasis(maskActionTitles(maskResourceLinks(value.en)));
+      const italianProse = maskEmphasis(maskActionTitles(maskResourceLinks(value.it)));
+      const englishArmor = groupArmorCategories(
+        englishProse,
+        value.en,
+        englishArmorPattern,
+        englishCategoryPattern,
+      );
+      const italianArmor = groupArmorCategories(
+        italianProse,
+        value.it,
+        italianArmorPattern,
+        italianCategoryPattern,
+      );
+      const english = maskArmorCategories(englishProse, englishArmor);
+      const italian = maskArmorCategories(italianProse, italianArmor);
       const byEnglishTerm = groupMatches(
-        collectMatches(english, glossary, ({ english }) => [english], "gu"),
+        collectMatches(english, glossary, ({ forms }) => forms, "gu"),
       );
       const targetEntries = glossary.filter(({ english }) => byEnglishTerm.has(english));
+      const ambiguousItalian = new Map();
       const byItalianTerm = groupMatches(
-        collectMatches(italian, targetEntries, ({ variants }) => variants, "giu", true),
+        collectMatches(
+          italian,
+          targetEntries,
+          ({ variants }) => variants,
+          "giu",
+          (matches) => {
+            for (const [term, occurrences] of groupMatches(matches)) {
+              if (!ambiguousItalian.has(term)) ambiguousItalian.set(term, []);
+              ambiguousItalian.get(term).push(occurrences[0]);
+            }
+          },
+        ),
       );
       const replacements = [];
 
+      const addReportEntry = (term, source, target, variants, reason, englishMatches = source) => {
+        stats.unmatchedTermCounts++;
+        report.push({
+          bundle: bundlePath,
+          englishCount: source.length,
+          englishExcerpts: formatExcerpts(englishText, englishMatches),
+          italianAmbiguousExcerpts: formatExcerpts(italianText, ambiguousItalian.get(term) ?? []),
+          italianCount: target.length,
+          italianExcerpts: formatExcerpts(italianText, target),
+          italianText: target.length || ambiguousItalian.has(term) ? undefined : italianText,
+          location,
+          reason,
+          term,
+          variants,
+        });
+      };
+
       for (const [term, source] of byEnglishTerm) {
         const target = byItalianTerm.get(term) ?? [];
-        const addReportEntry = (reason, englishMatches = source) => {
-          report.push({
-            bundle: bundlePath,
-            englishCount: source.length,
-            englishExcerpts: formatExcerpts(englishText, englishMatches),
-            italianCount: target.length,
-            italianExcerpts: formatExcerpts(italianText, target),
-            italianText: target.length ? undefined : italianText,
-            location,
-            reason,
-            term,
-            variants: source[0].entry.variants,
-          });
-        };
+        const variants = source[0].entry.variants;
         const usages = new Set(
           term === "Reach" || term === "Range"
             ? source.map((match) => usesWeaponProperty(term, englishText, match))
             : [],
         );
         if (source.length !== target.length || usages.size > 1) {
-          stats.unmatchedTermCounts++;
-          addReportEntry(mismatchReason(target, usages));
+          const reason = ambiguousItalian.has(term)
+            ? "occorrenze italiane con significato ambiguo"
+            : mismatchReason(target, usages);
+          addReportEntry(term, source, target, variants, reason);
           continue;
         }
         const termReplacements = target
@@ -220,20 +256,56 @@ async function main() {
           .filter(({ replacement, text }) => replacement !== text);
         if (!termReplacements.length) continue;
 
-        const englishPattern = new RegExp(`(?<![\\p{L}])${escapeRegExp(term)}(?![\\p{L}])`, "giu");
-        const englishMatches = [...english.matchAll(englishPattern)];
-        if (englishMatches.some(([text]) => text !== term)) {
-          stats.unmatchedTermCounts++;
+        const entry = source[0].entry;
+        const englishMatches = collectMatches(english, [entry], ({ forms }) => forms, "giu");
+        if (englishMatches.some(({ text }) => !entry.forms.includes(text))) {
           addReportEntry(
+            term,
+            source,
+            target,
+            variants,
             "termine inglese con capitalizzazione mista",
-            englishMatches.map((match) => ({
-              end: match.index + match[0].length,
-              start: match.index,
-            })),
+            englishMatches,
           );
           continue;
         }
         replacements.push(...termReplacements);
+      }
+      for (const [categories, matches] of englishArmor) {
+        const source = matches.filter(({ canonical }) => canonical);
+        if (!source.length) continue;
+        const target = italianArmor.get(categories) ?? [];
+        const term = source[0].text;
+        const variants = categories
+          .split(",")
+          .flatMap((category) =>
+            ["armor", "Armor"].flatMap((noun) => glossaryGroups.get(`${category} ${noun}`) ?? []),
+          );
+        if (source.length !== target.length) {
+          addReportEntry(term, source, target, variants, mismatchReason(target, new Set()));
+          continue;
+        }
+
+        const nouns = new Set(matches.map(({ canonical, noun }) => (canonical ? noun : undefined)));
+        if (nouns.size !== 1) {
+          addReportEntry(
+            term,
+            source,
+            target,
+            variants,
+            "gruppo inglese con capitalizzazione mista",
+            matches,
+          );
+          continue;
+        }
+        for (const match of target) {
+          const initial = isSentenceStart(italianText, match.start);
+          const replacement = match.text.replace(italianArmorWordPattern, (word, index) => {
+            const lower = word.toLowerCase();
+            return index !== 0 || initial || nouns.has("Armor") ? upperFirstLetter(lower) : lower;
+          });
+          if (replacement !== match.text) replacements.push({ ...match, replacement });
+        }
       }
       replacements.sort((a, b) => b.start - a.start);
       for (const { end, replacement, start } of replacements) {
@@ -331,6 +403,107 @@ async function main() {
 }
 
 //------------------------------------------------------------------------------
+// Build Glossary
+//------------------------------------------------------------------------------
+
+function buildGlossary(groups) {
+  const glossary = new Map();
+  const concepts = {
+    "Hit Die": "Hit Dice",
+    "Hit Point": "Hit Points",
+    "Hit Point Dice": "Hit Dice",
+    "Hit Point Die": "Hit Dice",
+    "Temporary Hit Point": "Temporary Hit Points",
+  };
+  for (const [form, variants] of groups) {
+    if (armorEntryPattern.test(form)) continue;
+    const english = concepts[form] ?? form;
+    const entry = glossary.get(english) ?? { english, forms: [], variants: [] };
+    entry.forms.push(form);
+    entry.variants = [...new Set([...entry.variants, ...variants])];
+    glossary.set(english, entry);
+  }
+  return [...glossary.values()];
+}
+
+//------------------------------------------------------------------------------
+// Italian Context for Shared Terms
+//------------------------------------------------------------------------------
+
+function getItalianContextTerm(term, text, match) {
+  if (term !== "Force" && term !== "Strength") return undefined;
+
+  const before = text.slice(Math.max(0, match.index - 80), match.index);
+  if (/^da[ \t]+forza$/iu.test(match[0]) || /\bdann[oi][ \t]+(?:da|di)[ \t]+$/iu.test(before)) {
+    return "Force";
+  }
+  if (
+    /\b(?:modificator[ei]|punteggi[oi]|prov[ae]|tir[oi][ \t]+salvezza)[ \t]+(?:di|su|della)[ \t]+$/iu.test(
+      before,
+    )
+  ) {
+    return "Strength";
+  }
+  return undefined;
+}
+
+//------------------------------------------------------------------------------
+// Armor Category Patterns
+//------------------------------------------------------------------------------
+
+const armorEntryPattern = /^(?:Light|Medium|Heavy) [Aa]rmor$/;
+const englishCategoryPattern = /light|medium|heavy/gi;
+const italianCategoryPattern = /legger[ae]|medi[ae]|pesant[ei]/gi;
+const italianArmorWordPattern = /^armatur[ae]|legger[ae]|medi[ae]|pesant[ei]/gi;
+const englishArmorPattern =
+  /(?<!\p{L})(?<categories>(?:light|medium|heavy)(?:(?:,[ \t]*(?:(?:and|or)[ \t]+)?|[ \t]+(?:and|or)[ \t]+)(?:light|medium|heavy))*)[ \t]+(?<noun>armor)(?!\p{L})/giu;
+const italianArmorPattern =
+  /(?<!\p{L})(?<noun>armatur[ae])[ \t]+(?<categories>(?:legger[ae]|medi[ae]|pesant[ei])(?:(?:,[ \t]*(?:[eo][ \t]+)?|[ \t]+[eo][ \t]+)(?:legger[ae]|medi[ae]|pesant[ei]))*)(?!\p{L})/giu;
+const armorCategoryByPrefix = {
+  hea: "Heavy",
+  leg: "Light",
+  lig: "Light",
+  med: "Medium",
+  pes: "Heavy",
+};
+
+//------------------------------------------------------------------------------
+// Group Armor Categories
+//------------------------------------------------------------------------------
+
+function groupArmorCategories(text, original, pattern, categoryPattern) {
+  const groups = new Map();
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (original.slice(start, end) !== match[0]) continue;
+
+    const { categories, noun } = match.groups;
+    const names = categories.match(categoryPattern);
+    const key = names
+      .map((name) => armorCategoryByPrefix[name.slice(0, 3).toLowerCase()])
+      .sort()
+      .join(",");
+    const canonical = names.every((name) => name[0] === name[0].toUpperCase());
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ canonical, end, noun, start, text: match[0] });
+  }
+  return groups;
+}
+
+//------------------------------------------------------------------------------
+// Mask Armor Categories
+//------------------------------------------------------------------------------
+
+function maskArmorCategories(text, groups) {
+  const matches = [...groups.values()].flat();
+  for (const { end, start } of matches) {
+    text = `${text.slice(0, start)}${" ".repeat(end - start)}${text.slice(end)}`;
+  }
+  return text;
+}
+
+//------------------------------------------------------------------------------
 // Mask Resource Links
 //------------------------------------------------------------------------------
 
@@ -408,6 +581,7 @@ function formatReport(report, bundlePaths) {
     for (const {
       englishCount,
       englishExcerpts,
+      italianAmbiguousExcerpts,
       italianCount,
       italianExcerpts,
       italianText,
@@ -432,6 +606,7 @@ function formatReport(report, bundlePaths) {
         `      Varianti cercate: ${variants.join(", ")}`,
         ...englishExcerpts.map((excerpt) => `      EN: ${excerpt}`),
         ...italianExcerpts.map((excerpt) => `      IT: ${excerpt}`),
+        ...italianAmbiguousExcerpts.map((excerpt) => `      IT (ambiguo, non contato): ${excerpt}`),
       );
       if (italianText !== undefined && !includedItalianText) {
         lines.push(

@@ -24,6 +24,7 @@ import { WeaponCard } from "../../../../resource-modules/equipment/weapons/panel
 import { FactionCard } from "../../../../resource-modules/factions/panel/faction-card.tsx";
 import { FeatCard } from "../../../../resource-modules/feats/panel/feat-card.tsx";
 import { FeatureCard } from "../../../../resource-modules/features/panel/feature-card.tsx";
+import { HazardCard } from "../../../../resource-modules/hazards/panel/hazard-card.tsx";
 import { LanguageCard } from "../../../../resource-modules/languages/panel/language-card.tsx";
 import { ArmorModifierCard } from "../../../../resource-modules/modifiers/equipment/armors/panel/armor-modifier-card.tsx";
 import { ItemModifierCard } from "../../../../resource-modules/modifiers/equipment/items/panel/item-modifier-card.tsx";
@@ -113,6 +114,7 @@ export const printDeckRegistry = {
   faction: FactionCard,
   feat: FeatCard,
   feature: FeatureCard,
+  hazard: HazardCard,
   item: ItemCard,
   item_modifier: ItemModifierCard,
   language: LanguageCard,

@@ -23,6 +23,7 @@ import {
   SwordIcon,
   CircleAlertIcon,
   TagIcon,
+  TriangleAlertIcon,
   UserGroupIcon,
   UserIcon,
   UserRoundKeyIcon,
@@ -189,6 +190,7 @@ export const rulesPanelIds = [
   panelItem(Route.ResourcesRulesActionOptions, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesRulesAttitudes, DramaIcon),
   panelItem(Route.ResourcesRulesConditions, CircleAlertIcon),
+  panelItem(Route.ResourcesRulesHazards, TriangleAlertIcon),
 ] as const;
 
 //------------------------------------------------------------------------------

@@ -85,6 +85,7 @@ export type RelatedResourceEntriesByKind = {
     character_classes: FeatureRelatedEntry<"character_class">;
     character_subclasses: FeatureRelatedEntry<"character_subclass">;
   };
+  hazard: {};
   item: {};
   item_modifier: {};
   language: {};
@@ -169,6 +170,7 @@ export const relationGroupByResourceKind = {
     character_classes: "character_classes_and_features",
     character_subclasses: "character_subclasses_and_features",
   },
+  hazard: {},
   item: {},
   item_modifier: {},
   language: {},

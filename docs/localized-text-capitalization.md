@@ -151,47 +151,50 @@ The English form is the capitalization reference. Italian forms are searchable v
 
 ### Equipment, Properties, and Rarity
 
-| English        | Italian           |
-| -------------- | ----------------- |
-| Light Armor    | Armatura Leggera  |
-| Medium Armor   | Armatura Media    |
-| Heavy Armor    | Armatura Pesante  |
-| Shield         | Scudo             |
-| Simple Weapon  | Arma Semplice     |
-| Martial Weapon | Arma da Guerra    |
-| Ammunition     | Munizioni         |
-| Finesse        | Accurata          |
-| Heavy          | Pesante           |
-| Light          | Leggera           |
-| Loading        | Ricarica          |
-| Range          | Gittata           |
-| Reach          | Portata           |
-| Throw          | Lancio            |
-| Two-Handed     | A due mani        |
-| Versatile      | Versatile         |
-| Cleave         | Doppio fendente   |
-| Graze          | Colpo di striscio |
-| Nick           | Graffio           |
-| Push           | Spinta            |
-| Sap            | Fiaccare          |
-| Slow           | Lentezza          |
-| Topple         | Rovesciamento     |
-| Vex            | Vessazione        |
-| Common         | Comune            |
-| Uncommon       | Non Comune        |
-| Rare           | Raro              |
-| Very Rare      | Molto Raro        |
-| Legendary      | Leggendario       |
-| Artifact       | Manufatto         |
-| Various        | Variabile         |
-| Potion         | Pozione           |
-| Ring           | Anello            |
-| Rod            | Verga             |
-| Scroll         | Pergamena         |
-| Staff          | Bastone           |
-| Wand           | Bacchetta         |
-| Drawn Vehicle  | Veicolo da Traino |
-| Generic        | Generico          |
+| English        | Italian                            |
+| -------------- | ---------------------------------- |
+| Light Armor    | Armatura Leggera                   |
+| Medium Armor   | Armatura Media                     |
+| Heavy Armor    | Armatura Pesante                   |
+| Light armor    | armatura Leggera, armature Leggere |
+| Medium armor   | armatura Media, armature Medie     |
+| Heavy armor    | armatura Pesante, armature Pesanti |
+| Shield         | Scudo                              |
+| Simple Weapon  | Arma Semplice                      |
+| Martial Weapon | Arma da Guerra                     |
+| Ammunition     | Munizioni                          |
+| Finesse        | Accurata                           |
+| Heavy          | Pesante                            |
+| Light          | Leggera                            |
+| Loading        | Ricarica                           |
+| Range          | Gittata                            |
+| Reach          | Portata                            |
+| Throw          | Lancio                             |
+| Two-Handed     | A due mani                         |
+| Versatile      | Versatile                          |
+| Cleave         | Doppio fendente                    |
+| Graze          | Colpo di striscio                  |
+| Nick           | Graffio                            |
+| Push           | Spinta                             |
+| Sap            | Fiaccare                           |
+| Slow           | Lentezza                           |
+| Topple         | Rovesciamento                      |
+| Vex            | Vessazione                         |
+| Common         | Comune                             |
+| Uncommon       | Non Comune                         |
+| Rare           | Raro                               |
+| Very Rare      | Molto Raro                         |
+| Legendary      | Leggendario                        |
+| Artifact       | Manufatto                          |
+| Various        | Variabile                          |
+| Potion         | Pozione                            |
+| Ring           | Anello                             |
+| Rod            | Verga                              |
+| Scroll         | Pergamena                          |
+| Staff          | Bastone                            |
+| Wand           | Bacchetta                          |
+| Drawn Vehicle  | Veicolo da Traino                  |
+| Generic        | Generico                           |
 
 ### Feats, Schools, Planes, and Tools
 
@@ -231,12 +234,16 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Unarmed Strike        | Colpo senz'Armi, Colpi senz'Armi             |
 | Hit Die               | Dado Vita                                    |
 | Hit Dice              | Dadi Vita                                    |
+| Hit Point Die         | Dado Vita                                    |
+| Hit Point Dice        | Dadi Vita                                    |
 | Hit Point             | Punto Ferita                                 |
 | Hit Points            | Punti Ferita                                 |
 | Temporary Hit Point   | Punto Ferita Temporaneo                      |
 | Temporary Hit Points  | Punti Ferita Temporanei                      |
 | Short Rest            | Riposo Breve                                 |
 | Long Rest             | Riposo Lungo                                 |
+| Short or Long Rest    | Riposo Breve o Lungo                         |
+| Short or Long Rests   | Riposi Brevi o Lunghi                        |
 | Heroic Inspiration    | Ispirazione Eroica                           |
 | Advantage             | Vantaggio                                    |
 | Disadvantage          | Svantaggio                                   |
@@ -294,6 +301,7 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Sphere                | Sfera                                        |
 | Bright Light          | Luce Intensa                                 |
 | Dim Light             | Luce Fioca                                   |
+| Darkness              | Oscurità                                     |
 | Lightly Obscured      | Leggermente Oscurato, Leggermente Oscurata   |
 | Lightly Obscured      | Leggermente Oscurati, Leggermente Oscurate   |
 | Heavily Obscured      | Pesantemente Oscurato, Pesantemente Oscurata |
