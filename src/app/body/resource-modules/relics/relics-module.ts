@@ -35,6 +35,6 @@ export const resourceModule = createResourceModule(
       form: relicForm,
       parseFormData: relicFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

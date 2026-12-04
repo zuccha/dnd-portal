@@ -41,6 +41,6 @@ export const resourceModule = createResourceModule(
       form: planeForm,
       parseFormData: planeFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

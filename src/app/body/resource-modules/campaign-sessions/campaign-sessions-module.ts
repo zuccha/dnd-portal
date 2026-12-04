@@ -38,6 +38,6 @@ export const resourceModule = createResourceModule(
       form: campaignSessionForm,
       parseFormData: campaignSessionFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

@@ -33,6 +33,6 @@ export const resourceModule = createResourceModule(
       form: eraForm,
       parseFormData: eraFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

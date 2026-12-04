@@ -37,6 +37,6 @@ export const resourceModule = createResourceModule(
       form: pcForm,
       parseFormData: pcFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

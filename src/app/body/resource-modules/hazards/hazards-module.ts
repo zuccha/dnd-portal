@@ -23,6 +23,6 @@ export const resourceModule = createResourceModule(
       form: hazardForm,
       parseFormData: hazardFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]) },
+    table: { columns: createResourcesTableColumns([]), hasDescription: true },
   },
 );

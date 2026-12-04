@@ -34,6 +34,6 @@ export const resourceModule = createResourceModule(
       form: factionForm,
       parseFormData: factionFormDataToResource,
     },
-    table: { columns },
+    table: { columns, hasDescription: true },
   },
 );

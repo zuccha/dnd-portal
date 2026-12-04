@@ -26,6 +26,6 @@ export const resourceModule = createResourceModule(
       form: creatureConditionForm,
       parseFormData: creatureConditionFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]) },
+    table: { columns: createResourcesTableColumns([]), hasDescription: true },
   },
 );

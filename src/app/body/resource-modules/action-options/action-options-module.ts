@@ -32,6 +32,7 @@ export const resourceModule = createResourceModule(
       columns: createResourcesTableColumns<ActionOption, LocalizedActionOption>([
         { key: "action", label: { en: "Action", it: "Azione" } },
       ]),
+      hasDescription: true,
     },
   },
 );
