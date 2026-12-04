@@ -12,13 +12,13 @@ This reference describes how to normalize capitalization in English and Italian 
 ## Rules
 
 1. Preserve the reference-language text. Use it only to determine whether a term or heading is intentionally capitalized.
-2. In target-language text, capitalize paragraph headings to reflect the reference-language heading, applying the target language's title-case rules. For Italian, capitalize significant words and keep articles, prepositions, and conjunctions lowercase except at the beginning of a heading.
-3. Propagate a multiword heading's capitalization into its body text only when both conditions hold: the equivalent reference-language phrase is capitalized at a non-sentence-initial position in the body, and the first corresponding target-language occurrence is already capitalized at a non-sentence-initial position. Otherwise preserve the original body capitalization. Do not automatically propagate single-word headings, which may also be ordinary words.
-4. For glossary terms, use exact, case-sensitive reference-language matches to identify corresponding target-language occurrences. Apply target-language casing rules, including sentence-initial capitalization where appropriate.
-5. Compare translations line by line when their newline counts align. If a term's counts differ on corresponding lines, compare that term's occurrence counts over the full localized value as a fallback. When newline counts differ, compare all occurrence counts over the full value. Normalize only terms whose English and Italian counts align; leave mismatched counts for manual review.
+2. Preserve capitalization at the start of a sentence or paragraph heading, including for words that normally stay lowercase in running text. When reviewing the rest of a heading, capitalize significant words according to its reference-language heading and keep Italian articles, prepositions, and conjunctions lowercase.
+3. Do not match headings to their translations by position or automatically propagate heading capitalization to the body. Review non-glossary headings and their references in context.
+4. Match glossary terms exactly and case-sensitively in English, including at the beginning of a sentence. Search for the listed variants case-insensitively in Italian. Prefer the most specific phrase when glossary matches overlap.
+5. Compare counts across each entire localized field. Do not match lines, sentences, paragraphs, or individual occurrences by order. Report missing, unmatched, or ambiguous counterparts for review. Only normalize a term automatically when the counts match unambiguously and the casing rule is consistent across the field.
 6. Preserve identifiers, link syntax, markup, non-text data, and unrelated fields. Visible link labels may be capitalized only under the same rules as surrounding text.
 7. In names of spell components, keep `componente` and `componenti` lowercase in running text while capitalizing the component type. Capitalize the first word when the phrase starts a sentence or paragraph heading, for example `Componenti Materiali` at the beginning and `componenti Materiali` within a sentence.
-8. English capitalization identifies which source term to match, but does not require title case in Italian when the equivalent is a common noun. Use `Action` → `azione` in running text, capitalizing it at the beginning of a sentence or heading. Keep the noun lowercase in phrases such as `azione di Magia`; use `Azione Bonus` and `Azione Leggendaria` for those canonical terms. Capitalize `Range` as `Gittata` when it is a weapon property or begins a sentence/heading; otherwise use `gittata`. Capitalize `Line` as `Linea` at the beginning of a sentence/heading, and otherwise use `linea`. Capitalize `Reaction` as `Reazione`. Capitalize `Speed` as `Velocità` when it appears alone; compound terms such as `Swim Speed` become `Velocità di Nuoto` (and follow the same pattern for other movement types). Capitalize `Reach` as `Portata` only when the English use denotes the weapon property; ordinary reach remains lowercase.
+8. English capitalization identifies which source term to match, but does not require title case in Italian when the equivalent is a common noun. Use `Action` → `azione` in running text, capitalizing it at the beginning of a sentence or heading. Keep the noun lowercase in phrases such as `azione di Magia`; use `Azione Bonus` and `Azione Leggendaria` for those canonical terms. Capitalize `Range` as `Gittata` when it is a weapon property or begins a sentence/heading; otherwise use `gittata`. Capitalize `Line` as `Linea` at the beginning of a sentence/heading, and otherwise use `linea`. Capitalize `Reaction` as `Reazione`. Capitalize `Speed` as `Velocità` when it appears alone; compound terms such as `Swim Speed` become `Velocità di Nuoto` (and follow the same pattern for other movement types). Capitalize `Reach` as `Portata` at the beginning of a sentence or heading, or when the English use denotes the weapon property; ordinary reach in running text remains lowercase.
 9. In Italian paragraph headings, keep the elided preposition `all'` lowercase except at the beginning of the heading.
 
 ## Validation
@@ -28,6 +28,7 @@ This reference describes how to normalize capitalization in English and Italian 
 - Confirm that reference-language text, identifiers, and structured data are unchanged.
 - Review ambiguous matches, newline-mismatched values, and headings whose capitalization could alter ordinary prose.
 - Keep the transformation reproducible and scoped. Use `tools/normalize_localized_text_capitalization.mjs` when applying this procedure to another bundle.
+- Use `--report=path.txt` to save the unresolved terms with their resource, field, English and Italian occurrence counts, and expected Italian variants. Fields without an Italian translation are skipped.
 
 ## Domain Glossary
 
@@ -64,39 +65,51 @@ The English form is the capitalization reference. Italian forms are searchable v
 
 ### Sizes, Alignments, and Creature Types
 
-| English         | Italian                |
-| --------------- | ---------------------- |
-| Tiny            | Minuscolo              |
-| Small           | Piccolo                |
-| Medium          | Medio, Media           |
-| Large           | Grande                 |
-| Huge            | Enorme                 |
-| Gargantuan      | Mastodontico           |
-| Any Alignment   | Qualsiasi Allineamento |
-| Chaotic Evil    | Caotico Malvagio       |
-| Chaotic Good    | Caotico Buono          |
-| Chaotic Neutral | Caotico Neutrale       |
-| Lawful Evil     | Legale Malvagio        |
-| Lawful Good     | Legale Buono           |
-| Lawful Neutral  | Legale Neutrale        |
-| Neutral Evil    | Neutrale Malvagio      |
-| Neutral Good    | Neutrale Buono         |
-| Neutral         | Neutrale               |
-| Unaligned       | Senza Allineamento     |
-| Aberration      | Aberrazione            |
-| Beast           | Bestia                 |
-| Celestial       | Celestiale             |
-| Construct       | Costrutto              |
-| Dragon          | Drago                  |
-| Elemental       | Elementale             |
-| Fey             | Folletto               |
-| Fiend           | Immondo                |
-| Giant           | Gigante                |
-| Humanoid        | Umanoide               |
-| Monstrosity     | Mostruosità            |
-| Ooze            | Melma                  |
-| Plant           | Vegetale               |
-| Undead          | Non Morto              |
+| English         | Italian                                    |
+| --------------- | ------------------------------------------ |
+| Tiny            | Minuscolo                                  |
+| Small           | Piccolo                                    |
+| Medium          | Medio, Media                               |
+| Large           | Grande                                     |
+| Huge            | Enorme                                     |
+| Gargantuan      | Mastodontico                               |
+| Any Alignment   | Qualsiasi Allineamento                     |
+| Chaotic Evil    | Caotico Malvagio                           |
+| Chaotic Good    | Caotico Buono                              |
+| Chaotic Neutral | Caotico Neutrale                           |
+| Lawful Evil     | Legale Malvagio                            |
+| Lawful Good     | Legale Buono                               |
+| Lawful Neutral  | Legale Neutrale                            |
+| Neutral Evil    | Neutrale Malvagio                          |
+| Neutral Good    | Neutrale Buono                             |
+| Neutral         | Neutrale                                   |
+| Unaligned       | Senza Allineamento                         |
+| Aberration      | Aberrazione, Aberrazioni                   |
+| Aberrations     | Aberrazioni                                |
+| Beast           | Bestia                                     |
+| Beasts          | Bestie                                     |
+| Celestial       | Celestiale, Celestiali                     |
+| Celestials      | Celestiali                                 |
+| Construct       | Costrutto                                  |
+| Constructs      | Costrutti                                  |
+| Dragon          | Drago                                      |
+| Dragons         | Draghi                                     |
+| Elemental       | Elementale, Elementali                     |
+| Elementals      | Elementali                                 |
+| Fey             | Folletto, Folletti                         |
+| Fiend           | Immondo, Immondi                           |
+| Fiends          | Immondi                                    |
+| Giant           | Gigante                                    |
+| Giants          | Giganti                                    |
+| Humanoid        | Umanoide                                   |
+| Humanoids       | Umanoidi                                   |
+| Monstrosity     | Mostruosità                                |
+| Monstrosities   | Mostruosità                                |
+| Ooze            | Melma                                      |
+| Oozes           | Melme                                      |
+| Plant           | Vegetale                                   |
+| Plants          | Vegetali                                   |
+| Undead          | Non Morto, Non Morta, Non Morti, Non Morte |
 
 ### Conditions
 
@@ -116,7 +129,7 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Stunned       | Stordito, Stordita, Storditi, Stordite                 |
 | Exhaustion    | Indebolimento                                          |
 | Invisible     | Invisibile                                             |
-| Unconscious   | Privo di sensi, Priva di sensi                         |
+| Unconscious   | Privo di Sensi, Priva di Sensi                         |
 
 ### Damage Types
 
@@ -209,57 +222,55 @@ The English form is the capitalization reference. Italian forms are searchable v
 
 | English               | Italian                                      |
 | --------------------- | -------------------------------------------- |
-| Blindsight            | Vista cieca                                  |
+| Blindsight            | Vista Cieca                                  |
 | Darkvision            | Scurovisione                                 |
-| Tremorsense           | Percezione tellurica                         |
-| Truesight             | Vista pura                                   |
-| Proficiency Bonus     | bonus di competenza                          |
-| Critical Hit          | colpo critico, colpi critici                 |
-| Unarmed Strike        | Colpo senz'Armi, colpi senz'Armi             |
-| Hit Die               | dado vita                                    |
-| Hit Dice              | dadi vita                                    |
-| Hit Point             | punto ferita                                 |
-| Hit Points            | punti ferita                                 |
+| Tremorsense           | Percezione Tellurica                         |
+| Truesight             | Vista Pura                                   |
+| Proficiency Bonus     | Bonus di Competenza                          |
+| Critical Hit          | Colpo Critico, Colpi Critici                 |
+| Unarmed Strike        | Colpo senz'Armi, Colpi senz'Armi             |
+| Hit Die               | Dado Vita                                    |
+| Hit Dice              | Dadi Vita                                    |
+| Hit Point             | Punto Ferita                                 |
+| Hit Points            | Punti Ferita                                 |
 | Temporary Hit Point   | Punto Ferita Temporaneo                      |
 | Temporary Hit Points  | Punti Ferita Temporanei                      |
-| Short Rest            | riposo breve                                 |
-| Long Rest             | riposo lungo                                 |
-| Heroic Inspiration    | ispirazione eroica                           |
-| Advantage             | vantaggio                                    |
-| Disadvantage          | svantaggio                                   |
+| Short Rest            | Riposo Breve                                 |
+| Long Rest             | Riposo Lungo                                 |
+| Heroic Inspiration    | Ispirazione Eroica                           |
+| Advantage             | Vantaggio                                    |
+| Disadvantage          | Svantaggio                                   |
 | Bonus Action          | Azione Bonus                                 |
 | Bonus Actions         | Azioni Bonus                                 |
-| Action                | azione                                       |
-| Action                | azioni                                       |
 | Reaction              | Reazione                                     |
 | Reactions             | Reazioni                                     |
 | Legendary Action      | Azione Leggendaria                           |
 | Legendary Actions     | Azioni Leggendarie                           |
 | Legendary Action Uses | Utilizzi di Azioni Leggendarie               |
-| Armor Class           | classe armatura                              |
-| Spell Save DC         | CD del tiro salvezza sull'incantesimo        |
-| Spell Attack Modifier | modificatore di attacco dell'incantesimo     |
-| Difficult Terrain     | terreno difficile                            |
-| Half Cover            | copertura per metà                           |
-| Three-Quarters Cover  | copertura per tre quarti                     |
-| Total Cover           | copertura totale                             |
+| Armor Class           | Classe Armatura                              |
+| Spell Save DC         | CD del Tiro Salvezza sull'Incantesimo        |
+| Spell Attack Modifier | Modificatore di Attacco dell'Incantesimo     |
+| Difficult Terrain     | Terreno Difficile                            |
+| Half Cover            | Copertura per Metà                           |
+| Three-Quarters Cover  | Copertura per Tre Quarti                     |
+| Total Cover           | Copertura Totale                             |
 | Material component    | componente Materiale                         |
 | Material components   | componenti Materiali                         |
 | Somatic component     | componente Somatica                          |
 | Somatic components    | componenti Somatiche                         |
 | Verbal component      | componente Verbale                           |
 | Verbal components     | componenti Verbali                           |
-| Ritual                | rituale                                      |
-| Concentration         | concentrazione                               |
+| Ritual                | Rituale                                      |
+| Concentration         | Concentrazione                               |
 | Burrow Speed          | Velocità di Scavo                            |
 | Climb Speed           | Velocità di Scalata                          |
 | Fly Speed             | Velocità di Volo                             |
 | Speed                 | Velocità                                     |
 | Swim Speed            | Velocità di Nuoto                            |
-| Mastery               | maestria                                     |
-| Damage Resistance     | resistenza ai danni                          |
-| Damage Immunity       | immunità ai danni                            |
-| Damage Vulnerability  | vulnerabilità ai danni                       |
+| Mastery               | Maestria                                     |
+| Damage Resistance     | Resistenza ai Danni                          |
+| Damage Immunity       | Immunità ai Danni                            |
+| Damage Vulnerability  | Vulnerabilità ai Danni                       |
 | Resistance            | Resistenza                                   |
 | Resistances           | Resistenze                                   |
 | Immunity              | Immunità                                     |
@@ -268,22 +279,23 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Vulnerabilities       | Vulnerabilità                                |
 | Condition Immunity    | Immunità alle Condizioni                     |
 | Condition Immunities  | Immunità alle Condizioni                     |
-| Attack action         | azione di Attacco                            |
+| Attack action         | Azione di Attacco                            |
 | Opportunity Attack    | Attacco di opportunità                       |
 | Opportunity Attacks   | Attacchi di opportunità                      |
-| Long Jump             | salto in lungo                               |
-| Long Jumps            | salti in lungo                               |
-| High Jump             | salto in alto                                |
-| High Jumps            | salti in alto                                |
-| Cone                  | cono                                         |
-| Cube                  | cubo                                         |
-| Cylinder              | cilindro                                     |
-| Emanation             | emanation                                    |
-| Line                  | linea                                        |
-| Sphere                | sfera                                        |
-| Bright Light          | luce intensa                                 |
-| Dim Light             | luce fioca                                   |
-| Lightly Obscured      | leggermente oscurato, leggermente oscurata   |
-| Lightly Obscured      | leggermente oscurati, leggermente oscurate   |
-| Heavily Obscured      | pesantemente oscurato, pesantemente oscurata |
-| Heavily Obscured      | pesantemente oscurati, pesantemente oscurate |
+| Long Jump             | Salto in Lungo                               |
+| Long Jumps            | Salti in Lungo                               |
+| High Jump             | Salto in Alto                                |
+| High Jumps            | Salti in Alto                                |
+| Cone                  | Cono                                         |
+| Cube                  | Cubo                                         |
+| Cylinder              | Cilindro                                     |
+| Emanation             | Emanazione                                   |
+| Line                  | Linea                                        |
+| Sphere                | Sfera                                        |
+| Bright Light          | Luce Intensa                                 |
+| Dim Light             | Luce Fioca                                   |
+| Lightly Obscured      | Leggermente Oscurato, Leggermente Oscurata   |
+| Lightly Obscured      | Leggermente Oscurati, Leggermente Oscurate   |
+| Heavily Obscured      | Pesantemente Oscurato, Pesantemente Oscurata |
+| Heavily Obscured      | Pesantemente Oscurati, Pesantemente Oscurate |
+| Initiative            | Iniziativa                                   |

@@ -7,10 +7,11 @@ import { readFile, writeFile } from "node:fs/promises";
 async function main() {
   const args = process.argv.slice(2);
   const write = args.includes("--write");
-  const bundlePaths = args.filter((arg) => arg !== "--write");
+  const reportArg = args.find((arg) => arg.startsWith("--report="));
+  const bundlePaths = args.filter((arg) => arg !== "--write" && arg !== reportArg);
   if (bundlePaths.length === 0) {
     throw new Error(
-      "Usage: node tools/normalize_localized_text_capitalization.mjs [--write] <bundle.json...>",
+      "Usage: node tools/normalize_localized_text_capitalization.mjs [--write] [--report=path] <bundle.json...>",
     );
   }
 
@@ -48,38 +49,7 @@ async function main() {
     ]);
   }
   const glossary = [...glossaryGroups].map(([english, variants]) => ({ english, variants }));
-  const commonNounGlossaryTerms = new Set([
-    "Action",
-    "Actions",
-    "Attack action",
-    "Bonus Action",
-    "Bonus Actions",
-    "Burrow Speed",
-    "Climb Speed",
-    "Fly Speed",
-    "Immunities",
-    "Condition Immunity",
-    "Condition Immunities",
-    "Vulnerabilities",
-    "Legendary Action",
-    "Legendary Action Uses",
-    "Legendary Actions",
-    "Line",
-    "Material component",
-    "Material components",
-    "Range",
-    "Reach",
-    "Reaction",
-    "Reactions",
-    "Somatic component",
-    "Somatic components",
-    "Speed",
-    "Swim Speed",
-    "Temporary Hit Point",
-    "Temporary Hit Points",
-    "Verbal component",
-    "Verbal components",
-  ]);
+  const report = [];
 
   for (const bundlePath of bundlePaths) {
     const original = await readFile(bundlePath, "utf8");
@@ -87,7 +57,6 @@ async function main() {
     const stats = {
       glossaryChanges: 0,
       headingChanges: 0,
-      newlineMismatches: 0,
       richTextValues: 0,
       unmatchedTermCounts: 0,
     };
@@ -102,105 +71,44 @@ async function main() {
         prefix.lastIndexOf("."),
         prefix.lastIndexOf("!"),
         prefix.lastIndexOf("?"),
+        prefix.lastIndexOf("\n"),
+        prefix.lastIndexOf("\r"),
       );
-      return prefix.slice(boundary + 1).replace(/[\s*_#>•—–"“”'‘’-]/g, "").length === 0;
+      const remainder = prefix.slice(boundary + 1).replace(/^\s*(?::::action|@\w+)\s+/u, "");
+      return remainder.replace(/[\s*_#>•—–"“”'‘’-]/g, "").length === 0;
     }
 
-    function italianTitleCase(value, sentenceStart = false, englishText = "", englishTerm = "") {
+    function formatItalianTerm(value, initial, term, weaponProperty) {
+      const lower = value.toLocaleLowerCase("it");
+      if (term === "Attack action") {
+        const result = lower.replace(" di attacco", " di Attacco");
+        return initial ? upperFirstLetter(result) : result;
+      }
+      if (
+        term === "Action" ||
+        term === "Actions" ||
+        term === "Line" ||
+        ((term === "Reach" || term === "Range") && !weaponProperty)
+      ) {
+        return initial ? upperFirstLetter(lower) : lower;
+      }
+
       let firstWord = true;
-      let result = value.replace(/\p{L}[\p{L}\p{M}]*/gu, (word) => {
-        const lower = word.toLocaleLowerCase("it");
-        if (word.length > 1 && word === word.toLocaleUpperCase("it")) {
-          firstWord = false;
-          return word;
-        }
+      return value.replace(/\p{L}[\p{L}\p{M}]*/gu, (word) => {
+        const lowercase = word.toLocaleLowerCase("it");
         const capitalize =
-          (!minorWords.has(lower) && !alwaysLowercase.has(lower)) ||
-          (sentenceStart && firstWord && !alwaysLowercase.has(lower));
+          (firstWord && initial) || (!minorWords.has(lowercase) && !alwaysLowercase.has(lowercase));
         firstWord = false;
-        return capitalize ? `${lower[0].toLocaleUpperCase("it")}${lower.slice(1)}` : lower;
+        if (word.length > 1 && word === word.toLocaleUpperCase("it")) return word;
+        return capitalize ? upperFirstLetter(lowercase) : lowercase;
       });
-
-      const hasEnglishTerm = (term) =>
-        englishTerm === term ||
-        new RegExp(`(?<![\\p{L}])${escapeRegExp(term)}(?![\\p{L}])`, "u").test(englishText);
-      const applyItalianTerm = (variants, transform) => {
-        for (const variant of variants) {
-          const regex = new RegExp(`(?<![\\p{L}])${escapeRegExp(variant)}(?![\\p{L}])`, "iu");
-          const match = regex.exec(result);
-          if (!match) continue;
-          result =
-            result.slice(0, match.index) +
-            transform(match[0], match.index === 0 && sentenceStart) +
-            result.slice(match.index + match[0].length);
-        }
-      };
-
-      const isBonusAction =
-        englishTerm === "Bonus Action" ||
-        englishTerm === "Bonus Actions" ||
-        (!englishTerm && (hasEnglishTerm("Bonus Action") || hasEnglishTerm("Bonus Actions")));
-      const isLegendaryAction =
-        englishTerm === "Legendary Action" ||
-        englishTerm === "Legendary Actions" ||
-        englishTerm === "Legendary Action Uses" ||
-        (!englishTerm &&
-          (hasEnglishTerm("Legendary Action") || hasEnglishTerm("Legendary Actions")));
-      const isGenericAction =
-        englishTerm === "Action" ||
-        englishTerm === "Actions" ||
-        (!englishTerm && (hasEnglishTerm("Action") || hasEnglishTerm("Actions")));
-      if (!isBonusAction && !isLegendaryAction && isGenericAction) {
-        applyItalianTerm(["azione", "azioni"], (term, atSentenceStart) =>
-          atSentenceStart ? capitalizeInitial(term) : term.toLocaleLowerCase("it"),
-        );
-      }
-      if (hasEnglishTerm("Attack action")) {
-        applyItalianTerm(
-          ["azione di attacco"],
-          (term, atSentenceStart) =>
-            `${atSentenceStart ? "A" : "a"}${term.slice(1).toLocaleLowerCase("it").replace(" di attacco", " di Attacco")}`,
-        );
-      }
-      if (hasEnglishTerm("Range")) {
-        const weaponProperty = /\bRange\s*(?::|\d|\{\{)/u.test(englishText);
-        applyItalianTerm(["gittata"], (term, atSentenceStart) =>
-          weaponProperty || atSentenceStart
-            ? capitalizeInitial(term)
-            : term.toLocaleLowerCase("it"),
-        );
-      }
-      if (hasEnglishTerm("Line")) {
-        applyItalianTerm(["linea"], (term) => term.toLocaleLowerCase("it"));
-      }
-      if (hasEnglishTerm("Reach")) {
-        const weaponProperty = /\bReach\s+(?:properties|weapons)\b/u.test(englishText);
-        applyItalianTerm(["portata"], (term) =>
-          weaponProperty ? capitalizeInitial(term) : term.toLocaleLowerCase("it"),
-        );
-      }
-      for (const [english, variants] of [
-        ["Material component", ["componente Materiale"]],
-        ["Material components", ["componenti Materiali"]],
-        ["Somatic component", ["componente Somatica"]],
-        ["Somatic components", ["componenti Somatiche"]],
-        ["Verbal component", ["componente Verbale"]],
-        ["Verbal components", ["componenti Verbali"]],
-      ]) {
-        if (!hasEnglishTerm(english)) continue;
-        applyItalianTerm(variants, (term, atSentenceStart) => {
-          const [component, type] = term.split(" ");
-          return `${atSentenceStart ? capitalizeInitial(component) : component.toLocaleLowerCase("it")} ${capitalizeInitial(type)}`;
-        });
-      }
-      return result;
     }
 
-    function collectMatches(text, entries, patterns, discardAmbiguousTies = false) {
+    function collectMatches(text, entries, patterns, flags, discardAmbiguousTies = false) {
       const matches = [];
       for (const entry of entries) {
         for (const pattern of patterns(entry)) {
-          const regex = new RegExp(`(?<![\\p{L}])${escapeRegExp(pattern)}(?![\\p{L}])`, "giu");
+          const regex = new RegExp(`(?<![\\p{L}])${escapeRegExp(pattern)}(?![\\p{L}])`, flags);
           for (const match of text.matchAll(regex)) {
             matches.push({
               end: match.index + match[0].length,
@@ -208,7 +116,6 @@ async function main() {
               length: match[0].length,
               start: match.index,
               text: match[0],
-              variant: pattern,
             });
           }
         }
@@ -236,137 +143,101 @@ async function main() {
       return selected;
     }
 
-    function normalizeGlossary(value) {
-      const englishLines = value.en.split("\n");
-      const italianLines = value.it.split("\n");
-      for (let i = 0; i < englishLines.length; i++) {
-        const sourceLine = englishLines[i];
-        const targetLine = italianLines[i];
-        const source = collectMatches(sourceLine, glossary, ({ english }) => [english]);
-        const target = collectMatches(targetLine, glossary, ({ variants }) => variants, true);
-        const sourceMatchesByTerm = new Map();
-        const targetMatchesByTerm = new Map();
-        for (const match of source) {
-          const matches = sourceMatchesByTerm.get(match.entry.english) ?? [];
-          matches.push(match);
-          sourceMatchesByTerm.set(match.entry.english, matches);
-        }
-        for (const match of target) {
-          const matches = targetMatchesByTerm.get(match.entry.english) ?? [];
-          matches.push(match);
-          targetMatchesByTerm.set(match.entry.english, matches);
-        }
-        const targetMatchesToNormalize = new Map();
-        for (const [english, sourceMatches] of sourceMatchesByTerm) {
-          const targetMatches = targetMatchesByTerm.get(english) ?? [];
-          if (sourceMatches.length !== targetMatches.length) {
-            stats.unmatchedTermCounts++;
-            continue;
-          }
-          for (let matchIndex = 0; matchIndex < sourceMatches.length; matchIndex++) {
-            const sourceMatch = sourceMatches[matchIndex];
-            const targetMatch = targetMatches[matchIndex];
-            const commonNounTerm = commonNounGlossaryTerms.has(english);
-            if (
-              targetMatch &&
-              (commonNounTerm ||
-                (sourceMatch?.text === english && !isSentenceStart(sourceLine, sourceMatch.start)))
-            ) {
-              targetMatchesToNormalize.set(targetMatch, sourceMatch);
-            }
-          }
-        }
-        const replacements = target
-          .filter((match) => targetMatchesToNormalize.has(match))
-          .map((match) => ({
-            ...match,
-            replacement: italianTitleCase(
-              match.variant,
-              isSentenceStart(targetLine, match.start),
-              sourceLine.slice(
-                Math.max(0, targetMatchesToNormalize.get(match).start - 60),
-                targetMatchesToNormalize.get(match).start + match.entry.english.length + 60,
-              ),
-              match.entry.english,
-            ),
-          }))
-          .filter(({ text, replacement }) => text !== replacement);
-        for (const match of replacements.toReversed()) {
-          italianLines[i] =
-            italianLines[i].slice(0, match.start) +
-            match.replacement +
-            italianLines[i].slice(match.end);
-          stats.glossaryChanges++;
-        }
+    function groupMatches(matches) {
+      const byTerm = new Map();
+      for (const match of matches) {
+        const term = match.entry.english;
+        if (!byTerm.has(term)) byTerm.set(term, []);
+        byTerm.get(term).push(match);
       }
-      value.it = italianLines.join("\n");
+      return byTerm;
     }
 
-    function normalizeGlossaryAcrossValue(value, commonTermsOnly = false) {
-      const source = collectMatches(value.en, glossary, ({ english }) => [english]);
-      const target = collectMatches(value.it, glossary, ({ variants }) => variants, true);
-      const sourceMatchesByTerm = new Map();
-      const targetMatchesByTerm = new Map();
-      for (const match of source) {
-        if (commonTermsOnly && !commonNounGlossaryTerms.has(match.entry.english)) continue;
-        const matches = sourceMatchesByTerm.get(match.entry.english) ?? [];
-        matches.push(match);
-        sourceMatchesByTerm.set(match.entry.english, matches);
-      }
-      for (const match of target) {
-        if (commonTermsOnly && !commonNounGlossaryTerms.has(match.entry.english)) continue;
-        const matches = targetMatchesByTerm.get(match.entry.english) ?? [];
-        matches.push(match);
-        targetMatchesByTerm.set(match.entry.english, matches);
-      }
+    function maskLinkMetadata(text) {
+      return text.replace(/\[\[([^\]\n]+)\]\]/gu, (link, content) => {
+        const [, , fallback, override] = content.split(":");
+        const label = override || fallback || "";
+        if (!label) return "~".padEnd(link.length);
+        const offset = link.lastIndexOf(`:${label}`) + 1;
+        return `${" ".repeat(offset)}${label}`.padEnd(link.length);
+      });
+    }
 
-      const targetMatchesToNormalize = new Map();
-      for (const [english, sourceMatches] of sourceMatchesByTerm) {
-        const targetMatches = targetMatchesByTerm.get(english) ?? [];
-        if (sourceMatches.length !== targetMatches.length) {
+    function usesWeaponProperty(term, text, match) {
+      const after = text.slice(match.end);
+      if (term === "Range") return /^\s*(?::|\d|\{\{|propert)/u.test(after);
+      return /^\s+(?:propert\w*|weapons?)\b/u.test(after);
+    }
+
+    function normalizeGlossary(value, location) {
+      const english = maskLinkMetadata(value.en);
+      const italian = maskLinkMetadata(value.it);
+      const byEnglishTerm = groupMatches(
+        collectMatches(english, glossary, ({ english }) => [english], "gu"),
+      );
+      const targetEntries = glossary.filter(({ english }) => byEnglishTerm.has(english));
+      const byItalianTerm = groupMatches(
+        collectMatches(italian, targetEntries, ({ variants }) => variants, "giu", true),
+      );
+      const replacements = [];
+
+      for (const [term, source] of byEnglishTerm) {
+        const target = byItalianTerm.get(term) ?? [];
+        const usages = new Set(
+          term === "Reach" || term === "Range"
+            ? source.map((match) => usesWeaponProperty(term, english, match))
+            : [],
+        );
+        if (source.length !== target.length || usages.size > 1) {
           stats.unmatchedTermCounts++;
+          report.push({
+            bundle: bundlePath,
+            english: source.length,
+            italian: target.length,
+            location,
+            reason: mismatchReason(target, usages),
+            term,
+            variants: source[0].entry.variants,
+          });
           continue;
         }
-        for (let matchIndex = 0; matchIndex < sourceMatches.length; matchIndex++) {
-          const sourceMatch = sourceMatches[matchIndex];
-          const targetMatch = targetMatches[matchIndex];
-          const commonNounTerm = commonNounGlossaryTerms.has(english);
-          if (
-            targetMatch &&
-            (commonNounTerm ||
-              (sourceMatch?.text === english && !isSentenceStart(value.en, sourceMatch.start)))
-          ) {
-            targetMatchesToNormalize.set(targetMatch, sourceMatch);
-          }
-        }
-      }
+        const termReplacements = target
+          .map((match) => {
+            const initial = isSentenceStart(italian, match.start);
+            const text = value.it.slice(match.start, match.end);
+            const replacement = formatItalianTerm(text, initial, term, usages.has(true));
+            return { ...match, replacement, text };
+          })
+          .filter(({ replacement, text }) => replacement !== text);
+        if (!termReplacements.length) continue;
 
-      const replacements = target
-        .filter((match) => targetMatchesToNormalize.has(match))
-        .map((match) => {
-          const sourceMatch = targetMatchesToNormalize.get(match);
-          return {
-            ...match,
-            replacement: italianTitleCase(
-              match.variant,
-              isSentenceStart(value.it, match.start),
-              value.en.slice(
-                Math.max(0, sourceMatch.start - 60),
-                sourceMatch.start + match.entry.english.length + 60,
-              ),
-              match.entry.english,
-            ),
-          };
-        })
-        .filter(({ text, replacement }) => text !== replacement);
-      for (const match of replacements.toReversed()) {
-        value.it = value.it.slice(0, match.start) + match.replacement + value.it.slice(match.end);
+        const englishPattern = new RegExp(`(?<![\\p{L}])${escapeRegExp(term)}(?![\\p{L}])`, "giu");
+        if ([...english.matchAll(englishPattern)].some(([text]) => text !== term)) {
+          stats.unmatchedTermCounts++;
+          report.push({
+            bundle: bundlePath,
+            english: source.length,
+            italian: target.length,
+            location,
+            reason: "termine inglese con capitalizzazione mista",
+            term,
+            variants: source[0].entry.variants,
+          });
+          continue;
+        }
+        replacements.push(...termReplacements);
+      }
+      replacements.sort((a, b) => b.start - a.start);
+      for (const { end, replacement, start } of replacements) {
+        value.it = `${value.it.slice(0, start)}${replacement}${value.it.slice(end)}`;
         stats.glossaryChanges++;
       }
     }
 
-    function capitalizeInitial(value) {
-      return `${value[0].toLocaleUpperCase("it")}${value.slice(1).toLocaleLowerCase("it")}`;
+    function mismatchReason(target, usages) {
+      if (usages.size > 1) return "contesti diversi";
+      if (target.length > 0) return "conteggio diverso o ambiguo";
+      return "nessuna controparte certa";
     }
 
     function extractHeading(line) {
@@ -376,10 +247,9 @@ async function main() {
         const headingText = formatted[3].trim();
         const headingOnly = !after && !/:\s*\d/.test(headingText) && !/[.!?].+/.test(headingText);
         const headingThenBody = Boolean(after) && /[.!?]$/.test(headingText);
-        if (formatted[2] === "##" || headingOnly || headingThenBody) {
+        if (formatted[2] === "##" || headingOnly || headingThenBody || headingText.endsWith(":")) {
           return {
             end: formatted[1].length + formatted[2].length + formatted[3].length,
-            marker: formatted[2],
             start: formatted[1].length + formatted[2].length,
             text: formatted[3],
           };
@@ -387,124 +257,52 @@ async function main() {
       }
       const action = line.match(/^(\s*:::action\s+)(.+?)\s*$/);
       return action
-        ? { end: line.length, marker: ":::action", start: action[1].length, text: action[2] }
+        ? { end: action[1].length + action[2].length, start: action[1].length, text: action[2] }
         : undefined;
     }
 
-    function isTitleCasedEnglish(value) {
-      return (value.match(/\b[A-Za-z][A-Za-z’'-]*\b/g) ?? [])
-        .slice(1)
-        .some((word) => /^[A-Z]/.test(word));
+    function upperFirstLetter(value) {
+      return value.replace(/\p{L}/u, (letter) => letter.toLocaleUpperCase("it"));
     }
 
-    function trimHeadingPunctuation(value) {
-      return value
-        .trim()
-        .replace(/[.!?:]+$/u, "")
-        .trim();
-    }
-
-    function normalizeHeadings(value) {
-      const englishLines = value.en.split("\n");
-      const italianLines = value.it.split("\n");
-      const headingPairs = [];
-      for (let i = 0; i < englishLines.length; i++) {
-        const source = extractHeading(englishLines[i]);
-        const target = extractHeading(italianLines[i]);
-        if (
-          !source ||
-          !target ||
-          source.marker !== target.marker ||
-          !isTitleCasedEnglish(source.text)
-        ) {
-          continue;
-        }
-        const replacement = italianTitleCase(target.text, true, source.text);
-        if (replacement !== target.text) {
-          italianLines[i] =
-            italianLines[i].slice(0, target.start) +
-            replacement +
-            italianLines[i].slice(target.end);
+    function normalizeHeadingInitials(value) {
+      // Headings are not paired by index: a translation can reorder them.
+      value.it = value.it
+        .split(/(\r\n|\r|\n)/u)
+        .map((line) => {
+          const heading = extractHeading(line);
+          if (!heading) return line;
+          const offset = maskLinkMetadata(heading.text).search(/\p{L}/u);
+          if (offset < 0) return line;
+          const replacement = `${heading.text.slice(0, offset)}${upperFirstLetter(heading.text.slice(offset))}`;
+          if (replacement === heading.text) return line;
           stats.headingChanges++;
-        }
-        headingPairs.push({
-          english: trimHeadingPunctuation(source.text),
-          italian: trimHeadingPunctuation(replacement),
-          lineIndex: i,
-        });
-      }
-      value.it = italianLines.join("\n");
-
-      for (const heading of headingPairs) {
-        if (heading.english.split(/\s+/u).length < 2) continue;
-        const englishStart =
-          englishLines.slice(0, heading.lineIndex + 1).join("\n").length +
-          (heading.lineIndex < englishLines.length - 1 ? 1 : 0);
-        const italianStart =
-          italianLines.slice(0, heading.lineIndex + 1).join("\n").length +
-          (heading.lineIndex < italianLines.length - 1 ? 1 : 0);
-        const englishBody = value.en.slice(englishStart);
-        const italianBody = value.it.slice(italianStart);
-        const sourceRegex = new RegExp(
-          `(?<![\\p{L}])${escapeRegExp(heading.english)}(?![\\p{L}])`,
-          "gu",
-        );
-        const targetRegex = new RegExp(
-          `(?<![\\p{L}])${escapeRegExp(heading.italian)}(?![\\p{L}])`,
-          "giu",
-        );
-        const sourceMatches = [...englishBody.matchAll(sourceRegex)].filter(
-          ({ index }) => !isSentenceStart(englishBody, index),
-        );
-        if (sourceMatches.length === 0) continue;
-        const targetMatches = [...italianBody.matchAll(targetRegex)];
-        if (targetMatches.length !== sourceMatches.length) continue;
-        const first = targetMatches[0];
-        if (
-          !first ||
-          first[0][0] !== first[0][0].toLocaleUpperCase("it") ||
-          isSentenceStart(italianBody, first.index)
-        ) {
-          continue;
-        }
-
-        let updatedBody = italianBody;
-        for (const match of targetMatches.toReversed()) {
-          const replacement = italianTitleCase(match[0], false, heading.english);
-          updatedBody =
-            updatedBody.slice(0, match.index) +
-            replacement +
-            updatedBody.slice(match.index + match[0].length);
-        }
-        value.it = `${value.it.slice(0, italianStart)}${updatedBody}`;
-      }
+          return `${line.slice(0, heading.start)}${replacement}${line.slice(heading.end)}`;
+        })
+        .join("");
     }
 
-    function normalizeLocalizedText(value) {
-      if ((value.en.match(/\n/g) ?? []).length !== (value.it.match(/\n/g) ?? []).length) {
-        stats.newlineMismatches++;
-        normalizeGlossaryAcrossValue(value);
+    function visit(value, path = []) {
+      if (!value || typeof value !== "object") return;
+      if (Array.isArray(value)) {
+        value.forEach((entry, index) => visit(entry, [...path, index]));
         return;
       }
-      normalizeGlossary(value);
-      normalizeGlossaryAcrossValue(value, true);
-      normalizeHeadings(value);
-    }
-
-    function visit(value) {
-      if (!value || typeof value !== "object") return;
-      if (Array.isArray(value)) return value.forEach(visit);
       for (const [key, child] of Object.entries(value)) {
         if (
           richTextFields.has(key) &&
           child &&
           typeof child.en === "string" &&
-          typeof child.it === "string"
+          typeof child.it === "string" &&
+          child.it.trim()
         ) {
           stats.richTextValues++;
-          normalizeLocalizedText(child);
+          const name = value.name?.it || value.name?.en;
+          const location = `${[...path, key].join(".")}${name ? ` (${name})` : ""}`;
+          normalizeGlossary(child, location);
+          normalizeHeadingInitials(child);
         }
-        visit(child);
+        visit(child, [...path, key]);
       }
     }
 
@@ -516,6 +314,18 @@ async function main() {
         `${JSON.stringify(bundle, null, 2)}${original.endsWith("\n") ? "\n" : ""}`,
       );
     }
+  }
+  const lines = report.map(
+    ({ bundle, english, italian, location, reason, term, variants }) =>
+      `${bundle} | ${location} | ${term} (EN: ${english}, IT: ${italian}) | ${reason} | ${variants.join(", ")}`,
+  );
+  if (reportArg) {
+    await writeFile(
+      reportArg.slice("--report=".length),
+      lines.length ? `${lines.join("\n")}\n` : "",
+    );
+  } else if (lines.length) {
+    console.warn(lines.join("\n"));
   }
 }
 
