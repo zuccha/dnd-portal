@@ -198,6 +198,10 @@ const i18nContext = {
     en: "Deities",
     it: "Divinità",
   },
+  [Route.ResourcesWorldDeityDomains]: {
+    en: "Domains",
+    it: "Domini",
+  },
   [Route.ResourcesWorldFactions]: {
     en: "Factions",
     it: "Fazioni",

@@ -14,6 +14,7 @@ import { resourceModule as creatureFamilies } from "./creature-families/creature
 import { resourceModule as creatureTags } from "./creature-tags/creature-tags-module";
 import { resourceModule as creatures } from "./creatures/creatures-module";
 import { resourceModule as deities } from "./deities/deities-module";
+import { resourceModule as deityDomains } from "./deity-domains/deity-domains-module";
 import { resourceModule as armors } from "./equipment/armors/armors-module";
 import { resourceModule as items } from "./equipment/items/items-module";
 import { resourceModule as tools } from "./equipment/tools/tools-module";
@@ -62,6 +63,7 @@ export const resourceModules: ResourceModule[] = [
   creatureTags,
   creatures,
   deities,
+  deityDomains,
   factions,
   feats,
   features,

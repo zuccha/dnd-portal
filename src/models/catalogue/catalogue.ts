@@ -47,6 +47,7 @@ import type { CreatureFamily } from "../resources/creature-families/creature-fam
 import type { CreatureTag } from "../resources/creature-tags/creature-tag";
 import type { Creature } from "../resources/creatures/creature";
 import type { Deity } from "../resources/deities/deity";
+import type { DeityDomain } from "../resources/deity-domains/deity-domain";
 import type { Armor } from "../resources/equipment/armors/armor";
 import type { Item } from "../resources/equipment/items/item";
 import type { Tool } from "../resources/equipment/tools/tool";
@@ -205,6 +206,7 @@ export function createCatalogue(id: string) {
     creature_family: createResourcesById<CreatureFamily>("creature_family"),
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
     deity: createResourcesById<Deity>("deity"),
+    deity_domain: createResourcesById<DeityDomain>("deity_domain"),
     faction: createResourcesById<Faction>("faction"),
     feat: createResourcesById<Feat>("feat"),
     feature: createResourcesById<Feature>("feature"),
@@ -251,6 +253,7 @@ export function createCatalogue(id: string) {
     creature_family: createResourcesIdsBySourceId("creature_family"),
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
     deity: createResourcesIdsBySourceId("deity"),
+    deity_domain: createResourcesIdsBySourceId("deity_domain"),
     faction: createResourcesIdsBySourceId("faction"),
     feat: createResourcesIdsBySourceId("feat"),
     feature: createResourcesIdsBySourceId("feature"),
@@ -297,6 +300,7 @@ export function createCatalogue(id: string) {
     creature_family: createResourcesBySourceId("creature_family"),
     creature_tag: createResourcesBySourceId("creature_tag"),
     deity: createResourcesBySourceId("deity"),
+    deity_domain: createResourcesBySourceId("deity_domain"),
     faction: createResourcesBySourceId("faction"),
     feat: createResourcesBySourceId("feat"),
     feature: createResourcesBySourceId("feature"),
@@ -1146,6 +1150,7 @@ export function createCatalogue(id: string) {
       ["creature_family", importedBundle.resources.creature_families],
       ["creature_tag", importedBundle.resources.creature_tags],
       ["deity", importedBundle.resources.deities],
+      ["deity_domain", importedBundle.resources.deity_domains],
       ["faction", importedBundle.resources.factions],
       ["feat", importedBundle.resources.feats],
       ["feature", importedBundle.resources.features],

@@ -46,6 +46,7 @@ export const resourcePanelTranslations = {
   [Route.ResourcesRulesConditions]: { en: "Conditions", it: "Condizioni" },
   [Route.ResourcesWorld]: { en: "Setting", it: "Ambientazione" },
   [Route.ResourcesWorldDeities]: { en: "Deities", it: "Divinità" },
+  [Route.ResourcesWorldDeityDomains]: { en: "Domains", it: "Domini" },
   [Route.ResourcesWorldFactions]: { en: "Factions", it: "Fazioni" },
   [Route.ResourcesWorldLanguages]: { en: "Languages", it: "Lingue" },
   [Route.ResourcesWorldNpcs]: { en: "NPCs", it: "PNG" },

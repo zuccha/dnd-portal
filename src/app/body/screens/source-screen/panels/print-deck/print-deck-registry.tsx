@@ -17,6 +17,7 @@ import { CreatureFamilyCard } from "../../../../resource-modules/creature-famili
 import { CreatureTagCard } from "../../../../resource-modules/creature-tags/panel/creature-tag-card.tsx";
 import { CreatureCard } from "../../../../resource-modules/creatures/panel/creature-card.tsx";
 import { DeityCard } from "../../../../resource-modules/deities/panel/deity-card.tsx";
+import { DeityDomainCard } from "../../../../resource-modules/deity-domains/panel/deity-domain-card.tsx";
 import { ArmorCard } from "../../../../resource-modules/equipment/armors/panel/armor-card.tsx";
 import { ItemCard } from "../../../../resource-modules/equipment/items/panel/item-card.tsx";
 import { ToolCard } from "../../../../resource-modules/equipment/tools/panel/tool-card.tsx";
@@ -111,6 +112,7 @@ export const printDeckRegistry = {
   creature_family: CreatureFamilyCard,
   creature_tag: CreatureTagCard,
   deity: DeityCard,
+  deity_domain: DeityDomainCard,
   faction: FactionCard,
   feat: FeatCard,
   feature: FeatureCard,

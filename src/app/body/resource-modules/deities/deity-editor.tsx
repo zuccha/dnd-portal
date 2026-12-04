@@ -1,16 +1,26 @@
 import { HStack } from "@chakra-ui/react";
 import type { Deity } from "~/models/resources/deities/deity";
 import type { DeityFormData } from "~/models/resources/deities/deity-form";
+import { deityDomainStore } from "~/models/resources/deity-domains/deity-domain-store";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
-import { useDeityDomainOptions } from "~/models/types/deity-domain";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
 import {
   createInputField,
   createSelectEnumField,
+  createSingleResourceField,
   createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+
+//------------------------------------------------------------------------------
+// Deity Editor Props
+//------------------------------------------------------------------------------
+
+type DeityEditorProps = {
+  resource: Deity;
+  sourceId: string;
+};
 
 //------------------------------------------------------------------------------
 // Create Deity Editor
@@ -50,9 +60,12 @@ export function createDeityEditor(form: Form<DeityFormData>) {
   // Domain Field
   //----------------------------------------------------------------------------
 
-  const DomainField = createSelectEnumField({
-    i18nContext: { label: { en: "Domain", it: "Dominio" } },
-    useField: form.createUseField("domain"),
+  const DomainField = createSingleResourceField({
+    i18nContext: {
+      label: { en: "Domain", it: "Dominio" },
+      placeholder: { en: "Search domains", it: "Cerca domini" },
+    },
+    useField: form.createUseField("domain_id"),
     useOptions: useDeityDomainOptions,
   });
 
@@ -74,18 +87,24 @@ export function createDeityEditor(form: Form<DeityFormData>) {
   // Deity Editor
   //----------------------------------------------------------------------------
 
-  return function DeityEditor({ resource }: { resource: Deity }) {
+  return function DeityEditor({ resource, sourceId }: DeityEditorProps) {
     const { lang } = useResourceEditorLang();
 
     return (
       <ResourceEditor resource={resource}>
         <EpithetField defaultValue={resource.epithet[lang] ?? ""} />
-        <HStack gap={4} w="full">
+        <HStack align="flex-start" gap={4} w="full">
           <AlignmentField defaultValue={resource.alignment} />
-          <DomainField defaultValue={resource.domain} />
+          <DomainField defaultValue={resource.domain_id} sourceId={sourceId} />
         </HStack>
         <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };
 }
+
+//------------------------------------------------------------------------------
+// Deity Domain Options Hook
+//------------------------------------------------------------------------------
+
+const useDeityDomainOptions = deityDomainStore.useResourceOptions;

@@ -15,6 +15,7 @@ import { creatureFamilySchema } from "../resources/creature-families/creature-fa
 import { creatureTagSchema } from "../resources/creature-tags/creature-tag";
 import { creatureSchema } from "../resources/creatures/creature";
 import { deitySchema } from "../resources/deities/deity";
+import { deityDomainSchema } from "../resources/deity-domains/deity-domain";
 import { armorSchema } from "../resources/equipment/armors/armor";
 import { itemSchema } from "../resources/equipment/items/item";
 import { toolSchema } from "../resources/equipment/tools/tool";
@@ -71,6 +72,7 @@ export const sourceBundleResourcesSchema = z.object({
   creature_conditions: creatureConditionSchema.array().default([]),
   creature_families: creatureFamilySchema.array().default([]),
   deities: deitySchema.array().default([]),
+  deity_domains: deityDomainSchema.array().default([]),
   factions: factionSchema.array().default([]),
   feats: featSchema.array().default([]),
   features: featureSchema.array().default([]),
@@ -98,7 +100,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 15;
+export const sourceBundleVersion = 16;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema
@@ -165,6 +167,7 @@ export const sourceBundleResourceKeyByKind = {
   creature_family: "creature_families",
   creature_tag: "creature_tags",
   deity: "deities",
+  deity_domain: "deity_domains",
   faction: "factions",
   feat: "feats",
   feature: "features",

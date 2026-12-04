@@ -178,6 +178,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "deity_domain",
+    route: Route.ResourcesWorldDeityDomains,
+    searchNames: {
+      en: "domain domains deity domain divine domain",
+      it: "dominio domini dominio divino domini divini",
+    },
+  },
+  {
     kind: "faction",
     route: Route.ResourcesWorldFactions,
     searchNames: {

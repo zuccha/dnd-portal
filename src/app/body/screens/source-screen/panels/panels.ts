@@ -170,6 +170,7 @@ export const worldPanelIds = [
   panelItem(Route.ResourcesWorldPlaces, MapPinIcon),
   panelItem(Route.ResourcesWorldFactions, FlagIcon),
   panelItem(Route.ResourcesWorldDeities, SparklesIcon),
+  panelItem(Route.ResourcesWorldDeityDomains, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesWorldNpcs, UserRoundKeyIcon),
   panelItem(Route.ResourcesWorldRelics, GemIcon),
   panelItem(Route.ResourcesWorldLanguages, LanguagesIcon),

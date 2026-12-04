@@ -64,6 +64,7 @@ const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   creature_family: { en: "Creature Families", it: "Famiglie di creature" },
   creature_tag: { en: "Groups", it: "Gruppi" },
   deity: { en: "Deities", it: "Divinità" },
+  deity_domain: { en: "Domains", it: "Domini" },
   faction: { en: "Factions", it: "Fazioni" },
   npc: { en: "NPCs", it: "PNG" },
   pc: { en: "Player Characters", it: "PG" },

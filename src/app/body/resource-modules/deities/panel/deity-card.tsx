@@ -9,16 +9,37 @@ import { ResourcePokerCard, type ResourcePokerCardProps } from "../../resource-p
 
 export type DeityCardProps = ResourcePokerCardProps<Deity, LocalizedDeity>;
 
-export function DeityCard({ localizedResource, ...props }: DeityCardProps) {
+export function DeityCard({
+  linkResources = true,
+  localizedResource,
+  palette,
+  ...props
+}: DeityCardProps) {
+  const { domain } = localizedResource;
+  const domainResource = domain.resource;
+  const domainField =
+    linkResources && domainResource
+      ? {
+          label: domain.label,
+          value: (
+            <PokerCard.Link id={domainResource.id} kind={domainResource.kind} palette={palette}>
+              {domainResource.name}
+            </PokerCard.Link>
+          ),
+        }
+      : domain;
+
   return (
     <ResourcePokerCard
       beforeDetails={
         <PokerCard.LabeledValues
-          fields={[localizedResource.alignment, localizedResource.domain]}
-          palette={props.palette}
+          fields={[localizedResource.alignment, domainField]}
+          palette={palette}
         />
       }
+      linkResources={linkResources}
       localizedResource={localizedResource}
+      palette={palette}
       {...props}
     />
   );

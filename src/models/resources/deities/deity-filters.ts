@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
-import { deityDomainSchema } from "../../types/deity-domain";
 import { resourceFiltersSchema, resourceOrderOptions } from "../resource-filters";
 
 //------------------------------------------------------------------------------
@@ -15,7 +14,7 @@ export const deityOrderOptions = resourceOrderOptions;
 
 export const deityFiltersSchema = resourceFiltersSchema.extend({
   alignment: z.partialRecord(creatureAlignmentSchema, z.boolean().optional()).optional(),
-  domain: z.partialRecord(deityDomainSchema, z.boolean().optional()).optional(),
+  domain_ids: z.record(z.uuid().or(z.literal("null")), z.boolean().optional()).optional(),
 });
 
 //------------------------------------------------------------------------------
@@ -30,7 +29,7 @@ export type DeityFilters = ReturnType<typeof deityFiltersSchema.parse>;
 
 export const defaultDeityFilters: DeityFilters = {
   alignment: {},
-  domain: {},
+  domain_ids: {},
   name: "",
   order_by: "name",
   order_dir: "asc",

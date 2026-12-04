@@ -1,5 +1,7 @@
 import { SimpleGrid } from "@chakra-ui/react";
 import { deityStore } from "~/models/resources/deities/deity-store";
+import { resourceDetailRoute } from "~/navigation/routes";
+import RouterLink from "~/ui/router-link";
 import ResourceDetail, { type ResourceDetailAction } from "../../resource-detail";
 import ResourceDetailField from "../../resource-detail-field";
 
@@ -20,6 +22,8 @@ export default function DeityDetail({
   actions?: ResourceDetailAction[];
   resource: DeityDetailResource;
 }) {
+  const domain = resource?.domain.resource;
+
   return (
     <ResourceDetail actions={actions} resource={resource}>
       {resource && (
@@ -28,7 +32,13 @@ export default function DeityDetail({
             {resource.alignment.value}
           </ResourceDetailField>
           <ResourceDetailField label={resource.domain.label}>
-            {resource.domain.value}
+            {domain ? (
+              <RouterLink to={resourceDetailRoute(domain.kind, domain.id)}>
+                {domain.name}
+              </RouterLink>
+            ) : (
+              resource.domain.value
+            )}
           </ResourceDetailField>
         </SimpleGrid>
       )}

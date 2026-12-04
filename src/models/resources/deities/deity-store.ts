@@ -15,7 +15,7 @@ export const deityStore = createResourceStore("deity", {
   filtersSchema: deityFiltersSchema,
   matchesResource: (deity, filters) =>
     matchesInclusion(deity.alignment, filters.alignment) &&
-    matchesInclusion(deity.domain, filters.domain),
+    matchesInclusion(deity.domain_id, filters.domain_ids),
   localizeResource: localizeDeity,
   orderOptions: deityOrderOptions,
   translationFields: deityTranslationFields,

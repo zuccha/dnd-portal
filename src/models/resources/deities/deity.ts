@@ -1,7 +1,6 @@
 import z from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
-import { deityDomainSchema } from "../../types/deity-domain";
 import {
   type TranslationFields,
   defaultResource,
@@ -16,7 +15,7 @@ import {
 export const deitySchema = resourceSchema.extend({
   alignment: creatureAlignmentSchema,
   description: i18nStringSchema,
-  domain: deityDomainSchema,
+  domain_id: z.uuid().nullable().default(null),
   epithet: i18nStringSchema.default({}),
   kind: z.literal("deity"),
 });
@@ -35,7 +34,7 @@ export const defaultDeity: Deity = {
   ...defaultResource,
   alignment: "any",
   description: {},
-  domain: "none",
+  domain_id: null,
   epithet: {},
   kind: "deity",
 };
