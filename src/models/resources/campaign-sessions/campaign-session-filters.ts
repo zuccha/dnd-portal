@@ -9,11 +9,11 @@ import { resourceFiltersSchema, resourceOrderOptions } from "../resource-filters
 export const campaignSessionOrderOptions: { label: I18nString; value: string }[] = [
   ...resourceOrderOptions,
   {
-    label: { en: "Session Number (1-9)", it: "Numero della sessione (1-9)" },
+    label: { en: "Number (1-9)", it: "Numero (1-9)" },
     value: "number.asc",
   },
   {
-    label: { en: "Session Number (9-1)", it: "Numero della sessione (9-1)" },
+    label: { en: "Number (9-1)", it: "Numero (9-1)" },
     value: "number.desc",
   },
 ];

@@ -6,7 +6,17 @@ import { resourceFiltersSchema, resourceOrderOptions } from "../resource-filters
 // Chronicle Entry Order Options
 //------------------------------------------------------------------------------
 
-export const chronicleEntryOrderOptions = resourceOrderOptions;
+export const chronicleEntryOrderOptions = [
+  ...resourceOrderOptions,
+  {
+    label: { en: "Date (oldest first)", it: "Data (crescente)" },
+    value: "date.asc",
+  },
+  {
+    label: { en: "Date (newest first)", it: "Data (descrescente)" },
+    value: "date.desc",
+  },
+];
 
 //------------------------------------------------------------------------------
 // Chronicle Entry Filters
