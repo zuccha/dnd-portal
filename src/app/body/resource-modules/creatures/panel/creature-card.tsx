@@ -2,7 +2,10 @@ import { Box, GridItem, HStack, SimpleGrid, Span, VStack } from "@chakra-ui/reac
 import { Fragment } from "react";
 import { useCallback, useState } from "react";
 import type { Creature } from "~/models/resources/creatures/creature";
-import type { LocalizedCreature } from "~/models/resources/creatures/localized-creature";
+import {
+  unknownArmorClass,
+  type LocalizedCreature,
+} from "~/models/resources/creatures/localized-creature";
 import PokerCard from "~/ui/poker-card";
 import { ResourcePokerCard, type ResourcePokerCardProps } from "../../resource-poker-card";
 
@@ -247,7 +250,11 @@ type CreatureStatsProps = {
 //------------------------------------------------------------------------------
 
 function StatsSummoned({ localizedResource }: CreatureStatsProps) {
-  const showArmorClassFormula = Boolean(localizedResource.armor_class.value_with_spell_level);
+  const { armor_class, armor_class_long } = localizedResource;
+  const showArmorClassFormula =
+    armor_class.value === unknownArmorClass &&
+    !!armor_class_long.value &&
+    !armor_class_long.value.startsWith(unknownArmorClass);
 
   return (
     <SimpleGrid
@@ -262,8 +269,7 @@ function StatsSummoned({ localizedResource }: CreatureStatsProps) {
         <GridItem justifySelf="center" maxW="full">
           <VStack align="flex-start" gap={0} maxW="full" w="fit-content">
             <Span lineHeight="shorter" textAlign="left">
-              <b>{localizedResource.armor_class.short_label}</b>{" "}
-              {localizedResource.armor_class.value_with_spell_level}
+              <b>{armor_class.label}</b> {armor_class_long.value}
             </Span>
             <Span lineHeight="shorter" textAlign="left">
               <b>{localizedResource.hit_points.card_label}</b>{" "}
@@ -280,11 +286,9 @@ function StatsSummoned({ localizedResource }: CreatureStatsProps) {
           <GridItem rowSpan={2}>
             <StatIcon
               icon={shieldIcon}
-              label={localizedResource.armor_class.short_label}
-              valueFontSize={
-                localizedResource.armor_class.value.length > 2 ? PokerCard.rem0700 : undefined
-              }
-              value={localizedResource.armor_class.value}
+              label={armor_class.label}
+              valueFontSize={armor_class.value.length > 2 ? PokerCard.rem0700 : undefined}
+              value={armor_class.value}
             />
           </GridItem>
           <Span lineHeight="shorter" textAlign="left" w="full">
@@ -311,7 +315,7 @@ function StatsRegular({ localizedResource }: CreatureStatsProps) {
       <HStack gap={PokerCard.rem0750}>
         <StatIcon
           icon={shieldIcon}
-          label={localizedResource.armor_class.short_label}
+          label={localizedResource.armor_class.label}
           value={localizedResource.armor_class.value}
         />
         <VStack align="flex-start" gap={0} maxW="7em" textAlign="center">

@@ -129,11 +129,8 @@ export const localizedCreatureSchema = localizedResourceSchema(
     }),
   ),
   alignment: z.string(),
-  armor_class: localizedFieldSchema.extend({
-    short_label: z.string(),
-    value_with_natural_armor: z.string().optional(),
-    value_with_spell_level: z.string(),
-  }),
+  armor_class: localizedFieldSchema,
+  armor_class_long: localizedFieldSchema,
   challenge_rating: localizedFieldSchema.extend({ short_label: z.string() }),
   experience: localizedFieldSchema.extend({
     lair: z.object({
@@ -187,6 +184,12 @@ export const localizedCreatureSchema = localizedResourceSchema(
 });
 
 export type LocalizedCreature = z.infer<typeof localizedCreatureSchema>;
+
+//------------------------------------------------------------------------------
+// Unknown Armor Class
+//------------------------------------------------------------------------------
+
+export const unknownArmorClass = "✶";
 
 //------------------------------------------------------------------------------
 // Creature Localization Context
@@ -819,8 +822,12 @@ export function localizeCreature(
   const hitPointsFormula = creature.is_summoned_from_spell ? "" : creature.hit_points_formula;
   const armorClass =
     creature.armor_class < 0 || creature.adds_spell_level_to_armor_class
-      ? `✶`
+      ? unknownArmorClass
       : `${creature.armor_class}`;
+  const armorClassLong =
+    creature.armor_class >= 0 && creature.adds_spell_level_to_armor_class
+      ? ti("armor_class.with_spell_level", `${creature.armor_class}`)
+      : armorClass;
   const naturalArmorLabel = context.t("natural_armor");
   const valueWithLair =
     creature.has_lair && exp !== lair_exp
@@ -838,15 +845,14 @@ export function localizeCreature(
     ability_scores: abilityScores,
     alignment,
     armor_class: {
-      label: context.t("armor_class"),
-      short_label: context.t("armor_class.short"),
+      label: context.t("armor_class.short"),
       value: armorClass,
-      value_with_natural_armor: creature.has_natural_armor
-        ? `${armorClass} (${naturalArmorLabel})`
-        : armorClass,
-      value_with_spell_level: creature.adds_spell_level_to_armor_class
-        ? ti("armor_class.with_spell_level", `${creature.armor_class}`)
-        : "",
+    },
+    armor_class_long: {
+      label: context.t("armor_class"),
+      value: creature.has_natural_armor
+        ? `${armorClassLong} (${naturalArmorLabel})`
+        : armorClassLong,
     },
     challenge_rating: {
       label: context.t("challenge_rating"),

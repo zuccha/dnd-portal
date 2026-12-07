@@ -43,10 +43,12 @@ const owlbear: Record<string, LocalizedCreature> = {
     },
     alignment: "Unaligned",
     armor_class: {
-      label: "Armor Class",
-      short_label: "AC",
+      label: "AC",
       value: "13",
-      value_with_spell_level: "",
+    },
+    armor_class_long: {
+      label: "Armor Class",
+      value: "13",
     },
     challenge_rating: { label: "Challenge Rating", short_label: "CR", value: "3" },
     experience: {
@@ -124,10 +126,12 @@ const owlbear: Record<string, LocalizedCreature> = {
     },
     alignment: "Senza Allineamento",
     armor_class: {
-      label: "Classe Armatura",
-      short_label: "CA",
+      label: "CA",
       value: "13",
-      value_with_spell_level: "",
+    },
+    armor_class_long: {
+      label: "Classe Armatura",
+      value: "13",
     },
     challenge_rating: { label: "Grado di Sfida", short_label: "GS", value: "3" },
     experience: {

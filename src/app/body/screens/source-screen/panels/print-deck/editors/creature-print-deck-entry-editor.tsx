@@ -131,17 +131,17 @@ export default function CreaturePrintDeckEntryEditor({
               </Field>
             </HStack>
             <VStack align="stretch" flex={1} gap={1}>
-              <Field label={t("armor_class.formula")}>
+              <Field label={t("armor_class.long")}>
                 <Input
                   disabled={!localizedResource.summoned_from_spell}
                   onValueChange={(value) =>
-                    onLocalizedResourceUpdate("armor_class", {
-                      ...localizedResource.armor_class,
-                      value_with_spell_level: value,
+                    onLocalizedResourceUpdate("armor_class_long", {
+                      ...localizedResource.armor_class_long,
+                      value,
                     })
                   }
-                  placeholder={t("armor_class.formula.placeholder")}
-                  value={localizedResource.armor_class.value_with_spell_level}
+                  placeholder={t("armor_class.long.placeholder")}
+                  value={localizedResource.armor_class_long.value}
                 />
               </Field>
               <Switch
@@ -379,14 +379,14 @@ const i18nContext = {
     it: "Saggezza",
   },
   "armor_class": {
-    en: "Armor Class",
-    it: "Classe Armatura",
+    en: "Armor Class (shield)",
+    it: "Classe Armatura (scudo)",
   },
-  "armor_class.formula": {
-    en: "Armor Class Formula",
-    it: "Formula CA",
+  "armor_class.long": {
+    en: "Extended Armor Class",
+    it: "Classe Armatura estesa",
   },
-  "armor_class.formula.placeholder": {
+  "armor_class.long.placeholder": {
     en: "E.g. 14 + Spell Level",
     it: "Es. 14 + Livello Incantesimo",
   },

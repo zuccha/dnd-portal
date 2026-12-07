@@ -43,7 +43,7 @@ const columns = createResourcesTableColumns<Creature, LocalizedCreature>([
     w: "1%",
   },
   {
-    key: "armor_class",
+    key: "armor_class_long",
     label: { en: "AC", it: "CA" },
     textAlign: "right",
     w: "1%",
