@@ -1,4 +1,4 @@
-import { Heading, HStack, Input, Separator, VStack } from "@chakra-ui/react";
+import { HStack, Input, Separator, VStack } from "@chakra-ui/react";
 import { Grid2X2Icon, ListIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
@@ -87,27 +87,19 @@ export default function ResourceDeckPanel() {
             const resourceIds = entriesByKind.get(module.kind) ?? [];
             if (!resourceIds.length) return null;
             return (
-              <VStack align="stretch" gap={deck.view === "table" ? 0 : 3} key={module.kind} mb={6}>
-                <Heading
-                  mb={deck.view === "table" ? 3 : undefined}
-                  px={deck.view === "table" ? 6 : undefined}
-                  pt={deck.view === "table" ? 6 : undefined}
-                  size="md"
-                >
-                  {translateRoute(resourceRouteByKind[module.kind])}
-                </Heading>
-                <module.DeckGroup
-                  onRemove={(entry) =>
-                    resourceDeckStore.removeResourceFromDeck(sourceId, deck.id, entry)
-                  }
-                  cardMode={deck.card_mode}
-                  resourceIds={resourceIds}
-                  resourceReferences={resources}
-                  showImage={deck.show_image}
-                  view={deck.view}
-                  zoom={deck.zoom}
-                />
-              </VStack>
+              <module.DeckGroup
+                cardMode={deck.card_mode}
+                key={`${deck.id}:${module.kind}`}
+                label={translateRoute(resourceRouteByKind[module.kind])}
+                onRemove={(entry) =>
+                  resourceDeckStore.removeResourceFromDeck(sourceId, deck.id, entry)
+                }
+                resourceIds={resourceIds}
+                resourceReferences={resources}
+                showImage={deck.show_image}
+                view={deck.view}
+                zoom={deck.zoom}
+              />
             );
           })
         )}

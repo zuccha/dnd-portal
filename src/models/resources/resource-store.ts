@@ -118,6 +118,7 @@ export function createResourceStore<
     localizeResource,
     useLocalizationContext: createLocalizationContext,
   } = options;
+  const defaultOrder = `${defaultFilters.order_by}.${defaultFilters.order_dir}`;
   const hasRelatedResourcesInLocalization =
     Object.keys(relationGroupByResourceKind[kind]).length > 0;
   const relatedRelationGroups = [
@@ -392,6 +393,19 @@ export function createResourceStore<
           }),
       [effectiveFilters, getRelatedIds, lang, normalizedName, resourceIds],
     );
+  }
+
+  //------------------------------------------------------------------------------
+  // Sort Resources
+  //------------------------------------------------------------------------------
+
+  function sortResources(resources: R[], order: string, lang: string): R[] {
+    const [order_by, order_dir] = order.split(".");
+    const filters =
+      order_by && (order_dir === "asc" || order_dir === "desc")
+        ? { ...defaultFilters, order_by, order_dir }
+        : defaultFilters;
+    return [...resources].sort((a, b) => compareStoreResources(a, b, filters, lang));
   }
 
   //----------------------------------------------------------------------------
@@ -675,6 +689,7 @@ export function createResourceStore<
     id: storeId,
     kind,
 
+    defaultOrder,
     defaultResource,
     displayName,
     orderOptions,
@@ -689,6 +704,7 @@ export function createResourceStore<
     getRelatedEntries,
     getRelatedIds,
     setResourceTemporary,
+    sortResources,
     updateResource,
     useRelatedEntries,
     useRelatedIds,

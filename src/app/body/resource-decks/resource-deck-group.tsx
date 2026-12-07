@@ -1,6 +1,16 @@
-import { Badge, Box, Flex, HStack, Table, Wrap } from "@chakra-ui/react";
-import { Trash2Icon } from "lucide-react";
-import { useCallback, useState, type ComponentType, type MouseEvent } from "react";
+import {
+  Badge,
+  Box,
+  Flex,
+  Heading,
+  HStack,
+  Table,
+  VisuallyHidden,
+  VStack,
+  Wrap,
+} from "@chakra-ui/react";
+import { ChevronDownIcon, ChevronRightIcon, Trash2Icon } from "lucide-react";
+import { useCallback, useId, useMemo, useState, type ComponentType, type MouseEvent } from "react";
 import { useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translate } from "~/i18n/i18n-string";
@@ -14,7 +24,9 @@ import Checkbox from "~/ui/checkbox";
 import Icon from "~/ui/icon";
 import IconButton from "~/ui/icon-button";
 import Link from "~/ui/link";
+import Select from "~/ui/select";
 import { palettes, type Palette } from "~/utils/palette";
+import ResourcesTableDescriptionRow from "../resource-modules/resources-table-description-row";
 import type { ResourcesAlbumExtra } from "../resource-modules/resources-album";
 import type { ResourcesContext } from "../resource-modules/resources-context";
 import type { ResourcesTableExtra } from "../resource-modules/resources-table";
@@ -25,6 +37,7 @@ import type { ResourcesTableExtra } from "../resource-modules/resources-table";
 
 export type ResourceDeckGroupProps = {
   cardMode: "paginated" | "scroll";
+  label: string;
   onRemove: (entry: ResourceDeckEntry) => void;
   resourceIds: string[];
   resourceReferences: Resource[];
@@ -39,7 +52,7 @@ export type ResourceDeckGroupProps = {
 
 type ResourceDeckGroupExtra<R extends Resource, L extends LocalizedResource<R>> = {
   album: Omit<ResourcesAlbumExtra<R, L>, "path">;
-  table: Pick<ResourcesTableExtra<R, L>, "columns">;
+  table: Pick<ResourcesTableExtra<R, L>, "columns" | "hasDescription">;
 };
 
 //------------------------------------------------------------------------------
@@ -69,13 +82,21 @@ export function createResourceDeckGroup<
   context: ResourcesContext<R>,
   extra: ResourceDeckGroupExtra<R, L>,
 ) {
-  const { useLocalizedResource, useResource } = store;
+  const {
+    defaultOrder,
+    orderOptions,
+    sortResources,
+    useLocalizedResource,
+    useResource,
+    useResources,
+  } = store;
   const { usePaletteName } = context;
   const { album, table } = extra;
   const { AlbumCard } = album;
 
   function ResourceDeckGroup({
     cardMode,
+    label,
     onRemove,
     resourceIds,
     resourceReferences,
@@ -83,27 +104,82 @@ export function createResourceDeckGroup<
     view,
     zoom,
   }: ResourceDeckGroupProps) {
-    const { lang } = useI18nLangContext(i18nContext);
+    const { lang, t } = useI18nLangContext(i18nContext);
     const palette = usePaletteName();
+    const sortLabelId = useId();
+    const [order, setOrder] = useState(defaultOrder);
+    const resources = useResources(resourceIds);
+    const sortedResources = useMemo(
+      () => sortResources(resources, order, lang),
+      [lang, order, resources],
+    );
+    const localizedOrderOptions = useMemo(
+      () => orderOptions.map(({ label, value }) => ({ label: translate(label, lang), value })),
+      [lang],
+    );
+    const tableView = view === "table";
 
-    if (view === "cards")
-      return (
-        <Wrap gap={4} justify="flex-start" w="full">
-          {resourceIds.map((resourceId) => (
-            <ResourceDeckCard
-              key={resourceId}
-              cardMode={cardMode}
-              onRemove={onRemove}
-              palette={palettes[palette]}
-              resourceId={resourceId}
-              resourceReferences={resourceReferences}
-              showImage={showImage}
-              zoom={zoom}
-            />
-          ))}
-        </Wrap>
-      );
+    return (
+      <VStack align="stretch" gap={3} mb={6}>
+        <HStack
+          justify="space-between"
+          px={tableView ? 6 : undefined}
+          pt={tableView ? 6 : undefined}
+          wrap="wrap"
+        >
+          <Heading as="h2" size="md">
+            {label}
+          </Heading>
+          <VisuallyHidden id={sortLabelId}>{`${t("sort_by")}: ${label}`}</VisuallyHidden>
+          <Select.Enum
+            ids={{ label: sortLabelId }}
+            ml="auto"
+            onValueChange={setOrder}
+            options={localizedOrderOptions}
+            size="sm"
+            value={order}
+            w="40"
+          />
+        </HStack>
+        {tableView ? (
+          <ResourceDeckTable
+            lang={lang}
+            onRemove={onRemove}
+            resourceIds={sortedResources.map(({ id }) => id)}
+            resourceReferences={resourceReferences}
+          />
+        ) : (
+          <Wrap gap={4} justify="flex-start" w="full">
+            {sortedResources.map(({ id }) => (
+              <ResourceDeckCard
+                cardMode={cardMode}
+                key={id}
+                onRemove={onRemove}
+                palette={palettes[palette]}
+                resourceId={id}
+                resourceReferences={resourceReferences}
+                showImage={showImage}
+                zoom={zoom}
+              />
+            ))}
+          </Wrap>
+        )}
+      </VStack>
+    );
+  }
 
+  //------------------------------------------------------------------------------
+  // Resource Deck Table
+  //------------------------------------------------------------------------------
+
+  function ResourceDeckTable({
+    lang,
+    onRemove,
+    resourceIds,
+    resourceReferences,
+  }: Pick<ResourceDeckGroupProps, "onRemove" | "resourceIds" | "resourceReferences"> & {
+    lang: string;
+  }) {
     return (
       <Box minW={0} w="full">
         <Flex bgColor="bg.subtle" minW={0} overflow="auto" w="full">
@@ -143,9 +219,9 @@ export function createResourceDeckGroup<
                 {resourceIds.map((resourceId) => (
                   <ResourceDeckTableRow
                     key={resourceId}
-                    columns={table.columns}
                     onRemove={onRemove}
                     resourceId={resourceId}
+                    resourceReferences={resourceReferences}
                   />
                 ))}
               </Table.Body>
@@ -155,6 +231,10 @@ export function createResourceDeckGroup<
       </Box>
     );
   }
+
+  //------------------------------------------------------------------------------
+  // Resource Deck Card
+  //------------------------------------------------------------------------------
 
   function ResourceDeckCard({
     cardMode,
@@ -232,71 +312,114 @@ export function createResourceDeckGroup<
     );
   }
 
+  //------------------------------------------------------------------------------
+  // Resource Deck Table Row
+  //------------------------------------------------------------------------------
+
   function ResourceDeckTableRow({
-    columns,
     onRemove,
     resourceId,
+    resourceReferences,
   }: {
-    columns: ResourcesTableExtra<R, L>["columns"];
     onRemove: ResourceDeckGroupProps["onRemove"];
     resourceId: string;
+    resourceReferences: Resource[];
   }) {
     const { t } = useI18nLangContext(i18nContext);
     const navigate = useNavigate();
     const resource = useResource(resourceId);
     const localizedResource = useLocalizedResource(resourceId);
+    const [expanded, setExpanded] = useState(false);
     if (!resource || !localizedResource) return null;
 
-    return (
-      <Table.Row>
-        {columns.map(({ icon: _icon, key, label: _label, ...rest }) => {
-          const value = localizedResource[key];
-          const displayValue =
-            value &&
-            typeof value === "object" &&
-            "value" in value &&
-            typeof value.value === "string"
-              ? value.value
-              : value;
+    const { columns, hasDescription } = table;
+    const expansionLabel = expanded ? t("description.hide") : t("description.show");
+    const toggleExpanded = () => setExpanded((previous) => !previous);
 
-          return (
-            <Table.Cell
-              key={String(key)}
-              overflow="hidden"
-              textOverflow="ellipsis"
-              whiteSpace="nowrap"
-              {...rest}
-            >
-              {key === "name" ? (
-                <HStack gap={2} minW={0}>
-                  {localizedResource.is_virtual && (
-                    <Badge colorPalette="orange" size="xs" variant="solid">
-                      {t("temporary")}
-                    </Badge>
-                  )}
-                  <Link onClick={() => navigate(resourceDetailRoute(resource.kind, resource.id))}>
-                    {String(value) || t("name.missing")}
-                  </Link>
-                </HStack>
-              ) : typeof displayValue === "boolean" ? (
-                <Checkbox disabled mt={0.5} size="sm" value={displayValue} />
-              ) : (
-                String(displayValue) || "-"
-              )}
-            </Table.Cell>
-          );
-        })}
-        <Table.Cell textAlign="center" w="1%" whiteSpace="nowrap">
-          <IconButton
-            Icon={Trash2Icon}
-            colorPalette="red"
-            label={t("remove")}
-            onClick={() => onRemove({ id: resource.id, kind: resource.kind })}
-            size="2xs"
-            variant="ghost"
+    return (
+      <>
+        <Table.Row
+          cursor={hasDescription ? "pointer" : undefined}
+          onClick={hasDescription ? toggleExpanded : undefined}
+        >
+          {columns.map(({ icon: _icon, key, label: _label, ...rest }) => {
+            const value = localizedResource[key];
+            const displayValue =
+              value &&
+              typeof value === "object" &&
+              "value" in value &&
+              typeof value.value === "string"
+                ? value.value
+                : value;
+
+            return (
+              <Table.Cell
+                key={String(key)}
+                overflow="hidden"
+                textOverflow="ellipsis"
+                whiteSpace="nowrap"
+                {...rest}
+              >
+                {key === "name" ? (
+                  <HStack gap={2} minW={0}>
+                    {localizedResource.is_virtual && (
+                      <Badge colorPalette="orange" size="xs" variant="solid">
+                        {t("temporary")}
+                      </Badge>
+                    )}
+                    <Link
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        navigate(resourceDetailRoute(resource.kind, resource.id));
+                      }}
+                    >
+                      {String(value) || t("name.missing")}
+                    </Link>
+                  </HStack>
+                ) : typeof displayValue === "boolean" ? (
+                  <Checkbox disabled mt={0.5} size="sm" value={displayValue} />
+                ) : (
+                  String(displayValue) || "-"
+                )}
+              </Table.Cell>
+            );
+          })}
+          <Table.Cell textAlign="center" w="1%" whiteSpace="nowrap">
+            {hasDescription && (
+              <IconButton
+                aria-expanded={expanded}
+                aria-label={expansionLabel}
+                Icon={expanded ? ChevronDownIcon : ChevronRightIcon}
+                label={expansionLabel}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleExpanded();
+                }}
+                size="2xs"
+                variant="ghost"
+              />
+            )}
+            <IconButton
+              Icon={Trash2Icon}
+              colorPalette="red"
+              label={t("remove")}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemove({ id: resource.id, kind: resource.kind });
+              }}
+              size="2xs"
+              variant="ghost"
+            />
+          </Table.Cell>
+        </Table.Row>
+        {hasDescription && expanded && (
+          <ResourcesTableDescriptionRow
+            columnCount={columns.length + 1}
+            description={localizedResource.description}
+            resourceReferences={resourceReferences}
           />
-        </Table.Cell>
-      </Table.Row>
+        )}
+      </>
     );
   }
 
@@ -308,9 +431,13 @@ export function createResourceDeckGroup<
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  "name": {
-    en: "Name",
-    it: "Nome",
+  "description.hide": {
+    en: "Hide description",
+    it: "Nascondi descrizione",
+  },
+  "description.show": {
+    en: "Show description",
+    it: "Mostra descrizione",
   },
   "name.missing": {
     en: "<Unnamed>",
@@ -319,6 +446,10 @@ const i18nContext = {
   "remove": {
     en: "Remove from deck",
     it: "Rimuovi dal mazzo",
+  },
+  "sort_by": {
+    en: "Sort by",
+    it: "Ordina per",
   },
   "temporary": {
     en: "Temporary",
