@@ -8,6 +8,8 @@
 
 - Never make changes unrelated to the current request. If you notice an unrelated issue or unusual state, report it without changing it.
 
+- Keep legacy data and mappings used for migrations private to migration files. Do not export them from current resource models or use them in runtime code.
+
 - Before creating a React context, ask the user for explicit approval. Do not introduce a context without that approval.
 
 - Give each resource kind its own card and detail components, even when they only wrap the shared base components.
