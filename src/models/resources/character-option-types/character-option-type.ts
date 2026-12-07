@@ -39,13 +39,3 @@ export const characterOptionTypeTranslationFields: TranslationFields<CharacterOp
   "currency",
   "currency_plural",
 ];
-
-//------------------------------------------------------------------------------
-// Character Option Type IDs
-//------------------------------------------------------------------------------
-
-export const characterOptionTypeIdByLegacyKind = {
-  eldritch_invocation: "6d2292aa-19c6-4a95-9be9-b070c8455731",
-  maneuver: "7a0b79dc-6ee4-43f1-a76a-218648b31964",
-  metamagic: "852cf8a8-d526-4e18-a41d-f5265c5687d8",
-} as const;
