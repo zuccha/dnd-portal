@@ -33,6 +33,7 @@ import {
 import { type Creature, creatureSchema } from "./creature";
 import type { CreatureAbility } from "../../types/creature-ability";
 import type { CreatureFamily } from "../creature-families/creature-family";
+import type { CreatureLanguageGroup } from "./creature-languages";
 
 //------------------------------------------------------------------------------
 // Creature Condition Resources
@@ -238,7 +239,16 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
     [conditions, context.lang],
   );
   const localizedEquipmentEntries = useLocalizedEquipmentEntries(context.lang);
-  const languageIds = creature.language_entries.map(({ language_id }) => language_id);
+  const languageIds = useMemo(
+    () =>
+      creature.languages.scope === "specific"
+        ? [
+            ...creature.languages.speaks.language_ids,
+            ...creature.languages.understands_only.language_ids,
+          ]
+        : [],
+    [creature.languages],
+  );
   const languageNames = useLocalizedLanguageNames(languageIds);
   const familyResources = useCreatureFamilyResources(
     creature.family_id ? [creature.family_id] : [],
@@ -349,9 +359,14 @@ export function localizeCreature(
     return name ? [{ id, kind: "creature_tag" as const, name }] : [];
   });
   const tagText = tagResources.map(({ name }) => name).join(", ");
-  const languageResources = creature.language_entries.flatMap(({ language_id }) => {
-    const name = localizedLanguageNames[language_id] ?? "";
-    return name ? [{ id: language_id, kind: "language" as const, name }] : [];
+  const { languages } = creature;
+  const languageIds =
+    languages.scope === "specific"
+      ? [...languages.speaks.language_ids, ...languages.understands_only.language_ids]
+      : [];
+  const languageResources = languageIds.flatMap((id) => {
+    const name = localizedLanguageNames[id] ?? "";
+    return name ? [{ id, kind: "language" as const, name }] : [];
   });
   const languageText = languageResources.map(({ name }) => name).join(", ");
 
@@ -605,69 +620,28 @@ export function localizeCreature(
       (_, whitespace: string, letter: string) =>
         `${whitespace}${uppercase ? letter.toLocaleUpperCase(lang) : letter.toLocaleLowerCase(lang)}`,
     );
-  const spokenLanguageIds = creature.language_entries
-    .filter(({ mode }) => mode === "speaks")
-    .map(({ language_id }) => language_id);
-  const understoodLanguageIds = creature.language_entries
-    .filter(({ mode }) => mode === "understands")
-    .map(({ language_id }) => language_id);
-  const baseLanguages =
-    creature.language_scope === "all"
-      ? t("languages.all")
-      : creature.language_scope === "none"
-        ? ""
-        : spokenLanguageIds
-            .map((id) => localizedLanguageNames[id] ?? "")
-            .filter(Boolean)
-            .sort()
-            .join(", ");
-  const understoodLanguages =
-    creature.language_scope === "specific"
-      ? understoodLanguageIds
-          .map((id) => localizedLanguageNames[id] ?? "")
-          .filter(Boolean)
-          .sort()
-          .join(", ")
-      : "";
-  const additionalLanguages =
-    creature.language_additional_count > 0 && creature.language_scope === "specific"
-      ? tpi(
-          baseLanguages.length ? "languages.additional" : "languages.count",
-          creature.language_additional_count,
-          formatNumberAsWord(creature.language_additional_count, lang),
-        )
-      : "";
-  const languageListParts = (ids: string[]) => {
-    const resources = ids
+  const languageListParts = ({ additional_count, language_ids }: CreatureLanguageGroup) => {
+    const resources = language_ids
       .flatMap((id) => {
         const name = localizedLanguageNames[id] ?? "";
         return name ? [{ id, kind: "language" as const, name }] : [];
       })
       .sort((a, b) => a.name.localeCompare(b.name, lang));
 
-    return resources.flatMap((resource, index) => [
+    const parts = resources.flatMap((resource, index) => [
       ...(index ? [{ type: "text" as const, value: ", " }] : []),
       { type: "resource" as const, resource },
     ]);
+    if (additional_count) {
+      const countLabel = tpi(
+        resources.length ? "languages.additional" : "languages.count",
+        additional_count,
+        formatNumberAsWord(additional_count, lang),
+      );
+      parts.push({ type: "text", value: resources.length ? ` ${countLabel}` : countLabel });
+    }
+    return parts;
   };
-  const spokenLanguagesParts =
-    creature.language_scope === "all"
-      ? [{ type: "text" as const, value: t("languages.all") }]
-      : creature.language_scope === "none"
-        ? []
-        : languageListParts(spokenLanguageIds);
-  if (additionalLanguages) {
-    const additional = tpi(
-      baseLanguages.length ? "languages.additional" : "languages.count",
-      creature.language_additional_count,
-      formatNumberAsWord(creature.language_additional_count, lang),
-    );
-    const separator = baseLanguages.length ? " " : "";
-    spokenLanguagesParts.push(...(separator ? [{ type: "text" as const, value: separator }] : []), {
-      type: "text" as const,
-      value: additional,
-    });
-  }
   const telepathy =
     creature.telepathy_range > 0
       ? ti("languages.telepathy", formatCm(creature.telepathy_range))
@@ -677,30 +651,31 @@ export function localizeCreature(
     speaks: t("languages.summoner.speaks"),
     understands: t("languages.summoner.understands"),
   }[creature.summoner_language_mode];
-  const languageInfoSegments = [
-    [baseLanguages, additionalLanguages].filter(Boolean).join(" "),
-    understoodLanguages
-      ? tpi("languages.understands", understoodLanguageIds.length, understoodLanguages)
-      : "",
-    telepathy,
-    summonerLanguages,
-  ].filter(Boolean);
-  const languagesInfo =
-    languageInfoSegments
-      .map((segment, index) => adjustInitialLetter(segment, index === 0))
-      .join("; ") || t("languages.none");
-  const languagesInfoParts = [...spokenLanguagesParts];
-  if (understoodLanguages) {
-    const marker = "__LANGUAGES__";
-    const phrase = tpi("languages.understands", understoodLanguageIds.length, marker);
-    const linkedParts = languageListParts(understoodLanguageIds);
-    const [before, after] = phrase.split(marker);
-    languagesInfoParts.push(
-      ...(languagesInfoParts.length ? [{ type: "text" as const, value: "; " }] : []),
-      ...(before ? [{ type: "text" as const, value: before }] : []),
-      ...linkedParts,
-      ...(after ? [{ type: "text" as const, value: after }] : []),
-    );
+  const languagesInfoParts: ReturnType<typeof languageListParts> = [];
+  if (languages.scope === "all") {
+    languagesInfoParts.push({ type: "text", value: t("languages.all") });
+  }
+  if (languages.scope === "specific") {
+    languagesInfoParts.push(...languageListParts(languages.speaks));
+
+    const understood = languages.understands_only;
+    const understoodParts = languageListParts(understood);
+    if (understoodParts.length) {
+      const marker = "__LANGUAGES__";
+      const namedCount = understoodParts.filter(({ type }) => type === "resource").length;
+      const phrase = tpi(
+        namedCount ? "languages.understands" : "languages.understands.count",
+        namedCount + understood.additional_count,
+        marker,
+      );
+      const [before, after] = phrase.split(marker);
+      languagesInfoParts.push(
+        ...(languagesInfoParts.length ? [{ type: "text" as const, value: "; " }] : []),
+        ...(before ? [{ type: "text" as const, value: before }] : []),
+        ...understoodParts,
+        ...(after ? [{ type: "text" as const, value: after }] : []),
+      );
+    }
   }
   for (const part of [telepathy, summonerLanguages].filter(Boolean)) {
     languagesInfoParts.push(
@@ -729,8 +704,17 @@ export function localizeCreature(
   });
   const languagesInfoField = {
     detail_parts: formattedLanguagesInfoParts,
-    label: tp("info.languages", creature.language_entries.length),
-    value: languagesInfo,
+    label: tp(
+      "info.languages",
+      languages.scope === "specific"
+        ? languageIds.length +
+            languages.speaks.additional_count +
+            languages.understands_only.additional_count
+        : 0,
+    ),
+    value: formattedLanguagesInfoParts
+      .map((part) => (part.type === "text" ? part.value : part.resource.name))
+      .join(""),
   };
 
   // Senses
@@ -1116,8 +1100,8 @@ const i18nContext = {
     it: "<1> lingue",
   },
   "languages.count/1": {
-    en: "One language",
-    it: "Una lingua",
+    en: "one language",
+    it: "una lingua",
   },
   "languages.none": {
     en: "None",
@@ -1142,6 +1126,14 @@ const i18nContext = {
   "languages.understands/1": {
     en: "Understands <1> but can't speak",
     it: "Comprende <1> ma non lo parla",
+  },
+  "languages.understands.count/*": {
+    en: "Understands <1> but can't speak",
+    it: "Comprende <1> ma non le parla",
+  },
+  "languages.understands.count/1": {
+    en: "Understands <1> but can't speak",
+    it: "Comprende <1> ma non la parla",
   },
   "natural_armor": {
     en: "Natural Armor",

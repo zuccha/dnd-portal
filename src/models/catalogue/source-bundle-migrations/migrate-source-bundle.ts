@@ -20,6 +20,7 @@ import { migrateSourceBundleVersion12 } from "./migrate-source-bundle-version-12
 import { migrateSourceBundleVersion13 } from "./migrate-source-bundle-version-13";
 import { migrateSourceBundleVersion14 } from "./migrate-source-bundle-version-14";
 import { migrateSourceBundleVersion15 } from "./migrate-source-bundle-version-15";
+import { migrateSourceBundleVersion16 } from "./migrate-source-bundle-version-16";
 
 //------------------------------------------------------------------------------
 // Raw Bundle
@@ -55,6 +56,7 @@ const sourceBundleMigrations: Record<number, (bundle: RawBundle) => RawBundle> =
   13: migrateSourceBundleVersion13,
   14: migrateSourceBundleVersion14,
   15: migrateSourceBundleVersion15,
+  16: migrateSourceBundleVersion16,
 };
 
 //------------------------------------------------------------------------------

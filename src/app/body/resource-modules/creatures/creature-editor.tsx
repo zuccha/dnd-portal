@@ -6,6 +6,11 @@ import { creatureFamilyStore } from "~/models/resources/creature-families/creatu
 import { creatureTagStore } from "~/models/resources/creature-tags/creature-tag-store";
 import { type Creature } from "~/models/resources/creatures/creature";
 import type { CreatureFormData } from "~/models/resources/creatures/creature-form";
+import {
+  createSpecificCreatureLanguages,
+  type CreatureLanguageGroup,
+  type CreatureLanguages,
+} from "~/models/resources/creatures/creature-languages";
 import { languageStore } from "~/models/resources/languages/language-store";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
@@ -24,8 +29,10 @@ import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import { useDamageTypeOptions } from "~/models/types/damage-type";
 import { useLanguageScopeOptions } from "~/models/types/language-scope";
 import { useSummonerLanguageModeOptions } from "~/models/types/summoner-language-mode";
+import CaptionInput from "~/ui/caption-input";
 import Field from "~/ui/field";
 import Icon from "~/ui/icon";
+import NumberInput from "~/ui/number-input";
 import Select from "~/ui/select";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
@@ -34,7 +41,6 @@ import {
   createEquipmentBundleField,
   createInputField,
   createLargeSwitchField,
-  createLanguageEntriesField,
   createMultipleSelectEnumField,
   createNumberInputField,
   createResourceSearchField,
@@ -44,12 +50,14 @@ import {
   createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import ResourceSearch from "../resource-search";
 
 //------------------------------------------------------------------------------
 // Creature Condition Options
 //------------------------------------------------------------------------------
 
 const useCreatureConditionOptions = creatureConditionStore.useResourceOptions;
+const useLanguageOptions = languageStore.useResourceOptions;
 
 //------------------------------------------------------------------------------
 // Create Creature Editor
@@ -388,25 +396,117 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
   // Language
   //----------------------------------------------------------------------------
 
-  const useLanguageScopeField = form.createUseField("language_scope");
+  const useLanguagesField = form.createUseField("languages");
 
-  const LanguageScopeField = createSelectEnumField({
-    i18nContext: { label: { en: "Languages", it: "Lingue" } },
-    useField: useLanguageScopeField,
-    useOptions: useLanguageScopeOptions,
-  });
+  function LanguagesField({
+    defaultValue,
+    telepathyRange,
+  }: {
+    defaultValue: CreatureLanguages;
+    telepathyRange: number;
+  }) {
+    const { onValueChange, value } = useLanguagesField(defaultValue);
+    const languageOptions = useLanguageOptions();
+    const scopeOptions = useLanguageScopeOptions();
+    const { t } = useI18nLangContext(languageFieldsI18nContext);
 
-  const LanguageEntriesField = createLanguageEntriesField({
-    i18nContext: { label: { en: "", it: "" } },
-    useField: form.createUseField("language_entries"),
-    useOptions: languageStore.useResourceOptions,
-  });
+    function updateGroup(mode: "speaks" | "understands_only", group: CreatureLanguageGroup) {
+      if (value.scope !== "specific") return;
+      const otherMode = mode === "speaks" ? "understands_only" : "speaks";
+      const otherGroup = value[otherMode];
+      onValueChange({
+        ...value,
+        [mode]: group,
+        [otherMode]: {
+          ...otherGroup,
+          language_ids: otherGroup.language_ids.filter((id) => !group.language_ids.includes(id)),
+        },
+      });
+    }
 
-  const LanguageAdditionalCountField = createNumberInputField({
-    i18nContext: { label: { en: "", it: "" } },
-    inputProps: { min: 0 },
-    useField: form.createUseField("language_additional_count"),
-  });
+    return (
+      <VStack align="stretch" gap={3} w="full">
+        <HStack align="flex-start" gap={4} w="full">
+          <TelepathyRangeField defaultValue={telepathyRange} flex={1} minW={0} />
+          <Field flex={1} label={t("languages")} minW={0}>
+            <Select.Enum
+              onValueChange={(scope) => {
+                if (scope === value.scope) return;
+                onValueChange(scope === "specific" ? createSpecificCreatureLanguages() : { scope });
+              }}
+              options={scopeOptions}
+              value={value.scope}
+              withinDialog
+            />
+          </Field>
+        </HStack>
+        {value.scope === "specific" && (
+          <>
+            <LanguageGroupField
+              label={t("speaks")}
+              onValueChange={(group) => updateGroup("speaks", group)}
+              options={languageOptions}
+              value={value.speaks}
+            />
+            <LanguageGroupField
+              label={t("understands_only")}
+              onValueChange={(group) => updateGroup("understands_only", group)}
+              options={languageOptions}
+              value={value.understands_only}
+            />
+          </>
+        )}
+      </VStack>
+    );
+  }
+
+  //------------------------------------------------------------------------------
+  // Language Group Field
+  //------------------------------------------------------------------------------
+
+  function LanguageGroupField({
+    label,
+    onValueChange,
+    options,
+    value,
+  }: {
+    label: string;
+    onValueChange: (value: CreatureLanguageGroup) => void;
+    options: ReturnType<typeof useLanguageOptions>;
+    value: CreatureLanguageGroup;
+  }) {
+    const { t } = useI18nLangContext(languageFieldsI18nContext);
+
+    return (
+      <HStack align="flex-start" gap={2} w="full">
+        <CaptionInput caption={label} flex={1} minW={0}>
+          <ResourceSearch
+            hideFilter
+            onValueChange={(language_ids) => onValueChange({ ...value, language_ids })}
+            options={options}
+            value={value.language_ids}
+            withinDialog
+          />
+        </CaptionInput>
+        <HStack aria-hidden h={10}>
+          <Icon Icon={PlusIcon} size="sm" />
+        </HStack>
+        <NumberInput
+          flexShrink={0}
+          inputProps={{ "aria-label": `${label}: ${t("additional")}` }}
+          onValueChange={(count) =>
+            onValueChange({ ...value, additional_count: Math.max(0, Math.trunc(count)) })
+          }
+          value={value.additional_count}
+          w="6em"
+        />
+      </HStack>
+    );
+  }
+
+  //------------------------------------------------------------------------------
+  // Telepathy
+  //------------------------------------------------------------------------------
 
   const TelepathyRangeField = createDistanceInputField({
     i18nContext: { label: { en: "Telepathy", it: "Telepatia" } },
@@ -663,7 +763,6 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
     const { lang } = useResourceEditorLang();
     const { value: summonedFromSpell } = useSummonedFromSpellField(resource.is_summoned_from_spell);
     const { value: hasLair } = useHasLairField(resource.has_lair);
-    const { value: languageScope } = useLanguageScopeField(resource.language_scope);
     const { value: legendaryActionsCount } = useLegendaryActionsCountField(
       resource.legendary_actions_count,
     );
@@ -803,19 +902,10 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
         </HStack>
 
         {/* Perception and Language */}
-        <HStack w="full">
-          <TelepathyRangeField defaultValue={resource.telepathy_range} />
-          <LanguageScopeField defaultValue={resource.language_scope} />
-        </HStack>
-
-        {/* Language */}
-        <HStack align="flex-start" gap={2} hidden={languageScope !== "specific"} mt={-1} w="full">
-          <LanguageEntriesField defaultValue={resource.language_entries} sourceId={sourceId} />
-          <HStack h={10}>
-            <Icon Icon={PlusIcon} size="sm" />
-          </HStack>
-          <LanguageAdditionalCountField defaultValue={resource.language_additional_count} w="5em" />
-        </HStack>
+        <LanguagesField
+          defaultValue={resource.languages}
+          telepathyRange={resource.telepathy_range}
+        />
 
         <SummonerLanguageModeField
           defaultValue={resource.summoner_language_mode}
@@ -849,3 +939,14 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
     );
   };
 }
+
+//------------------------------------------------------------------------------
+// Language Fields I18n Context
+//------------------------------------------------------------------------------
+
+const languageFieldsI18nContext = {
+  additional: { en: "Additional", it: "Aggiuntive" },
+  languages: { en: "Languages", it: "Lingue" },
+  speaks: { en: "Speaks", it: "Parla" },
+  understands_only: { en: "Only understands", it: "Comprende soltanto" },
+};

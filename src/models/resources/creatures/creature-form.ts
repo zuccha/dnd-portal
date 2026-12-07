@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import { defaultEquipmentBundle, equipmentBundleSchema } from "../../other/equipment-bundle";
-import { languageEntrySchema } from "../../other/language-entries";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
 import { creatureChallengeRatingSchema } from "../../types/creature-challenge-rating";
@@ -9,7 +8,6 @@ import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
 import { damageTypeSchema } from "../../types/damage-type";
-import { languageScopeSchema } from "../../types/language-scope";
 import { summonerLanguageModeSchema } from "../../types/summoner-language-mode";
 import {
   createResourceFormDataI18nValue,
@@ -17,6 +15,7 @@ import {
   resourceFormDataSchema,
   resourceFormDataToResource,
 } from "../resource-form";
+import { createSpecificCreatureLanguages, creatureLanguagesSchema } from "./creature-languages";
 import type { Creature } from "./creature";
 
 //------------------------------------------------------------------------------
@@ -60,9 +59,7 @@ export const creatureFormDataSchema = resourceFormDataSchema.extend({
   lair_effects: z.string().default(""),
   lair_experience_points: z.number().default(450),
   lair_legendary_actions_count: z.number().default(0),
-  language_additional_count: z.number().default(0),
-  language_entries: z.array(languageEntrySchema).default([]),
-  language_scope: languageScopeSchema.default("specific"),
+  languages: creatureLanguagesSchema.default(createSpecificCreatureLanguages),
   legendary_actions: z.string().default(""),
   legendary_actions_count: z.number().default(0),
   proficiency_bonus: z.number().default(2),
@@ -132,9 +129,7 @@ export function creatureFormDataToResource(
     lair_effects: createResourceFormDataI18nValue(data.lair_effects, lang),
     lair_experience_points: data.lair_experience_points,
     lair_legendary_actions_count: data.lair_legendary_actions_count,
-    language_additional_count: data.language_additional_count,
-    language_entries: data.language_entries,
-    language_scope: data.language_scope,
+    languages: data.languages,
     legendary_actions: createResourceFormDataI18nValue(data.legendary_actions, lang),
     legendary_actions_count: data.legendary_actions_count,
     proficiency_bonus: data.proficiency_bonus,

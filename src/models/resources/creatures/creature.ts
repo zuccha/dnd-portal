@@ -1,7 +1,6 @@
 import z from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
 import { defaultEquipmentBundle, equipmentBundleSchema } from "../../other/equipment-bundle";
-import { languageEntrySchema } from "../../other/language-entries";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureAlignmentSchema } from "../../types/creature-alignment";
 import { creatureChallengeRatingSchema } from "../../types/creature-challenge-rating";
@@ -9,7 +8,6 @@ import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
 import { damageTypeSchema } from "../../types/damage-type";
-import { languageScopeSchema } from "../../types/language-scope";
 import { summonerLanguageModeSchema } from "../../types/summoner-language-mode";
 import {
   type TranslationFields,
@@ -17,6 +15,7 @@ import {
   resourceSchema,
   resourceTranslationFields,
 } from "../resource";
+import { createSpecificCreatureLanguages, creatureLanguagesSchema } from "./creature-languages";
 
 //------------------------------------------------------------------------------
 // Creature
@@ -59,9 +58,7 @@ export const creatureBaseSchema = resourceSchema.extend({
   lair_effects: i18nStringSchema,
   lair_experience_points: z.number(),
   lair_legendary_actions_count: z.number(),
-  language_additional_count: z.number(),
-  language_entries: z.array(languageEntrySchema),
-  language_scope: languageScopeSchema,
+  languages: creatureLanguagesSchema,
   legendary_actions: i18nStringSchema,
   legendary_actions_count: z.number(),
   proficiency_bonus: z.number(),
@@ -132,9 +129,7 @@ export const defaultCreature: Creature = {
   lair_effects: {},
   lair_experience_points: 25,
   lair_legendary_actions_count: 0,
-  language_additional_count: 0,
-  language_entries: [],
-  language_scope: "specific",
+  languages: createSpecificCreatureLanguages(),
   legendary_actions: {},
   legendary_actions_count: 0,
   proficiency_bonus: 2,
