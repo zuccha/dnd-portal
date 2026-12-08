@@ -7,6 +7,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceId, useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
 import { resourceDeckStore } from "~/models/resource-decks/resource-deck-store";
 import { useResourceKindOptions, type ResourceKind } from "~/models/types/resource-kind";
+import PageTitle from "~/navigation/page-title";
 import { Route } from "~/navigation/routes";
 import BinaryButton, { type BinaryButtonProps } from "~/ui/binary-button";
 import CaptionInput from "~/ui/caption-input";
@@ -66,6 +67,7 @@ export default function ResourceDeckPanel() {
 
   return (
     <HStack align="stretch" flex={1} gap={0} h="full" minW={0} overflow="hidden">
+      <PageTitle title={deck.name.trim() || t("details")} />
       <VStack
         align="stretch"
         flex={1}
