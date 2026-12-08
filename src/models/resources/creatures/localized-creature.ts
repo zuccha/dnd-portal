@@ -620,6 +620,7 @@ export function localizeCreature(
       (_, whitespace: string, letter: string) =>
         `${whitespace}${uppercase ? letter.toLocaleUpperCase(lang) : letter.toLocaleLowerCase(lang)}`,
     );
+  const languageListFormatter = new Intl.ListFormat(lang, { type: "conjunction" });
   const languageListParts = ({ additional_count, language_ids }: CreatureLanguageGroup) => {
     const resources = language_ids
       .flatMap((id) => {
@@ -628,10 +629,14 @@ export function localizeCreature(
       })
       .sort((a, b) => a.name.localeCompare(b.name, lang));
 
-    const parts = resources.flatMap((resource, index) => [
-      ...(index ? [{ type: "text" as const, value: ", " }] : []),
-      { type: "resource" as const, resource },
-    ]);
+    let resourceIndex = 0;
+    const parts = languageListFormatter
+      .formatToParts(resources.map(({ name }) => name))
+      .map(({ type, value }) =>
+        type === "element"
+          ? { type: "resource" as const, resource: resources[resourceIndex++]! }
+          : { type: "text" as const, value },
+      );
     if (additional_count) {
       const countLabel = tpi(
         resources.length ? "languages.additional" : "languages.count",
@@ -663,11 +668,11 @@ export function localizeCreature(
     if (understoodParts.length) {
       const marker = "__LANGUAGES__";
       const namedCount = understoodParts.filter(({ type }) => type === "resource").length;
-      const phrase = tpi(
-        namedCount ? "languages.understands" : "languages.understands.count",
-        namedCount + understood.additional_count,
-        marker,
-      );
+      const mixedKey = namedCount
+        ? "languages.understands.mixed"
+        : "languages.understands.mixed_count";
+      const translationKey = languagesInfoParts.length ? mixedKey : "languages.understands";
+      const phrase = tpi(translationKey, namedCount + understood.additional_count, marker);
       const [before, after] = phrase.split(marker);
       languagesInfoParts.push(
         ...(languagesInfoParts.length ? [{ type: "text" as const, value: "; " }] : []),
@@ -1121,18 +1126,22 @@ const i18nContext = {
   },
   "languages.understands/*": {
     en: "Understands <1> but can't speak",
+    it: "Comprende <1> ma non parla",
+  },
+  "languages.understands.mixed/*": {
+    en: "Understands <1> but can't speak them",
     it: "Comprende <1> ma non li parla",
   },
-  "languages.understands/1": {
-    en: "Understands <1> but can't speak",
+  "languages.understands.mixed/1": {
+    en: "Understands <1> but can't speak it",
     it: "Comprende <1> ma non lo parla",
   },
-  "languages.understands.count/*": {
-    en: "Understands <1> but can't speak",
+  "languages.understands.mixed_count/*": {
+    en: "Understands <1> but can't speak them",
     it: "Comprende <1> ma non le parla",
   },
-  "languages.understands.count/1": {
-    en: "Understands <1> but can't speak",
+  "languages.understands.mixed_count/1": {
+    en: "Understands <1> but can't speak it",
     it: "Comprende <1> ma non la parla",
   },
   "natural_armor": {

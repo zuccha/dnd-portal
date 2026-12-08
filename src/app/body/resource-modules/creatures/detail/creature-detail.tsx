@@ -40,17 +40,17 @@ export default function CreatureDetail({
     : [];
   const infoFields: {
     currency?: string;
-    detailParts?: NonNullable<CreatureDetailResource>["languages_info"]["detail_parts"];
+    detail_parts?: NonNullable<CreatureDetailResource>["languages_info"]["detail_parts"];
     entries?: NonNullable<CreatureDetailResource>["gear"]["entries"];
     label: string;
     value: ReactNode;
   }[] = creature
     ? [
-        { ...creature.skills, detailParts: undefined },
+        creature.skills,
         ...damageAndConditionFields,
         creature.gear,
         creature.languages_info,
-        { ...creature.senses, detailParts: undefined },
+        creature.senses,
       ].filter(({ value }) => value)
     : [];
   return (
@@ -148,8 +148,8 @@ export default function CreatureDetail({
                           : []),
                       ]
                     : field.value
-                  : field.detailParts
-                    ? field.detailParts.map((part, index) =>
+                  : field.detail_parts
+                    ? field.detail_parts.map((part, index) =>
                         part.type === "resource" ? (
                           <RouterLink
                             key={`${part.resource.kind}:${part.resource.id}`}
