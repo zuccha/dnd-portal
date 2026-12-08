@@ -51,8 +51,8 @@ export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
     return (
       <ResourceEditor resource={resource}>
         <HabitatsField defaultValue={resource.habitats} />
-        <TreasuresField defaultValue={resource.treasures} />
         <PlaneIdsField defaultValue={resource.plane_ids} sourceId={sourceId} />
+        <TreasuresField defaultValue={resource.treasures} />
       </ResourceEditor>
     );
   };
