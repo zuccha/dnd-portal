@@ -33,13 +33,18 @@ export type RelicType = z.infer<typeof relicTypeSchema>;
 //------------------------------------------------------------------------------
 
 export const { useSortedOptions: useRelicTypeOptions, useTranslate: useTranslateRelicType } =
-  createTypeTranslationHooks(relicTypes, {
-    artifact: { en: "Artifact", it: "Artefatto" },
-    artwork: { en: "Artwork", it: "Opera d'Arte" },
-    container: { en: "Container", it: "Contenitore" },
-    document: { en: "Document", it: "Documento" },
-    jewelry: { en: "Jewelry", it: "Gioiello" },
-    monument: { en: "Monument", it: "Monumento" },
-    other: { en: "Other Relic", it: "Altra Reliquia" },
-    utensil: { en: "Utensil", it: "Utensile" },
-  });
+  createTypeTranslationHooks(
+    relicTypes,
+    {
+      artifact: { en: "Artifact", it: "Artefatto" },
+      artwork: { en: "Artwork", it: "Opera d'Arte" },
+      container: { en: "Container", it: "Contenitore" },
+      document: { en: "Document", it: "Documento" },
+      jewelry: { en: "Jewelry", it: "Gioiello" },
+      monument: { en: "Monument", it: "Monumento" },
+      other: { en: "Other Relic", it: "Altra Reliquia" },
+      utensil: { en: "Utensil", it: "Utensile" },
+    },
+    undefined,
+    { last: ["other"] },
+  );

@@ -33,13 +33,18 @@ export type FactionType = z.infer<typeof factionTypeSchema>;
 //------------------------------------------------------------------------------
 
 export const { useSortedOptions: useFactionTypeOptions, useTranslate: useTranslateFactionType } =
-  createTypeTranslationHooks(factionTypes, {
-    clan: { en: "Clan", it: "Clan" },
-    guild: { en: "Guild", it: "Gilda" },
-    house: { en: "House", it: "Casata" },
-    military: { en: "Military", it: "Forze Armate" },
-    organization: { en: "Organization", it: "Organizzazione" },
-    other: { en: "Other Faction", it: "Altra Fazione" },
-    religion: { en: "Religion", it: "Religione" },
-    state: { en: "State", it: "Stato" },
-  });
+  createTypeTranslationHooks(
+    factionTypes,
+    {
+      clan: { en: "Clan", it: "Clan" },
+      guild: { en: "Guild", it: "Gilda" },
+      house: { en: "House", it: "Casata" },
+      military: { en: "Military", it: "Forze Armate" },
+      organization: { en: "Organization", it: "Organizzazione" },
+      other: { en: "Other Faction", it: "Altra Fazione" },
+      religion: { en: "Religion", it: "Religione" },
+      state: { en: "State", it: "Stato" },
+    },
+    undefined,
+    { last: ["other"] },
+  );

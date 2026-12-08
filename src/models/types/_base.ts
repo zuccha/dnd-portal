@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { type I18nLang, useI18nLang } from "~/i18n/i18n-lang";
 import type { I18nString } from "~/i18n/i18n-string";
-import { compareObjects } from "~/utils/object";
 
 //------------------------------------------------------------------------------
 // Create Type Translation Hooks
@@ -11,7 +10,25 @@ export function createTypeTranslationHooks<Type extends string>(
   types: Type[],
   labels: Record<Type, I18nString>,
   shortLabels?: Record<Type, I18nString>,
+  { first = [], last = [] }: { first?: readonly Type[]; last?: readonly Type[] } = {},
 ) {
+  const orderRanks = new Map<Type, number>();
+  first.forEach((value, index) => orderRanks.set(value, index - first.length));
+  last.forEach((value, index) => orderRanks.set(value, index + 1));
+
+  //----------------------------------------------------------------------------
+  // Get Sorted Options
+  //----------------------------------------------------------------------------
+
+  function getSortedOptions(lang: I18nLang, translate: (value: Type) => string) {
+    const { compare } = new Intl.Collator(lang);
+    return types
+      .map((value) => ({ label: translate(value), value }))
+      .sort((a, b) => {
+        const rankDifference = (orderRanks.get(a.value) ?? 0) - (orderRanks.get(b.value) ?? 0);
+        return rankDifference || compare(a.label, b.label);
+      });
+  }
   //----------------------------------------------------------------------------
   // Use Translate
   //----------------------------------------------------------------------------
@@ -60,8 +77,9 @@ export function createTypeTranslationHooks<Type extends string>(
   //----------------------------------------------------------------------------
 
   function useSortedOptions(): { label: string; value: Type }[] {
-    const options = useOptions();
-    return useMemo(() => options.sort(compareObjects("label")), [options]);
+    const [lang] = useI18nLang();
+    const translate = useTranslate(lang);
+    return useMemo(() => getSortedOptions(lang, translate), [lang, translate]);
   }
 
   //----------------------------------------------------------------------------
@@ -69,8 +87,9 @@ export function createTypeTranslationHooks<Type extends string>(
   //----------------------------------------------------------------------------
 
   function useSortedShortOptions(): { label: string; value: Type }[] {
-    const options = useShortOptions();
-    return useMemo(() => options.sort(compareObjects("label")), [options]);
+    const [lang] = useI18nLang();
+    const translateShort = useTranslateShort(lang);
+    return useMemo(() => getSortedOptions(lang, translateShort), [lang, translateShort]);
   }
 
   //----------------------------------------------------------------------------

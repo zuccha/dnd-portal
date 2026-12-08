@@ -15,9 +15,16 @@ export type LanguageScope = z.infer<typeof languageScopeSchema>;
 // Language Scope Hooks
 //------------------------------------------------------------------------------
 
-export const { useOptions: useLanguageScopeOptions, useTranslate: useTranslateLanguageScope } =
-  createTypeTranslationHooks(languageScopes, {
+export const {
+  useSortedOptions: useLanguageScopeOptions,
+  useTranslate: useTranslateLanguageScope,
+} = createTypeTranslationHooks(
+  languageScopes,
+  {
     all: { en: "All", it: "Tutte" },
     none: { en: "None", it: "Nessuna" },
     specific: { en: "Specific", it: "Specifiche" },
-  });
+  },
+  undefined,
+  { first: ["all"], last: ["none"] },
+);

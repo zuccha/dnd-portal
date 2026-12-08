@@ -28,8 +28,12 @@ export type CreatureHabitat = z.infer<typeof creatureHabitatSchema>;
 // Creature Habitat Hooks
 //------------------------------------------------------------------------------
 
-export const { useOptions: useCreatureHabitatOptions, useTranslate: useTranslateCreatureHabitat } =
-  createTypeTranslationHooks(creatureHabitats, {
+export const {
+  useSortedOptions: useCreatureHabitatOptions,
+  useTranslate: useTranslateCreatureHabitat,
+} = createTypeTranslationHooks(
+  creatureHabitats,
+  {
     any: { en: "Any", it: "Qualsiasi" },
     arctic: { en: "Arctic", it: "Artico" },
     coastal: { en: "Coastal", it: "Costa" },
@@ -42,4 +46,7 @@ export const { useOptions: useCreatureHabitatOptions, useTranslate: useTranslate
     underdark: { en: "Underdark", it: "Sottosuolo" },
     underwater: { en: "Underwater", it: "Sott'Acqua" },
     urban: { en: "Urban", it: "Città" },
-  });
+  },
+  undefined,
+  { first: ["any"] },
+);

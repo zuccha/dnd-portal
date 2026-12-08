@@ -23,13 +23,18 @@ export type CreatureTreasure = z.infer<typeof creatureTreasureSchema>;
 //------------------------------------------------------------------------------
 
 export const {
-  useOptions: useCreatureTreasureOptions,
+  useSortedOptions: useCreatureTreasureOptions,
   useTranslate: useTranslateCreatureTreasure,
-} = createTypeTranslationHooks(creatureTreasures, {
-  any: { en: "Any", it: "Qualsiasi" },
-  arcana: { en: "Arcana", it: "Arcano" },
-  armaments: { en: "Armaments", it: "Armamenti" },
-  implements: { en: "Implements", it: "Strumenti" },
-  individual: { en: "Individual", it: "Individuale" },
-  relics: { en: "Relics", it: "Reliquie" },
-});
+} = createTypeTranslationHooks(
+  creatureTreasures,
+  {
+    any: { en: "Any", it: "Qualsiasi" },
+    arcana: { en: "Arcana", it: "Arcano" },
+    armaments: { en: "Armaments", it: "Armamenti" },
+    implements: { en: "Implements", it: "Strumenti" },
+    individual: { en: "Individual", it: "Individuale" },
+    relics: { en: "Relics", it: "Reliquie" },
+  },
+  undefined,
+  { first: ["any"] },
+);
