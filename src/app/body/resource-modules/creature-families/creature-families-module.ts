@@ -19,6 +19,7 @@ import { CreatureFamilyCard } from "./panel/creature-family-card";
 
 const columns = createResourcesTableColumns<CreatureFamily, LocalizedCreatureFamily>([
   { key: "habitats", label: { en: "Habitats", it: "Habitat" } },
+  { key: "planes", label: { en: "Planes", it: "Piani" } },
   { key: "treasures", label: { en: "Treasures", it: "Tesori" } },
 ]);
 

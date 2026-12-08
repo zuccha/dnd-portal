@@ -18,7 +18,15 @@ export function CreatureFamilyCard({
   palette,
   ...props
 }: CreatureFamilyCardProps) {
-  const fields = [localizedResource.habitats, localizedResource.treasures];
+  const { habitats, planes, treasures } = localizedResource;
+  const planesField =
+    linkResources && planes.resources.length > 0
+      ? {
+          label: planes.label,
+          value: <PokerCard.Links palette={palette} resources={planes.resources} />,
+        }
+      : planes;
+  const fields = [habitats, planesField, treasures];
 
   return (
     <ResourcePokerCard
