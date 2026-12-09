@@ -15,6 +15,7 @@ export const creatureFamilyOrderOptions = resourceOrderOptions;
 
 export const creatureFamilyFiltersSchema = resourceFiltersSchema.extend({
   habitats: z.partialRecord(creatureHabitatSchema, z.boolean().optional()).default({}),
+  plane_ids: z.partialRecord(z.uuid(), z.boolean().optional()).default({}),
   treasures: z.partialRecord(creatureTreasureSchema, z.boolean().optional()).default({}),
 });
 
@@ -29,5 +30,6 @@ export const defaultCreatureFamilyFilters: CreatureFamilyFilters = {
   name: "",
   order_by: "name",
   order_dir: "asc",
+  plane_ids: {},
   treasures: {},
 };

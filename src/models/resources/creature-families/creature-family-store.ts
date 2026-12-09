@@ -22,6 +22,7 @@ export const creatureFamilyStore = createResourceStore("creature_family", {
   filtersSchema: creatureFamilyFiltersSchema,
   matchesResource: (family, filters) =>
     matchesInclusionList(family.habitats, filters.habitats) &&
+    matchesInclusionList(family.plane_ids, filters.plane_ids) &&
     matchesInclusionList(family.treasures, filters.treasures),
   orderOptions: creatureFamilyOrderOptions,
   translationFields: creatureFamilyTranslationFields,
