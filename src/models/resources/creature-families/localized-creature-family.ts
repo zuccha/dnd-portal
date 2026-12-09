@@ -113,6 +113,7 @@ export function localizeCreatureFamily(
   family: CreatureFamily,
   context: CreatureFamilyLocalizationContext,
 ): LocalizedCreatureFamily {
+  const compareNames = (a: string, b: string) => a.localeCompare(b, context.lang);
   const createLinkField = (
     label: string,
     entries: { id: string; kind: "creature" | "plane" }[],
@@ -123,7 +124,7 @@ export function localizeCreatureFamily(
         const name = names[index];
         return name ? [{ id, kind, name }] : [];
       })
-      .sort((a, b) => a.name.localeCompare(b.name, context.lang));
+      .sort((a, b) => compareNames(a.name, b.name));
 
     return {
       label,
@@ -158,7 +159,7 @@ export function localizeCreatureFamily(
 
     habitats: {
       label: context.tp("habitats", context.habitatNames.length),
-      value: context.habitatNames.join(", "),
+      value: [...context.habitatNames].sort(compareNames).join(", "),
     },
     planes: createLinkField(
       context.tp("planes", family.plane_ids.length),
@@ -167,7 +168,7 @@ export function localizeCreatureFamily(
     ),
     treasures: {
       label: context.tp("treasures", context.treasureNames.length),
-      value: context.treasureNames.join(", "),
+      value: [...context.treasureNames].sort(compareNames).join(", "),
     },
   };
 }
