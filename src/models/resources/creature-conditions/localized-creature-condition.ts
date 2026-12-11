@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { creatureConditionSchema, type CreatureCondition } from "./creature-condition";
 
@@ -37,7 +36,6 @@ export function localizeCreatureCondition(
 ): LocalizedCreatureCondition {
   return {
     ...localizeResource(condition, context),
-    description: localizeResourceText(condition.description, context),
     descriptor: context.t("creature_condition"),
   };
 }

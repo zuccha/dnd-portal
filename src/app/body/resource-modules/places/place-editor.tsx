@@ -7,12 +7,7 @@ import { planeStore } from "~/models/resources/planes/plane-store";
 import { usePlaceTypeOptions } from "~/models/types/place-type";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
-import {
-  createSelectEnumField,
-  createSingleResourceField,
-  createTextareaField,
-} from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
+import { createSelectEnumField, createSingleResourceField } from "../resource-editor-form";
 
 //------------------------------------------------------------------------------
 // Create Place Editor
@@ -24,20 +19,6 @@ export function createPlaceEditor(form: Form<PlaceFormData>) {
   //----------------------------------------------------------------------------
 
   const ResourceEditor = createResourceEditor(form);
-
-  //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 10 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
 
   //----------------------------------------------------------------------------
   // Part Of Kind Field
@@ -99,7 +80,6 @@ export function createPlaceEditor(form: Form<PlaceFormData>) {
   //----------------------------------------------------------------------------
 
   return function PlaceEditor({ resource, sourceId }: { resource: Place; sourceId: string }) {
-    const { lang } = useResourceEditorLang();
     const { value: partOfKind } = usePartOfKindField(resource.part_of_kind ?? "nothing");
 
     return (
@@ -121,7 +101,6 @@ export function createPlaceEditor(form: Form<PlaceFormData>) {
           )}
           <TypeField defaultValue={resource.type} />
         </HStack>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

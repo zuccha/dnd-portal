@@ -113,7 +113,6 @@ export function createEquipmentModifierModule<
       },
       table: {
         columns: columns as ResourcesTableExtra<R, L>["columns"],
-        hasDescription: true,
       },
     },
   );

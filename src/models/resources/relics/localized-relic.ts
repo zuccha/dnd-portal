@@ -13,7 +13,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Relic, relicSchema } from "./relic";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -81,10 +80,12 @@ export function localizeRelic(relic: Relic, context: RelicLocalizationContext): 
   const equipment = context.equipmentEntries.find(({ id }) => id === relic.equipment_id) ?? null;
   const type = context.translateRelicType(relic.type);
 
+  const localizedResource = localizeResource(relic, context);
+
   return {
-    ...localizeResource(relic, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(relic.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

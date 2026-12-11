@@ -1,4 +1,5 @@
 import { HStack, VStack } from "@chakra-ui/react";
+import { Children, isValidElement, type ReactNode } from "react";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFormData } from "~/models/resources/resource-form";
 import { useResourceVisibilityOptions } from "~/models/types/resource-visibility";
@@ -7,9 +8,9 @@ import {
   createInputField,
   createNumberInputField,
   createSelectEnumField,
+  createTextareaField,
 } from "./resource-editor-form";
 import { useResourceEditorLang } from "./resource-editor-language-context";
-import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Create Resource Editor
@@ -21,6 +22,29 @@ export type ResourceEditorProps = {
 };
 
 export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) {
+  //------------------------------------------------------------------------------
+  // Description Field
+  //------------------------------------------------------------------------------
+
+  const DescriptionField = createTextareaField({
+    i18nContext: {
+      label: { en: "Description", it: "Descrizione" },
+      placeholder: { en: "None", it: "Nessuna" },
+    },
+    inputProps: { rows: 5 },
+    translatable: true,
+    useField: form.createUseField("description"),
+  });
+
+  //------------------------------------------------------------------------------
+  // Description
+  //------------------------------------------------------------------------------
+
+  function Description({ resource }: Pick<ResourceEditorProps, "resource">) {
+    const { lang } = useResourceEditorLang();
+    return <DescriptionField defaultValue={resource.description[lang] ?? ""} />;
+  }
+
   //----------------------------------------------------------------------------
   // Image Url Field
   //----------------------------------------------------------------------------
@@ -92,8 +116,11 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
   // Resource Editor
   //----------------------------------------------------------------------------
 
-  return function ResourceEditor({ children, resource }: ResourceEditorProps) {
+  function ResourceEditor({ children, resource }: ResourceEditorProps) {
     const { lang } = useResourceEditorLang();
+    const hasDescriptionSlot = Children.toArray(children).some(
+      (child) => isValidElement(child) && child.type === Description,
+    );
 
     return (
       <VStack align="stretch" gap={4}>
@@ -106,7 +133,13 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
         <ImageUrlField defaultValue={resource.image_url ?? ""} />
 
         {children}
+
+        {!hasDescriptionSlot && <Description resource={resource} />}
       </VStack>
     );
-  };
+  }
+
+  ResourceEditor.Description = Description;
+
+  return ResourceEditor;
 }

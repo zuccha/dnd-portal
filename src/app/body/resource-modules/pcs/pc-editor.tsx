@@ -14,9 +14,7 @@ import {
   createNumberInputField,
   createSelectEnumField,
   createSingleResourceField,
-  createTextareaField,
 } from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
 
 //------------------------------------------------------------------------------
 // PC Editor Props
@@ -81,20 +79,6 @@ export function createPcEditor(form: Form<PcFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "Describe the character", it: "Descrivi il personaggio" },
-    },
-    inputProps: { rows: 12 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Date Fields
   //----------------------------------------------------------------------------
 
@@ -106,7 +90,6 @@ export function createPcEditor(form: Form<PcFormData>) {
   //----------------------------------------------------------------------------
 
   return function PcEditor({ resource, sourceId }: PcEditorProps) {
-    const { lang } = useResourceEditorLang();
     const { t } = useI18nLangContext(i18nContext);
     const dateOfBirth = useDateOfBirthField(resource.date_of_birth);
     const dateOfDeath = useDateOfDeathField(resource.date_of_death);
@@ -139,7 +122,6 @@ export function createPcEditor(form: Form<PcFormData>) {
             />
           </Field>
         </SimpleGrid>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

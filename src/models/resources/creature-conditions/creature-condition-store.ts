@@ -18,6 +18,6 @@ export const creatureConditionStore = createResourceStore("creature_condition", 
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeCreatureCondition,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useCreatureConditionLocalizationContext,
 });

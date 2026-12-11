@@ -16,7 +16,6 @@ import type { CharacterOption } from "./character-option";
 export const characterOptionFormDataSchema = resourceFormDataSchema.extend({
   character_option_type_id: z.uuid().nullable().default(null),
   cost: z.number().int().nonnegative().default(0),
-  description: z.string().default(""),
   minimum_class_level: characterLevelSchema.default(0),
   prerequisite: z.string().default(""),
 });
@@ -35,7 +34,6 @@ export function characterOptionFormDataToResource(
     ...resourceFormDataToResource(data, lang),
     character_option_type_id: data.character_option_type_id,
     cost: data.cost ? data.cost : null,
-    description: createResourceFormDataI18nValue(data.description, lang),
     minimum_class_level: data.minimum_class_level,
     prerequisite: createResourceFormDataI18nValue(data.prerequisite, lang),
   });

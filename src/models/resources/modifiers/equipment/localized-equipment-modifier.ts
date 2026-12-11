@@ -109,10 +109,11 @@ export function localizeEquipmentModifier<EM extends EquipmentModifier>(
   const supportedEquipmentResources = context.localizedEquipmentEntries
     .filter(({ id }) => equipmentIds.has(id))
     .sort((a, b) => a.name.localeCompare(b.name, context.lang));
+  const modifier = localizeModifier(equipmentModifier, context);
   return {
-    ...localizeModifier(equipmentModifier, context),
+    ...modifier,
     descriptor: appliesTo,
-    description: formatDescription(attunementNotesDelta, descriptionDelta),
+    description: formatDescription(modifier.description, attunementNotesDelta, descriptionDelta),
 
     additional_cost:
       equipmentModifier.cost_delta !== 0

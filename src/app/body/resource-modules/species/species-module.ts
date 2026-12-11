@@ -47,6 +47,6 @@ export const resourceModule = createResourceModule(
       form: speciesForm,
       parseFormData: speciesFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

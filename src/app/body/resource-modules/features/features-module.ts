@@ -32,6 +32,6 @@ export const resourceModule = createResourceModule(
       form: featureForm,
       parseFormData: featureFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

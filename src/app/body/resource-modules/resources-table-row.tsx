@@ -42,7 +42,6 @@ export type ResourcesTableRowExtra<R extends Resource, L extends LocalizedResour
     key: keyof L;
     label: I18nString;
   })[];
-  hasDescription?: boolean;
   path: string;
 };
 
@@ -166,7 +165,6 @@ export function createResourcesTableRow<
     );
 
     const toggleExpansion = useCallback(() => {
-      if (!extra.hasDescription) return;
       context.setResourceExpansion(resource.id, false, (prev) => !prev);
     }, [resource.id]);
 
@@ -175,7 +173,7 @@ export function createResourcesTableRow<
 
     return (
       <>
-        <Table.Row cursor={extra.hasDescription ? "pointer" : undefined} onClick={toggleExpansion}>
+        <Table.Row cursor="pointer" onClick={toggleExpansion}>
           <Table.Cell textAlign="center" w="4em">
             <Checkbox
               mt={0.5}
@@ -317,7 +315,7 @@ export function createResourcesTableRow<
           )}
         </Table.Row>
 
-        {extra.hasDescription && expanded && (
+        {expanded && (
           <ResourcesTableDescriptionRow
             columnCount={columnCount}
             description={localizedResource.description}

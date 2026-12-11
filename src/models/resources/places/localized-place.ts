@@ -12,7 +12,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Place, placeSchema } from "./place";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -135,10 +134,12 @@ export function localizePlace(place: Place, context: PlaceLocalizationContext): 
     partOf = context.position.filter(({ kind }) => kind === "place").slice(-1)[0];
   }
 
+  const localizedResource = localizeResource(place, context);
+
   return {
-    ...localizeResource(place, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(place.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

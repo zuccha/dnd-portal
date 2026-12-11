@@ -2,7 +2,6 @@ import z from "zod";
 import {
   type ResourceLocalizationContext,
   localizeResource,
-  localizeResourceText,
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
@@ -34,7 +33,6 @@ export function useEraLocalizationContext(): ResourceLocalizationContext {
 export function localizeEra(era: Era, context: ResourceLocalizationContext): LocalizedEra {
   return {
     ...localizeResource(era, context),
-    description: localizeResourceText(era.description, context),
     descriptor: context.t("era"),
 
     number: {

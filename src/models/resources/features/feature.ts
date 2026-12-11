@@ -12,7 +12,6 @@ import {
 //------------------------------------------------------------------------------
 
 export const featureSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   display_name: i18nStringSchema,
   kind: z.literal("feature"),
 });
@@ -25,7 +24,6 @@ export type Feature = z.infer<typeof featureSchema>;
 
 export const defaultFeature: Feature = {
   ...defaultResource,
-  description: {},
   display_name: {},
   kind: "feature",
 };
@@ -36,6 +34,5 @@ export const defaultFeature: Feature = {
 
 export const featureTranslationFields: TranslationFields<Feature>[] = [
   ...resourceTranslationFields,
-  "description",
   "display_name",
 ];

@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -12,9 +11,7 @@ import type { DeityDomain } from "./deity-domain";
 // DeityDomain Form Data
 //------------------------------------------------------------------------------
 
-export const deityDomainFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
-});
+export const deityDomainFormDataSchema = resourceFormDataSchema.extend({});
 
 export type DeityDomainFormData = z.infer<typeof deityDomainFormDataSchema>;
 
@@ -28,7 +25,6 @@ export function deityDomainFormDataToResource(
 ): Partial<DeityDomain> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

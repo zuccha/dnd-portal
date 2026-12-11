@@ -26,6 +26,6 @@ export const resourceModule = createResourceModule(
       form: attitudeForm,
       parseFormData: attitudeFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]), hasDescription: true },
+    table: { columns: createResourcesTableColumns([]) },
   },
 );

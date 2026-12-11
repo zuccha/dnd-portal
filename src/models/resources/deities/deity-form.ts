@@ -15,7 +15,6 @@ import type { Deity } from "./deity";
 
 export const deityFormDataSchema = resourceFormDataSchema.extend({
   alignment: creatureAlignmentSchema.default("any"),
-  description: z.string().default(""),
   domain_id: z.uuid().nullable().default(null),
   epithet: z.string().default(""),
 });
@@ -37,7 +36,6 @@ export function deityFormDataToResource(
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
     alignment: data.alignment,
-    description: createResourceFormDataI18nValue(data.description, lang),
     domain_id: data.domain_id,
     epithet: createResourceFormDataI18nValue(data.epithet, lang),
   });

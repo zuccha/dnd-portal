@@ -19,7 +19,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Pc, pcSchema } from "./pc";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -110,10 +109,12 @@ export function localizePc(pc: Pc, context: PcLocalizationContext): LocalizedPc 
     : null;
   const status = context.translatePcStatus(pc.status);
 
+  const localizedResource = localizeResource(pc, context);
+
   return {
-    ...localizeResource(pc, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(pc.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

@@ -4,6 +4,7 @@ import { useLocalizedFeatureEntries } from "../../other/feature-entries";
 import { characterClassStore } from "../character-classes/character-class-store";
 import {
   type ResourceLocalizationContext,
+  formatDescription,
   localizeResource,
   localizedFieldSchema,
   localizedResourceSchema,
@@ -64,10 +65,12 @@ export function localizeCharacterSubclass(
   characterSubclass: CharacterSubclass,
   context: CharacterSubclassLocalizationContext,
 ): LocalizedCharacterSubclass {
+  const localizedResource = localizeResource(characterSubclass, context);
+
   return {
-    ...localizeResource(characterSubclass, context),
+    ...localizedResource,
     descriptor: context.ti("descriptor", context.characterClassName),
-    description: context.featureEntries,
+    description: formatDescription(localizedResource.description, context.featureEntries),
     character_class: {
       id: characterSubclass.character_class_id,
       label: context.t("character_class"),

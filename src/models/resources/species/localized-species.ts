@@ -9,7 +9,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Species, speciesSchema } from "./species";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -73,7 +72,6 @@ export function localizeSpecies(
   species: Species,
   context: SpeciesLocalizationContext,
 ): LocalizedSpecies {
-  const description = localizeResourceText(species.description, context);
   const sizes = species.sizes.map(context.translateCreatureSize).join("/");
   const type = context.translateCreatureType(species.type);
   const speed = context.formatCm(species.speed);
@@ -81,7 +79,6 @@ export function localizeSpecies(
   return {
     ...localizeResource(species, context),
     descriptor: context.ti("descriptor", sizes, type),
-    description,
 
     sizes: { label: context.t("sizes"), value: sizes },
     speed: { label: context.t("speed"), value: speed },

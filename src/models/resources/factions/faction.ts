@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { factionTypeSchema } from "../../types/faction-type";
 import {
   type TranslationFields,
@@ -13,7 +12,6 @@ import {
 //------------------------------------------------------------------------------
 
 export const factionSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("faction"),
   type: factionTypeSchema,
 });
@@ -30,7 +28,6 @@ export type Faction = z.infer<typeof factionSchema>;
 
 export const defaultFaction: Faction = {
   ...defaultResource,
-  description: {},
   kind: "faction",
   type: "organization",
 };
@@ -41,5 +38,4 @@ export const defaultFaction: Faction = {
 
 export const factionTranslationFields: TranslationFields<Faction>[] = [
   ...resourceTranslationFields,
-  "description",
 ];

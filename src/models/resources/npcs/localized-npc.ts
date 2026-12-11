@@ -13,7 +13,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { speciesStore } from "../species/species-store";
 import { type Npc, npcSchema } from "./npc";
@@ -101,10 +100,12 @@ export function localizeNpc(npc: Npc, context: NpcLocalizationContext): Localize
       }
     : null;
 
+  const localizedResource = localizeResource(npc, context);
+
   return {
-    ...localizeResource(npc, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(npc.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

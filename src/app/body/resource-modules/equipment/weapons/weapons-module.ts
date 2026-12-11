@@ -105,7 +105,6 @@ export const resourceModule = createResourceModule(
     table: {
       actions,
       columns,
-      hasDescription: true,
     },
   },
 );

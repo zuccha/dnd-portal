@@ -56,6 +56,6 @@ export const resourceModule = createResourceModule(
       form: characterOptionForm,
       parseFormData: characterOptionFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

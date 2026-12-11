@@ -39,6 +39,6 @@ export const resourceModule = createResourceModule(
       form: creatureFamilyForm,
       parseFormData: creatureFamilyFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

@@ -157,10 +157,13 @@ export function localizeBackground(
     .filter((text) => text)
     .join("\n");
 
+  const localizedResource = localizeResource(background, context);
+
   return {
-    ...localizeResource(background, context),
+    ...localizedResource,
     descriptor: context.t("descriptor"),
     description: formatDescription(
+      localizedResource.description,
       startingEquipment ? context.ti("starting_equipment", startingEquipment) : "",
     ),
 

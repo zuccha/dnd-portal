@@ -2,7 +2,6 @@ import z from "zod";
 import { chronicleDateSchema } from "~/models/other/chronicle-date";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   createRelationEndpointUpdates,
   resourceFormDataSchema,
@@ -17,7 +16,6 @@ import type { ChronicleEntry } from "./chronicle-entry";
 
 export const chronicleEntryFormDataSchema = resourceFormDataSchema.extend({
   date: chronicleDateSchema,
-  description: z.string().default(""),
   subjects: z
     .array(
       z.object({
@@ -38,14 +36,13 @@ export function chronicleEntryFormDataToResource(
   data: Partial<ChronicleEntryFormData>,
   lang: string,
 ): ResourceFormOutput<ChronicleEntry> {
-  const { date, description, subjects, ...resourceData } = data;
+  const { date, subjects, ...resourceData } = data;
 
   return {
     relations: createRelationEndpointUpdates("chronicle_entries_and_world_resources", subjects),
     resource: createResourceFormDataPatch({
       ...resourceFormDataToResource(resourceData, lang),
       date,
-      description: createResourceFormDataI18nValue(description, lang),
     }),
   };
 }

@@ -9,9 +9,7 @@ import {
   createDistanceInputField,
   createMultipleSelectEnumField,
   createSelectEnumField,
-  createTextareaField,
 } from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
 
 //------------------------------------------------------------------------------
 // Create Species Editor
@@ -28,20 +26,6 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   const ResourceEditor = createResourceEditor(form);
-
-  //----------------------------------------------------------------------------
-  // Description
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 25 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
 
   //----------------------------------------------------------------------------
   // Sizes
@@ -83,8 +67,6 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   return function SpeciesEditor({ resource }: SpeciesEditorProps) {
-    const { lang } = useResourceEditorLang();
-
     return (
       <ResourceEditor resource={resource}>
         <HStack align="flex-start" gap={4}>
@@ -92,8 +74,6 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
           <SizesField defaultValue={resource.sizes} />
           <SpeedField defaultValue={resource.speed} />
         </HStack>
-
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

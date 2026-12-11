@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -14,7 +13,6 @@ import type { ActionOption } from "./action-option";
 
 export const actionOptionFormDataSchema = resourceFormDataSchema.extend({
   action_id: z.uuid().nullable().default(null),
-  description: z.string().default(""),
 });
 
 export type ActionOptionFormData = z.infer<typeof actionOptionFormDataSchema>;
@@ -30,7 +28,6 @@ export function actionOptionFormDataToResource(
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
     action_id: data.action_id,
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

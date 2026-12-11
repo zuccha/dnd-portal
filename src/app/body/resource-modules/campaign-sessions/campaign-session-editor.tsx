@@ -6,7 +6,7 @@ import type { CampaignSessionFormData } from "~/models/resources/campaign-sessio
 import Field from "~/ui/field";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
-import { createNumberInputField, createTextareaField } from "../resource-editor-form";
+import { createNumberInputField } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
 //------------------------------------------------------------------------------
@@ -33,20 +33,6 @@ export function createCampaignSessionEditor(form: Form<CampaignSessionFormData>)
   const NumberField = createNumberInputField({
     i18nContext: { label: { en: "Session Number", it: "Numero della sessione" } },
     useField: form.createUseField("number"),
-  });
-
-  //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "Describe the session", it: "Descrivi la sessione" },
-    },
-    inputProps: { rows: 12 },
-    translatable: true,
-    useField: form.createUseField("description"),
   });
 
   //----------------------------------------------------------------------------
@@ -103,7 +89,6 @@ export function createCampaignSessionEditor(form: Form<CampaignSessionFormData>)
             </DatePicker.Root>
           </Field>
         </HStack>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

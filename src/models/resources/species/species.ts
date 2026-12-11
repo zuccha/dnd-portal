@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureTypeSchema } from "../../types/creature-type";
 import {
@@ -14,7 +13,6 @@ import {
 //------------------------------------------------------------------------------
 
 export const speciesSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("species"),
   sizes: z.array(creatureSizeSchema).min(1),
   speed: z.number(),
@@ -29,7 +27,6 @@ export type Species = z.infer<typeof speciesSchema>;
 
 export const defaultSpecies: Species = {
   ...defaultResource,
-  description: {},
   kind: "species",
   sizes: ["medium"],
   speed: 900,
@@ -42,5 +39,4 @@ export const defaultSpecies: Species = {
 
 export const speciesTranslationFields: TranslationFields<Species>[] = [
   ...resourceTranslationFields,
-  "description",
 ];

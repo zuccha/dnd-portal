@@ -2,7 +2,6 @@ import z from "zod";
 import { createForm } from "~/utils/form";
 import { placeTypeSchema } from "../../types/place-type";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -14,7 +13,6 @@ import type { Place } from "./place";
 //------------------------------------------------------------------------------
 
 export const placeFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
   part_of_id: z.uuid().nullable().default(null),
   part_of_kind: z.enum(["nothing", "plane", "place"]).default("nothing"),
   type: placeTypeSchema.default("other"),
@@ -38,7 +36,6 @@ export function placeFormDataToResource(
   const hasPartOf = part_of_id && part_of_kind && part_of_kind !== "nothing";
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(formData, lang),
-    description: createResourceFormDataI18nValue(formData.description, lang),
     part_of_id: hasPartOf ? part_of_id : null,
     part_of_kind: hasPartOf ? part_of_kind : null,
     type: formData.type,

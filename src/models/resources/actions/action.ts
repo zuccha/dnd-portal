@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { defaultResource, resourceSchema } from "../resource";
 
 //------------------------------------------------------------------------------
@@ -7,7 +6,6 @@ import { defaultResource, resourceSchema } from "../resource";
 //------------------------------------------------------------------------------
 
 export const actionSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("action"),
 });
 
@@ -19,6 +17,5 @@ export type Action = z.infer<typeof actionSchema>;
 
 export const defaultAction: Action = {
   ...defaultResource,
-  description: {},
   kind: "action",
 };

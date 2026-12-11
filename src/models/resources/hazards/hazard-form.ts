@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -12,9 +11,7 @@ import type { Hazard } from "./hazard";
 // Hazard Form Data
 //------------------------------------------------------------------------------
 
-export const hazardFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
-});
+export const hazardFormDataSchema = resourceFormDataSchema.extend({});
 
 export type HazardFormData = z.infer<typeof hazardFormDataSchema>;
 
@@ -28,7 +25,6 @@ export function hazardFormDataToResource(
 ): Partial<Hazard> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

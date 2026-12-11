@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import {
   type TranslationFields,
   defaultResource,
@@ -17,7 +16,6 @@ export const vehicleSchema = resourceSchema.extend({
   cost: z.number(),
   crew_capacity: z.number(),
   damage_threshold: z.number(),
-  description: i18nStringSchema,
   hit_points: z.number(),
   kind: z.literal("vehicle"),
   passenger_capacity: z.number(),
@@ -37,7 +35,6 @@ export const defaultVehicle: Vehicle = {
   cost: 0,
   crew_capacity: 0,
   damage_threshold: 0,
-  description: {},
   hit_points: 0,
   kind: "vehicle",
   passenger_capacity: 0,
@@ -50,5 +47,4 @@ export const defaultVehicle: Vehicle = {
 
 export const vehicleTranslationFields: TranslationFields<Vehicle>[] = [
   ...resourceTranslationFields,
-  "description",
 ];

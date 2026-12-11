@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import {
   type TranslationFields,
   defaultResource,
@@ -12,7 +11,6 @@ import {
 //------------------------------------------------------------------------------
 
 export const campaignSessionSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("campaign_session"),
   number: z.number().int().default(1),
   played_at: z.iso.date().nullable().default(null),
@@ -30,7 +28,6 @@ export type CampaignSession = z.infer<typeof campaignSessionSchema>;
 
 export const defaultCampaignSession: CampaignSession = {
   ...defaultResource,
-  description: {},
   kind: "campaign_session",
   number: 1,
   played_at: null,
@@ -42,5 +39,4 @@ export const defaultCampaignSession: CampaignSession = {
 
 export const campaignSessionTranslationFields: TranslationFields<CampaignSession>[] = [
   ...resourceTranslationFields,
-  "description",
 ];

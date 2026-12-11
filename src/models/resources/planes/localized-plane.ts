@@ -70,10 +70,16 @@ export function localizePlane(plane: Plane, context: PlaneLocalizationContext): 
   const alignments = plane.alignments.map(context.translateCreatureAlignment).join(", ");
   const category = context.translatePlaneCategory(plane.category);
 
+  const localizedResource = localizeResource(plane, context);
+
   return {
-    ...localizeResource(plane, context),
+    ...localizedResource,
     descriptor: category,
-    description: appendChronicleEntriesToDescription("", context.chronicleEntries, context.lang),
+    description: appendChronicleEntriesToDescription(
+      localizedResource.description,
+      context.chronicleEntries,
+      context.lang,
+    ),
 
     alignments: {
       label: context.tp("alignments", plane.alignments.length),

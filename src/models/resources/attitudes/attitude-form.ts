@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -12,9 +11,7 @@ import type { Attitude } from "./attitude";
 // Attitude Form Data
 //------------------------------------------------------------------------------
 
-export const attitudeFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
-});
+export const attitudeFormDataSchema = resourceFormDataSchema.extend({});
 
 export type AttitudeFormData = z.infer<typeof attitudeFormDataSchema>;
 
@@ -28,7 +25,6 @@ export function attitudeFormDataToResource(
 ): Partial<Attitude> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

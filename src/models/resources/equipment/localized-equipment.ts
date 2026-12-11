@@ -96,7 +96,7 @@ export function localizeEquipment<E extends Equipment>(
           )
         : context.tpi("attunement", attunementSlots, `${attunementSlots}`)
       : "";
-  const notes = localizeResourceText(equipment.description, context);
+  const localizedResource = localizeResource(equipment, context);
   const cost = equipment.cost === null ? "" : context.formatCost(equipment.cost);
   const attunementValue =
     attunementSlots <= 0
@@ -107,8 +107,8 @@ export function localizeEquipment<E extends Equipment>(
   const weight = equipment.weight === null ? "" : context.formatWeight(equipment.weight);
 
   return {
-    ...localizeResource(equipment, context),
-    description: formatDescription(attunement, notes),
+    ...localizedResource,
+    description: formatDescription(attunement, localizedResource.description),
 
     attunement: {
       label: context.t("attunement.label"),

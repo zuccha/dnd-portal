@@ -26,7 +26,6 @@ export type EquipmentFormDataPatch = {
 export const equipmentFormDataSchema = resourceFormDataSchema.extend({
   attunement_notes: z.string().default(""),
   cost: z.number().nullable().default(0),
-  description: z.string().default(""),
   is_magic: z.boolean().default(false),
   modifier_ids: z.array(z.uuid()).default([]),
   rarity: equipmentRaritySchema.default("common"),
@@ -48,7 +47,6 @@ export function equipmentFormDataToResource(
     ...resourceFormDataToResource(data, lang),
     attunement_notes: createResourceFormDataI18nValue(data.attunement_notes, lang),
     cost: data.cost,
-    description: createResourceFormDataI18nValue(data.description, lang),
     is_magic: data.is_magic,
     modifier_ids: data.modifier_ids,
     rarity: data.rarity,

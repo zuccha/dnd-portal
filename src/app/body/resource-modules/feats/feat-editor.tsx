@@ -14,7 +14,6 @@ import {
   createInputField,
   createSelectEnumField,
   createSelectField,
-  createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
@@ -66,20 +65,6 @@ export function createFeatEditor(form: Form<FeatFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Description
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 20 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Min Level
   //----------------------------------------------------------------------------
 
@@ -126,8 +111,6 @@ export function createFeatEditor(form: Form<FeatFormData>) {
           <MinLevelField defaultValue={resource.minimum_level} w="5em" />
           <PrerequisiteField defaultValue={resource.prerequisite[lang] ?? ""} />
         </HStack>
-
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

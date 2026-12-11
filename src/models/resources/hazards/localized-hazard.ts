@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { hazardSchema, type Hazard } from "./hazard";
 
@@ -34,7 +33,6 @@ export function localizeHazard(
 ): LocalizedHazard {
   return {
     ...localizeResource(hazard, context),
-    description: localizeResourceText(hazard.description, context),
     descriptor: context.t("hazard"),
   };
 }

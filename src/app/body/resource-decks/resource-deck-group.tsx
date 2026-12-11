@@ -52,7 +52,7 @@ export type ResourceDeckGroupProps = {
 
 type ResourceDeckGroupExtra<R extends Resource, L extends LocalizedResource<R>> = {
   album: Omit<ResourcesAlbumExtra<R, L>, "path">;
-  table: Pick<ResourcesTableExtra<R, L>, "columns" | "hasDescription">;
+  table: Pick<ResourcesTableExtra<R, L>, "columns">;
 };
 
 //------------------------------------------------------------------------------
@@ -332,16 +332,13 @@ export function createResourceDeckGroup<
     const [expanded, setExpanded] = useState(false);
     if (!resource || !localizedResource) return null;
 
-    const { columns, hasDescription } = table;
+    const { columns } = table;
     const expansionLabel = expanded ? t("description.hide") : t("description.show");
     const toggleExpanded = () => setExpanded((previous) => !previous);
 
     return (
       <>
-        <Table.Row
-          cursor={hasDescription ? "pointer" : undefined}
-          onClick={hasDescription ? toggleExpanded : undefined}
-        >
+        <Table.Row cursor="pointer" onClick={toggleExpanded}>
           {columns.map(({ icon: _icon, key, label: _label, ...rest }) => {
             const value = localizedResource[key];
             const displayValue =
@@ -385,20 +382,18 @@ export function createResourceDeckGroup<
             );
           })}
           <Table.Cell textAlign="center" w="1%" whiteSpace="nowrap">
-            {hasDescription && (
-              <IconButton
-                aria-expanded={expanded}
-                aria-label={expansionLabel}
-                Icon={expanded ? ChevronDownIcon : ChevronRightIcon}
-                label={expansionLabel}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  toggleExpanded();
-                }}
-                size="2xs"
-                variant="ghost"
-              />
-            )}
+            <IconButton
+              aria-expanded={expanded}
+              aria-label={expansionLabel}
+              Icon={expanded ? ChevronDownIcon : ChevronRightIcon}
+              label={expansionLabel}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggleExpanded();
+              }}
+              size="2xs"
+              variant="ghost"
+            />
             <IconButton
               Icon={Trash2Icon}
               colorPalette="red"
@@ -412,7 +407,7 @@ export function createResourceDeckGroup<
             />
           </Table.Cell>
         </Table.Row>
-        {hasDescription && expanded && (
+        {expanded && (
           <ResourcesTableDescriptionRow
             columnCount={columns.length + 1}
             description={localizedResource.description}

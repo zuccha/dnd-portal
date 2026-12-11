@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { weaponMasterySchema, type WeaponMastery } from "./weapon-mastery";
 
@@ -37,7 +36,6 @@ export function localizeWeaponMastery(
 ): LocalizedWeaponMastery {
   return {
     ...localizeResource(mastery, context),
-    description: localizeResourceText(mastery.description, context),
     descriptor: context.t("weapon_mastery"),
   };
 }

@@ -37,6 +37,6 @@ export const resourceModule = createResourceModule(
       form: chronicleEntryForm,
       parseFormData: chronicleEntryFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

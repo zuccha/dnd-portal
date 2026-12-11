@@ -9,7 +9,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type CharacterOption, characterOptionSchema } from "./character-option";
 
@@ -96,7 +95,6 @@ export function localizeCharacterOption(
 
   return {
     ...localizeResource(characterOption, context),
-    description: localizeResourceText(characterOption.description, context),
     descriptor: typeName || context.t("character_option"),
 
     character_option_type: characterOption.character_option_type_id

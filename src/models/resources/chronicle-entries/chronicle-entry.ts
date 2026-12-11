@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { chronicleDateSchema } from "~/models/other/chronicle-date";
 import {
   type TranslationFields,
@@ -14,7 +13,6 @@ import {
 
 export const chronicleEntrySchema = resourceSchema.extend({
   date: chronicleDateSchema,
-  description: i18nStringSchema,
   kind: z.literal("chronicle_entry"),
 });
 
@@ -27,7 +25,6 @@ export type ChronicleEntry = z.infer<typeof chronicleEntrySchema>;
 export const defaultChronicleEntry: ChronicleEntry = {
   ...defaultResource,
   date: { day: null, era: null, hour: null, minute: null, month: null, year: null },
-  description: {},
   kind: "chronicle_entry",
 };
 
@@ -37,5 +34,4 @@ export const defaultChronicleEntry: ChronicleEntry = {
 
 export const chronicleEntryTranslationFields: TranslationFields<ChronicleEntry>[] = [
   ...resourceTranslationFields,
-  "description",
 ];

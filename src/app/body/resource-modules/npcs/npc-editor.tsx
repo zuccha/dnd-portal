@@ -8,8 +8,7 @@ import Field from "~/ui/field";
 import type { Form } from "~/utils/form";
 import ChronicleDateInput from "../chronicle-date-input";
 import { createResourceEditor } from "../resource-editor";
-import { createSingleResourceField, createTextareaField } from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
+import { createSingleResourceField } from "../resource-editor-form";
 
 //------------------------------------------------------------------------------
 // Create NPC Editor
@@ -33,20 +32,10 @@ export function createNpcEditor(form: Form<NpcFormData>) {
     useField: form.createUseField("creature_id"),
     useOptions: creatureStore.useResourceOptions,
   });
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 12 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
   const useDateOfBirthField = form.createUseField("date_of_birth");
   const useDateOfDeathField = form.createUseField("date_of_death");
 
   return function NpcEditor({ resource, sourceId }: { resource: Npc; sourceId: string }) {
-    const { lang } = useResourceEditorLang();
     const { t } = useI18nLangContext(i18nContext);
     const dateOfBirth = useDateOfBirthField(resource.date_of_birth);
     const dateOfDeath = useDateOfDeathField(resource.date_of_death);
@@ -75,7 +64,6 @@ export function createNpcEditor(form: Form<NpcFormData>) {
             />
           </Field>
         </SimpleGrid>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

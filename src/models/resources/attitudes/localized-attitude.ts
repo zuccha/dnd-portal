@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { attitudeSchema, type Attitude } from "./attitude";
 
@@ -37,7 +36,6 @@ export function localizeAttitude(
 ): LocalizedAttitude {
   return {
     ...localizeResource(attitude, context),
-    description: localizeResourceText(attitude.description, context),
     descriptor: context.t("attitude"),
   };
 }

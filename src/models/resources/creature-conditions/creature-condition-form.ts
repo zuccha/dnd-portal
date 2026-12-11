@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -12,9 +11,7 @@ import type { CreatureCondition } from "./creature-condition";
 // Creature Condition Form Data
 //------------------------------------------------------------------------------
 
-export const creatureConditionFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
-});
+export const creatureConditionFormDataSchema = resourceFormDataSchema.extend({});
 
 export type CreatureConditionFormData = z.infer<typeof creatureConditionFormDataSchema>;
 
@@ -28,7 +25,6 @@ export function creatureConditionFormDataToResource(
 ): Partial<CreatureCondition> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

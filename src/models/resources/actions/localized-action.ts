@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { actionSchema, type Action } from "./action";
 
@@ -34,7 +33,6 @@ export function localizeAction(
 ): LocalizedAction {
   return {
     ...localizeResource(action, context),
-    description: localizeResourceText(action.description, context),
     descriptor: context.t("action"),
   };
 }

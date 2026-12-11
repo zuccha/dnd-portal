@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -18,7 +17,6 @@ export const vehicleFormDataSchema = resourceFormDataSchema.extend({
   cost: z.number().int().min(0).default(0),
   crew_capacity: z.number().int().min(0).default(0),
   damage_threshold: z.number().int().min(0).default(0),
-  description: z.string().default(""),
   hit_points: z.number().int().min(0).default(0),
   name: z.string().default(""),
   page: z.number().default(0),
@@ -43,7 +41,6 @@ export function vehicleFormDataToResource(
     cost: data.cost,
     crew_capacity: data.crew_capacity,
     damage_threshold: data.damage_threshold,
-    description: createResourceFormDataI18nValue(data.description, lang),
     hit_points: data.hit_points,
     passenger_capacity: data.passenger_capacity,
     speed: data.speed,

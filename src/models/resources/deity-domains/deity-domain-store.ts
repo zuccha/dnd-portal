@@ -15,6 +15,6 @@ export const deityDomainStore = createResourceStore("deity_domain", {
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeDeityDomain,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useDeityDomainLocalizationContext,
 });

@@ -47,6 +47,6 @@ export const resourceModule = createResourceModule(
       form: featForm,
       parseFormData: featFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

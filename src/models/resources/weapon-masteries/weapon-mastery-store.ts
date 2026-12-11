@@ -18,6 +18,6 @@ export const weaponMasteryStore = createResourceStore("weapon_mastery", {
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeWeaponMastery,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useWeaponMasteryLocalizationContext,
 });

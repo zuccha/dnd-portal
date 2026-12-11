@@ -15,7 +15,6 @@ import {
 export const equipmentSchema = resourceSchema.extend({
   attunement_notes: i18nStringSchema,
   cost: z.number().nullable(),
-  description: i18nStringSchema,
   is_magic: z.boolean(),
   kind: z.enum(["armor", "item", "tool", "weapon"]),
   modifier_ids: z.array(z.uuid()),
@@ -36,7 +35,6 @@ export const defaultEquipment: Omit<Equipment, "kind"> = {
   ...defaultResource,
   attunement_notes: {},
   cost: 0,
-  description: {},
   is_magic: false,
   modifier_ids: [],
   rarity: "common",
@@ -53,5 +51,4 @@ export const defaultEquipment: Omit<Equipment, "kind"> = {
 export const equipmentTranslationFields: TranslationFields<Equipment>[] = [
   ...resourceTranslationFields,
   "attunement_notes",
-  "description",
 ];

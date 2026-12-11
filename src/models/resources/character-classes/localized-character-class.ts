@@ -237,10 +237,13 @@ export function localizeCharacterClass(
     .join("\n");
   const features = context.featureEntries;
 
+  const localizedResource = localizeResource(characterClass, context);
+
   return {
-    ...localizeResource(characterClass, context),
+    ...localizedResource,
     descriptor: context.t("descriptor"),
     description: formatDescription(
+      localizedResource.description,
       skillProficienciesPool,
       startingEquipment ? context.ti("starting_equipment", startingEquipment) : "",
       features,

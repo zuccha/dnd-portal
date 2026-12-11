@@ -10,7 +10,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Vehicle, vehicleSchema } from "./vehicle";
 
@@ -75,7 +74,6 @@ export function localizeVehicle(
   return {
     ...localizeResource(vehicle, context),
     descriptor: context.t("descriptor"),
-    description: localizeResourceText(vehicle.description, context),
 
     armor_class: {
       label: context.t("armor_class"),

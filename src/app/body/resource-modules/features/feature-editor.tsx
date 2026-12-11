@@ -6,7 +6,7 @@ import { featureStore } from "~/models/resources/features/feature-store";
 import Field from "~/ui/field";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
-import { createInputField, createTextareaField } from "../resource-editor-form";
+import { createInputField } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import FeatureGrantedByEditor from "./feature-granted-by-editor";
 
@@ -48,20 +48,6 @@ export function createFeatureEditor(form: Form<FeatureFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Description
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 20 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Feature Editor
   //----------------------------------------------------------------------------
 
@@ -76,8 +62,6 @@ export function createFeatureEditor(form: Form<FeatureFormData>) {
     return (
       <ResourceEditor resource={resource}>
         <DisplayNameField defaultValue={resource.display_name?.[lang] ?? ""} />
-
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
 
         <Field error={error ? t(error) : undefined} label={t("granted_by")}>
           <FeatureGrantedByEditor

@@ -5,7 +5,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type CampaignSession, campaignSessionSchema } from "./campaign-session";
 
@@ -59,7 +58,6 @@ export function localizeCampaignSession(
 
   return {
     ...localizeResource(session, context),
-    description: localizeResourceText(session.description, context),
 
     number: {
       label: context.t("number"),

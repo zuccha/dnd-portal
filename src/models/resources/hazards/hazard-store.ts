@@ -15,6 +15,6 @@ export const hazardStore = createResourceStore("hazard", {
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeHazard,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useHazardLocalizationContext,
 });

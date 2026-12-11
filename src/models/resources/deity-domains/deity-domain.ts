@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { defaultResource, resourceSchema } from "../resource";
 
 //------------------------------------------------------------------------------
@@ -7,7 +6,6 @@ import { defaultResource, resourceSchema } from "../resource";
 //------------------------------------------------------------------------------
 
 export const deityDomainSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("deity_domain"),
 });
 
@@ -19,6 +17,5 @@ export type DeityDomain = z.infer<typeof deityDomainSchema>;
 
 export const defaultDeityDomain: DeityDomain = {
   ...defaultResource,
-  description: {},
   kind: "deity_domain",
 };

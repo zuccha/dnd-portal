@@ -19,7 +19,6 @@ import {
 export const spellSchema = resourceSchema.extend({
   casting_time: spellCastingTimeSchema,
   casting_time_value: z.number().nullish(),
-  description: i18nStringSchema,
   duration: spellDurationSchema,
   duration_value: z.number().nullish(),
   has_concentration: z.boolean(),
@@ -46,7 +45,6 @@ export const defaultSpell: Spell = {
   ...defaultResource,
   casting_time: "action",
   casting_time_value: undefined,
-  description: {},
   duration: "instantaneous",
   duration_value: undefined,
   has_concentration: false,
@@ -69,7 +67,6 @@ export const defaultSpell: Spell = {
 
 export const spellTranslationFields: TranslationFields<Spell>[] = [
   ...resourceTranslationFields,
-  "description",
   "materials",
   "upgrade",
 ];

@@ -15,7 +15,6 @@ import {
 
 export const featSchema = resourceSchema.extend({
   category: featCategorySchema,
-  description: i18nStringSchema,
   is_repeatable: z.boolean().default(false),
   kind: z.literal("feat"),
   minimum_level: characterLevelSchema,
@@ -31,7 +30,6 @@ export type Feat = z.infer<typeof featSchema>;
 export const defaultFeat: Feat = {
   ...defaultResource,
   category: "general",
-  description: {},
   is_repeatable: false,
   kind: "feat",
   minimum_level: 0,
@@ -44,6 +42,5 @@ export const defaultFeat: Feat = {
 
 export const featTranslationFields: TranslationFields<Feat>[] = [
   ...resourceTranslationFields,
-  "description",
   "prerequisite",
 ];

@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { defaultResource, resourceSchema } from "../resource";
 
 //------------------------------------------------------------------------------
@@ -7,7 +6,6 @@ import { defaultResource, resourceSchema } from "../resource";
 //------------------------------------------------------------------------------
 
 export const creatureConditionSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("creature_condition"),
 });
 
@@ -19,6 +17,5 @@ export type CreatureCondition = z.infer<typeof creatureConditionSchema>;
 
 export const defaultCreatureCondition: CreatureCondition = {
   ...defaultResource,
-  description: {},
   kind: "creature_condition",
 };

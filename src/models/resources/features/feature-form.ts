@@ -22,7 +22,6 @@ const featureRelationGroupByGrantorKind = {
 //------------------------------------------------------------------------------
 
 export const featureFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
   display_name: z.string().default(""),
   granted_by: z.array(featureGrantSchema).default([]),
 });
@@ -40,7 +39,6 @@ export function featureFormDataToResource(
   const { granted_by, ...resourceData } = data;
   const resource = createResourceFormDataPatch({
     ...resourceFormDataToResource(resourceData, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
     display_name: createResourceFormDataI18nValue(data.display_name, lang),
   });
   const relatedByGroup = new Map<

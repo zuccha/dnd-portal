@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -13,7 +12,6 @@ import type { Era } from "./era";
 //------------------------------------------------------------------------------
 
 export const eraFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
   number: z.number().int().default(1),
 });
 
@@ -26,7 +24,6 @@ export type EraFormData = z.infer<typeof eraFormDataSchema>;
 export function eraFormDataToResource(data: Partial<EraFormData>, lang: string): Partial<Era> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
     number: data.number,
   });
 }

@@ -9,7 +9,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Service, serviceSchema } from "./service";
 
@@ -75,7 +74,6 @@ export function localizeService(
   return {
     ...localizeResource(service, context),
     descriptor: category,
-    description: localizeResourceText(service.description, context),
 
     availability: { label: context.t("availability"), value: availability },
     category: { label: context.t("category"), value: category },

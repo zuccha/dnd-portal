@@ -15,7 +15,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Deity, deitySchema } from "./deity";
 
@@ -94,10 +93,12 @@ export function localizeDeity(deity: Deity, context: DeityLocalizationContext): 
     : "";
   const epithet = translate(deity.epithet, context.lang);
 
+  const localizedResource = localizeResource(deity, context);
+
   return {
-    ...localizeResource(deity, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(deity.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

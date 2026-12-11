@@ -8,7 +8,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Feat, featSchema } from "./feat";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -53,7 +52,6 @@ export function useFeatLocalizationContext(
 
 export function localizeFeat(feat: Feat, context: FeatLocalizationContext): LocalizedFeat {
   const category = context.translateFeatCategory(feat.category);
-  const description = localizeResourceText(feat.description, context);
   const prerequisite = translate(feat.prerequisite, context.lang);
   const minLevel = feat.minimum_level ? `${feat.minimum_level}` : "";
 
@@ -62,7 +60,6 @@ export function localizeFeat(feat: Feat, context: FeatLocalizationContext): Loca
     descriptor: context.ti("descriptor", category),
 
     category,
-    description,
 
     minimum_level: { label: context.t("min_level"), value: minLevel },
     prerequisite: { label: context.t("prerequisite"), value: prerequisite },

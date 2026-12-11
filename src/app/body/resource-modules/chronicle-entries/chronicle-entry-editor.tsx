@@ -8,8 +8,6 @@ import Field from "~/ui/field";
 import type { Form } from "~/utils/form";
 import ChronicleDateInput from "../chronicle-date-input";
 import { createResourceEditor } from "../resource-editor";
-import { createTextareaField } from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
 
 //------------------------------------------------------------------------------
 // Chronicle Entry Subject Reference Data Hook
@@ -65,20 +63,6 @@ export function createChronicleEntryEditor(form: Form<ChronicleEntryFormData>) {
     );
   }
 
-  //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "Enter a chronicle entry", it: "Inserisci una voce della cronologia" },
-    },
-    inputProps: { rows: 10 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
   return function ChronicleEntryEditor({
     resource,
     sourceId: _sourceId,
@@ -86,7 +70,6 @@ export function createChronicleEntryEditor(form: Form<ChronicleEntryFormData>) {
     resource: ChronicleEntry;
     sourceId: string;
   }) {
-    const { lang } = useResourceEditorLang();
     const { t } = useI18nLangContext(i18nContext);
     const related = useSubjects(resource.id, "subjects");
     const dateField = useDateField(resource.date);
@@ -101,7 +84,6 @@ export function createChronicleEntryEditor(form: Form<ChronicleEntryFormData>) {
           />
         </Field>
         <SubjectsField defaultValue={related} />
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

@@ -30,6 +30,6 @@ export const eraStore = createResourceStore("era", {
       value: "number.desc",
     },
   ],
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useEraLocalizationContext,
 });

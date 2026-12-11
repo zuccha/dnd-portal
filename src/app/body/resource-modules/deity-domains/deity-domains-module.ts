@@ -26,6 +26,6 @@ export const resourceModule = createResourceModule(
       form: deityDomainForm,
       parseFormData: deityDomainFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]), hasDescription: true },
+    table: { columns: createResourcesTableColumns([]) },
   },
 );

@@ -10,7 +10,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { resourceNameI18nContext } from "../resource";
 import { actionOptionSchema, type ActionOption } from "./action-option";
@@ -67,7 +66,6 @@ export function localizeActionOption(
 
   return {
     ...localizeResource(actionOption, context),
-    description: localizeResourceText(actionOption.description, context),
     descriptor: actionName
       ? context.ti("action_option_with_action", actionName)
       : context.t("action_option"),

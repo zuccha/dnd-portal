@@ -23,6 +23,6 @@ export const resourceModule = createResourceModule(
       form: actionForm,
       parseFormData: actionFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]), hasDescription: true },
+    table: { columns: createResourcesTableColumns([]) },
   },
 );

@@ -10,7 +10,6 @@ import {
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Feature, featureSchema } from "./feature";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
@@ -118,7 +117,6 @@ export function localizeFeature(
   return {
     ...localizeResource(feature, context),
     descriptor: context.t("descriptor"),
-    description: localizeResourceText(feature.description, context),
 
     display_name: {
       label: context.t("display_name"),

@@ -1,7 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -13,7 +12,6 @@ import type { CampaignSession } from "./campaign-session";
 //------------------------------------------------------------------------------
 
 export const campaignSessionFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
   number: z.number().int().default(1),
   played_at: z.iso.date().nullable().default(null),
 });
@@ -32,11 +30,8 @@ export function campaignSessionFormDataToResource(
   data: Partial<CampaignSessionFormData>,
   lang: string,
 ): Partial<CampaignSession> {
-  const { description, ...resourceData } = data;
-
   return createResourceFormDataPatch({
-    ...resourceFormDataToResource(resourceData, lang),
-    description: createResourceFormDataI18nValue(description, lang),
+    ...resourceFormDataToResource(data, lang),
     number: data.number,
     played_at: data.played_at,
   });

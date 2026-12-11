@@ -40,6 +40,6 @@ export const resourceModule = createResourceModule(
       form: characterSubclassForm,
       parseFormData: characterSubclassFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

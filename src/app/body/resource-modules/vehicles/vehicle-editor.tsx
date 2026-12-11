@@ -7,10 +7,8 @@ import {
   createCostInputField,
   createNumberInputField,
   createSpeedInputField,
-  createTextareaField,
   createWeightInputField,
 } from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
 
 //------------------------------------------------------------------------------
 // Create Vehicle Editor
@@ -81,23 +79,11 @@ export function createVehicleEditor(form: Form<VehicleFormData>) {
     useField: form.createUseField("damage_threshold"),
   });
 
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 5 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
   //----------------------------------------------------------------------------
   // Vehicle Editor
   //----------------------------------------------------------------------------
 
   return function VehicleEditor({ resource }: VehicleEditorProps) {
-    const { lang } = useResourceEditorLang();
-
     return (
       <ResourceEditor resource={resource}>
         <HStack w="full">
@@ -116,8 +102,6 @@ export function createVehicleEditor(form: Form<VehicleFormData>) {
           <AcField defaultValue={resource.armor_class} />
           <DamageThresholdField defaultValue={resource.damage_threshold} />
         </HStack>
-
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

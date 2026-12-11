@@ -52,6 +52,6 @@ export const resourceModule = createResourceModule(
       form: backgroundForm,
       parseFormData: backgroundFormDataToResource,
     },
-    table: { columns, hasDescription: true },
+    table: { columns },
   },
 );

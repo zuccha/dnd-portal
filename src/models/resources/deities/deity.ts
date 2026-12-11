@@ -14,7 +14,6 @@ import {
 
 export const deitySchema = resourceSchema.extend({
   alignment: creatureAlignmentSchema,
-  description: i18nStringSchema,
   domain_id: z.uuid().nullable().default(null),
   epithet: i18nStringSchema.default({}),
   kind: z.literal("deity"),
@@ -33,7 +32,6 @@ export type Deity = z.infer<typeof deitySchema>;
 export const defaultDeity: Deity = {
   ...defaultResource,
   alignment: "any",
-  description: {},
   domain_id: null,
   epithet: {},
   kind: "deity",
@@ -45,6 +43,5 @@ export const defaultDeity: Deity = {
 
 export const deityTranslationFields: TranslationFields<Deity>[] = [
   ...resourceTranslationFields,
-  "description",
   "epithet",
 ];

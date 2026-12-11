@@ -112,20 +112,6 @@ export function createSpellEditor(form: Form<SpellFormData>) {
     useField: form.createUseField("materials"),
   });
 
-  //----------------------------------------------------------------------------
-  // Description
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 5 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
   const UpgradeField = createTextareaField({
     i18nContext: {
       label: { en: "Upgrade", it: "Potenziamento" },
@@ -259,7 +245,7 @@ export function createSpellEditor(form: Form<SpellFormData>) {
 
         <MaterialsField defaultValue={resource.materials?.[lang] ?? ""} hidden={!material} />
 
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
+        <ResourceEditor.Description resource={resource} />
         <UpgradeField defaultValue={resource.upgrade?.[lang] ?? ""} />
       </ResourceEditor>
     );

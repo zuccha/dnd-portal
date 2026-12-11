@@ -1,5 +1,4 @@
 import z from "zod";
-import { i18nStringSchema } from "~/i18n/i18n-string";
 import { placeTypeSchema } from "../../types/place-type";
 import {
   type TranslationFields,
@@ -13,7 +12,6 @@ import {
 //------------------------------------------------------------------------------
 
 export const placeSchema = resourceSchema.extend({
-  description: i18nStringSchema,
   kind: z.literal("place"),
   part_of_id: z.uuid().nullable().default(null),
   part_of_kind: z.enum(["plane", "place"]).nullable().default(null),
@@ -33,7 +31,6 @@ export type Place = z.infer<typeof placeSchema>;
 export const defaultPlace: Place = {
   ...defaultResource,
   kind: "place",
-  description: {},
   part_of_id: null,
   part_of_kind: null,
   type: "city",
@@ -43,7 +40,4 @@ export const defaultPlace: Place = {
 // Place Translation Fields
 //------------------------------------------------------------------------------
 
-export const placeTranslationFields: TranslationFields<Place>[] = [
-  ...resourceTranslationFields,
-  "description",
-];
+export const placeTranslationFields: TranslationFields<Place>[] = [...resourceTranslationFields];

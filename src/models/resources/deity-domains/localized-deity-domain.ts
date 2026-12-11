@@ -4,7 +4,6 @@ import {
   localizedResourceSchema,
   useResourceLocalizationContext,
   type ResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { deityDomainSchema, type DeityDomain } from "./deity-domain";
 
@@ -37,7 +36,6 @@ export function localizeDeityDomain(
 ): LocalizedDeityDomain {
   return {
     ...localizeResource(deityDomain, context),
-    description: localizeResourceText(deityDomain.description, context),
     descriptor: context.t("deity_domain"),
   };
 }

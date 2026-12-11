@@ -167,14 +167,19 @@ export function localizeSpell(spell: Spell, context: SpellLocalizationContext): 
     ? context.formatRange(spell.range_value)
     : context.translateSpellRange(spell.range);
 
-  const details = localizeResourceText(spell.description, context);
+  const localizedResource = localizeResource(spell, context);
   const upgrade = localizeResourceText(spell.upgrade, context);
   const materialsValue = localizeResourceText(spell.materials, context);
   const school = context.translateSpellSchool(spell.school);
 
   return {
-    ...localizeResource(spell, context),
+    ...localizedResource,
     descriptor: context.tpi("subtitle", spell.level, school, `${spell.level}`),
+    description: formatDescription(
+      localizedResource.description,
+      upgrade ? `${context.tp("upgrade", spell.level)}\r${upgrade}` : "",
+    ),
+
     casting_time: {
       label: context.t("casting_time"),
       value: castingTime,
@@ -195,10 +200,6 @@ export function localizeSpell(spell: Spell, context: SpellLocalizationContext): 
     concentration: spell.has_concentration,
     emphasize_casting_time:
       spell.casting_time === "bonus_action" || spell.casting_time === "reaction",
-    description: formatDescription(
-      details,
-      upgrade ? `${context.tp("upgrade", spell.level)}\r${upgrade}` : "",
-    ),
     duration: {
       label: context.t("duration"),
       value: spell.has_concentration ? context.ti("duration_up_to", durationValue) : durationValue,

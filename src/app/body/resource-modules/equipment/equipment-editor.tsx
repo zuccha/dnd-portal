@@ -15,7 +15,6 @@ import {
   createResourceSearchField,
   createSelectEnumField,
   createSelectField,
-  createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
@@ -116,20 +115,6 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
   });
 
   //----------------------------------------------------------------------------
-  // Description
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 10 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Weight
   //----------------------------------------------------------------------------
 
@@ -170,8 +155,7 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
 
         {children}
 
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
-
+        <ResourceEditor.Description resource={resource} />
         <ModifiersField defaultValue={resource.modifier_ids} sourceId={sourceId} w="full" />
       </ResourceEditor>
     );

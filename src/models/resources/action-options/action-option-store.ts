@@ -18,6 +18,6 @@ export const actionOptionStore = createResourceStore("action_option", {
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeActionOption,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useActionOptionLocalizationContext,
 });

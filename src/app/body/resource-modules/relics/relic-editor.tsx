@@ -5,12 +5,7 @@ import type { RelicFormData } from "~/models/resources/relics/relic-form";
 import { useRelicTypeOptions } from "~/models/types/relic-type";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
-import {
-  createSelectEnumField,
-  createSingleResourceField,
-  createTextareaField,
-} from "../resource-editor-form";
-import { useResourceEditorLang } from "../resource-editor-language-context";
+import { createSelectEnumField, createSingleResourceField } from "../resource-editor-form";
 
 //------------------------------------------------------------------------------
 // Create Relic Editor
@@ -47,33 +42,16 @@ export function createRelicEditor(form: Form<RelicFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 12 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Relic Editor
   //----------------------------------------------------------------------------
 
   return function RelicEditor({ resource, sourceId }: { resource: Relic; sourceId: string }) {
-    const { lang } = useResourceEditorLang();
-
     return (
       <ResourceEditor resource={resource}>
         <HStack align="flex-start" gap={4}>
           <TypeField defaultValue={resource.type} />
           <EquipmentField defaultValue={resource.equipment_id} sourceId={sourceId} />
         </HStack>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

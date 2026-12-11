@@ -60,6 +60,7 @@ export function splitResourceFormOutput<R extends Resource>(
 //------------------------------------------------------------------------------
 
 export const resourceFormDataSchema = z.object({
+  description: z.string().default(""),
   image_url: z.string().default(""),
   name: z.string().default(""),
   page: z.number().default(0),
@@ -73,7 +74,7 @@ export type ResourceFormData = z.infer<typeof resourceFormDataSchema>;
 //------------------------------------------------------------------------------
 
 export type ResourceFormDataPatch = Partial<
-  Pick<Resource, "image_url" | "name" | "page" | "visibility">
+  Pick<Resource, "description" | "image_url" | "name" | "page" | "visibility">
 >;
 
 //------------------------------------------------------------------------------
@@ -106,6 +107,7 @@ export function resourceFormDataToResource(
   lang: string,
 ): ResourceFormDataPatch {
   return createResourceFormDataPatch({
+    description: createResourceFormDataI18nValue(data.description, lang),
     image_url: data.image_url === undefined ? undefined : data.image_url || null,
     name: createResourceFormDataI18nValue(data.name, lang),
     page:

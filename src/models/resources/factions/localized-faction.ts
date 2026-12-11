@@ -10,7 +10,6 @@ import {
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
-  localizeResourceText,
 } from "../localized-resource";
 import { type Faction, factionSchema } from "./faction";
 import type { ChronicleEntry } from "../chronicle-entries/chronicle-entry";
@@ -74,10 +73,12 @@ export function localizeFaction(
 ): LocalizedFaction {
   const type = context.translateFactionType(faction.type);
 
+  const localizedResource = localizeResource(faction, context);
+
   return {
-    ...localizeResource(faction, context),
+    ...localizedResource,
     description: appendChronicleEntriesToDescription(
-      localizeResourceText(faction.description, context),
+      localizedResource.description,
       context.chronicleEntries,
       context.lang,
     ),

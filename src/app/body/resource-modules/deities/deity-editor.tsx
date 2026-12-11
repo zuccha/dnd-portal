@@ -9,7 +9,6 @@ import {
   createInputField,
   createSelectEnumField,
   createSingleResourceField,
-  createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
@@ -70,20 +69,6 @@ export function createDeityEditor(form: Form<DeityFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 12 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
-
-  //----------------------------------------------------------------------------
   // Deity Editor
   //----------------------------------------------------------------------------
 
@@ -97,7 +82,6 @@ export function createDeityEditor(form: Form<DeityFormData>) {
           <AlignmentField defaultValue={resource.alignment} />
           <DomainField defaultValue={resource.domain_id} sourceId={sourceId} />
         </HStack>
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

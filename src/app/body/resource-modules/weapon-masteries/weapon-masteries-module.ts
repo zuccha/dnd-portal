@@ -26,6 +26,6 @@ export const resourceModule = createResourceModule(
       form: weaponMasteryForm,
       parseFormData: weaponMasteryFormDataToResource,
     },
-    table: { columns: createResourcesTableColumns([]), hasDescription: true },
+    table: { columns: createResourcesTableColumns([]) },
   },
 );

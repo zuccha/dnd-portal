@@ -109,7 +109,7 @@ export function localizeResource<R extends Resource>(
   const page = translateNumber(resource.page ?? {}, context.lang);
   return {
     descriptor: "",
-    description: "",
+    description: localizeResourceText(resource.description, context),
     id: resource.id,
     image_url: resource.image_url,
     is_virtual: resource.is_virtual ?? false,

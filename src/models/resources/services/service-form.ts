@@ -19,7 +19,6 @@ export const serviceFormDataSchema = resourceFormDataSchema.extend({
   category: serviceCategorySchema.default("lifestyle"),
   cost: z.number().int().min(0).default(0),
   cost_period: serviceCostPeriodSchema.default("once"),
-  description: z.string().default(""),
   name: z.string().default(""),
   page: z.number().default(0),
 });
@@ -40,7 +39,6 @@ export function serviceFormDataToResource(
     category: data.category,
     cost: data.cost,
     cost_period: data.cost_period,
-    description: createResourceFormDataI18nValue(data.description, lang),
   });
 }
 

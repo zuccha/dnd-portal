@@ -2,7 +2,6 @@ import z from "zod";
 import { createForm } from "~/utils/form";
 import { factionTypeSchema } from "../../types/faction-type";
 import {
-  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -14,7 +13,6 @@ import type { Faction } from "./faction";
 //------------------------------------------------------------------------------
 
 export const factionFormDataSchema = resourceFormDataSchema.extend({
-  description: z.string().default(""),
   type: factionTypeSchema.default("organization"),
 });
 
@@ -34,7 +32,6 @@ export function factionFormDataToResource(
 ): Partial<Faction> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    description: createResourceFormDataI18nValue(data.description, lang),
     type: data.type,
   });
 }

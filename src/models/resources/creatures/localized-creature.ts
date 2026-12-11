@@ -742,7 +742,8 @@ export function localizeCreature(
   };
 
   // Description section
-  const details_parts: string[] = [];
+  const localizedResource = localizeResource(creature, context);
+  const details_parts = localizedResource.description ? [localizedResource.description] : [];
 
   const traits = localizeResourceText(creature.traits, context);
   if (traits) {
@@ -824,7 +825,7 @@ export function localizeCreature(
       : formattedExp;
 
   return {
-    ...localizeResource(creature, context),
+    ...localizedResource,
     descriptor: tagText
       ? ti("subtitle.with_tags", sizes, type, alignment, tagText)
       : ti("subtitle.without_tags", sizes, type, alignment),

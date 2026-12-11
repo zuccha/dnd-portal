@@ -14,7 +14,6 @@ import {
   createNumberInputField,
   createSingleResourceField,
   createSelectField,
-  createTextareaField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
@@ -45,20 +44,6 @@ export function createCharacterOptionEditor(form: Form<CharacterOptionFormData>)
   //----------------------------------------------------------------------------
 
   const useCharacterOptionTypeIdField = form.createUseField("character_option_type_id");
-
-  //----------------------------------------------------------------------------
-  // Description Field
-  //----------------------------------------------------------------------------
-
-  const DescriptionField = createTextareaField({
-    i18nContext: {
-      label: { en: "Description", it: "Descrizione" },
-      placeholder: { en: "None", it: "Nessuna" },
-    },
-    inputProps: { rows: 5 },
-    translatable: true,
-    useField: form.createUseField("description"),
-  });
 
   //----------------------------------------------------------------------------
   // Option Type Field
@@ -129,8 +114,6 @@ export function createCharacterOptionEditor(form: Form<CharacterOptionFormData>)
         </HStack>
 
         <PrerequisiteField defaultValue={resource.prerequisite[lang] ?? ""} />
-
-        <DescriptionField defaultValue={resource.description[lang] ?? ""} />
       </ResourceEditor>
     );
   };

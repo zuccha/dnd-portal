@@ -18,7 +18,6 @@ export const serviceSchema = resourceSchema.extend({
   category: serviceCategorySchema,
   cost: z.number(),
   cost_period: serviceCostPeriodSchema,
-  description: i18nStringSchema,
   kind: z.literal("service"),
 });
 
@@ -34,7 +33,6 @@ export const defaultService: Service = {
   category: "lifestyle",
   cost: 0,
   cost_period: "once",
-  description: {},
   kind: "service",
 };
 
@@ -45,5 +43,4 @@ export const defaultService: Service = {
 export const serviceTranslationFields: TranslationFields<Service>[] = [
   ...resourceTranslationFields,
   "availability",
-  "description",
 ];

@@ -15,6 +15,6 @@ export const attitudeStore = createResourceStore("attitude", {
   filtersSchema: resourceFiltersSchema,
   localizeResource: localizeAttitude,
   orderOptions: resourceOrderOptions,
-  translationFields: [...resourceTranslationFields, "description"],
+  translationFields: resourceTranslationFields,
   useLocalizationContext: useAttitudeLocalizationContext,
 });
