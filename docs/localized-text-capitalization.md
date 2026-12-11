@@ -238,6 +238,7 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Hit Point Dice        | Dadi Vita                                    |
 | Hit Point             | Punto Ferita                                 |
 | Hit Points            | Punti Ferita                                 |
+| Bloodied              | Sanguinante, Sanguinanti                     |
 | Temporary Hit Point   | Punto Ferita Temporaneo                      |
 | Temporary Hit Points  | Punti Ferita Temporanei                      |
 | Short Rest            | Riposo Breve                                 |
