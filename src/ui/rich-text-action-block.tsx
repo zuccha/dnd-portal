@@ -17,6 +17,7 @@ type RichTextActionSegment =
         | "failure"
         | "failure_1"
         | "failure_2"
+        | "failure_next"
         | "hit"
         | "hit_or_miss"
         | "response"
@@ -189,6 +190,7 @@ function parseActionBlock(source: string): Omit<RichTextActionBlockProps, "patte
         "@failure",
         "@failure_1",
         "@failure_2",
+        "@failure_next",
         "@hit",
         "@hit_or_miss",
         "@response",
@@ -203,6 +205,7 @@ function parseActionBlock(source: string): Omit<RichTextActionBlockProps, "patte
           | "failure"
           | "failure_1"
           | "failure_2"
+          | "failure_next"
           | "hit"
           | "hit_or_miss"
           | "response"
@@ -244,6 +247,10 @@ const actionLabels: Record<string, Record<string, string>> = {
   failure_2: {
     en: "__Second Failure:__ <1>",
     it: "__Secondo Fallimento:__ <1>",
+  },
+  failure_next: {
+    en: "__Subsequent Failures:__ <1>",
+    it: "__Fallimenti Successivi:__ <1>",
   },
   hit: {
     en: "__Hit:__ <1>.",
