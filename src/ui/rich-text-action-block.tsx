@@ -4,6 +4,8 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import RichText, { type RichTextPattern } from "./rich-text";
 import type { RichTextBlockPattern } from "./rich-text-block-pattern";
 
+const spellComponentExemptions = ["v", "s", "m", "vs", "vm", "sm", "vsm"] as const;
+
 //------------------------------------------------------------------------------
 // Rich Text Action Segment
 //------------------------------------------------------------------------------
@@ -26,6 +28,15 @@ type RichTextActionSegment =
       value: string;
     }
   | { ability: string; condition?: string; dc: string; kind: "save" }
+  | { count?: string; each?: boolean; kind: "spell_frequency"; value: string }
+  | {
+      ability: string;
+      attackBonus: string;
+      components?: (typeof spellComponentExemptions)[number];
+      dc: string;
+      kind: "spells";
+      subject: string;
+    }
   | { kind: "paragraph" | "text"; value: string };
 
 //------------------------------------------------------------------------------
@@ -79,6 +90,8 @@ function groupActionSegments(segments: RichTextActionSegment[]) {
   for (const segment of segments) {
     if (segment.kind === "paragraph") {
       paragraphs.push([{ kind: "text", value: segment.value }]);
+    } else if (segment.kind === "spell_frequency") {
+      paragraphs.push([segment]);
     } else {
       paragraphs.at(-1)!.push(segment);
     }
@@ -103,6 +116,25 @@ function renderSegment(
     return segment.condition
       ? ti("save_with_condition", segment.ability, segment.dc, segment.condition)
       : ti("save", segment.ability, segment.dc);
+  }
+  if (segment.kind === "spells") {
+    const { ability, attackBonus, components, dc, subject } = segment;
+    const componentClause = components ? ti(`spells_${components}`) : "";
+    const hasDc = dc !== "-";
+    const hasAttackBonus = attackBonus !== "-";
+    let stats = "";
+    if (hasDc && hasAttackBonus) stats = ti("spells_stats_both", dc, attackBonus);
+    else if (hasDc) stats = ti("spells_stats_dc", dc);
+    else if (hasAttackBonus) stats = ti("spells_stats_attack", attackBonus);
+    return ti("spells", subject, componentClause, ability, stats);
+  }
+  if (segment.kind === "spell_frequency") {
+    if (!segment.count) return ti("spells_at_will", segment.value);
+    return ti(
+      segment.each ? "spells_per_day_each" : "spells_per_day",
+      segment.count,
+      segment.value,
+    );
   }
   if (segment.kind === "label") {
     if (!segment.value && segment.label === "response") return ti("response_empty");
@@ -176,6 +208,34 @@ function parseActionBlock(source: string): Omit<RichTextActionBlockProps, "patte
       const [ability, dc, ...condition] = value.split("||").map((part) => part.trim());
       if (!ability || !dc || condition.length > 1) return undefined;
       segments.push({ kind: "save", ability, condition: condition[0], dc });
+      continue;
+    }
+
+    if (label === "@spells") {
+      const [subject, ability, dc, attackBonus, exemption, ...extra] = value
+        .split("||")
+        .map((part) => part.trim());
+      if (!subject || !ability || !dc || !attackBonus || extra.length) return undefined;
+      const components = spellComponentExemptions.find((code) => code === exemption);
+      if (exemption !== undefined && !components) return undefined;
+      segments.push({ ability, attackBonus, components, dc, kind: "spells", subject });
+      continue;
+    }
+
+    if (label === "@at_will") {
+      segments.push({ kind: "spell_frequency", value });
+      continue;
+    }
+
+    if (label === "@per_day" || label === "@per_day_each") {
+      const frequency = /^([1-9]\d*)\s*\|\|\s*([\s\S]+)$/.exec(value);
+      if (!frequency?.[1] || !frequency[2]) return undefined;
+      segments.push({
+        count: frequency[1],
+        each: label === "@per_day_each",
+        kind: "spell_frequency",
+        value: frequency[2],
+      });
       continue;
     }
 
@@ -287,6 +347,62 @@ const actionLabels: Record<string, Record<string, string>> = {
   save_with_condition: {
     en: "__<1> Saving Throw:__ DC <2>, <3>",
     it: "__Tiro salvezza su <1>:__ CD <2>, <3>",
+  },
+  spells: {
+    en: "<1> casts one of the following spells, <2>using <3> as the spellcasting ability<4>:",
+    it: "<1> lancia uno dei seguenti incantesimi, <2>usando <3> come caratteristica da incantatore<4>:",
+  },
+  spells_at_will: {
+    en: "• **At Will:** <1>",
+    it: "• **A Volontà:** <1>",
+  },
+  spells_m: {
+    en: "requiring no Material components and ",
+    it: "senza richiedere componenti Materiali e ",
+  },
+  spells_per_day: {
+    en: "• **<1>/Day:** <2>",
+    it: "• **<1>/Giorno:** <2>",
+  },
+  spells_per_day_each: {
+    en: "• **<1>/Day Each:** <2>",
+    it: "• **<1>/Giorno Ciascuno:** <2>",
+  },
+  spells_s: {
+    en: "requiring no Somatic components and ",
+    it: "senza richiedere componenti Somatiche e ",
+  },
+  spells_sm: {
+    en: "requiring no Somatic or Material components and ",
+    it: "senza richiedere componenti Somatiche né Materiali e ",
+  },
+  spells_stats_attack: {
+    en: " (<1> to hit)",
+    it: " (<1> a colpire)",
+  },
+  spells_stats_both: {
+    en: " (DC <1>, <2> to hit)",
+    it: " (CD <1>, <2> a colpire)",
+  },
+  spells_stats_dc: {
+    en: " (DC <1>)",
+    it: " (CD <1>)",
+  },
+  spells_v: {
+    en: "requiring no Verbal components and ",
+    it: "senza richiedere componenti Verbali e ",
+  },
+  spells_vm: {
+    en: "requiring no Verbal or Material components and ",
+    it: "senza richiedere componenti Verbali né Materiali e ",
+  },
+  spells_vs: {
+    en: "requiring no Verbal or Somatic components and ",
+    it: "senza richiedere componenti Verbali né Somatiche e ",
+  },
+  spells_vsm: {
+    en: "requiring no spell components and ",
+    it: "senza richiedere alcuna componente e ",
   },
   success: {
     en: "__Success:__ <1>",
