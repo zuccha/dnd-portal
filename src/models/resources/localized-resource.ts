@@ -50,6 +50,7 @@ export const localizedResourceSchema = <R extends Resource>(
   z.object({
     descriptor: z.string(),
     description: z.string(),
+    display_name: localizedFieldSchema.optional(),
     id: z.uuid(),
     image_url: z.string().nullish(),
     is_virtual: z.boolean(),
@@ -107,9 +108,13 @@ export function localizeResource<R extends Resource>(
   context: ResourceLocalizationContext,
 ): LocalizedResource<R> {
   const page = translateNumber(resource.page ?? {}, context.lang);
+  const displayName = translate(resource.display_name, context.lang);
   return {
     descriptor: "",
     description: localizeResourceText(resource.description, context),
+    display_name: displayName
+      ? { label: context.t("display_name"), value: displayName }
+      : undefined,
     id: resource.id,
     image_url: resource.image_url,
     is_virtual: resource.is_virtual ?? false,
@@ -148,6 +153,10 @@ export function formatDescription(...details: string[]): string {
 
 const i18nContext = {
   ...resourceNameI18nContext,
+  display_name: {
+    en: "Display Name",
+    it: "Nome Visualizzato",
+  },
   page: {
     en: "<1>", // 1 = page
     it: "<1>", // 1 = page

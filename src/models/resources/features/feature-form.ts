@@ -1,11 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
-import {
-  createResourceFormDataI18nValue,
-  createResourceFormDataPatch,
-  resourceFormDataSchema,
-  resourceFormDataToResource,
-} from "../resource-form";
+import { resourceFormDataSchema, resourceFormDataToResource } from "../resource-form";
 import { featureGrantSchema } from "./feature-entry";
 import type { RelationEndpointUpdate } from "../../catalogue/resource-relations";
 import type { ResourceFeatureKind } from "../../types/resource-feature-kind";
@@ -22,7 +17,6 @@ const featureRelationGroupByGrantorKind = {
 //------------------------------------------------------------------------------
 
 export const featureFormDataSchema = resourceFormDataSchema.extend({
-  display_name: z.string().default(""),
   granted_by: z.array(featureGrantSchema).default([]),
 });
 
@@ -37,10 +31,7 @@ export function featureFormDataToResource(
   lang: string,
 ): ResourceFormOutput<Feature> {
   const { granted_by, ...resourceData } = data;
-  const resource = createResourceFormDataPatch({
-    ...resourceFormDataToResource(resourceData, lang),
-    display_name: createResourceFormDataI18nValue(data.display_name, lang),
-  });
+  const resource = resourceFormDataToResource(resourceData, lang);
   const relatedByGroup = new Map<
     string,
     { id: string; kind: ResourceFeatureKind; minimum_level: number }[]

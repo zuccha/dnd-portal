@@ -2,6 +2,7 @@ import { Badge, Box, HStack, Heading, Separator, Span, Text, VStack } from "@cha
 import { ChevronLeftIcon } from "lucide-react";
 import { useLocation } from "react-router";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
+import type { LocalizedField } from "~/models/resources/localized-resource";
 import type { ResourceKind } from "~/models/types/resource-kind";
 import { useI18nLangContext } from "../../../i18n/i18n-lang-context";
 import PageTitle from "../../../navigation/page-title";
@@ -18,6 +19,7 @@ import { replaceRichTextPageBreaksWithNewlines } from "../../../ui/rich-text-pag
 import { createRichTextTableBlockPattern } from "../../../ui/rich-text-table-block-pattern";
 import RouterLink from "../../../ui/router-link";
 import { resourcePanelTranslations } from "../screens/source-screen/panels/panel-translations";
+import ResourceDetailField from "./resource-detail-field";
 import ResourceImagePreview from "./resource-image-preview";
 import { useResourceLinkPatterns } from "./resource-link-pattern";
 import type { ReactNode } from "react";
@@ -41,6 +43,7 @@ export type ResourceDetailAction = {
 type ResourceDetailHeader = {
   descriptor: string;
   description: string;
+  display_name?: LocalizedField;
   id: string;
   image_url?: string | null;
   kind: ResourceKind;
@@ -85,6 +88,8 @@ export default function ResourceDetail({
   ]);
   const imageUrl = resource.image_url?.trim();
   const descriptionBlocks = splitRichTextBlocksIntoParagraphs(detailBlocks);
+  const displayName = resource.display_name;
+  const hasDisplayName = Boolean(displayName?.value && displayName.value !== resource.name);
 
   return (
     <>
@@ -153,9 +158,13 @@ export default function ResourceDetail({
 
           <Separator />
 
+          {hasDisplayName && displayName && (
+            <ResourceDetailField label={displayName.label}>{displayName.value}</ResourceDetailField>
+          )}
+
           {children}
 
-          {children && details && <Separator />}
+          {(children || hasDisplayName) && details && <Separator />}
 
           {details && (
             <VStack align="stretch" gap={1}>

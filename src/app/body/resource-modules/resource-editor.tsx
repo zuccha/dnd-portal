@@ -45,6 +45,19 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
     return <DescriptionField defaultValue={resource.description[lang] ?? ""} />;
   }
 
+  //------------------------------------------------------------------------------
+  // Display Name Field
+  //------------------------------------------------------------------------------
+
+  const DisplayNameField = createInputField({
+    i18nContext: {
+      label: { en: "Display Name", it: "Nome Visualizzato" },
+      placeholder: { en: "Use name", it: "Usa nome" },
+    },
+    translatable: true,
+    useField: form.createUseField("display_name"),
+  });
+
   //----------------------------------------------------------------------------
   // Image Url Field
   //----------------------------------------------------------------------------
@@ -129,6 +142,8 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
           <PageField defaultValue={resource.page?.[lang] ?? 0} maxW="6em" />
           <VisibilityField defaultValue={resource.visibility} maxW="10em" />
         </HStack>
+
+        <DisplayNameField defaultValue={resource.display_name[lang] ?? ""} />
 
         <ImageUrlField defaultValue={resource.image_url ?? ""} />
 

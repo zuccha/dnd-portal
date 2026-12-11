@@ -46,7 +46,12 @@ export function createResourceLinkPattern(
         kind && id ? resources.find((entry) => entry.kind === kind && entry.id === id) : undefined;
 
       function getContent() {
-        const text = override || resource?.name[lang] || fallback || missingResourceLabel;
+        const text =
+          override ||
+          resource?.display_name[lang] ||
+          resource?.name[lang] ||
+          fallback ||
+          missingResourceLabel;
 
         switch (resource?.kind ?? kind) {
           case "creature":

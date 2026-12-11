@@ -6,7 +6,6 @@ import { resourceFeatureKindSchema } from "../../types/resource-feature-kind";
 import {
   type ResourceLocalizationContext,
   localizeResource,
-  localizedFieldSchema,
   localizedResourceLinkSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
@@ -46,7 +45,6 @@ export const localizedFeatureSchema = localizedResourceSchema(
   featureSchema,
   z.literal("feature"),
 ).extend({
-  display_name: localizedFieldSchema,
   granted_by: z.array(localizedFeatureGrantorGroupSchema),
   granted_by_label: z.string(),
 });
@@ -118,10 +116,6 @@ export function localizeFeature(
     ...localizeResource(feature, context),
     descriptor: context.t("descriptor"),
 
-    display_name: {
-      label: context.t("display_name"),
-      value: translate(feature.display_name, context.lang),
-    },
     granted_by: context.grantedBy,
     granted_by_label: context.t("granted_by"),
   };
@@ -160,10 +154,6 @@ const i18nContext = {
   descriptor: {
     en: "Feature",
     it: "Privilegio",
-  },
-  display_name: {
-    en: "Display Name",
-    it: "Nome Visualizzato",
   },
   granted_by: {
     en: "Granted By",

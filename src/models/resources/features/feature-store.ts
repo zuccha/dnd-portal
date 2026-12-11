@@ -1,5 +1,6 @@
+import { resourceTranslationFields } from "../resource";
 import { createResourceStore } from "../resource-store";
-import { defaultFeature, featureTranslationFields } from "./feature";
+import { defaultFeature } from "./feature";
 import {
   defaultFeatureFilters,
   featureFiltersSchema,
@@ -17,7 +18,7 @@ export const featureStore = createResourceStore("feature", {
   displayName: { en: "Features", it: "Privilegi" },
   filtersSchema: featureFiltersSchema,
   orderOptions: featureOrderOptions,
-  translationFields: featureTranslationFields,
+  translationFields: resourceTranslationFields,
   localizeResource: localizeFeature,
   useLocalizationContext: useFeatureLocalizationContext,
 });

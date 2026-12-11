@@ -13,6 +13,7 @@ import { sourceVersionSchema } from "../types/source-version";
 
 export const resourceSchema = z.object({
   description: i18nStringSchema.default({}),
+  display_name: i18nStringSchema.default({}),
   id: z.uuid(),
   kind: resourceKindSchema,
 
@@ -36,6 +37,7 @@ export type Resource = z.infer<typeof resourceSchema>;
 
 export const defaultResource: Omit<Resource, "kind"> = {
   description: {},
+  display_name: {},
   id: nilUuid,
   image_url: undefined,
   name: {},
@@ -58,6 +60,7 @@ export type TranslationFields<R extends Resource> = KeysOfType<
 
 export const resourceTranslationFields: TranslationFields<Resource>[] = [
   "description",
+  "display_name",
   "name",
   "page",
 ];
