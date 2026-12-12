@@ -103,7 +103,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
           selectionStart > 0 && !/[\r\n]$/.test(value.slice(0, selectionStart)) ? "\n\n" : "";
         const suffix =
           selectionEnd < value.length && !/^[\r\n]/.test(value.slice(selectionEnd)) ? "\n\n" : "";
-        replacement = `${prefix}:::action ${name}\n@melee <modifier> || <reach>\n@hit <result>\n:::${suffix}`;
+        replacement = `${prefix}:::action ${name}\n@melee\n@hit\n:::${suffix}`;
         const nameStart = selectionStart + prefix.length + ":::action ".length;
         nextSelectionStart = nameStart;
         nextSelectionEnd = nameStart + name.length;
