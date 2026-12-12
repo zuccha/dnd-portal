@@ -381,6 +381,7 @@ const metImpMappings: Record<string, string> = {
   "25 feet": "7.5 meters|25 feet",
   "30 feet": "9 meters|30 feet",
   "60 feet": "18 meters|60 feet",
+  "80 feet": "27 meters|80 feet",
   "120 feet": "36 meters|120 feet",
 
   "5 piedi": "1.5 metri|5 piedi",
@@ -390,6 +391,7 @@ const metImpMappings: Record<string, string> = {
   "25 piedi": "7.5 metri|25 piedi",
   "30 piedi": "9 metri|30 piedi",
   "60 piedi": "18 metri|60 piedi",
+  "80 piedi": "27 metri|80 piedi",
   "120 piedi": "36 metri|120 piedi",
 
   "1.5 meters": "1.5 meters|5 feet",
@@ -399,6 +401,7 @@ const metImpMappings: Record<string, string> = {
   "7.5 meters": "7.5 meters|25 feet",
   "9 meters": "9 meters|30 feet",
   "18 meters": "18 meters|60 feet",
+  "27 meters": "27 meters|80 feet",
   "36 meters": "36 meters|120 feet",
 
   "1,5 metri": "1,5 metri|5 piedi",
@@ -408,6 +411,7 @@ const metImpMappings: Record<string, string> = {
   "7,5 metri": "7,5 metri|25 piedi",
   "9 metri": "9 metri|30 piedi",
   "18 metri": "18 metri|60 piedi",
+  "27 metri": "27 metri|80 piedi",
   "36 metri": "36 metri|120 piedi",
 
   "5 ft": "1.5 m|5 ft",
@@ -417,6 +421,7 @@ const metImpMappings: Record<string, string> = {
   "25 ft": "7.5 m|25 ft",
   "30 ft": "9 m|30 ft",
   "60 ft": "18 m|60 ft",
+  "80 ft": "27 m|80 ft",
   "120 ft": "36 m|120 ft",
 
   "1.5 m": "1.5 m|5 ft",
@@ -429,6 +434,7 @@ const metImpMappings: Record<string, string> = {
   "7,5 m": "7,5 m|25 ft",
   "9 m": "9 m|30 ft",
   "18 m": "18 m|60 ft",
+  "27 m": "27 m|80 ft",
   "36 m": "36 m|120 ft",
 
   "5-foot": "1.5-meter|5-foot",
@@ -439,4 +445,23 @@ const metImpMappings: Record<string, string> = {
   "30-foot": "9-meter|30-foot",
   "60-foot": "18-meter|60-foot",
   "120-foot": "36-meter|120-foot",
+
+  "20/60 ft": "6/18 m|20/60 ft",
+  "25/100 ft": "7.5/30 m|25/100 ft",
+  "30/90 ft": "9/27 m|30/90 ft",
+  "30/120 ft": "9/36 m|30/120 ft",
+  "40/120 ft": "12/36 m|40/120 ft",
+  "80/320 ft": "24/96 m|80/320 ft",
+  "100/400 ft": "30/120 m|100/400 ft",
+  "150/600 ft": "45/180 m|150/600 ft",
+
+  "6/18 m": "6/18 m|20/60 ft",
+  "7.5/30 m": "7.5/30 m|25/100 ft",
+  "7,5/30 m": "7,5/30 m|25/100 ft",
+  "9/27 m": "9/27 m|30/90 ft",
+  "9/36 m": "9/36 m|30/120 ft",
+  "12/36 m": "12/36 m|40/120 ft",
+  "24/96 m": "24/96 m|80/320 ft",
+  "30/120 m": "30/120 m|100/400 ft",
+  "45/180 m": "45/180 m|150/600 ft",
 };
