@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
+import type { RelationEndpointUpdate } from "~/models/catalogue/resource-relations";
 import ResourceRelationsDraftProvider from "~/models/catalogue/resource-relations-draft-provider";
 import type { LocalizedResource } from "~/models/resources/localized-resource";
 import type { Resource } from "~/models/resources/resource";
@@ -166,6 +167,7 @@ export function createResourceDialogCreator<
     const createdResource = useCreatedResource();
     const resource = createdResource ?? store.defaultResource;
     const [editorLang, setEditorLang] = useState(lang);
+    const [editorRelations, setEditorRelations] = useState<RelationEndpointUpdate[]>([]);
     const [editorResource, setEditorResource] = useState(resource);
     const [editorRevision, setEditorRevision] = useState(0);
     const paletteName = usePaletteName();
@@ -173,6 +175,7 @@ export function createResourceDialogCreator<
 
     useEffect(() => {
       setEditorLang(lang);
+      setEditorRelations([]);
       setEditorResource(resource);
     }, [createdResource?.id, lang, resource]);
 
@@ -180,7 +183,8 @@ export function createResourceDialogCreator<
       (nextLang: string) => {
         const errorOrData = parseFormData(getData(), editorLang);
         if (typeof errorOrData !== "string") {
-          const { resource: resourcePatch } = splitResourceFormOutput(errorOrData);
+          const { relations, resource: resourcePatch } = splitResourceFormOutput(errorOrData);
+          setEditorRelations(relations);
           setEditorResource((current) =>
             applyResourceEditorPreviewPatch(
               current,
@@ -246,6 +250,7 @@ export function createResourceDialogCreator<
       const error = await submit();
       if (!error) {
         form.reset();
+        setEditorRelations([]);
         setEditorResource(store.defaultResource);
         setEditorRevision((revision) => revision + 1);
       }
@@ -284,11 +289,13 @@ export function createResourceDialogCreator<
         title={t("title")}
         valid={valid}
       >
-        <Editor
-          key={`${createdResource?.id ?? "new"}:${editorLang}:${editorRevision}`}
-          resource={editorResource}
-          sourceId={sourceId}
-        />
+        <ResourceRelationsDraftProvider endpoint={editorResource} updates={editorRelations}>
+          <Editor
+            key={`${createdResource?.id ?? "new"}:${editorLang}:${editorRevision}`}
+            resource={editorResource}
+            sourceId={sourceId}
+          />
+        </ResourceRelationsDraftProvider>
       </ResourceDialog>
     );
   };
