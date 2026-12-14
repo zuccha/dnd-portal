@@ -39,5 +39,5 @@ export const {
 export const useSelectedSourceVersion = createLocalStore<SourceVersion[]>(
   "sources.selected_version",
   sourceVersions,
-  z.array(sourceVersionSchema).parse,
+  z.array(sourceVersionSchema).min(1).parse,
 ).use;

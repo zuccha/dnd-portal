@@ -36,12 +36,20 @@ import {
   registerRegistrySourceBundle,
 } from "~/models/registry/registry";
 import { resourceDeckStore } from "~/models/resource-decks/resource-deck-store";
-import { useTranslateSourceVersion } from "~/models/types/source-version";
+import {
+  type SourceVersion,
+  sourceVersions,
+  useSelectedSourceVersion,
+  useSourceVersionOptions,
+  useTranslateSourceVersion,
+} from "~/models/types/source-version";
 import { sourceSettingsRoute } from "~/navigation/routes";
 import Button from "~/ui/button";
+import CaptionInput from "~/ui/caption-input";
 import Checkbox from "~/ui/checkbox";
 import ConfirmationDialog from "~/ui/confirmation-dialog";
 import SectionHeading from "~/ui/section-heading";
+import Select from "~/ui/select";
 import { toaster } from "~/ui/toaster";
 import { downloadFile } from "~/utils/download";
 import SourceCreateDialog from "./source-create-dialog";
@@ -108,6 +116,8 @@ export default function SourcesPanel() {
   const activeSourceId = useActiveSourceId();
   const sources = useSources();
   const autoUpdateSources = useAutoUpdateSources();
+  const [selectedVersions, setSelectedVersions] = useSelectedSourceVersion();
+  const sourceVersionOptions = useSourceVersionOptions();
   const translateSourceVersion = useTranslateSourceVersion(lang);
   const inputRef = useRef<HTMLInputElement>(null);
   const sourcesRef = useRef(sources);
@@ -184,8 +194,9 @@ export default function SourcesPanel() {
     };
   }, [auth.loading, auth.user?.id]);
 
+  const visibleSources = sources.filter(({ version }) => selectedVersions.includes(version));
   const localSourceGroups = groupSourcesByType(
-    sources
+    visibleSources
       .filter((source) => !source.registry)
       .map((source) =>
         createSourceListEntry(
@@ -196,22 +207,24 @@ export default function SourcesPanel() {
     lang,
   );
   const officialSourceGroups = groupSourcesByType(
-    registrySources.map((registrySource) => {
-      const source = localSourcesById.get(registrySource.id);
-      return createSourceListEntry(
-        source ?? registrySource,
-        source?.registry
-          ? getInstalledSourceStatus(source, registrySource)
-          : source
-            ? "detached"
-            : "available",
-      );
-    }),
+    registrySources
+      .map((registrySource) => {
+        const source = localSourcesById.get(registrySource.id);
+        return createSourceListEntry(
+          source ?? registrySource,
+          source?.registry
+            ? getInstalledSourceStatus(source, registrySource)
+            : source
+              ? "detached"
+              : "available",
+        );
+      })
+      .filter(({ source }) => selectedVersions.includes(source.version)),
     lang,
   );
   const allSourceGroups = groupSourcesByType(
     [
-      ...sources.map((source) =>
+      ...visibleSources.map((source) =>
         createSourceListEntry(
           source,
           source.registry
@@ -225,7 +238,9 @@ export default function SourcesPanel() {
         ),
       ),
       ...registrySources
-        .filter(({ id }) => !localSourcesById.has(id))
+        .filter(
+          ({ id, version }) => !localSourcesById.has(id) && selectedVersions.includes(version),
+        )
         .map((source) => createSourceListEntry(source, "available")),
     ],
     lang,
@@ -703,6 +718,16 @@ export default function SourcesPanel() {
 
         <VStack align="flex-start" gap={3} w="full">
           <SectionHeading>{t("settings")}</SectionHeading>
+          <CaptionInput caption={t("version_filter")} maxW="full" w={48}>
+            <Select.Enum<SourceVersion | "all">
+              onValueChange={(version) =>
+                setSelectedVersions(version === "all" ? sourceVersions : [version])
+              }
+              options={[{ label: t("version_filter.all"), value: "all" }, ...sourceVersionOptions]}
+              size="sm"
+              value={selectedVersions.length === 1 ? selectedVersions[0] : "all"}
+            />
+          </CaptionInput>
           <Checkbox
             label={t("auto_update")}
             maxW="max-content"

@@ -279,6 +279,14 @@ const i18nContext = {
     en: "Sources",
     it: "Fonti",
   },
+  "version_filter": {
+    en: "Visible source versions",
+    it: "Versioni visibili delle fonti",
+  },
+  "version_filter.all": {
+    en: "All versions",
+    it: "Tutte le versioni",
+  },
 } as const;
 
 export default i18nContext;
