@@ -1,6 +1,21 @@
 import { createRef, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { preserveRichTextPageBreaks, richTextPageBreakDelimiter } from "../ui/rich-text-page-break";
+import {
+  parseRichTextTable,
+  richTextTableBlockRegex,
+  type RichTextTableBlock,
+} from "../ui/rich-text-table-parser";
 import { dropLast } from "../utils/array";
+
+//------------------------------------------------------------------------------
+// Table Page Attempt
+//------------------------------------------------------------------------------
+
+type TablePageAttempt = {
+  end: number;
+  start: number;
+  table: RichTextTableBlock;
+};
 
 //------------------------------------------------------------------------------
 // Use Paginated Content
@@ -17,6 +32,7 @@ export default function usePaginatedContent(
   const [pages, setPages] = useState<
     {
       ref: React.RefObject<HTMLDivElement | null>;
+      tableAttempt?: TablePageAttempt;
       text: string;
       textTemp: string;
     }[]
@@ -63,6 +79,79 @@ export default function usePaginatedContent(
     }
     const overflow = element.scrollHeight > element.clientHeight;
 
+    const tableAttempt = lastPage.tableAttempt;
+    if (tableAttempt) {
+      const { end, start, table } = tableAttempt;
+      const finishPage = (textTemp: string) => ({
+        ...lastPage,
+        tableAttempt: undefined,
+        text: lastPage.text + textTemp,
+        textTemp: "",
+      });
+
+      if (!overflow) {
+        if (end < table.rows.length) {
+          const nextAttempt = { ...tableAttempt, end: end + 1 };
+          setPagesOnNextFrame(
+            [
+              ...dropLast(pages),
+              {
+                ...lastPage,
+                tableAttempt: nextAttempt,
+                textTemp: formatTableFragment(nextAttempt),
+              },
+            ],
+            contentRef.current,
+          );
+        } else {
+          setPagesOnNextFrame(
+            [...dropLast(pages), finishPage(lastPage.textTemp)],
+            contentRef.current,
+          );
+        }
+        return;
+      }
+
+      if (end > start + 1) {
+        const fitting = { ...tableAttempt, end: end - 1 };
+        const nextAttempt = { ...tableAttempt, start: fitting.end };
+        setPagesOnNextFrame(
+          [
+            ...dropLast(pages),
+            finishPage(formatTableFragment(fitting)),
+            createTablePage(nextAttempt),
+          ],
+          contentRef.current,
+        );
+        return;
+      }
+
+      if (pages.length === 1 || lastPage.text.trim()) {
+        setPagesOnNextFrame(
+          [...dropLast(pages), finishPage(""), createTablePage(tableAttempt)],
+          contentRef.current,
+        );
+        return;
+      }
+
+      // An oversized row keeps its own page. Advance even if it cannot fit there.
+      if (end < table.rows.length) {
+        const nextAttempt = { ...tableAttempt, end: end + 1, start: end };
+        setPagesOnNextFrame(
+          [...dropLast(pages), finishPage(lastPage.textTemp), createTablePage(nextAttempt)],
+          contentRef.current,
+        );
+      } else {
+        const remaining = contentRef.current.startsWith(richTextPageBreakDelimiter)
+          ? contentRef.current.slice(richTextPageBreakDelimiter.length)
+          : contentRef.current;
+        const nextPages = [...dropLast(pages), finishPage(lastPage.textTemp)];
+        if (remaining.trim()) nextPages.push({ ref: createRef(), text: "", textTemp: "" });
+        setPagesOnNextFrame(nextPages, remaining.trim() ? remaining : "");
+      }
+      return;
+    }
+
     if (overflow) {
       // We need to split the text we are trying to fit in the page in two.
       // If the page already has some text that fits, we don't need to do a
@@ -84,8 +173,10 @@ export default function usePaginatedContent(
       } else {
         const pendingText = lastPage.textTemp + contentRef.current;
         const pageBreakIndex = pendingText.indexOf(richTextPageBreakDelimiter);
-        const textTemp = pageBreakIndex < 0 ? pendingText : pendingText.slice(0, pageBreakIndex);
-        const nextContent = pageBreakIndex < 0 ? "" : pendingText.slice(pageBreakIndex);
+        const beforePageBreak =
+          pageBreakIndex < 0 ? pendingText : pendingText.slice(0, pageBreakIndex);
+        const textTemp = beforePageBreak.slice(0, findNextTable(beforePageBreak)?.index);
+        const nextContent = pendingText.slice(textTemp.length);
 
         setPagesOnNextFrame(
           [
@@ -116,9 +207,28 @@ export default function usePaginatedContent(
           setPagesOnNextFrame([...dropLast(pages), finishedPage], "");
         }
       } else {
-        const nextTextTemp =
+        const pendingText =
           pageBreakIndex < 0 ? contentRef.current : contentRef.current.slice(0, pageBreakIndex);
-        const nextContent = pageBreakIndex < 0 ? "" : contentRef.current.slice(pageBreakIndex);
+        const nextTable = findNextTable(pendingText);
+        if (nextTable?.index === 0) {
+          const tableAttempt = { end: 2, start: 1, table: nextTable.table };
+          setPagesOnNextFrame(
+            [
+              ...dropLast(pages),
+              {
+                ...lastPage,
+                tableAttempt,
+                text: lastPage.text + lastPage.textTemp,
+                textTemp: formatTableFragment(tableAttempt),
+              },
+            ],
+            contentRef.current.slice(nextTable.length),
+          );
+          return;
+        }
+
+        const nextTextTemp = pendingText.slice(0, nextTable?.index);
+        const nextContent = contentRef.current.slice(nextTextTemp.length);
 
         setPagesOnNextFrame(
           [
@@ -140,6 +250,51 @@ export default function usePaginatedContent(
   }, [pages]);
 
   return pages;
+}
+
+//------------------------------------------------------------------------------
+// Find Next Table
+//------------------------------------------------------------------------------
+
+function findNextTable(text: string) {
+  const regex = new RegExp(richTextTableBlockRegex.source, "gm");
+  for (const match of text.matchAll(regex)) {
+    const table = parseRichTextTable(match[0]);
+    if (table) return { index: match.index, length: match[0].length, table };
+  }
+  return undefined;
+}
+
+//------------------------------------------------------------------------------
+// Create Table Page
+//------------------------------------------------------------------------------
+
+function createTablePage(tableAttempt: TablePageAttempt) {
+  return {
+    ref: createRef<HTMLDivElement>(),
+    tableAttempt,
+    text: "",
+    textTemp: formatTableFragment(tableAttempt),
+  };
+}
+
+//------------------------------------------------------------------------------
+// Format Table Fragment
+//------------------------------------------------------------------------------
+
+function formatTableFragment({ end, start, table }: TablePageAttempt) {
+  const title = start === 1 && table.name ? ` ${table.name}` : "";
+  const layout = table.alignments
+    .map((alignment, index) => {
+      const left = alignment === "center" ? ":" : "";
+      const right = alignment === "left" ? "" : ":";
+      const flex = table.flex_columns[index] ? "*" : "";
+      return `${left}---${right}${flex}`;
+    })
+    .join(" || ");
+  const [header] = table.rows;
+  const rows = table.rows.slice(start, end).map((row) => row.join(" || "));
+  return [`:::table${title}`, header!.join(" || "), layout, ...rows, ":::"].join("\n");
 }
 
 //------------------------------------------------------------------------------
