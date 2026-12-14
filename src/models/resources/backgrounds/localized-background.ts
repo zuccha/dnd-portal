@@ -244,8 +244,8 @@ const i18nContext = {
     it: "Abilità",
   },
   "starting_equipment": {
-    en: `${heading("Equipment")}\r<1>`,
-    it: `${heading("Equipaggiamento")}\r<1>`,
+    en: `${heading("Equipment")}\r<1>.`,
+    it: `${heading("Equipaggiamento")}\r<1>.`,
   },
   "starting_equipment.group/*": {
     en: "<1>",
