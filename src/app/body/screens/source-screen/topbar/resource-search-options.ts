@@ -322,6 +322,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "mount",
+    route: Route.ResourcesMarketMounts,
+    searchNames: {
+      en: "mount mounts",
+      it: "cavalcatura cavalcature",
+    },
+  },
+  {
     kind: "vehicle",
     route: Route.ResourcesMarketVehicles,
     searchNames: {

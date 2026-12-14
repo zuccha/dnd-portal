@@ -21,6 +21,7 @@ import HazardPrintDeckEntryEditor from "./editors/hazard-print-deck-entry-editor
 import ItemModifierPrintDeckEntryEditor from "./editors/item-modifier-print-deck-entry-editor";
 import ItemPrintDeckEntryEditor from "./editors/item-print-deck-entry-editor";
 import LanguagePrintDeckEntryEditor from "./editors/language-print-deck-entry-editor";
+import MountPrintDeckEntryEditor from "./editors/mount-print-deck-entry-editor";
 import PlanePrintDeckEntryEditor from "./editors/plane-print-deck-entry-editor";
 import ServicePrintDeckEntryEditor from "./editors/service-print-deck-entry-editor";
 import SpeciesPrintDeckEntryEditor from "./editors/species-print-deck-entry-editor";
@@ -80,6 +81,7 @@ export const printDeckEntryEditors: PrintDeckEntryEditorRegistry = {
   item: ItemPrintDeckEntryEditor,
   item_modifier: ItemModifierPrintDeckEntryEditor,
   language: LanguagePrintDeckEntryEditor,
+  mount: MountPrintDeckEntryEditor,
   plane: PlanePrintDeckEntryEditor,
   service: ServicePrintDeckEntryEditor,
   species: SpeciesPrintDeckEntryEditor,

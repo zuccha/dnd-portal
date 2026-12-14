@@ -6,6 +6,7 @@ import {
   DramaIcon,
   DnaIcon,
   EarthIcon,
+  FootprintsIcon,
   GemIcon,
   FlagIcon,
   HandCoinsIcon,
@@ -154,6 +155,7 @@ export type EquipmentPanelId = (typeof equipmentPanelIds)[number]["route"];
 
 export const marketPanelIds = [
   panelItem(Route.ResourcesMarketVehicles, SailboatIcon),
+  panelItem(Route.ResourcesMarketMounts, FootprintsIcon),
   panelItem(Route.ResourcesMarketServices, HandCoinsIcon),
 ] as const;
 

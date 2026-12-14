@@ -32,6 +32,7 @@ import { ArmorModifierCard } from "../../../../resource-modules/modifiers/equipm
 import { ItemModifierCard } from "../../../../resource-modules/modifiers/equipment/items/panel/item-modifier-card.tsx";
 import { ToolModifierCard } from "../../../../resource-modules/modifiers/equipment/tools/panel/tool-modifier-card.tsx";
 import { WeaponModifierCard } from "../../../../resource-modules/modifiers/equipment/weapons/panel/weapon-modifier-card.tsx";
+import { MountCard } from "../../../../resource-modules/mounts/panel/mount-card.tsx";
 import { NpcCard } from "../../../../resource-modules/npcs/panel/npc-card.tsx";
 import { PcCard } from "../../../../resource-modules/pcs/panel/pc-card.tsx";
 import { PlaceCard } from "../../../../resource-modules/places/panel/place-card.tsx";
@@ -122,6 +123,7 @@ export const printDeckRegistry = {
   item: ItemCard,
   item_modifier: ItemModifierCard,
   language: LanguageCard,
+  mount: MountCard,
   npc: NpcCard,
   pc: PcCard,
   place: PlaceCard,

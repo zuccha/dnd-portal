@@ -30,6 +30,7 @@ import { armorModifierSchema } from "../resources/modifiers/equipment/armors/arm
 import { itemModifierSchema } from "../resources/modifiers/equipment/items/item-modifier";
 import { toolModifierSchema } from "../resources/modifiers/equipment/tools/tool-modifier";
 import { weaponModifierSchema } from "../resources/modifiers/equipment/weapons/weapon-modifier";
+import { mountSchema } from "../resources/mounts/mount";
 import { npcSchema } from "../resources/npcs/npc";
 import { pcSchema } from "../resources/pcs/pc";
 import { placeSchema } from "../resources/places/place";
@@ -82,6 +83,7 @@ export const sourceBundleResourcesSchema = z.object({
   item_modifiers: itemModifierSchema.array().default([]),
   items: itemSchema.array().default([]),
   languages: languageSchema.array().default([]),
+  mounts: mountSchema.array().default([]),
   npcs: npcSchema.array().default([]),
   pcs: pcSchema.array().default([]),
   places: placeSchema.array().default([]),
@@ -178,6 +180,7 @@ export const sourceBundleResourceKeyByKind = {
   item: "items",
   item_modifier: "item_modifiers",
   language: "languages",
+  mount: "mounts",
   npc: "npcs",
   pc: "pcs",
   place: "places",

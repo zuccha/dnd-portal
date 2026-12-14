@@ -47,6 +47,8 @@ import { localizedHazardSchema } from "./hazards/localized-hazard";
 import { languageSchema } from "./languages/language";
 import { localizedLanguageSchema } from "./languages/localized-language";
 import { localizedModifierUnionSchema, modifierUnionSchema } from "./modifiers/modifier-union";
+import { localizedMountSchema } from "./mounts/localized-mount";
+import { mountSchema } from "./mounts/mount";
 import { localizedNpcSchema } from "./npcs/localized-npc";
 import { npcSchema } from "./npcs/npc";
 import { localizedPcSchema } from "./pcs/localized-pc";
@@ -97,6 +99,7 @@ export const resourceUnionSchema = z.discriminatedUnion("kind", [
   featureSchema,
   hazardSchema,
   languageSchema,
+  mountSchema,
   npcSchema,
   pcSchema,
   modifierUnionSchema,
@@ -145,6 +148,7 @@ export const localizedResourceUnionSchema = z.discriminatedUnion("kind", [
   localizedFeatureSchema,
   localizedHazardSchema,
   localizedLanguageSchema,
+  localizedMountSchema,
   localizedNpcSchema,
   localizedPcSchema,
   localizedModifierUnionSchema,

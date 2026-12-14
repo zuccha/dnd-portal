@@ -75,6 +75,7 @@ const resourcePluralLabels: Record<ResourceKind, I18nString> = {
   item: { en: "Items", it: "Oggetti" },
   item_modifier: { en: "Item Variants", it: "Varianti oggetti" },
   language: { en: "Languages", it: "Lingue" },
+  mount: { en: "Mounts", it: "Cavalcature" },
   plane: { en: "Planes", it: "Piani" },
   place: { en: "Places", it: "Luoghi" },
   relic: { en: "Relics", it: "Reliquie" },

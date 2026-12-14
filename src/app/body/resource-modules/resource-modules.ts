@@ -29,6 +29,7 @@ import { resourceModule as armorModifiers } from "./modifiers/equipment/armors/a
 import { resourceModule as itemModifiers } from "./modifiers/equipment/items/item-modifiers-module";
 import { resourceModule as toolModifiers } from "./modifiers/equipment/tools/tool-modifiers-module";
 import { resourceModule as weaponModifiers } from "./modifiers/equipment/weapons/weapon-modifiers-module";
+import { resourceModule as mounts } from "./mounts/mounts-module";
 import { resourceModule as npcs } from "./npcs/npcs-module";
 import { resourceModule as pcs } from "./pcs/pcs-module";
 import { resourceModule as places } from "./places/places-module";
@@ -73,6 +74,7 @@ export const resourceModules: ResourceModule[] = [
   itemModifiers,
   items,
   languages,
+  mounts,
   npcs,
   pcs,
   places,

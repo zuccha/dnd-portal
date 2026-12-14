@@ -62,6 +62,7 @@ import type { ArmorModifier } from "../resources/modifiers/equipment/armors/armo
 import type { ItemModifier } from "../resources/modifiers/equipment/items/item-modifier";
 import type { ToolModifier } from "../resources/modifiers/equipment/tools/tool-modifier";
 import type { WeaponModifier } from "../resources/modifiers/equipment/weapons/weapon-modifier";
+import type { Mount } from "../resources/mounts/mount";
 import type { Npc } from "../resources/npcs/npc";
 import type { Pc } from "../resources/pcs/pc";
 import type { Place } from "../resources/places/place";
@@ -216,6 +217,7 @@ export function createCatalogue(id: string) {
     item: createResourcesById<Item>("item"),
     item_modifier: createResourcesById<ItemModifier>("item_modifier"),
     language: createResourcesById<Language>("language"),
+    mount: createResourcesById<Mount>("mount"),
     npc: createResourcesById<Npc>("npc"),
     pc: createResourcesById<Pc>("pc"),
     place: createResourcesById<Place>("place"),
@@ -264,6 +266,7 @@ export function createCatalogue(id: string) {
     item: createResourcesIdsBySourceId("item"),
     item_modifier: createResourcesIdsBySourceId("item_modifier"),
     language: createResourcesIdsBySourceId("language"),
+    mount: createResourcesIdsBySourceId("mount"),
     npc: createResourcesIdsBySourceId("npc"),
     pc: createResourcesIdsBySourceId("pc"),
     place: createResourcesIdsBySourceId("place"),
@@ -312,6 +315,7 @@ export function createCatalogue(id: string) {
     item: createResourcesBySourceId("item"),
     item_modifier: createResourcesBySourceId("item_modifier"),
     language: createResourcesBySourceId("language"),
+    mount: createResourcesBySourceId("mount"),
     npc: createResourcesBySourceId("npc"),
     pc: createResourcesBySourceId("pc"),
     place: createResourcesBySourceId("place"),
@@ -1163,6 +1167,7 @@ export function createCatalogue(id: string) {
       ["item", importedBundle.resources.items],
       ["item_modifier", importedBundle.resources.item_modifiers],
       ["language", importedBundle.resources.languages],
+      ["mount", importedBundle.resources.mounts],
       ["npc", importedBundle.resources.npcs],
       ["pc", importedBundle.resources.pcs],
       ["place", importedBundle.resources.places],

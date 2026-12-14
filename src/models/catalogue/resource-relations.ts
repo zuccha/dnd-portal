@@ -91,6 +91,7 @@ export type RelatedResourceEntriesByKind = {
   item: {};
   item_modifier: {};
   language: {};
+  mount: {};
   npc: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   pc: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   place: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
@@ -178,6 +179,7 @@ export const relationGroupByResourceKind = {
   item: {},
   item_modifier: {},
   language: {},
+  mount: {},
   npc: { chronicle_entries: "chronicle_entries_and_world_resources" },
   pc: { chronicle_entries: "chronicle_entries_and_world_resources" },
   place: { chronicle_entries: "chronicle_entries_and_world_resources" },
