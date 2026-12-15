@@ -195,6 +195,8 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Wand           | Bacchetta                          |
 | Drawn Vehicle  | Veicolo da Traino                  |
 | Generic        | Generico                           |
+| Melee          | da Mischia                         |
+| Ranged         | a Distanza                         |
 
 ### Feats, Schools, Planes, and Tools
 
@@ -308,3 +310,5 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Heavily Obscured      | Pesantemente Oscurato, Pesantemente Oscurata |
 | Heavily Obscured      | Pesantemente Oscurati, Pesantemente Oscurate |
 | Initiative            | Iniziativa                                   |
+| Spellcasting Focus    | Focus da Incantatore                         |
+| Circle spell          | incantesimo del Circolo                      |

@@ -85,6 +85,10 @@ async function main() {
         const result = lower.replace(" di attacco", " di Attacco");
         return initial ? upperFirstLetter(result) : result;
       }
+      if (term === "Circle spell") {
+        const result = lower.replace("del circolo", "del Circolo");
+        return initial ? upperFirstLetter(result) : result;
+      }
       if (
         term === "Action" ||
         term === "Actions" ||
