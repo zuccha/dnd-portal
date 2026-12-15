@@ -53,7 +53,9 @@ import Select from "~/ui/select";
 import { toaster } from "~/ui/toaster";
 import { downloadFile } from "~/utils/download";
 import SourceCreateDialog from "./source-create-dialog";
-import SourceDependenciesDialog from "./source-dependencies-dialog";
+import SourceDependenciesDialog, {
+  SourceDependenciesDialogContent,
+} from "./source-dependencies-dialog";
 import SourceImportDialog from "./source-import-dialog";
 import SourceGroups from "./source-list";
 import {
@@ -137,6 +139,8 @@ export default function SourcesPanel() {
   const [removalPrompt, setRemovalPrompt] = useState<SourceRemovalPrompt>();
   const [removeSourceDecks, setRemoveSourceDecks] = useState(false);
   const [confirmationPrompt, setConfirmationPrompt] = useState<SourceConfirmationPrompt>();
+  const importDependencies =
+    dependencyPrompt?.bundle && !dependencyPrompt.navigateAfter ? dependencyPrompt : undefined;
   const localSourcesById = useMemo(
     () => new Map(sources.map((source) => [source.id, source])),
     [sources],
@@ -853,13 +857,28 @@ export default function SourcesPanel() {
 
       <SourceImportDialog
         busy={importing}
-        onCancel={() => setImportPrompt(undefined)}
+        dependencies={
+          importDependencies && (
+            <SourceDependenciesDialogContent
+              missingDependencies={importDependencies.missingDependencies}
+              onCancel={() => setDependencyPrompt(undefined)}
+              onContinue={() => completeSourceDependencyPrompt(false)}
+              onDownload={() => completeSourceDependencyPrompt(true)}
+              registryDependencies={importDependencies.registryDependencies}
+              source={importDependencies.source}
+            />
+          )
+        }
+        onCancel={() => {
+          if (importDependencies) setDependencyPrompt(undefined);
+          else setImportPrompt(undefined);
+        }}
         onConfirm={completeSourceImport}
-        open={!!importPrompt}
+        open={!!(importPrompt || importDependencies)}
         source={importPrompt?.source}
       />
 
-      {dependencyPrompt && (
+      {dependencyPrompt && !importDependencies && (
         <SourceDependenciesDialog
           missingDependencies={dependencyPrompt.missingDependencies}
           onCancel={() => setDependencyPrompt(undefined)}
