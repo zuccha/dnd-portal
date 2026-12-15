@@ -622,19 +622,19 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
 
   const SpeedBurrowField = createDistanceInputField({
     i18nContext: { label: { en: "Burrow", it: "Scavo" } },
-    inputProps: { min: 0 },
+    inputProps: { min: -1 },
     useField: form.createUseField("speed_burrow"),
   });
 
   const SpeedClimbField = createDistanceInputField({
     i18nContext: { label: { en: "Climb", it: "Scalare" } },
-    inputProps: { min: 0 },
+    inputProps: { min: -1 },
     useField: form.createUseField("speed_climb"),
   });
 
   const SpeedFlyField = createDistanceInputField({
     i18nContext: { label: { en: "Fly", it: "Volare" } },
-    inputProps: { min: 0 },
+    inputProps: { min: -1 },
     useField: form.createUseField("speed_fly"),
   });
 
@@ -645,13 +645,13 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
 
   const SpeedSwimField = createDistanceInputField({
     i18nContext: { label: { en: "Swim", it: "Nuotare" } },
-    inputProps: { min: 0 },
+    inputProps: { min: -1 },
     useField: form.createUseField("speed_swim"),
   });
 
   const SpeedWalkField = createDistanceInputField({
     i18nContext: { label: { en: "Speed", it: "Velocità" } },
-    inputProps: { min: 0 },
+    inputProps: { min: -1 },
     useField: form.createUseField("speed_walk"),
   });
 

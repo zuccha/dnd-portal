@@ -344,7 +344,6 @@ export function localizeCreature(
     localizedEquipmentEntries,
     localizedLanguageNames,
     localizedTagNames,
-    system,
     t,
     ti,
     tp,
@@ -396,11 +395,12 @@ export function localizeCreature(
     creature.hit_points - creature.additional_hp_per_level * additionalHpThreshold;
 
   // Speed conversions
-  const convertSpeed = (cm: number | null | undefined): string => {
-    return !cm ? "" : formatCm(cm);
+  const convertSpeed = (cm: number, showZero = false): string => {
+    if (cm < 0) return "✶";
+    return cm || showZero ? formatCm(cm) : "";
   };
 
-  const speed_walk = formatCm(creature.speed_walk);
+  const speed_walk = convertSpeed(creature.speed_walk, true);
   const speed_burrow = convertSpeed(creature.speed_burrow);
   const speed_climb = convertSpeed(creature.speed_climb);
   const speed_fly = convertSpeed(creature.speed_fly);
@@ -412,7 +412,7 @@ export function localizeCreature(
         ? ti("speed.fly", speed_fly)
         : "";
   const speed = [
-    ti("speed.walk", speed_walk ?? (system === "metric" ? "0 m" : "0 ft")),
+    ti("speed.walk", speed_walk),
     speed_fly_label,
     speed_swim ? ti("speed.swim", speed_swim) : "",
     speed_climb ? ti("speed.climb", speed_climb) : "",
