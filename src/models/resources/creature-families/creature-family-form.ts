@@ -3,6 +3,7 @@ import { createForm } from "~/utils/form";
 import { creatureHabitatSchema } from "../../types/creature-habitat";
 import { creatureTreasureSchema } from "../../types/creature-treasure";
 import {
+  createResourceFormDataI18nValue,
   createResourceFormDataPatch,
   resourceFormDataSchema,
   resourceFormDataToResource,
@@ -15,6 +16,7 @@ import type { CreatureFamily } from "./creature-family";
 
 export const creatureFamilyFormDataSchema = resourceFormDataSchema.extend({
   habitats: z.array(creatureHabitatSchema).default([]),
+  lair_effects: z.string().default(""),
   plane_ids: z.array(z.uuid()).default([]),
   treasures: z.array(creatureTreasureSchema).default([]),
 });
@@ -33,11 +35,12 @@ export function creatureFamilyFormDataToResource(
   data: Partial<CreatureFamilyFormData>,
   lang: string,
 ): Partial<CreatureFamily> {
-  const { habitats, plane_ids, treasures, ...resourceData } = data;
+  const { habitats, lair_effects, plane_ids, treasures, ...resourceData } = data;
 
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(resourceData, lang),
     habitats,
+    lair_effects: createResourceFormDataI18nValue(lair_effects, lang),
     plane_ids,
     treasures,
   });

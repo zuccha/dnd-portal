@@ -23,6 +23,7 @@ import { equipmentReferenceStore } from "../equipment/equipment-reference-store"
 import { languageStore } from "../languages/language-store";
 import {
   type ResourceLocalizationContext,
+  formatDescription,
   localizeResource,
   localizedFieldSchema,
   localizedResourceLinkSchema,
@@ -200,6 +201,7 @@ type CreatureLocalizationContext = ResourceLocalizationContext & {
   formatCm: ReturnType<typeof useFormatCm>;
   formatCp: ReturnType<typeof useFormatCp>;
   family: z.infer<typeof localizedCreatureFamilyReferenceSchema> | null;
+  familyLairEffects: string;
   localizedConditionNames: Record<string, string>;
   localizedEquipmentEntries: ReturnType<typeof useLocalizedEquipmentEntries>;
   localizedLanguageNames: Record<string, string>;
@@ -254,6 +256,9 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
     creature.family_id ? [creature.family_id] : [],
   );
   const familyResource = familyResources[0];
+  const familyLairEffects = creature.has_lair
+    ? localizeResourceText(familyResource?.lair_effects, context)
+    : "";
   const family = useMemo(
     () =>
       familyResource
@@ -286,6 +291,7 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
     () => ({
       ...context,
       family,
+      familyLairEffects,
       formatCm,
       formatCp,
       localizedConditionNames,
@@ -303,6 +309,7 @@ export function useCreatureLocalizationContext(creature: Creature): CreatureLoca
     [
       context,
       family,
+      familyLairEffects,
       formatCm,
       formatCp,
       localizedConditionNames,
@@ -781,9 +788,12 @@ export function localizeCreature(
     details_parts.push(title + (legendary_actions ? "\r" + legendary_actions : ""));
   }
 
-  const lair_effects = localizeResourceText(creature.lair_effects, context);
-  if (lair_effects) {
-    details_parts.push(t("description.lair_effects") + "\r" + lair_effects);
+  const lairEffects = formatDescription(
+    context.familyLairEffects,
+    localizeResourceText(creature.lair_effects, context),
+  );
+  if (lairEffects) {
+    details_parts.push(`${t("description.lair_effects")}\r${lairEffects}`);
   }
 
   const details = details_parts.join("\n");

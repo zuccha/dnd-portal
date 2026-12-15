@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import z from "zod";
+import { heading } from "~/ui/rich-text-page";
 import { useTranslateCreatureHabitat } from "../../types/creature-habitat";
 import { useTranslateCreatureTreasure } from "../../types/creature-treasure";
 import { creatureStore } from "../creatures/creature-store";
 import {
   type ResourceLocalizationContext,
+  formatDescription,
   localizeResource,
+  localizeResourceText,
   localizedFieldSchema,
   localizedResourceLinkSchema,
   localizedResourceSchema,
@@ -146,7 +149,12 @@ export function localizeCreatureFamily(
         .map(({ name, resource }) => `• ${serializeResourceLink(resource, name)}`)
         .join("\n")}`
     : "";
-  const description = [localizedResource.description, creatureSection].filter(Boolean).join("\n");
+  const lairEffects = localizeResourceText(family.lair_effects, context);
+  const description = formatDescription(
+    localizedResource.description,
+    lairEffects ? `${context.t("lair_effects")}\r${lairEffects}` : "",
+    creatureSection,
+  );
   const planes = family.plane_ids.map((id, index) => ({
     id,
     kind: "plane" as const,
@@ -182,6 +190,7 @@ const i18nContext = {
   "creatures/1": { en: "Creature", it: "Creatura" },
   "habitats/*": { en: "Habitats", it: "Habitat" },
   "habitats/1": { en: "Habitat", it: "Habitat" },
+  "lair_effects": { en: heading("Lair Effects"), it: heading("Effetti della Tana") },
   "planes/*": { en: "Planes", it: "Piani" },
   "planes/1": { en: "Plane", it: "Piano" },
   "treasures/*": { en: "Treasures", it: "Tesori" },

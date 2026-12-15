@@ -8,14 +8,34 @@ import { createResourceEditor } from "../resource-editor";
 import {
   createMultipleSelectEnumField,
   createMultipleSelectIdsField,
+  createTextareaField,
 } from "../resource-editor-form";
+import { useResourceEditorLang } from "../resource-editor-language-context";
+
+//------------------------------------------------------------------------------
+// Creature Family Editor Props
+//------------------------------------------------------------------------------
+
+type CreatureFamilyEditorProps = {
+  resource: CreatureFamily;
+  sourceId: string;
+};
 
 //------------------------------------------------------------------------------
 // Create Creature Family Editor
 //------------------------------------------------------------------------------
 
 export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
+  //----------------------------------------------------------------------------
+  // Resource Editor
+  //----------------------------------------------------------------------------
+
   const ResourceEditor = createResourceEditor(form);
+
+  //----------------------------------------------------------------------------
+  // Habitats Field
+  //----------------------------------------------------------------------------
+
   const HabitatsField = createMultipleSelectEnumField({
     i18nContext: {
       label: { en: "Habitats", it: "Habitat" },
@@ -24,6 +44,25 @@ export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
     useField: form.createUseField("habitats"),
     useOptions: useCreatureHabitatOptions,
   });
+
+  //----------------------------------------------------------------------------
+  // Lair Effects Field
+  //----------------------------------------------------------------------------
+
+  const LairEffectsField = createTextareaField({
+    i18nContext: {
+      label: { en: "Lair Effects", it: "Effetti della Tana" },
+      placeholder: { en: "None", it: "Nessuno" },
+    },
+    inputProps: { rows: 5 },
+    translatable: true,
+    useField: form.createUseField("lair_effects"),
+  });
+
+  //----------------------------------------------------------------------------
+  // Treasures Field
+  //----------------------------------------------------------------------------
+
   const TreasuresField = createMultipleSelectEnumField({
     i18nContext: {
       label: { en: "Treasures", it: "Tesori" },
@@ -32,6 +71,11 @@ export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
     useField: form.createUseField("treasures"),
     useOptions: useCreatureTreasureOptions,
   });
+
+  //----------------------------------------------------------------------------
+  // Plane IDs Field
+  //----------------------------------------------------------------------------
+
   const PlaneIdsField = createMultipleSelectIdsField({
     i18nContext: {
       label: { en: "Planes", it: "Piani" },
@@ -41,18 +85,20 @@ export function createCreatureFamilyEditor(form: Form<CreatureFamilyFormData>) {
     useOptions: planeStore.useResourceOptions,
   });
 
-  return function CreatureFamilyEditor({
-    resource,
-    sourceId,
-  }: {
-    resource: CreatureFamily;
-    sourceId: string;
-  }) {
+  //----------------------------------------------------------------------------
+  // Creature Family Editor
+  //----------------------------------------------------------------------------
+
+  return function CreatureFamilyEditor({ resource, sourceId }: CreatureFamilyEditorProps) {
+    const { lang } = useResourceEditorLang();
+
     return (
       <ResourceEditor resource={resource}>
         <HabitatsField defaultValue={resource.habitats} />
         <PlaneIdsField defaultValue={resource.plane_ids} sourceId={sourceId} />
         <TreasuresField defaultValue={resource.treasures} />
+        <ResourceEditor.Description resource={resource} />
+        <LairEffectsField defaultValue={resource.lair_effects[lang] ?? ""} />
       </ResourceEditor>
     );
   };
