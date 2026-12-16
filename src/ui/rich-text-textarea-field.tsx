@@ -416,7 +416,7 @@ const metImpMappings: Record<string, string> = {
   "18 metri": "18 metri|60 piedi",
   "27 metri": "27 metri|80 piedi",
   "36 metri": "36 metri|120 piedi",
-  "1.5 chilometri": "1 miglio",
+  "1,5 chilometri": "1 miglio",
 
   "5 ft": "1.5 m|5 ft",
   "10 ft": "3 m|10 ft",
