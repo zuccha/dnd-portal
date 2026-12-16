@@ -374,6 +374,7 @@ function isMacOS(): boolean {
 //------------------------------------------------------------------------------
 
 const metImpMappings: Record<string, string> = {
+  "1 inch": "2.5 centimeters|1 inch",
   "5 feet": "1.5 meters|5 feet",
   "10 feet": "3 meters|10 feet",
   "15 feet": "4.5 meters|15 feet",
@@ -383,19 +384,21 @@ const metImpMappings: Record<string, string> = {
   "60 feet": "18 meters|60 feet",
   "80 feet": "27 meters|80 feet",
   "120 feet": "36 meters|120 feet",
-  "1 mile": "1.5 kilometers",
+  "1 mile": "1 mile|1.5 kilometers",
 
-  "5 piedi": "1.5 metri|5 piedi",
+  "1 pollice": "2,5 centimetri|1 pollice",
+  "5 piedi": "1,5 metri|5 piedi",
   "10 piedi": "3 metri|10 piedi",
-  "15 piedi": "4.5 metri|15 piedi",
+  "15 piedi": "4,5 metri|15 piedi",
   "20 piedi": "6 metri|20 piedi",
-  "25 piedi": "7.5 metri|25 piedi",
+  "25 piedi": "7,5 metri|25 piedi",
   "30 piedi": "9 metri|30 piedi",
   "60 piedi": "18 metri|60 piedi",
   "80 piedi": "27 metri|80 piedi",
   "120 piedi": "36 metri|120 piedi",
-  "1 miglio": "1.5 chilometri",
+  "1 miglio": "1 miglio|1.5 chilometri",
 
+  "2.5 centimeters": "2.5 centimeters|1 inch",
   "1.5 meters": "1.5 meters|5 feet",
   "3 meters": "3 meters|10 feet",
   "4.5 meters": "4.5 meters|15 feet",
@@ -405,8 +408,9 @@ const metImpMappings: Record<string, string> = {
   "18 meters": "18 meters|60 feet",
   "27 meters": "27 meters|80 feet",
   "36 meters": "36 meters|120 feet",
-  "1.5 kilometers": "1 mile",
+  "1.5 kilometers": "1.5 kilometers|1 mile",
 
+  "2,5 centimetri": "2,5 centimetri|1 pollice",
   "1,5 metri": "1,5 metri|5 piedi",
   "3 metri": "3 metri|10 piedi",
   "4,5 metri": "4,5 metri|15 piedi",
@@ -416,7 +420,7 @@ const metImpMappings: Record<string, string> = {
   "18 metri": "18 metri|60 piedi",
   "27 metri": "27 metri|80 piedi",
   "36 metri": "36 metri|120 piedi",
-  "1,5 chilometri": "1 miglio",
+  "1,5 chilometri": "1,5 chilometri|1 miglio",
 
   "5 ft": "1.5 m|5 ft",
   "10 ft": "3 m|10 ft",
@@ -427,6 +431,7 @@ const metImpMappings: Record<string, string> = {
   "60 ft": "18 m|60 ft",
   "80 ft": "27 m|80 ft",
   "120 ft": "36 m|120 ft",
+  "1 mi": "1.5 km|1 mi",
 
   "1.5 m": "1.5 m|5 ft",
   "1,5 m": "1,5 m|5 ft",
@@ -440,6 +445,8 @@ const metImpMappings: Record<string, string> = {
   "18 m": "18 m|60 ft",
   "27 m": "27 m|80 ft",
   "36 m": "36 m|120 ft",
+  "1.5 km": "1.5 km|1 mi",
+  "1,5 km": "1,5 km|1 mi",
 
   "5-foot": "1.5-meter|5-foot",
   "10-foot": "3-meter|10 foot",
@@ -449,8 +456,8 @@ const metImpMappings: Record<string, string> = {
   "30-foot": "9-meter|30-foot",
   "60-foot": "18-meter|60-foot",
   "120-foot": "36-meter|120-foot",
-  "1.5-kilometer": "1-mile",
-  "1-mile": "1.5-kilometer",
+  "1.5-kilometer": "1-kilometer|1-mile",
+  "1-mile": "1.5-kilometer|1-mile",
 
   "20/60 ft": "6/18 m|20/60 ft",
   "25/100 ft": "7.5/30 m|25/100 ft",
