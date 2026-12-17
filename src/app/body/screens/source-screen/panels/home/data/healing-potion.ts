@@ -10,8 +10,9 @@ const healingPotion = itemSchema.parse({
   source_code: "PHB24",
   source_id: "14e87a9e-37d6-4589-b369-72416d093449",
   source_version: "dnd5_5",
-  image_url:
+  image_urls: [
     "https://gvgzmzuwbecnjeeuxtbw.supabase.co/storage/v1/object/public/resource-assets/images/items/potion-of-healing.webp",
+  ],
   visibility: "public",
   name: { en: "Potion of Healing", it: "Pozione di Guarigione" },
   page: { en: 228, it: 227 },

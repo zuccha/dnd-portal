@@ -10,8 +10,9 @@ const lightCrossbow = weaponSchema.parse({
   source_code: "PHB24",
   source_id: "14e87a9e-37d6-4589-b369-72416d093449",
   source_version: "dnd5_5",
-  image_url:
+  image_urls: [
     "https://gvgzmzuwbecnjeeuxtbw.supabase.co/storage/v1/object/public/resource-assets/images/weapons/light-crossbow.webp",
+  ],
   visibility: "public",
   name: { en: "Light Crossbow", it: "Balestra Leggera" },
   page: { en: 215, it: 215 },

@@ -22,7 +22,7 @@ export const resourceSchema = z.object({
   source_version: sourceVersionSchema,
   is_virtual: z.boolean().optional(),
 
-  image_url: z.string().nullish(),
+  image_urls: z.array(z.string()).default([]),
   visibility: resourceVisibilitySchema,
 
   name: i18nStringSchema,
@@ -39,7 +39,7 @@ export const defaultResource: Omit<Resource, "kind"> = {
   description: {},
   display_name: {},
   id: nilUuid,
-  image_url: undefined,
+  image_urls: [],
   name: {},
   page: {},
   source_code: "",

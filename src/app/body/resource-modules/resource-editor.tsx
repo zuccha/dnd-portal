@@ -1,8 +1,12 @@
-import { HStack, VStack } from "@chakra-ui/react";
+import { HStack, Input, Span, Text, VStack } from "@chakra-ui/react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { Children, isValidElement, type ReactNode } from "react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFormData } from "~/models/resources/resource-form";
 import { useResourceVisibilityOptions } from "~/models/types/resource-visibility";
+import Field from "~/ui/field";
+import IconButton from "~/ui/icon-button";
 import type { Form } from "~/utils/form";
 import {
   createInputField,
@@ -58,23 +62,93 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
     useField: form.createUseField("display_name"),
   });
 
-  //----------------------------------------------------------------------------
-  // Image Url Field
-  //----------------------------------------------------------------------------
+  //------------------------------------------------------------------------------
+  // Image URLs Field
+  //------------------------------------------------------------------------------
 
-  const ImageUrlField = createInputField({
-    i18nContext: {
+  const useImageUrlsField = form.createUseField("image_urls");
+
+  function ImageUrlsField({ defaultValue }: { defaultValue: string[] }) {
+    const { disabled, error, onValueChange, value } = useImageUrlsField(defaultValue);
+    const { t } = useI18nLangContext({
+      add: {
+        en: "Add image",
+        it: "Aggiungi immagine",
+      },
+      empty: {
+        en: "No image URLs specified.",
+        it: "Nessun URL immagine specificato.",
+      },
       label: {
+        en: "Image URLs",
+        it: "URL delle Immagini",
+      },
+      remove: {
+        en: "Remove image",
+        it: "Rimuovi immagine",
+      },
+      url: {
         en: "Image URL",
-        it: "URL Immagine",
+        it: "URL dell'immagine",
       },
-      placeholder: {
-        en: "None",
-        it: "Nessuna",
-      },
-    },
-    useField: form.createUseField("image_url"),
-  });
+    });
+
+    return (
+      <Field
+        error={error ? t(error) : undefined}
+        label={
+          <HStack position="relative" w="full">
+            <Span pr={8}>{t("label")}</Span>
+            <IconButton
+              Icon={PlusIcon}
+              aria-label={t("add")}
+              disabled={disabled}
+              label={t("add")}
+              onClick={() => onValueChange([...value, ""])}
+              position="absolute"
+              right={0}
+              size="2xs"
+              top="50%"
+              transform="translateY(-50%)"
+              type="button"
+              variant="ghost"
+            />
+          </HStack>
+        }
+      >
+        {value.length === 0 && (
+          <Text color="fg.muted" fontSize="sm">
+            {t("empty")}
+          </Text>
+        )}
+        {value.map((url, index) => (
+          <HStack key={index} w="full">
+            <Input
+              aria-label={t("url")}
+              disabled={disabled}
+              onChange={(event) => {
+                const next = [...value];
+                next[index] = event.currentTarget.value;
+                onValueChange(next);
+              }}
+              placeholder="https://..."
+              value={url}
+            />
+            <IconButton
+              Icon={XIcon}
+              aria-label={t("remove")}
+              disabled={disabled}
+              label={t("remove")}
+              onClick={() => onValueChange(value.filter((_, row) => row !== index))}
+              size="sm"
+              type="button"
+              variant="ghost"
+            />
+          </HStack>
+        ))}
+      </Field>
+    );
+  }
 
   //----------------------------------------------------------------------------
   // Name Field
@@ -145,7 +219,7 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
 
         <DisplayNameField defaultValue={resource.display_name[lang] ?? ""} />
 
-        <ImageUrlField defaultValue={resource.image_url ?? ""} />
+        <ImageUrlsField defaultValue={resource.image_urls} />
 
         {children}
 

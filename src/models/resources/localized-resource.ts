@@ -116,7 +116,7 @@ export function localizeResource<R extends Resource>(
       ? { label: context.t("display_name"), value: displayName }
       : undefined,
     id: resource.id,
-    image_url: resource.image_url,
+    image_url: resource.image_urls[0],
     is_virtual: resource.is_virtual ?? false,
     kind: resource.kind,
     name: translate(resource.name, context.lang) || context.t("name.missing"),
