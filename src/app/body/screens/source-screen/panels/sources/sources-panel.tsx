@@ -170,18 +170,17 @@ export default function SourcesPanel() {
         const registrySourceById = new Map(nextSources.map((source) => [source.id, source]));
         await Promise.all(
           sourcesRef.current.map((source) => {
-            const registrySource = registrySourceById.get(source.id);
-            if (source.registry && registrySource?.registry)
-              return catalogue.updateSourceRegistryMetadata(
-                source.id,
-                sourceRegistryMetadataFromSource(registrySource),
-              );
-            if (source.registry && !registrySource)
-              return catalogue.updateSourceRegistryMetadata(source.id, {
-                ...source.registry,
-                access: undefined,
-              });
-            return undefined;
+            if (!source.registry) return undefined;
+            const remoteRegistry = registrySourceById.get(source.id)?.registry;
+            return catalogue.updateSourceRegistryMetadata(source.id, (registry) =>
+              registry
+                ? {
+                    ...registry,
+                    access: remoteRegistry?.access,
+                    visibility: remoteRegistry?.visibility ?? registry.visibility,
+                  }
+                : undefined,
+            );
           }),
         );
       })

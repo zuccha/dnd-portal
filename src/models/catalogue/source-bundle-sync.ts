@@ -58,8 +58,7 @@ export async function publishSourceBundle(sourceId: string): Promise<Source | un
   await publishRegistrySourceBundle(bundle);
   const publishedSource = (await fetchRegistrySources()).find(({ id }) => id === sourceId);
   if (publishedSource?.registry)
-    await catalogue.updateSourceRegistryMetadata(
-      sourceId,
+    await catalogue.updateSourceRegistryMetadata(sourceId, () =>
       sourceRegistryMetadataFromSource(publishedSource),
     );
   await catalogue.markSourcePublished(sourceId);

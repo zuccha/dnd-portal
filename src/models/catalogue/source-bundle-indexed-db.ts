@@ -198,7 +198,6 @@ export async function updateSourceBundle(
     await db.source_states.put({
       current_bundle_hash: bundleHash,
       published_bundle_hash:
-        bundle.source.registry?.bundle_hash ??
         previousState?.published_bundle_hash ??
         (currentBundle.source.registry ? currentBundleHash : undefined),
       source_id: bundle.source.id,
@@ -214,7 +213,7 @@ export async function updateSourceBundle(
 
 export async function updateSourceBundleRegistryMetadata(
   sourceId: string,
-  registry: SourceRegistryMetadata | undefined,
+  update: (registry: SourceRegistryMetadata | undefined) => SourceRegistryMetadata | undefined,
 ): Promise<SourceBundle> {
   return db.transaction("rw", db.sources, db.source_bundles, async () => {
     const record = await db.source_bundles.get(sourceId);
@@ -222,7 +221,7 @@ export async function updateSourceBundleRegistryMetadata(
 
     const bundle = parseSourceBundle({
       ...record.bundle,
-      source: { ...record.bundle.source, registry },
+      source: { ...record.bundle.source, registry: update(record.bundle.source.registry) },
     });
 
     await db.sources.put({

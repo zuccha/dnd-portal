@@ -811,9 +811,12 @@ export function createCatalogue(id: string) {
   function useSourceHasUnpublishedChanges(sourceId: string): boolean {
     const source = useSourceById(sourceId);
     const state = useSourceStateById(sourceId);
-    const publishedBundleHash = source?.registry?.bundle_hash ?? state?.published_bundle_hash;
+    if (state?.published_bundle_hash)
+      return state.current_bundle_hash !== state.published_bundle_hash;
+
+    const registryBundleHash = source?.registry?.bundle_hash;
     const bundleChanged =
-      !!publishedBundleHash && (!state || state.current_bundle_hash !== publishedBundleHash);
+      !!registryBundleHash && (!state || state.current_bundle_hash !== registryBundleHash);
     const dependenciesChanged =
       !!source?.registry && source.registry.dependencies_key !== sourceDependenciesKey(source);
 
@@ -964,12 +967,12 @@ export function createCatalogue(id: string) {
 
   async function updateSourceRegistryMetadata(
     sourceId: string,
-    registry: Source["registry"],
+    update: (registry: Source["registry"]) => Source["registry"],
   ): Promise<Source | undefined> {
     const current = sourceById.get(sourceId);
     if (!current) return undefined;
 
-    const bundle = await updateSourceBundleRegistryMetadata(sourceId, registry);
+    const bundle = await updateSourceBundleRegistryMetadata(sourceId, update);
     sourceById.set(bundle.source.id, bundle.source);
     return bundle.source;
   }
