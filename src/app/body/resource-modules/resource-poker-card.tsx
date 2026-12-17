@@ -224,13 +224,14 @@ function PaginatedResourcePokerCard<R extends Resource, L extends LocalizedResou
           {...rest}
         >
           <Box
-            aspectRatio={1}
+            alignSelf="stretch"
             backgroundPosition="center"
             bgImage={`url(${imageUrl})`}
             bgRepeat="no-repeat"
             bgSize="contain"
             flex={1}
             mt={PokerCard.rem0750}
+            mx={PokerCard.rem2000}
           />
           <Box py={PokerCard.rem0750} w="full">
             {firstPageInfo}
