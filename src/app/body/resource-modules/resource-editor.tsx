@@ -1,12 +1,8 @@
-import { HStack, Input, Span, Text, VStack } from "@chakra-ui/react";
-import { PlusIcon, XIcon } from "lucide-react";
+import { HStack, VStack } from "@chakra-ui/react";
 import { Children, isValidElement, type ReactNode } from "react";
-import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Resource } from "~/models/resources/resource";
 import type { ResourceFormData } from "~/models/resources/resource-form";
 import { useResourceVisibilityOptions } from "~/models/types/resource-visibility";
-import Field from "~/ui/field";
-import IconButton from "~/ui/icon-button";
 import type { Form } from "~/utils/form";
 import {
   createInputField,
@@ -15,6 +11,7 @@ import {
   createTextareaField,
 } from "./resource-editor-form";
 import { useResourceEditorLang } from "./resource-editor-language-context";
+import ResourceImageUrlsEditor from "./resource-image-urls-editor";
 
 //------------------------------------------------------------------------------
 // Create Resource Editor
@@ -70,83 +67,13 @@ export function createResourceEditor<D extends ResourceFormData>(form: Form<D>) 
 
   function ImageUrlsField({ defaultValue }: { defaultValue: string[] }) {
     const { disabled, error, onValueChange, value } = useImageUrlsField(defaultValue);
-    const { t } = useI18nLangContext({
-      add: {
-        en: "Add image",
-        it: "Aggiungi immagine",
-      },
-      empty: {
-        en: "No image URLs specified.",
-        it: "Nessun URL immagine specificato.",
-      },
-      label: {
-        en: "Image URLs",
-        it: "URL delle Immagini",
-      },
-      remove: {
-        en: "Remove image",
-        it: "Rimuovi immagine",
-      },
-      url: {
-        en: "Image URL",
-        it: "URL dell'immagine",
-      },
-    });
-
     return (
-      <Field
-        error={error ? t(error) : undefined}
-        label={
-          <HStack position="relative" w="full">
-            <Span pr={8}>{t("label")}</Span>
-            <IconButton
-              Icon={PlusIcon}
-              aria-label={t("add")}
-              disabled={disabled}
-              label={t("add")}
-              onClick={() => onValueChange([...value, ""])}
-              position="absolute"
-              right={0}
-              size="2xs"
-              top="50%"
-              transform="translateY(-50%)"
-              type="button"
-              variant="ghost"
-            />
-          </HStack>
-        }
-      >
-        {value.length === 0 && (
-          <Text color="fg.muted" fontSize="sm">
-            {t("empty")}
-          </Text>
-        )}
-        {value.map((url, index) => (
-          <HStack key={index} w="full">
-            <Input
-              aria-label={t("url")}
-              disabled={disabled}
-              onChange={(event) => {
-                const next = [...value];
-                next[index] = event.currentTarget.value;
-                onValueChange(next);
-              }}
-              placeholder="https://..."
-              value={url}
-            />
-            <IconButton
-              Icon={XIcon}
-              aria-label={t("remove")}
-              disabled={disabled}
-              label={t("remove")}
-              onClick={() => onValueChange(value.filter((_, row) => row !== index))}
-              size="sm"
-              type="button"
-              variant="ghost"
-            />
-          </HStack>
-        ))}
-      </Field>
+      <ResourceImageUrlsEditor
+        disabled={disabled}
+        error={error}
+        onValueChange={onValueChange}
+        value={value}
+      />
     );
   }
 
