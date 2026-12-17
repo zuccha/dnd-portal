@@ -226,16 +226,18 @@ function PaginatedResourcePokerCard<R extends Resource, L extends LocalizedResou
           <Box
             alignSelf="stretch"
             backgroundPosition="center"
-            bgImage={`url(${imageUrl})`}
+            bgImage={`url(${JSON.stringify(imageUrl)})`}
             bgRepeat="no-repeat"
             bgSize="contain"
             flex={1}
             mt={PokerCard.rem0750}
             mx={PokerCard.rem2000}
           />
-          <Box py={PokerCard.rem0750} w="full">
-            {firstPageInfo}
-          </Box>
+          {firstPageInfo && (
+            <Box py={PokerCard.rem0750} w="full">
+              {firstPageInfo}
+            </Box>
+          )}
         </PokerCard.Frame>
       )}
 
