@@ -253,33 +253,40 @@ export default function SourcesPanel() {
   // Persist Source Bundles
   //----------------------------------------------------------------------------
 
-  const persistSourceBundles = async (bundles: SourceBundle[], navigateAfter: boolean) => {
-    const bundlesWithRegistryAccess = bundles.map((bundle) => {
-      const registrySource = registrySources.find(({ id }) => id === bundle.source.id);
-      const registry = registrySource?.registry;
+  const persistSourceBundles = async ({
+    localBundle,
+    navigateAfter = false,
+    registryBundles = [],
+  }: {
+    localBundle?: SourceBundle;
+    navigateAfter?: boolean;
+    registryBundles?: SourceBundle[];
+  }) => {
+    function saveBundle(bundle: SourceBundle, origin: "local" | "registry") {
+      const registrySource =
+        registrySources.find(({ id }) => id === bundle.source.id) ??
+        localSourcesById.get(bundle.source.id);
+      const registry = registrySource?.registry ?? bundle.source.registry;
       const bundleWithRegistry = registry
         ? { ...bundle, source: { ...bundle.source, registry } }
         : bundle;
 
-      return filterSourceBundleResources(bundleWithRegistry, {
-        includePrivate: !registry || canAccessPrivateResources(registrySource),
-      });
-    });
-    const savedBundles = await Promise.all(
-      bundlesWithRegistryAccess.map((bundle) => saveSourceBundle(bundle)),
-    );
+      return saveSourceBundle(
+        filterSourceBundleResources(bundleWithRegistry, {
+          includePrivate: !registry || canAccessPrivateResources(bundleWithRegistry.source),
+        }),
+        origin,
+      );
+    }
+
+    const savedBundles = await Promise.all([
+      ...(localBundle ? [saveBundle(localBundle, "local")] : []),
+      ...registryBundles.map((bundle) => saveBundle(bundle, "registry")),
+    ]);
     for (const bundle of savedBundles) {
       catalogue.importSourceBundle(bundle);
       await catalogue.refreshSourceState(bundle.source.id);
     }
-    setRegistrySources((previousSources) =>
-      previousSources.map(
-        (registrySource) =>
-          savedBundles.find(({ source }) => source.id === registrySource.id)?.source ??
-          registrySource,
-      ),
-    );
-
     if (navigateAfter && savedBundles[0]) navigate(sourceSettingsRoute(savedBundles[0].source.id));
   };
 
@@ -309,7 +316,7 @@ export default function SourcesPanel() {
       return false;
     }
 
-    await persistSourceBundles([bundle], navigateAfter);
+    await persistSourceBundles({ localBundle: bundle, navigateAfter });
     return true;
   };
 
@@ -506,18 +513,17 @@ export default function SourcesPanel() {
     setError(undefined);
 
     try {
-      const bundles = prompt.bundle ? [prompt.bundle] : [];
       const sourceIds = downloadDependencies
         ? prompt.registrySourceIds
         : prompt.bundle
           ? []
           : prompt.registrySourceIds.slice(0, 1);
 
-      if (sourceIds.length) {
-        bundles.push(...(await fetchRegistrySourceBundles(sourceIds)));
-      }
-
-      await persistSourceBundles(bundles, prompt.navigateAfter);
+      await persistSourceBundles({
+        localBundle: prompt.bundle,
+        navigateAfter: prompt.navigateAfter,
+        registryBundles: await fetchRegistrySourceBundles(sourceIds),
+      });
       if (prompt.bundle && !prompt.navigateAfter)
         toaster.success({ description: t("import.success") });
       if (prompt.navigateAfter) setCreateOpen(false);
@@ -560,7 +566,9 @@ export default function SourcesPanel() {
         return;
       }
 
-      await persistSourceBundles(await fetchRegistrySourceBundles(registrySourceIds), false);
+      await persistSourceBundles({
+        registryBundles: await fetchRegistrySourceBundles(registrySourceIds),
+      });
     } catch (e) {
       console.error(e);
       setError(t("error.download"));

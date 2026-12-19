@@ -40,6 +40,7 @@ export async function downloadDefaultSource(sourceId: string | undefined): Promi
     filterSourceBundleResources(bundleWithRegistry, {
       includePrivate: canAccessPrivateResources(source),
     }),
+    "registry",
   );
   catalogue.importSourceBundle(savedBundle);
   catalogue.setActiveSourceId(savedBundle.source.id);
@@ -108,6 +109,7 @@ export async function updateInstalledSources(
         filterSourceBundleResources(bundleWithRegistry, {
           includePrivate: canAccessPrivateResources(registrySource),
         }),
+        "registry",
       );
       catalogue.importSourceBundle(savedBundle, { activate: false });
 

@@ -74,12 +74,24 @@ async function getBundleHash(bundle: SourceBundle): Promise<string> {
 // Save Source Bundle
 //------------------------------------------------------------------------------
 
-export async function saveSourceBundle(maybeBundle: unknown): Promise<SourceBundle> {
+export async function saveSourceBundle(
+  maybeBundle: unknown,
+  origin: "local" | "registry",
+): Promise<SourceBundle> {
   const parsedBundle = filterSourceBundleResources(parseSourceBundle(maybeBundle));
   const bundleHash = await getBundleHash(parsedBundle);
   const importedAt = new Date().toISOString();
+  const { id, registry } = parsedBundle.source;
 
   await db.transaction("rw", db.sources, db.source_bundles, db.source_states, async () => {
+    let publishedBundleHash: string | undefined;
+    if (registry) {
+      publishedBundleHash =
+        origin === "registry"
+          ? bundleHash
+          : (registry.bundle_hash ?? (await db.source_states.get(id))?.published_bundle_hash);
+    }
+
     await db.sources.put({
       ...parsedBundle.source,
       imported_at: importedAt,
@@ -87,12 +99,12 @@ export async function saveSourceBundle(maybeBundle: unknown): Promise<SourceBund
 
     await db.source_bundles.put({
       bundle: parsedBundle,
-      source_id: parsedBundle.source.id,
+      source_id: id,
     });
     await db.source_states.put({
       current_bundle_hash: bundleHash,
-      published_bundle_hash: parsedBundle.source.registry ? bundleHash : undefined,
-      source_id: parsedBundle.source.id,
+      published_bundle_hash: publishedBundleHash,
+      source_id: id,
     });
   });
 
