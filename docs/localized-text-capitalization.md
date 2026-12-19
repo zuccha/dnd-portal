@@ -20,6 +20,7 @@ This reference describes how to normalize capitalization in English and Italian 
 7. In names of spell components, keep `componente` and `componenti` lowercase in running text while capitalizing the component type. Capitalize the first word when the phrase starts a sentence or paragraph heading, for example `Componenti Materiali` at the beginning and `componenti Materiali` within a sentence.
 8. English capitalization identifies which source term to match, but does not require title case in Italian when the equivalent is a common noun. Use `Action` → `azione` in running text, capitalizing it at the beginning of a sentence or heading. Keep the noun lowercase in phrases such as `azione di Magia`; use `Azione Bonus` and `Azione Leggendaria` for those canonical terms. Capitalize `Range` as `Gittata` when it is a weapon property or begins a sentence/heading; otherwise use `gittata`. Capitalize `Line` as `Linea` at the beginning of a sentence/heading, and otherwise use `linea`. Capitalize `Reaction` as `Reazione`. Capitalize `Speed` as `Velocità` when it appears alone; compound terms such as `Swim Speed` become `Velocità di Nuoto` (and follow the same pattern for other movement types). Capitalize `Reach` as `Portata` at the beginning of a sentence or heading, or when the English use denotes the weapon property; ordinary reach in running text remains lowercase.
 9. In Italian paragraph headings, keep the elided preposition `all'` lowercase except at the beginning of the heading.
+10. In weapon categories, match the English category even when it is combined with another category or with `Melee` or `Ranged`. In running text, `Simple weapons` becomes `armi Semplici`, `Martial weapons` becomes `armi da Guerra`, and `Simple Melee weapons` becomes `armi da Mischia Semplici`. The same rule applies to singular forms and coordinated phrases such as `armi da Mischia Semplici o da Guerra`. Capitalize `Arma` or `Armi` when the English noun is capitalized or the phrase begins a sentence or heading.
 
 ## Validation
 
@@ -311,4 +312,6 @@ The English form is the capitalization reference. Italian forms are searchable v
 | Heavily Obscured      | Pesantemente Oscurati, Pesantemente Oscurate |
 | Initiative            | Iniziativa                                   |
 | Spellcasting Focus    | Focus da Incantatore                         |
+| Arcane Focus          | Focus Arcano                                 |
+| Druidic Focus         | Focus Druidico                               |
 | Circle spell          | incantesimo del Circolo                      |

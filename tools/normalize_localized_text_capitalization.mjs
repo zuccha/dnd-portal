@@ -18,6 +18,8 @@ async function main() {
 
   const richTextFields = new Set([
     "actions",
+    "attunement_notes",
+    "attunement_notes_delta",
     "bonus_actions",
     "description",
     "description_delta",
@@ -195,8 +197,16 @@ async function main() {
         italianArmorPattern,
         italianCategoryPattern,
       );
-      const english = maskArmorCategories(englishProse, englishArmor);
-      const italian = maskArmorCategories(italianProse, italianArmor);
+      const englishWeapons = groupWeaponCategories(englishProse, value.en, englishWeaponPattern);
+      const italianWeapons = groupWeaponCategories(italianProse, value.it, italianWeaponPattern);
+      const english = maskCategoryMatches(
+        maskCategoryMatches(englishProse, englishArmor),
+        englishWeapons,
+      );
+      const italian = maskCategoryMatches(
+        maskCategoryMatches(italianProse, italianArmor),
+        italianWeapons,
+      );
       const byEnglishTerm = groupMatches(
         collectMatches(english, glossary, ({ forms }) => forms, "gu"),
       );
@@ -311,6 +321,41 @@ async function main() {
           if (replacement !== match.text) replacements.push({ ...match, replacement });
         }
       }
+      for (const [categories, matches] of englishWeapons) {
+        const source = matches.filter(({ canonical }) => canonical);
+        if (!source.length) continue;
+        const target = italianWeapons.get(categories) ?? [];
+        const nouns = new Set(
+          matches.map(({ canonical, noun }) => (canonical ? /^W/.test(noun) : undefined)),
+        );
+        if (source.length !== target.length || nouns.size !== 1) {
+          addReportEntry(
+            source[0].text,
+            source,
+            target,
+            ["arma/armi", categories.replaceAll(",", ", ")],
+            nouns.size !== 1
+              ? "gruppo inglese con capitalizzazione mista"
+              : mismatchReason(target, new Set()),
+            matches,
+          );
+          continue;
+        }
+        for (const match of target) {
+          const initial = isSentenceStart(italianText, match.start);
+          const replacement = match.text
+            .replace(/^arm[ai]/i, (word) =>
+              initial || nouns.has(true)
+                ? upperFirstLetter(word.toLowerCase())
+                : word.toLowerCase(),
+            )
+            .replace(/\b(?:semplic[ei]|guerra|mischia|distanza)\b/gi, (word) =>
+              upperFirstLetter(word.toLowerCase()),
+            )
+            .replace(/\b(?:a|da|e|o)\b/gi, (word) => word.toLowerCase());
+          if (replacement !== match.text) replacements.push({ ...match, replacement });
+        }
+      }
       replacements.sort((a, b) => b.start - a.start);
       for (const { end, replacement, start } of replacements) {
         value.it = `${value.it.slice(0, start)}${replacement}${value.it.slice(end)}`;
@@ -420,7 +465,7 @@ function buildGlossary(groups) {
     "Temporary Hit Point": "Temporary Hit Points",
   };
   for (const [form, variants] of groups) {
-    if (armorEntryPattern.test(form)) continue;
+    if (armorEntryPattern.test(form) || weaponEntryPattern.test(form)) continue;
     const english = concepts[form] ?? form;
     const entry = glossary.get(english) ?? { english, forms: [], variants: [] };
     entry.forms.push(form);
@@ -496,15 +541,62 @@ function groupArmorCategories(text, original, pattern, categoryPattern) {
 }
 
 //------------------------------------------------------------------------------
-// Mask Armor Categories
+// Mask Category Matches
 //------------------------------------------------------------------------------
 
-function maskArmorCategories(text, groups) {
+function maskCategoryMatches(text, groups) {
   const matches = [...groups.values()].flat();
   for (const { end, start } of matches) {
     text = `${text.slice(0, start)}${" ".repeat(end - start)}${text.slice(end)}`;
   }
   return text;
+}
+
+//------------------------------------------------------------------------------
+// Weapon Category Patterns
+//------------------------------------------------------------------------------
+
+const weaponEntryPattern = /^(?:Simple|Martial)(?: (?:Melee|Ranged))? [Ww]eapons?$/;
+const englishWeaponPattern =
+  /(?<!\p{L})(?<categories>(?:(?:melee|ranged)[ \t]+)?(?:simple|martial)(?:[ \t]+(?:and|or)[ \t]+(?:simple|martial))?(?:[ \t]+(?:melee|ranged))?)[ \t]+(?<noun>weapons?)(?!\p{L})/giu;
+const italianWeaponPattern =
+  /(?<!\p{L})(?<noun>arm[ai])[ \t]+(?<categories>(?:(?:da[ \t]+mischia|a[ \t]+distanza)[ \t]+)?(?:semplic[ei]|da[ \t]+guerra)(?:[ \t]+[eo][ \t]+(?:(?:da[ \t]+mischia|a[ \t]+distanza)[ \t]+)?(?:semplic[ei]|da[ \t]+guerra))?(?:[ \t]+(?:da[ \t]+mischia|a[ \t]+distanza))?)(?!\p{L})/giu;
+const weaponCategoryByPrefix = {
+  dis: "Distanza",
+  gue: "Guerra",
+  mar: "Guerra",
+  mel: "Mischia",
+  mis: "Mischia",
+  ran: "Distanza",
+  sem: "Semplice",
+  sim: "Semplice",
+};
+
+//------------------------------------------------------------------------------
+// Group Weapon Categories
+//------------------------------------------------------------------------------
+
+function groupWeaponCategories(text, original, pattern) {
+  const groups = new Map();
+  for (const match of text.matchAll(pattern)) {
+    const { categories, noun } = match.groups;
+    const start = match.index;
+    const end = start + match[0].length;
+    if (original.slice(start, end) !== match[0]) continue;
+
+    const names = categories.match(
+      /simple|martial|melee|ranged|semplic[ei]|guerra|mischia|distanza/gi,
+    );
+    const key = [
+      ...new Set(names.map((name) => weaponCategoryByPrefix[name.slice(0, 3).toLowerCase()])),
+    ]
+      .sort()
+      .join(",");
+    const canonical = names.every((name) => name[0] === name[0].toUpperCase());
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ canonical, end, noun, start, text: match[0] });
+  }
+  return groups;
 }
 
 //------------------------------------------------------------------------------
