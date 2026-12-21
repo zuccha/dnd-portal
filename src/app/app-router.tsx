@@ -6,6 +6,7 @@ import { resourceModules } from "./body/resource-modules/resource-modules";
 import SignInScreen from "./body/screens/sign-in-screen/sign-in-screen";
 import SignUpScreen from "./body/screens/sign-up-screen/sign-up-screen";
 import AboutPanel from "./body/screens/source-screen/panels/about/about-panel";
+import CharacterSheetsRoute from "./body/screens/source-screen/panels/character-sheets/character-sheets-route";
 import GuidePanel from "./body/screens/source-screen/panels/guide/guide-panel";
 import HomePanel from "./body/screens/source-screen/panels/home/home-panel";
 import PrintDeckPanel from "./body/screens/source-screen/panels/print-deck/print-deck-panel";
@@ -31,6 +32,7 @@ export default function AppRouter() {
         <RouterRoute element={<SourceScreen />} path="/">
           <RouterRoute element={<HomePanel />} index />
           <RouterRoute element={<AboutPanel />} path="about" />
+          <RouterRoute element={<CharacterSheetsRoute />} path="character-sheets/:sheetId?" />
           <RouterRoute element={<GuidePanel />} path="guide" />
           <RouterRoute element={<SourcesPanel />} path="sources" />
           <RouterRoute element={<SourceSettingsRoute />} path="sources/:sourceId" />

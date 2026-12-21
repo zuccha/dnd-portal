@@ -1,11 +1,15 @@
 import { Tabs, VStack } from "@chakra-ui/react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { Route } from "~/navigation/routes";
 import { resourcePanelTranslations } from "../panels/panel-translations";
 import { resourcePanels } from "../panels/panels";
 import { smallScreenMediaQuery } from "../responsive-sidebar-default";
-import { resourceNavigationTabStore } from "./resource-navigation-state";
+import {
+  resourceNavigationTabSchema,
+  resourceNavigationTabStore,
+} from "./resource-navigation-state";
 import SidebarResourceDecks from "./sidebar-resource-decks";
 import SidebarSection from "./sidebar-section";
 import { useSidebarSetCollapsed } from "./sidebar-state";
@@ -20,7 +24,12 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
   const navigateRoute = useNavigate();
   const setSidebarCollapsed = useSidebarSetCollapsed();
   const [tab, setTab] = resourceNavigationTabStore.use();
-  const selectedTab = sourceId ? tab : "decks";
+  const selectedTab = sourceId || tab !== "resources" ? tab : "decks";
+
+  useEffect(() => {
+    if (route === Route.CharacterSheets || route.startsWith(`${Route.CharacterSheets}/`))
+      setTab("sheets");
+  }, [route, setTab]);
 
   //------------------------------------------------------------------------------
   // Navigate to Resource Panel
@@ -57,7 +66,10 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
       <Tabs.Root
         css={{ "--tabs-height": "var(--chakra-sizes-8)" }}
         mx={-2}
-        onValueChange={({ value }) => setTab(value as "resources" | "decks")}
+        onValueChange={({ value }) => {
+          const next = resourceNavigationTabSchema.safeParse(value);
+          if (next.success) setTab(next.data);
+        }}
         size="sm"
         value={selectedTab}
         variant="enclosed"
@@ -76,6 +88,15 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
           <Tabs.Trigger borderRadius={0} flex={1} justifyContent="center" value="decks">
             {t("decks")}
           </Tabs.Trigger>
+          <Tabs.Trigger
+            borderRadius={0}
+            flex={1}
+            justifyContent="center"
+            onClick={() => navigateToResourcePanel(Route.CharacterSheets)}
+            value="sheets"
+          >
+            {t("sheets")}
+          </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="resources">
           <VStack align="stretch" flex={1} gap={0} px={2} w="full">
@@ -88,6 +109,7 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
         <Tabs.Content value="decks">
           <SidebarResourceDecks sourceId={sourceId} />
         </Tabs.Content>
+        <Tabs.Content value="sheets" />
       </Tabs.Root>
     </VStack>
   );
@@ -105,5 +127,9 @@ const sidebarContext = {
   resources: {
     en: "Resources",
     it: "Risorse",
+  },
+  sheets: {
+    en: "Sheets",
+    it: "Schede",
   },
 };
