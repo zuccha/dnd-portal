@@ -1,0 +1,150 @@
+# DSL delle formule della scheda personaggio
+
+Il [motore delle formule](./formula.ts) valuta una singola espressione e restituisce
+un numero o un booleano. Una formula numerica può calcolare una statistica; una
+condizione booleana può stabilire se un beneficio è applicabile.
+
+| Esempio                                 | Espressione                                 |
+| --------------------------------------- | ------------------------------------------- |
+| Valore fisso                            | `10`                                        |
+| Modificatore di Destrezza               | `floor((@dex - 10) / 2)`                    |
+| Bonus di Competenza                     | `ceil(@level / 4) + 1`                      |
+| CA con bonus di Destrezza limitato a +2 | `$self.base_armor_class + min(@dex_mod, 2)` |
+| Senza armatura né scudo                 | `!@has_armor && !@has_shield`               |
+| Bonus applicato solo dal quinto livello | `if(@level >= 5, 2, 0)`                     |
+
+Il DSL calcola il risultato di ciascuna espressione. Non decide quali contributi
+applicare, come combinarli o quale limite imporre a una statistica.
+
+## Valori e riferimenti
+
+- **Numeri**: `0`, `42`, `-3`, `1.5`. Il separatore decimale è il punto, anche
+  in italiano. Scrivere `0.5`, non `.5`. Non è supportata la notazione scientifica.
+- **Booleani**: `true` e `false`. Non ci sono conversioni implicite tra numeri e booleani.
+- **`@nome`**: valore della scheda o del contesto, per esempio `@level`.
+- **`$self.nome`**: proprietà della risorsa che fornisce la formula, per esempio
+  `$self.base_armor_class` per un'armatura.
+
+I nomi distinguono maiuscole e minuscole. Dopo il prefisso sono ammessi una lettera
+ASCII o `_`, seguiti da lettere ASCII, cifre o `_`. Gli spazi tra i token sono ignorati.
+
+**Non esistono variabili predefinite.** Chi integra il DSL dichiara i nomi ammessi
+e i relativi tipi, poi fornisce i valori. Anche `$self.base_armor_class` è una chiave
+completa: il motore non legge direttamente un oggetto né interroga il catalogo.
+Non sono supportati percorsi annidati, riferimenti ad altre risorse per ID, stringhe,
+assegnazioni o codice JavaScript.
+
+## Operatori
+
+In ordine di precedenza decrescente. Le parentesi permettono di cambiare l'ordine
+di valutazione. Gli operatori binari di pari precedenza si associano da sinistra:
+`10 - 3 - 2` equivale a `(10 - 3) - 2`.
+
+| Operatori            | Operandi                     | Risultato                    |
+| -------------------- | ---------------------------- | ---------------------------- |
+| `+`, `-` unari       | Numero                       | Numero con il segno indicato |
+| `!` unario           | Booleano                     | Negazione                    |
+| `*`, `/`, `%`        | Numeri                       | Prodotto, quoziente, resto   |
+| `+`, `-`             | Numeri                       | Somma, differenza            |
+| `<`, `<=`, `>`, `>=` | Numeri                       | Booleano                     |
+| `==`, `!=`           | Due valori dello stesso tipo | Booleano                     |
+| `&&`                 | Booleani                     | AND logico                   |
+| `\|\|`               | Booleani                     | OR logico                    |
+
+La divisione non arrotonda: `5 / 2` restituisce `2.5`. Il resto segue il segno
+del dividendo: `-5 % 2` restituisce `-1`.
+
+## Funzioni
+
+| Funzione               | Comportamento                                           | Esempio                 |
+| ---------------------- | ------------------------------------------------------- | ----------------------- |
+| `min(x, ...)`          | Minimo di uno o più numeri                              | `min(4, 2)` → `2`       |
+| `max(x, ...)`          | Massimo di uno o più numeri                             | `max(1, 3, 2)` → `3`    |
+| `floor(x)`             | Arrotonda verso il basso                                | `floor(-0.5)` → `-1`    |
+| `ceil(x)`              | Arrotonda verso l'alto                                  | `ceil(1.25)` → `2`      |
+| `abs(x)`               | Valore assoluto                                         | `abs(-3)` → `3`         |
+| `if(condizione, a, b)` | Restituisce `a` se la condizione è vera, altrimenti `b` | `if(false, 1, 2)` → `2` |
+
+In `if` la condizione deve essere booleana e i due rami devono avere lo stesso
+tipo. La compilazione controlla entrambi i rami, ma la valutazione esegue solo
+quello scelto. Anche `&&` e `||` saltano l'operando destro quando il risultato è
+già noto. Per esempio, `if(@n == 0, 0, 10 / @n)` è valida anche con `@n` pari a zero.
+
+## Compilare e valutare
+
+`compileFormula(source, allowed)` controlla sintassi, tipi, funzioni e riferimenti.
+Per le espressioni senza riferimenti si può omettere `allowed`.
+La formula compilata può essere riutilizzata quando cambiano i valori.
+
+```ts
+import { compileFormula } from "./formula.ts";
+
+const ac = compileFormula("$self.base_armor_class + min(@dex_mod, 2)", {
+  "$self.base_armor_class": "number",
+  "@dex_mod": "number",
+});
+
+ac.type; // "number"
+ac.references; // ["$self.base_armor_class", "@dex_mod"]
+ac.evaluate({ "$self.base_armor_class": 14, "@dex_mod": 4 }); // 16
+ac.evaluate({ "$self.base_armor_class": 14, "@dex_mod": -1 }); // 13
+```
+
+`references` elenca le chiavi una sola volta, nell'ordine della prima occorrenza.
+`evaluate(values)` richiede un valore del tipo dichiarato per ogni riferimento
+effettivamente letto. Non sostituisce i valori mancanti con zero.
+
+## Dipendenze tra formule
+
+`formulaDependencyOrder` restituisce le chiavi nell'ordine in cui calcolarle.
+Non valuta le formule. I riferimenti senza una formula associata sono input
+esterni: nell'esempio, la scheda fornisce `@dex`.
+
+```ts
+import {
+  compileFormula,
+  formulaDependencyOrder,
+  type CompiledFormula,
+  type FormulaValue,
+} from "./formula.ts";
+
+const formulas: Record<string, CompiledFormula> = {
+  "@ac": compileFormula("10 + @dex_mod", { "@dex_mod": "number" }),
+  "@dex_mod": compileFormula("floor((@dex - 10) / 2)", { "@dex": "number" }),
+};
+
+const values: Record<string, FormulaValue> = { "@dex": 16 };
+for (const key of formulaDependencyOrder(formulas)) {
+  values[key] = formulas[key]!.evaluate(values);
+}
+// Ordine: @dex_mod, @ac. Risultati: @dex_mod = 3, @ac = 13.
+```
+
+L'analisi include anche i riferimenti nei rami inattivi. In caso di ciclo,
+`formulaDependencyOrder` solleva un `Error` con il percorso, per esempio
+`Circular dependency: @ac -> @dex_mod -> @ac`.
+
+## Errori e limiti
+
+La compilazione e la valutazione segnalano gli errori con `FormulaError`.
+La proprietà `position` è un indice a partire da zero nella stringa originale;
+il messaggio mostra la posizione a partire da uno.
+
+| Espressione          | Fase         | Motivo                                       |
+| -------------------- | ------------ | -------------------------------------------- |
+| `10 + @unknown`      | Compilazione | Riferimento non dichiarato                   |
+| `true + 1`           | Compilazione | L'addizione richiede due numeri              |
+| `if(true, 1, false)` | Compilazione | I rami hanno tipi diversi                    |
+| `abs(1, 2)`          | Compilazione | Numero di argomenti errato                   |
+| `10 / @n`            | Valutazione  | Se `@n` vale zero, il risultato non è finito |
+
+Sono accettati solo numeri finiti, anche per gli input e i risultati intermedi.
+Ogni espressione può contenere al massimo 512 token. Ad esempio, `10 + @dex_mod`
+contiene tre token.
+
+Per eseguire i [test del DSL](../../../tests/character-sheet-formula.test.ts)
+dalla radice del progetto:
+
+```sh
+node --test tests/character-sheet-formula.test.ts
+```
