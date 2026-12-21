@@ -7,6 +7,7 @@ import type { ResourceKind } from "~/models/types/resource-kind";
 export const Route = {
   _: "/",
   About: "/about",
+  CharacterSheets: "/character-sheets",
   Guide: "/guide",
   PrintDeck: "/print-deck",
   ResourceDecks: "/decks",
@@ -144,4 +145,12 @@ export function resourceDetailRoute(kind: ResourceKind, resourceId: string): str
 
 export function resourceDeckRoute(deckId: string): string {
   return `${Route.ResourceDecks}/${encodeURIComponent(deckId)}`;
+}
+
+//------------------------------------------------------------------------------
+// Character Sheet Route
+//------------------------------------------------------------------------------
+
+export function characterSheetRoute(sheetId: string): string {
+  return `${Route.CharacterSheets}/${encodeURIComponent(sheetId)}`;
 }

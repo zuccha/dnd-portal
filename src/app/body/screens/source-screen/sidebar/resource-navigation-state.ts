@@ -5,7 +5,9 @@ import { createLocalStore } from "~/store/local-store";
 // Resource Navigation Tab
 //------------------------------------------------------------------------------
 
-export type ResourceNavigationTab = "resources" | "decks";
+export const resourceNavigationTabSchema = z.enum(["resources", "decks", "sheets"]);
+
+export type ResourceNavigationTab = z.infer<typeof resourceNavigationTabSchema>;
 
 //------------------------------------------------------------------------------
 // Resource Navigation Tab Store
@@ -14,5 +16,5 @@ export type ResourceNavigationTab = "resources" | "decks";
 export const resourceNavigationTabStore = createLocalStore<ResourceNavigationTab>(
   "sidebar.resource_tab",
   "resources",
-  z.enum(["resources", "decks"]).parse,
+  resourceNavigationTabSchema.parse,
 );

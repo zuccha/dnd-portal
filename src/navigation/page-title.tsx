@@ -30,7 +30,7 @@ export default function PageTitle({ title }: { title?: string }) {
 
 function isDynamicTitlePath(pathname: string): boolean {
   return (
-    /^\/decks\/[^/]+\/?$/.test(pathname) ||
+    /^\/(?:decks|character-sheets)\/[^/]+\/?$/.test(pathname) ||
     /^\/sources\/[^/]+\/?$/.test(pathname) ||
     /^\/resources\/[^/]+\/[^/]+\/?$/.test(pathname)
   );
@@ -55,6 +55,10 @@ const i18nContext = {
   [Route.About]: {
     en: "About",
     it: "Informazioni",
+  },
+  [Route.CharacterSheets]: {
+    en: "Character Sheets",
+    it: "Schede Personaggio",
   },
   [Route.Guide]: {
     en: "Guide",
