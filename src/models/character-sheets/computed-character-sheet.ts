@@ -13,6 +13,16 @@ import type { CreatureAbility } from "../types/creature-ability";
 import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
+// Computed Character Class
+//------------------------------------------------------------------------------
+
+export type ComputedCharacterClass = {
+  class_id: string;
+  level: number;
+  subclass_id: string | null;
+};
+
+//------------------------------------------------------------------------------
 // Computed Character Sheet
 //------------------------------------------------------------------------------
 
@@ -26,6 +36,9 @@ export type ComputedCharacterSheet = {
     }
   >;
   armor_class: ComputedStatistic;
+  classes: ComputedCharacterClass[];
+  hit_points: { maximum: ComputedStatistic };
+  level: number;
 };
 
 //------------------------------------------------------------------------------
@@ -47,6 +60,22 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
   for (const { target, ...definition } of sheet.base) {
     groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
   }
+
+  const classes = new Map<string, ComputedCharacterClass>();
+  for (const [index, { class_id, hit_points, subclass_id }] of sheet.levels.entries()) {
+    const previous = classes.get(class_id);
+    classes.set(class_id, {
+      class_id,
+      level: (previous?.level ?? 0) + 1,
+      subclass_id: subclass_id ?? previous?.subclass_id ?? null,
+    });
+    groups[statistics["hit_points.maximum"].variable]!.push({
+      formula: `max(1, ${hit_points} + @con_mod)`,
+      operation: "add",
+      origin: { class_id, kind: "level", level: index + 1 },
+    });
+  }
+
   if (sheet.shield_equipped) {
     groups[statistics.armor_class.variable]!.push({
       formula: String(shieldBonus),
@@ -84,7 +113,7 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
   }
 
   const results: Record<string, ComputedStatistic> = {};
-  const values: Record<string, number> = {};
+  const values: Record<string, number> = { "@level": sheet.levels.length };
   for (const key of formulaDependencyOrder(graph)) {
     const result = computeStatistic({ contributions: groups[key]! }, allowed, values, compiled);
     results[key] = result;
@@ -113,6 +142,11 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
       wisdom: ability("wisdom"),
     },
     armor_class: resultFor("armor_class"),
+    classes: [...classes.values()],
+    hit_points: {
+      maximum: resultFor("hit_points.maximum"),
+    },
+    level: sheet.levels.length,
   };
 }
 
@@ -150,8 +184,12 @@ const statistics: Record<CharacterStatistic, StatisticDefinition> = {
   "abilities.wisdom.modifier": { default: "floor((@wis - 10) / 2)", variable: "@wis_mod" },
   "abilities.wisdom.score": { default: "10", maximum: "@wis_max", variable: "@wis" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+  "hit_points.maximum": { default: "0", variable: "@max_hp" },
 };
 
 const allowed = Object.fromEntries(
-  Object.values(statistics).map(({ variable }) => [variable, "number" as const]),
+  [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
+    variable,
+    "number" as const,
+  ]),
 );

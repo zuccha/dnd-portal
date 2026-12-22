@@ -18,12 +18,26 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     ...sheet,
     background_id: null,
     base: [],
-    classes: [],
     custom: [],
+    hit_points: { current: 0, temporary: 0 },
+    levels: [],
     shield_equipped: false,
     species_id: null,
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("stores current and temporary HP without allowing contributions to either", () => {
+  const hit_points = { current: 41, temporary: 5 };
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    hit_points: { ...hit_points, maximum: 49 },
+  });
+  assert.deepEqual(parsed.hit_points, hit_points);
+  for (const target of ["hit_points.current", "hit_points.temporary"]) {
+    const base = [{ formula: "2", operation: "add", target }];
+    assert.equal(characterSheetSchema.safeParse({ ...sheet, base }).success, false);
+  }
 });
 
 test("retains origin references without a catalogue", () => {
@@ -33,14 +47,26 @@ test("retains origin references without a catalogue", () => {
   assert.equal(parsed.species_id, origins.species_id);
 });
 
-test("retains class order, levels and optional subclass references without a catalogue", () => {
-  const first = { class_id: crypto.randomUUID(), level: 5, subclass_id: crypto.randomUUID() };
-  const second = { class_id: crypto.randomUUID(), level: 1 };
-  const parsed = characterSheetSchema.parse({ ...sheet, classes: [first, second] });
-  assert.deepEqual(parsed.classes, [first, { ...second, subclass_id: null }]);
-  for (const level of [0, -1, 1.5]) {
+test("retains the hit point choice and subclass acquisition on each level", () => {
+  const first = { class_id: crypto.randomUUID(), hit_points: 10, hit_points_method: "maximum" };
+  const second = { ...first, hit_points: 6, hit_points_method: "average" };
+  const third = {
+    ...first,
+    hit_points: 8,
+    hit_points_method: "roll",
+    subclass_id: crypto.randomUUID(),
+  };
+  const parsed = characterSheetSchema.parse({ ...sheet, levels: [first, second, third] });
+  assert.deepEqual(parsed.levels, [
+    { ...first, subclass_id: null },
+    { ...second, subclass_id: null },
+    third,
+  ]);
+  assert.deepEqual(characterSheetSchema.parse(JSON.parse(JSON.stringify(parsed))), parsed);
+  assert.ok(!("classes" in parsed));
+  for (const hit_points of [0, -1, 1.5]) {
     assert.equal(
-      characterSheetSchema.safeParse({ ...sheet, classes: [{ ...first, level }] }).success,
+      characterSheetSchema.safeParse({ ...sheet, levels: [{ ...first, hit_points }] }).success,
       false,
     );
   }

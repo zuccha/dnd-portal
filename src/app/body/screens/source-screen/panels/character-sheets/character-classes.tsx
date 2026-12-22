@@ -1,6 +1,6 @@
 import { Box, Span, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { CharacterSheetClass } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterClass } from "~/models/character-sheets/computed-character-sheet";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
 import { characterSubclassStore } from "~/models/resources/character-subclasses/character-subclass-store";
 import SheetResourceName from "./sheet-resource-name";
@@ -10,7 +10,7 @@ import SheetResourceName from "./sheet-resource-name";
 //------------------------------------------------------------------------------
 
 type CharacterClassesProps = {
-  classes: CharacterSheetClass[];
+  classes: ComputedCharacterClass[];
 };
 
 //------------------------------------------------------------------------------

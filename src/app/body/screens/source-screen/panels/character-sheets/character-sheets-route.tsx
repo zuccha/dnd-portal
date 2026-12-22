@@ -21,6 +21,7 @@ export default function CharacterSheetsRoute() {
       <Box maxW="7xl" mx="auto" p={{ base: 3, md: 6 }} w="full">
         <CharacterHeader
           character={character}
+          computed={computed}
           onReset={() => setCharacter(previewCharacter)}
           palette={palette}
         />
