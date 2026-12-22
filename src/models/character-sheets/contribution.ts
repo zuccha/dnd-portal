@@ -33,6 +33,7 @@ export type Contribution = z.infer<typeof contributionSchema>;
 
 export type ContributionOrigin =
   | { kind: "base" | "default" }
+  | { class_id: string; kind: "level"; level: number }
   | {
       id: string;
       kind: "background" | "custom" | "equipment" | "feat" | "feature" | "option" | "species";

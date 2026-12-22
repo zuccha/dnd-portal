@@ -4,6 +4,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { backgroundStore } from "~/models/resources/backgrounds/background-store";
 import { speciesStore } from "~/models/resources/species/species-store";
 import IconButton from "~/ui/icon-button";
@@ -18,6 +19,7 @@ import type { ReactNode } from "react";
 
 type CharacterHeaderProps = {
   character: CharacterSheet;
+  computed: ComputedCharacterSheet;
   onReset: () => void;
   palette: Palette;
 };
@@ -26,7 +28,12 @@ type CharacterHeaderProps = {
 // Character Header
 //------------------------------------------------------------------------------
 
-export default function CharacterHeader({ character, onReset, palette }: CharacterHeaderProps) {
+export default function CharacterHeader({
+  character,
+  computed,
+  onReset,
+  palette,
+}: CharacterHeaderProps) {
   const { t, tpi } = useI18nLangContext(i18nContext);
   const formatHeight = useFormatCm();
   const formatWeight = useFormatGrams();
@@ -94,7 +101,7 @@ export default function CharacterHeader({ character, onReset, palette }: Charact
               {character.background_id ? <BackgroundName id={character.background_id} /> : "-"}
             </HeaderField>
           </HStack>
-          <CharacterClasses classes={character.classes} />
+          <CharacterClasses classes={computed.classes} />
         </VStack>
       </Stack>
       <IconButton

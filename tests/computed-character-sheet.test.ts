@@ -25,6 +25,71 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
     assert.equal(ability.modifier.value, 0);
   }
   assert.equal(result.armor_class.value, 10);
+  assert.deepEqual(result.classes, []);
+  assert.equal(result.level, 0);
+  assert.equal(result.hit_points.maximum.value, 0);
+});
+
+test("aggregates interleaved classes in acquisition order without losing the subclass", () => {
+  const fighter = crypto.randomUUID();
+  const wizard = crypto.randomUUID();
+  const champion = crypto.randomUUID();
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    levels: [
+      { class_id: fighter, hit_points: 10, hit_points_method: "maximum" },
+      { class_id: fighter, hit_points: 6, hit_points_method: "average" },
+      { class_id: wizard, hit_points: 4, hit_points_method: "roll" },
+      { class_id: fighter, hit_points: 8, hit_points_method: "roll", subclass_id: champion },
+      { class_id: fighter, hit_points: 6, hit_points_method: "average" },
+    ],
+  });
+  const result = computeCharacterSheet(input);
+  assert.equal(result.level, 5);
+  assert.deepEqual(result.classes, [
+    { class_id: fighter, level: 4, subclass_id: champion },
+    { class_id: wizard, level: 1, subclass_id: null },
+  ]);
+  assert.equal(result.hit_points.maximum.value, 34);
+  assert.deepEqual(result.hit_points.maximum.contributions[4]?.origin, {
+    class_id: fighter,
+    kind: "level",
+    level: 4,
+  });
+  const earlier = computeCharacterSheet({ ...input, levels: input.levels.slice(0, 3) });
+  assert.equal(earlier.classes[0]?.subclass_id, null);
+  assert.equal(earlier.hit_points.maximum.value, 20);
+});
+
+test("recomputes HP per level with the current Constitution, a minimum of one and custom bonuses", () => {
+  const class_id = crypto.randomUUID();
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    custom: [
+      {
+        formula: "@level",
+        id: crypto.randomUUID(),
+        operation: "add",
+        target: "hit_points.maximum",
+      },
+      { formula: "@max_hp", id: crypto.randomUUID(), operation: "set", target: "armor_class" },
+    ],
+    levels: [
+      { class_id, hit_points: 10, hit_points_method: "maximum" },
+      { class_id, hit_points: 1, hit_points_method: "roll" },
+    ],
+  });
+  for (const [score, expected] of [
+    [6, 11],
+    [16, 19],
+  ] as const) {
+    const result = computeCharacterSheet({
+      ...input,
+      base: [{ formula: String(score), operation: "set", target: "abilities.constitution.score" }],
+    });
+    assert.equal(result.hit_points.maximum.value, expected);
+    assert.equal(result.armor_class.value, expected);
+  }
 });
 
 test("equipping a shield adds two to AC without persisting extra contributions", () => {

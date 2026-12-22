@@ -34,6 +34,15 @@ completa: il motore non legge direttamente un oggetto né interroga il catalogo.
 Non sono supportati percorsi annidati, riferimenti ad altre risorse per ID, stringhe,
 assegnazioni o codice JavaScript.
 
+Nella scheda, `@level` è il numero di voci in `levels`, anche per un personaggio
+multiclasse. È un dato di sola lettura. `@max_hp` è il risultato della statistica
+`hit_points.maximum`. I PF attuali (`hit_points.current`) e temporanei
+(`hit_points.temporary`) sono valori salvati nella scheda, non statistiche
+modificabili tramite formule. Ogni livello conserva i PF ottenuti prima della Costituzione
+e il metodo scelto (`maximum`, `average` o `roll`). Un tiro di 6, per esempio,
+genera il contributo `max(1, 6 + @con_mod)`. Cambiare la Costituzione aggiorna
+tutti i livelli senza ripetere i tiri.
+
 ## Operatori
 
 In ordine di precedenza decrescente. Le parentesi permettono di cambiare l'ordine

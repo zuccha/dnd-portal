@@ -21,7 +21,7 @@ const ability = z.enum([
 
 export const characterStatisticSchema = z.union([
   z.templateLiteral(["abilities.", ability, ".", z.enum(["maximum", "modifier", "score"])]),
-  z.literal("armor_class"),
+  z.enum(["armor_class", "hit_points.maximum"]),
 ]);
 
 export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
@@ -50,16 +50,17 @@ export const customContributionSchema = contributionWithTargetSchema.and(
 export type CustomContribution = z.infer<typeof customContributionSchema>;
 
 //------------------------------------------------------------------------------
-// Character Sheet Class
+// Character Sheet Level
 //------------------------------------------------------------------------------
 
-export const characterSheetClassSchema = z.object({
+export const characterSheetLevelSchema = z.object({
   class_id: z.uuid(),
-  level: z.number().int().positive(),
+  hit_points: z.number().int().positive(),
+  hit_points_method: z.enum(["maximum", "average", "roll"]),
   subclass_id: z.uuid().nullable().default(null),
 });
 
-export type CharacterSheetClass = z.infer<typeof characterSheetClassSchema>;
+export type CharacterSheetLevel = z.infer<typeof characterSheetLevelSchema>;
 
 //------------------------------------------------------------------------------
 // Character Sheet
@@ -79,7 +80,7 @@ export const characterSheetSchema = z.object({
   species_id: z.uuid().nullable().default(null),
 
   // Class progression
-  classes: z.array(characterSheetClassSchema).default([]),
+  levels: z.array(characterSheetLevelSchema).default([]),
 
   // Physical characteristics
   age: z.number().int().nonnegative().optional(),
@@ -88,6 +89,14 @@ export const characterSheetSchema = z.object({
 
   // Equipment
   shield_equipped: z.boolean().default(false),
+
+  // Hit points
+  hit_points: z
+    .object({
+      current: z.number().int().nonnegative(),
+      temporary: z.number().int().nonnegative(),
+    })
+    .default({ current: 0, temporary: 0 }),
 
   // Contributions
   base: z.array(contributionWithTargetSchema).default([]),
