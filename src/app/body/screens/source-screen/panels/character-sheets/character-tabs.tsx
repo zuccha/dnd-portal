@@ -1,6 +1,7 @@
 import { Tabs } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Palette } from "~/utils/palette";
+import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Character Tabs Props
@@ -8,13 +9,14 @@ import type { Palette } from "~/utils/palette";
 
 type CharacterTabsProps = {
   palette: Palette;
+  panels: Partial<Record<(typeof tabs)[number], ReactNode>>;
 };
 
 //------------------------------------------------------------------------------
 // Character Tabs
 //------------------------------------------------------------------------------
 
-export default function CharacterTabs({ palette }: CharacterTabsProps) {
+export default function CharacterTabs({ palette, panels }: CharacterTabsProps) {
   const { t } = useI18nLangContext(i18nContext);
   const accent = { base: palette[800], _dark: palette[100] };
 
@@ -42,7 +44,9 @@ export default function CharacterTabs({ palette }: CharacterTabsProps) {
         ))}
       </Tabs.List>
       {tabs.map((tab) => (
-        <Tabs.Content key={tab} value={tab} />
+        <Tabs.Content key={tab} value={tab}>
+          {panels[tab]}
+        </Tabs.Content>
       ))}
     </Tabs.Root>
   );
