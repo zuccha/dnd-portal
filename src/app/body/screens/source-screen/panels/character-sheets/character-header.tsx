@@ -1,8 +1,10 @@
 import { Avatar, Box, Heading, HStack, Separator, Text, VStack } from "@chakra-ui/react";
+import { RotateCcwIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 
 //------------------------------------------------------------------------------
@@ -11,6 +13,7 @@ import type { Palette } from "~/utils/palette";
 
 type CharacterHeaderProps = {
   character: Pick<CharacterSheet, "age" | "height_cm" | "image_url" | "name" | "weight_g">;
+  onReset: () => void;
   palette: Palette;
 };
 
@@ -18,7 +21,7 @@ type CharacterHeaderProps = {
 // Character Header
 //------------------------------------------------------------------------------
 
-export default function CharacterHeader({ character, palette }: CharacterHeaderProps) {
+export default function CharacterHeader({ character, onReset, palette }: CharacterHeaderProps) {
   const { t, tpi } = useI18nLangContext(i18nContext);
   const formatHeight = useFormatCm();
   const formatWeight = useFormatGrams();
@@ -75,6 +78,16 @@ export default function CharacterHeader({ character, palette }: CharacterHeaderP
           ))}
         </HStack>
       </VStack>
+      <IconButton
+        Icon={RotateCcwIcon}
+        alignSelf="start"
+        aria-label={t("reset_character")}
+        label={t("reset_character")}
+        ms="auto"
+        onClick={onReset}
+        size="sm"
+        variant="ghost"
+      />
     </HStack>
   );
 }
@@ -86,6 +99,7 @@ export default function CharacterHeader({ character, palette }: CharacterHeaderP
 const i18nContext = {
   "age": { en: "Age", it: "Età" },
   "height": { en: "Height", it: "Altezza" },
+  "reset_character": { en: "Reset character", it: "Ripristina personaggio" },
   "weight": { en: "Weight", it: "Peso" },
   "years/*": { en: "<1> years", it: "<1> anni" },
   "years/1": { en: "1 year", it: "1 anno" },
