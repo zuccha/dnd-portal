@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { creatureAbilitySchema } from "../types/creature-ability";
+import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 
@@ -102,6 +103,7 @@ export const characterSheetSchema = z.object({
   // Origins
   background_id: z.uuid().nullable().default(null),
   species_id: z.uuid().nullable().default(null),
+  species_size: creatureSizeSchema.nullable().default(null),
 
   // Class progression
   levels: z.array(characterSheetLevelSchema).default([]),

@@ -10,6 +10,7 @@ import HitPointsBox from "./hit-points-box";
 import InitiativeBox from "./initiative-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
+import SizeBox from "./size-box";
 import SpeedBox from "./speed-box";
 
 //------------------------------------------------------------------------------
@@ -45,6 +46,11 @@ export default function CharacterSheetPanel({
         <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
       </VStack>
       <VStack align="stretch">
+        <SimpleGrid gap={2} minChildWidth={32}>
+          <SizeBox size={computed.size} />
+          <InitiativeBox initiative={computed.initiative} />
+          <SpeedBox speed={computed.speed} />
+        </SimpleGrid>
         <HStack align="stretch" wrap="wrap">
           <ArmorClassBox
             armorClass={computed.armor_class}
@@ -61,10 +67,6 @@ export default function CharacterSheetPanel({
             palette={palette}
           />
         </HStack>
-        <SimpleGrid gap={2} minChildWidth={32}>
-          <InitiativeBox initiative={computed.initiative} />
-          <SpeedBox speed={computed.speed} />
-        </SimpleGrid>
         <HStack align="stretch" wrap="wrap">
           <HitDiceBox
             levels={character.levels}

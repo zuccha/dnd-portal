@@ -12,6 +12,7 @@ import {
   formulaDependencyOrder,
 } from "./formula.ts";
 import type { ActiveSourceCatalogue } from "../catalogue/catalogue";
+import type { CreatureSize } from "../types/creature-size";
 import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
@@ -45,6 +46,7 @@ export type ComputedCharacterSheet = {
   initiative: ComputedStatistic;
   level: number;
   proficiency_bonus: ComputedStatistic;
+  size: CreatureSize | null;
   skills: Record<
     CreatureSkill,
     {
@@ -86,6 +88,11 @@ export function computeCharacterSheet(
   }
 
   const species = sheet.species_id ? catalogue?.species.get(sheet.species_id) : undefined;
+  const sizes = species?.sizes;
+  let size = sheet.species_id ? sheet.species_size : null;
+  if (sizes?.length === 1) size = sizes[0]!;
+  else if (sizes && size && !sizes.includes(size)) size = null;
+
   if (species) {
     groups[statistics["speed.walk"].variable]!.push({
       formula: String(species.speed),
@@ -195,6 +202,7 @@ export function computeCharacterSheet(
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
     proficiency_bonus: resultFor("proficiency_bonus"),
+    size,
     skills,
     speed: {
       burrow: resultFor("speed.burrow"),
