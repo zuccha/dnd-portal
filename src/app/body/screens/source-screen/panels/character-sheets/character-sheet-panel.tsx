@@ -6,6 +6,7 @@ import ArmorClassBox from "./armor-class-box";
 import DeathSavesBox from "./death-saves-box";
 import HitDiceBox from "./hit-dice-box";
 import HitPointsBox from "./hit-points-box";
+import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
 
 //------------------------------------------------------------------------------
@@ -59,8 +60,9 @@ export default function CharacterSheetPanel({
       </HStack>
       <Grid gap={4} templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) minmax(0, 2fr)" }}>
         <VStack align="stretch">
-          <Grid templateColumns="repeat(2, minmax(0, 1fr))">
+          <Grid gap={2} templateColumns="repeat(2, minmax(0, 1fr))">
             <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
+            <PassiveSkillsBox />
           </Grid>
         </VStack>
       </Grid>
