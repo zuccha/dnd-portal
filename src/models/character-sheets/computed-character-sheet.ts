@@ -41,6 +41,7 @@ export type ComputedCharacterSheet = {
   armor_class: ComputedStatistic;
   classes: ComputedCharacterClass[];
   hit_points: { maximum: ComputedStatistic };
+  initiative: ComputedStatistic;
   level: number;
   proficiency_bonus: ComputedStatistic;
   skills: Record<
@@ -169,6 +170,7 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
     },
+    initiative: resultFor("initiative"),
     level: sheet.levels.length,
     proficiency_bonus: resultFor("proficiency_bonus"),
     skills,
@@ -213,6 +215,7 @@ const baseStatistics: Record<
   "abilities.wisdom.score": { default: "10", maximum: "@wis_max", variable: "@wis" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
+  "initiative": { default: "@dex_mod", variable: "@initiative" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
 };
 

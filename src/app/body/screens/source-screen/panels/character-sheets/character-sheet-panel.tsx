@@ -1,11 +1,13 @@
-import { Grid, HStack, VStack } from "@chakra-ui/react";
+import { Grid, HStack, SimpleGrid, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
+import CharacterAbilities from "./character-abilities";
 import DeathSavesBox from "./death-saves-box";
 import HitDiceBox from "./hit-dice-box";
 import HitPointsBox from "./hit-points-box";
+import InitiativeBox from "./initiative-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
 
@@ -64,6 +66,12 @@ export default function CharacterSheetPanel({
             <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
             <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
           </Grid>
+          <CharacterAbilities computed={computed} palette={palette} />
+        </VStack>
+        <VStack align="stretch">
+          <SimpleGrid gap={2} minChildWidth={32}>
+            <InitiativeBox initiative={computed.initiative} />
+          </SimpleGrid>
         </VStack>
       </Grid>
     </VStack>
