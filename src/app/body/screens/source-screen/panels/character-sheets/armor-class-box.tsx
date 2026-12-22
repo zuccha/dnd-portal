@@ -32,7 +32,7 @@ export default function ArmorClassBox({
   const { t } = useI18nLangContext(i18nContext);
 
   return (
-    <SheetBox flex={1} title={t("armor_class")} minW={{ base: "full", md: 36 }}>
+    <SheetBox flexBasis={44} flexGrow={1} title={t("armor_class")}>
       <Text fontSize="4xl" fontWeight="semibold" lineHeight="shorter" textAlign="center">
         {armorClass.value ?? "-"}
       </Text>

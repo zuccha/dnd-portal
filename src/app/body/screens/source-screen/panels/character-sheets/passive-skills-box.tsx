@@ -1,8 +1,7 @@
-import { HStack, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { type CreatureSkill, useCreatureSkillOptions } from "~/models/types/creature-skill";
-import SheetBox from "./sheet-box";
+import SheetKeyValueBox from "./sheet-key-value-box";
 
 //------------------------------------------------------------------------------
 // Passive Skills Box Props
@@ -19,22 +18,11 @@ type PassiveSkillsBoxProps = {
 
 export default function PassiveSkillsBox({ enabledSkills, skills }: PassiveSkillsBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
-  const options = useCreatureSkillOptions().filter(({ value }) => enabledSkills.includes(value));
+  const rows = useCreatureSkillOptions()
+    .filter(({ value }) => enabledSkills.includes(value))
+    .map(({ label, value }) => ({ key: value, label, value: skills[value].passive.value ?? "-" }));
 
-  return (
-    <SheetBox title={t("passive_skills")}>
-      {options.map(({ label, value }) => (
-        <HStack key={value} align="baseline" gap={2}>
-          <Text flexShrink={0} fontSize="sm" fontWeight="semibold" textAlign="right" w={6}>
-            {skills[value].passive.value ?? "-"}
-          </Text>
-          <Text color="fg.muted" fontSize="sm">
-            {label}
-          </Text>
-        </HStack>
-      ))}
-    </SheetBox>
-  );
+  return <SheetKeyValueBox rows={rows} title={t("passive_skills")} />;
 }
 
 //------------------------------------------------------------------------------
@@ -42,5 +30,5 @@ export default function PassiveSkillsBox({ enabledSkills, skills }: PassiveSkill
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  passive_skills: { en: "Passive Skills", it: "Abilità Passive" },
+  passive_skills: { en: "Passives", it: "Passive" },
 };

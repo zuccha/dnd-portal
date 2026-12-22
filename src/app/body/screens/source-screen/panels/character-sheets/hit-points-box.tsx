@@ -32,7 +32,7 @@ export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: 
   return (
     <SheetBox
       flexBasis="md"
-      flexGrow={3}
+      flexGrow={2}
       reset={{ label: t("reset"), onClick: () => onChange({ current: limit, temporary: 0 }) }}
       title={t("title")}
     >
@@ -43,12 +43,13 @@ export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: 
         gap={2}
         justify="space-evenly"
         separator={<Separator alignSelf="stretch" hideBelow="sm" orientation="vertical" />}
+        wrap="wrap"
       >
         <VStack gap={0.5}>
           <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
             {t("current")}
           </Text>
-          <HStack gap={{ base: 2, md: 6 }}>
+          <HStack gap={2}>
             <Stack direction={{ base: "column", sm: "row" }} gap={2.5}>
               <SheetStepButton
                 label={ti("damage", "5")}
@@ -97,7 +98,7 @@ export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: 
           <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
             {t("temporary")}
           </Text>
-          <HStack gap={6}>
+          <HStack gap={2}>
             <SheetStepButton
               label={t("decrease")}
               onClick={() => changeTemporary(temporary - 1)}

@@ -33,47 +33,49 @@ export default function CharacterSheetPanel({
   palette,
 }: CharacterSheetPanelProps) {
   return (
-    <VStack align="stretch">
-      <HStack align="stretch" wrap="wrap">
-        <ArmorClassBox
-          armorClass={computed.armor_class}
-          onEquippedChange={(shield_equipped) =>
-            onChange((current) => ({ ...current, shield_equipped }))
-          }
-          palette={palette}
-          shieldEquipped={character.shield_equipped}
-        />
-        <HitPointsBox
-          hitPoints={character.hit_points}
-          maximum={computed.hit_points.maximum.value}
-          onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
-          palette={palette}
-        />
-        <HitDiceBox
-          levels={character.levels}
-          onChange={(levels) => onChange((current) => ({ ...current, levels }))}
-          palette={palette}
-        />
-        <DeathSavesBox
-          deathSaves={character.death_saves}
-          onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
-          palette={palette}
-        />
-      </HStack>
-      <Grid gap={4} templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) minmax(0, 2fr)" }}>
-        <VStack align="stretch">
-          <Grid gap={2} templateColumns="repeat(2, minmax(0, 1fr))">
-            <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
-            <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
-          </Grid>
-          <CharacterAbilities computed={computed} palette={palette} />
-        </VStack>
-        <VStack align="stretch">
-          <SimpleGrid gap={2} minChildWidth={32}>
-            <InitiativeBox initiative={computed.initiative} />
-          </SimpleGrid>
-        </VStack>
-      </Grid>
-    </VStack>
+    <Grid
+      alignItems="start"
+      gap={4}
+      templateColumns={{ base: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 2fr)" }}
+    >
+      <VStack align="stretch" order={{ base: 1, lg: 0 }}>
+        <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
+        <CharacterAbilities computed={computed} palette={palette} />
+        <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
+      </VStack>
+      <VStack align="stretch">
+        <HStack align="stretch" wrap="wrap">
+          <ArmorClassBox
+            armorClass={computed.armor_class}
+            onEquippedChange={(shield_equipped) =>
+              onChange((current) => ({ ...current, shield_equipped }))
+            }
+            palette={palette}
+            shieldEquipped={character.shield_equipped}
+          />
+          <HitPointsBox
+            hitPoints={character.hit_points}
+            maximum={computed.hit_points.maximum.value}
+            onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
+            palette={palette}
+          />
+        </HStack>
+        <SimpleGrid gap={2} minChildWidth={32}>
+          <InitiativeBox initiative={computed.initiative} />
+        </SimpleGrid>
+        <HStack align="stretch" wrap="wrap">
+          <HitDiceBox
+            levels={character.levels}
+            onChange={(levels) => onChange((current) => ({ ...current, levels }))}
+            palette={palette}
+          />
+          <DeathSavesBox
+            deathSaves={character.death_saves}
+            onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
+            palette={palette}
+          />
+        </HStack>
+      </VStack>
+    </Grid>
   );
 }

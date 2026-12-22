@@ -22,7 +22,7 @@ export default function ProficiencyBonusBox({ proficiencyBonus }: ProficiencyBon
 
   return (
     <SheetBox title={t("proficiency_bonus")}>
-      <Text fontSize="4xl" fontWeight="semibold" lineHeight="shorter" textAlign="center">
+      <Text fontSize="3xl" fontWeight="semibold" lineHeight="shorter" textAlign="center">
         {value === undefined ? "-" : formatSigned(value)}
       </Text>
     </SheetBox>
