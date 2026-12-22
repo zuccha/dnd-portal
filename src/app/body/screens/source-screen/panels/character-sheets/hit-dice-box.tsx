@@ -28,7 +28,7 @@ export default function HitDiceBox({ levels, onChange, palette }: HitDiceBoxProp
   const { t, ti } = useI18nLangContext(i18nContext);
   const ids = useMemo(() => [...new Set(levels.map(({ class_id }) => class_id))], [levels]);
   const classes = useCharacterClasses(ids);
-  const size = levels.length <= 15 ? "md" : "sm";
+  const size = levels.length <= 8 ? "md" : levels.length <= 12 ? "sm" : "xs";
   const [columnWidth] = useToken("sizes", [String(sheetIconCheckboxSizes[size].control)]);
   const dice = levels.map(({ class_id, hit_die_spent }, index) => ({
     die: classes.find((entry) => entry.id === class_id)?.hit_point_die,
@@ -48,13 +48,14 @@ export default function HitDiceBox({ levels, onChange, palette }: HitDiceBoxProp
   return (
     <SheetBox
       flex="1"
-      minW={60}
+      minW={40}
       reset={{ label: t("reset"), onClick: () => setSpent(false) }}
       title={t("title")}
     >
       <Grid
         gap={1.5}
         justifyContent="center"
+        px={levels.length <= 12 ? undefined : 2}
         templateColumns={`repeat(auto-fit, ${columnWidth})`}
         textAlign="center"
       >

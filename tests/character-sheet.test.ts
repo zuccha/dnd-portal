@@ -19,12 +19,28 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     background_id: null,
     base: [],
     custom: [],
+    death_saves: {
+      failures: [false, false, false],
+      successes: [false, false, false],
+    },
     hit_points: { current: 0, temporary: 0 },
     levels: [],
     shield_equipped: false,
     species_id: null,
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("retains independent death saves across a JSON round trip", () => {
+  const death_saves = {
+    failures: [false, true, false],
+    successes: [true, false, true],
+  };
+  const parsed = characterSheetSchema.parse({ ...sheet, death_saves });
+  assert.deepEqual(
+    characterSheetSchema.parse(JSON.parse(JSON.stringify(parsed))).death_saves,
+    death_saves,
+  );
 });
 
 test("stores current and temporary HP without allowing contributions to either", () => {
