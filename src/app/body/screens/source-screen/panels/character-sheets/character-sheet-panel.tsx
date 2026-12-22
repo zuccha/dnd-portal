@@ -3,6 +3,7 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
+import DeathSavesBox from "./death-saves-box";
 import HitDiceBox from "./hit-dice-box";
 import HitPointsBox from "./hit-points-box";
 
@@ -46,6 +47,11 @@ export default function CharacterSheetPanel({
       <HitDiceBox
         levels={character.levels}
         onChange={(levels) => onChange((current) => ({ ...current, levels }))}
+        palette={palette}
+      />
+      <DeathSavesBox
+        deathSaves={character.death_saves}
+        onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
         palette={palette}
       />
     </HStack>

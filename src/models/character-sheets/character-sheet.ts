@@ -64,6 +64,18 @@ export const characterSheetLevelSchema = z.object({
 export type CharacterSheetLevel = z.infer<typeof characterSheetLevelSchema>;
 
 //------------------------------------------------------------------------------
+// Death Saves
+//------------------------------------------------------------------------------
+
+const deathSaveRow = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
+
+export const deathSavesSchema = z
+  .object({ failures: deathSaveRow, successes: deathSaveRow })
+  .default({ failures: [false, false, false], successes: [false, false, false] });
+
+export type DeathSaves = z.infer<typeof deathSavesSchema>;
+
+//------------------------------------------------------------------------------
 // Character Sheet
 //------------------------------------------------------------------------------
 
@@ -98,6 +110,9 @@ export const characterSheetSchema = z.object({
       temporary: z.number().int().nonnegative(),
     })
     .default({ current: 0, temporary: 0 }),
+
+  // Death saves
+  death_saves: deathSavesSchema,
 
   // Contributions
   base: z.array(contributionWithTargetSchema).default([]),
