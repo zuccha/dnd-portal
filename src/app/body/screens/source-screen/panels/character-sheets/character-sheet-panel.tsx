@@ -3,6 +3,7 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
+import HitDiceBox from "./hit-dice-box";
 import HitPointsBox from "./hit-points-box";
 
 //------------------------------------------------------------------------------
@@ -40,6 +41,11 @@ export default function CharacterSheetPanel({
         hitPoints={character.hit_points}
         maximum={computed.hit_points.maximum.value}
         onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
+        palette={palette}
+      />
+      <HitDiceBox
+        levels={character.levels}
+        onChange={(levels) => onChange((current) => ({ ...current, levels }))}
         palette={palette}
       />
     </HStack>

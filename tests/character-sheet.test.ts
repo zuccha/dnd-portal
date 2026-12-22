@@ -49,7 +49,7 @@ test("retains origin references without a catalogue", () => {
 
 test("retains the hit point choice and subclass acquisition on each level", () => {
   const first = { class_id: crypto.randomUUID(), hit_points: 10, hit_points_method: "maximum" };
-  const second = { ...first, hit_points: 6, hit_points_method: "average" };
+  const second = { ...first, hit_die_spent: true, hit_points: 6, hit_points_method: "average" };
   const third = {
     ...first,
     hit_points: 8,
@@ -58,9 +58,9 @@ test("retains the hit point choice and subclass acquisition on each level", () =
   };
   const parsed = characterSheetSchema.parse({ ...sheet, levels: [first, second, third] });
   assert.deepEqual(parsed.levels, [
-    { ...first, subclass_id: null },
+    { ...first, hit_die_spent: false, subclass_id: null },
     { ...second, subclass_id: null },
-    third,
+    { ...third, hit_die_spent: false },
   ]);
   assert.deepEqual(characterSheetSchema.parse(JSON.parse(JSON.stringify(parsed))), parsed);
   assert.ok(!("classes" in parsed));

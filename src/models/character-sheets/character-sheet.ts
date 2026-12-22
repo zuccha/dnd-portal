@@ -55,6 +55,7 @@ export type CustomContribution = z.infer<typeof customContributionSchema>;
 
 export const characterSheetLevelSchema = z.object({
   class_id: z.uuid(),
+  hit_die_spent: z.boolean().default(false),
   hit_points: z.number().int().positive(),
   hit_points_method: z.enum(["maximum", "average", "roll"]),
   subclass_id: z.uuid().nullable().default(null),
