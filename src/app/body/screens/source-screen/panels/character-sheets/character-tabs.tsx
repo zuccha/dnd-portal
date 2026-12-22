@@ -1,0 +1,77 @@
+import { Tabs } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { Palette } from "~/utils/palette";
+
+//------------------------------------------------------------------------------
+// Character Tabs Props
+//------------------------------------------------------------------------------
+
+type CharacterTabsProps = {
+  palette: Palette;
+};
+
+//------------------------------------------------------------------------------
+// Character Tabs
+//------------------------------------------------------------------------------
+
+export default function CharacterTabs({ palette }: CharacterTabsProps) {
+  const { t } = useI18nLangContext(i18nContext);
+  const accent = { base: palette[800], _dark: palette[100] };
+
+  return (
+    <Tabs.Root defaultValue="sheet" mt={5} size="sm" variant="plain">
+      <Tabs.List borderBottomWidth="thin" display="flex" gap={0.5} overflowX="auto">
+        {tabs.map((tab) => (
+          <Tabs.Trigger
+            key={tab}
+            value={tab}
+            borderBottomColor="transparent"
+            borderBottomWidth={2}
+            borderRadius="none"
+            color="fg.muted"
+            flexShrink={0}
+            fontSize="sm"
+            fontWeight="semibold"
+            px={3.5}
+            whiteSpace="nowrap"
+            _hover={{ color: "fg" }}
+            _selected={{ borderBottomColor: accent, color: accent, _hover: { color: accent } }}
+          >
+            {t(tab)}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+      {tabs.map((tab) => (
+        <Tabs.Content key={tab} value={tab} />
+      ))}
+    </Tabs.Root>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Character Tabs
+//------------------------------------------------------------------------------
+
+const tabs = [
+  "sheet",
+  "origins",
+  "capabilities",
+  "spells",
+  "inventory",
+  "companions",
+  "notes",
+] as const;
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  capabilities: { en: "Capabilities", it: "Capacità" },
+  companions: { en: "Companions", it: "Compagni" },
+  inventory: { en: "Inventory", it: "Inventario" },
+  notes: { en: "Notes", it: "Note" },
+  origins: { en: "Origins", it: "Origini" },
+  sheet: { en: "Sheet", it: "Scheda" },
+  spells: { en: "Spells", it: "Incantesimi" },
+};
