@@ -175,7 +175,9 @@ export function compileFormula(source: string, allowed: FormulaReferences = {}):
 //------------------------------------------------------------------------------
 
 // References without a formula are inputs. Check both branches even when one is inactive.
-export function formulaDependencyOrder(formulas: Readonly<Record<string, CompiledFormula>>) {
+export function formulaDependencyOrder(
+  formulas: Readonly<Record<string, Pick<CompiledFormula, "references">>>,
+) {
   const ordered: string[] = [];
   const visited = new Set<string>();
   const path = new Set<string>();
