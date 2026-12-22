@@ -93,6 +93,7 @@ const elara = characterSheetSchema.parse({
     { formula: "2", operation: "alternative", target: "skills.stealth.proficiency" },
   ],
   custom: [
+    { formula: "@speed", id: createUuid(), operation: "set", target: "speed.fly" },
     { id: createUuid(), operation: "advantage", target: "skills.stealth.modifier" },
     { formula: "1d6", id: createUuid(), operation: "add_dice", target: "skills.stealth.modifier" },
     {

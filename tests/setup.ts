@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 import { registerHooks } from "node:module";
 
 // The language store needs browser storage. Keep it local to each test process.

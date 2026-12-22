@@ -10,6 +10,7 @@ import { formatSigned } from "~/utils/number";
 //------------------------------------------------------------------------------
 
 type StatisticValueProps = {
+  format?: (value: number) => string;
   label: string;
   signed?: boolean;
   statistic: ComputedStatistic;
@@ -19,10 +20,11 @@ type StatisticValueProps = {
 // Statistic Value
 //------------------------------------------------------------------------------
 
-export default function StatisticValue({ label, signed, statistic }: StatisticValueProps) {
+export default function StatisticValue({ format, label, signed, statistic }: StatisticValueProps) {
   const { ti } = useI18nLangContext(i18nContext);
   const { advantage, dice, value } = statistic;
-  const number = value === undefined ? "-" : signed ? formatSigned(value) : String(value);
+  const formatValue = format ?? (signed ? formatSigned : String);
+  const number = value === undefined ? "-" : formatValue(value);
   const result = dice ? `${number} ${dice}` : number;
 
   const summary = advantage ? ti(advantage, result) : result;
