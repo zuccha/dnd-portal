@@ -29,13 +29,13 @@ export default function SheetBox({ children, reset, title, ...props }: SheetBoxP
       rounded="md"
       {...props}
     >
-      <Box borderBottomWidth="thin" pb={2} position="relative">
+      <Box borderBottomWidth="thin" mx={-2.5} pb={2} position="relative" px={2.5}>
         {reset && (
           <IconButton
             Icon={RotateCcwIcon}
             aria-label={reset.label}
             boxSize={5}
-            insetStart={0}
+            insetStart={2.5}
             label={reset.label}
             minW={0}
             onClick={reset.onClick}
