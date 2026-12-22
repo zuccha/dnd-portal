@@ -1,0 +1,73 @@
+import { chakra, Icon } from "@chakra-ui/react";
+import { TriangleIcon } from "lucide-react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import Tooltip from "~/ui/tooltip";
+import { formatSigned } from "~/utils/number";
+
+//------------------------------------------------------------------------------
+// Statistic Value Props
+//------------------------------------------------------------------------------
+
+type StatisticValueProps = {
+  label: string;
+  signed?: boolean;
+  statistic: ComputedStatistic;
+};
+
+//------------------------------------------------------------------------------
+// Statistic Value
+//------------------------------------------------------------------------------
+
+export default function StatisticValue({ label, signed, statistic }: StatisticValueProps) {
+  const { ti } = useI18nLangContext(i18nContext);
+  const { advantage, dice, value } = statistic;
+  const number = value === undefined ? "-" : signed ? formatSigned(value) : String(value);
+  const result = dice ? `${number} ${dice}` : number;
+
+  const summary = advantage ? ti(advantage, result) : result;
+
+  return (
+    <Tooltip
+      content={summary}
+      disabled={!advantage && !dice}
+      positioning={{ placement: "top" }}
+      showArrow
+    >
+      <chakra.button
+        alignItems="center"
+        aria-label={`${label}: ${summary}`}
+        cursor="pointer"
+        display="inline-flex"
+        focusVisibleRing="outside"
+        gap="0.16em"
+        me={advantage ? "-0.83em" : undefined}
+        whiteSpace="nowrap"
+        textDecoration={dice ? "underline dotted" : "none"}
+        textUnderlineOffset="0.16em"
+        type="button"
+      >
+        {number}
+        {advantage && (
+          <Icon
+            as={TriangleIcon}
+            boxSize="0.67em"
+            color={advantage === "advantage" ? "fg.success" : "fg.error"}
+            fill="currentColor"
+            flexShrink={0}
+            transform={advantage === "disadvantage" ? "rotate(180deg)" : undefined}
+          />
+        )}
+      </chakra.button>
+    </Tooltip>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  advantage: { en: "<1> with Advantage", it: "<1> con Vantaggio" },
+  disadvantage: { en: "<1> with Disadvantage", it: "<1> con Svantaggio" },
+};

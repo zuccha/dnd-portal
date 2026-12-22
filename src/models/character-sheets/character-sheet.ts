@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureSkillSchema } from "../types/creature-skill";
-import { contributionSchema } from "./contribution.ts";
+import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 
 //------------------------------------------------------------------------------
 // Character Statistic
@@ -29,9 +29,20 @@ export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
 // Contribution With Target
 //------------------------------------------------------------------------------
 
-export const contributionWithTargetSchema = contributionSchema.and(
-  z.object({ target: characterStatisticSchema }),
-);
+const rollTargetSchema = z.union([
+  z.literal("initiative"),
+  z.templateLiteral(["abilities.", creatureAbilitySchema, ".", z.enum(["modifier", "save"])]),
+  z.templateLiteral(["skills.", creatureSkillSchema, ".modifier"]),
+]);
+
+export const contributionWithTargetSchema = contributionSchema
+  .and(z.object({ target: characterStatisticSchema }))
+  .refine(
+    ({ operation, target }) =>
+      !rollOperationSchema.safeParse(operation).success ||
+      rollTargetSchema.safeParse(target).success,
+    { message: "Roll effects require a rollable statistic", path: ["target"] },
+  );
 
 export type ContributionWithTarget = z.infer<typeof contributionWithTargetSchema>;
 

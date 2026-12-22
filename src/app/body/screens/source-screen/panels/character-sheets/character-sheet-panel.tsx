@@ -55,7 +55,7 @@ export default function CharacterSheetPanel({
           />
           <HitPointsBox
             hitPoints={character.hit_points}
-            maximum={computed.hit_points.maximum.value}
+            maximum={computed.hit_points.maximum}
             onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
             palette={palette}
           />

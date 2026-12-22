@@ -10,12 +10,32 @@ import {
 // Contribution
 //------------------------------------------------------------------------------
 
-const expressionSchema = z.object({
+const conditionalSchema = z.object({
   condition: z.string().trim().min(1).optional(),
+});
+
+const expressionSchema = conditionalSchema.extend({
   formula: z.string().trim().min(1),
 });
 
+export const rollOperationSchema = z.enum([
+  "advantage",
+  "disadvantage",
+  "add_dice",
+  "subtract_dice",
+]);
+
 export const contributionSchema = z.discriminatedUnion("operation", [
+  conditionalSchema.extend({
+    operation: rollOperationSchema.extract(["advantage", "disadvantage"]),
+  }),
+  conditionalSchema.extend({
+    formula: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d*d[1-9]\d*$/),
+    operation: rollOperationSchema.extract(["add_dice", "subtract_dice"]),
+  }),
   expressionSchema.extend({
     operation: z.enum(["set", "alternative", "override"]),
   }),
@@ -75,7 +95,9 @@ export type Statistic = {
 //------------------------------------------------------------------------------
 
 export type ComputedStatistic = {
+  advantage: "advantage" | "disadvantage" | undefined;
   contributions: ComputedContribution[];
+  dice: string;
   value: number | undefined;
 };
 
@@ -91,6 +113,9 @@ export function computeStatistic(
   compiled?: ReadonlyMap<string, CompiledFormula>,
 ): ComputedStatistic {
   const contributions: ComputedContribution[] = [];
+  const dice: string[] = [];
+  let advantage = false;
+  let disadvantage = false;
   const additions: { entry: ComputedContribution; maximum: number | undefined; amount: number }[] =
     [];
   let base: { entry: ComputedContribution; value: number } | undefined;
@@ -122,6 +147,19 @@ export function computeStatistic(
           continue;
         }
       }
+      switch (definition.operation) {
+        case "advantage":
+        case "disadvantage":
+          advantage ||= definition.operation === "advantage";
+          disadvantage ||= definition.operation === "disadvantage";
+          entry.status = "applied";
+          continue;
+        case "add_dice":
+        case "subtract_dice":
+          dice.push(`${definition.operation === "add_dice" ? "+" : "-"} ${definition.formula}`);
+          entry.status = "applied";
+          continue;
+      }
       const value = evaluate(definition.formula);
       if (typeof value !== "number") throw new Error("Expected a numeric contribution");
       entry.value = value;
@@ -150,12 +188,17 @@ export function computeStatistic(
     }
   }
 
+  const roll = {
+    advantage: advantage === disadvantage ? undefined : advantage ? "advantage" : "disadvantage",
+    dice: dice.join(" "),
+  } as const;
+
   if (override) {
     for (const entry of contributions) {
       if (entry.status === "superseded") entry.status = "overridden";
     }
     override.status = "applied";
-    return { contributions, value: override.value };
+    return { ...roll, contributions, value: override.value };
   }
 
   for (const candidate of alternatives) {
@@ -170,7 +213,7 @@ export function computeStatistic(
       entry.status = "error";
       entry.error = "Missing base value";
     }
-    return { contributions, value: undefined };
+    return { ...roll, contributions, value: undefined };
   }
   base.entry.status = "applied";
   let value = base.value;
@@ -186,5 +229,5 @@ export function computeStatistic(
     entry.status = "applied";
     value += delta;
   }
-  return { contributions, value };
+  return { ...roll, contributions, value };
 }

@@ -75,7 +75,6 @@ export default function CharacterHeader({ character, computed, palette }: Charac
             fontFamily="body"
             fontSize={{ base: "2xl", md: "3xl" }}
             fontWeight="semibold"
-            lineHeight="shorter"
             overflowWrap="anywhere"
           >
             {name}
@@ -126,7 +125,6 @@ export default function CharacterHeader({ character, computed, palette }: Charac
             color={{ base: palette[800], _dark: palette[100] }}
             fontSize="3xl"
             fontWeight="bold"
-            lineHeight="shorter"
           >
             {computed.level}
           </Text>
@@ -159,7 +157,7 @@ function HeaderField({ children, label }: { children: ReactNode; label: string }
       <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
         {label}
       </Text>
-      <Text fontSize="sm" fontWeight="bold" lineHeight="short" overflowWrap="anywhere">
+      <Text fontSize="sm" fontWeight="bold" overflowWrap="anywhere">
         {children}
       </Text>
     </Box>
