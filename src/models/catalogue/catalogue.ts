@@ -78,6 +78,12 @@ import type { WeaponMastery } from "../resources/weapon-masteries/weapon-mastery
 import type { ResourceKind } from "../types/resource-kind";
 
 //------------------------------------------------------------------------------
+// Active Source Catalogue
+//------------------------------------------------------------------------------
+
+export type ActiveSourceCatalogue = ReturnType<typeof useActiveSourceCatalogue>;
+
+//------------------------------------------------------------------------------
 // Create Catalogue
 //------------------------------------------------------------------------------
 
@@ -854,6 +860,33 @@ export function createCatalogue(id: string) {
   }
 
   //----------------------------------------------------------------------------
+  // Resource Lookup
+  //----------------------------------------------------------------------------
+
+  type ResourceLookup = {
+    readonly [K in keyof typeof resourcesByIdByKind]: Pick<(typeof resourcesByIdByKind)[K], "get">;
+  };
+
+  //----------------------------------------------------------------------------
+  // Use Active Source Catalogue
+  //----------------------------------------------------------------------------
+
+  function useActiveSourceCatalogue(): ResourceLookup {
+    const [lookup, setLookup] = useState<ResourceLookup>(resourcesByIdByKind);
+
+    useLayoutEffect(() => {
+      const refresh = () => setLookup({ ...resourcesByIdByKind });
+      const unsubscribe = Object.values(resourcesByIdByKind).map((store) =>
+        store.subscribeAny(refresh),
+      );
+      refresh();
+      return () => unsubscribe.forEach((stop) => stop());
+    }, []);
+
+    return lookup;
+  }
+
+  //----------------------------------------------------------------------------
   // Use Active Source Reference Resources
   //----------------------------------------------------------------------------
 
@@ -1264,6 +1297,7 @@ export function createCatalogue(id: string) {
     updateSourceRegistryMetadata,
 
     useActiveSource,
+    useActiveSourceCatalogue,
     useActiveSourceId: activeSourceId.useValue,
     useActiveSourceRelations,
     useActiveSourceRelationGroups,
@@ -1282,6 +1316,7 @@ export function createCatalogue(id: string) {
 
 const {
   useActiveSource,
+  useActiveSourceCatalogue,
   useActiveSourceId,
   useSource,
   useSourceEditable,
@@ -1298,6 +1333,7 @@ export default catalogue;
 
 export {
   useActiveSource,
+  useActiveSourceCatalogue,
   useActiveSourceId,
   useSource,
   useSourceEditable,
