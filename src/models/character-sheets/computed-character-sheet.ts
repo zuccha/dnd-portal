@@ -45,6 +45,7 @@ export type ComputedCharacterSheet = {
     CreatureSkill,
     {
       modifier: ComputedStatistic;
+      passive: ComputedStatistic;
       proficiency: ComputedStatistic;
     }
   >;
@@ -145,6 +146,7 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
   for (const skill of creatureSkills) {
     skills[skill] = {
       modifier: resultFor(`skills.${skill}.modifier`),
+      passive: resultFor(`skills.${skill}.passive`),
       proficiency: resultFor(`skills.${skill}.proficiency`),
     };
   }
@@ -223,6 +225,10 @@ for (const skill of creatureSkills) {
   statistics[`skills.${skill}.modifier`] = {
     default: `${modifier} + floor(${proficiency} * @pb)`,
     variable: `@${skill}`,
+  };
+  statistics[`skills.${skill}.passive`] = {
+    default: `10 + @${skill}`,
+    variable: `@${skill}_passive`,
   };
 }
 

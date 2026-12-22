@@ -62,7 +62,7 @@ export default function CharacterSheetPanel({
         <VStack align="stretch">
           <Grid gap={2} templateColumns="repeat(2, minmax(0, 1fr))">
             <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
-            <PassiveSkillsBox />
+            <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
           </Grid>
         </VStack>
       </Grid>

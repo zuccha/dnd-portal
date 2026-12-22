@@ -25,10 +25,18 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     },
     hit_points: { current: 0, temporary: 0 },
     levels: [],
+    passive_skills: ["insight", "investigation", "perception"],
     shield_equipped: false,
     species_id: null,
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("retains the selected passive skills, including an empty selection", () => {
+  for (const passive_skills of [[], ["stealth", "medicine"]]) {
+    const parsed = characterSheetSchema.parse({ ...sheet, passive_skills });
+    assert.deepEqual(parsed.passive_skills, passive_skills);
+  }
 });
 
 test("retains independent death saves across a JSON round trip", () => {
