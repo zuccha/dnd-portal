@@ -14,8 +14,21 @@ const sheet = {
 
 test("an incomplete sheet does not invent scores or store derived values", () => {
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
-  assert.deepEqual(parsed, { ...sheet, base: [], custom: [], shield_equipped: false });
+  assert.deepEqual(parsed, { ...sheet, base: [], classes: [], custom: [], shield_equipped: false });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("retains class order, levels and optional subclass references without a catalogue", () => {
+  const first = { class_id: crypto.randomUUID(), level: 5, subclass_id: crypto.randomUUID() };
+  const second = { class_id: crypto.randomUUID(), level: 1 };
+  const parsed = characterSheetSchema.parse({ ...sheet, classes: [first, second] });
+  assert.deepEqual(parsed.classes, [first, { ...second, subclass_id: null }]);
+  for (const level of [0, -1, 1.5]) {
+    assert.equal(
+      characterSheetSchema.safeParse({ ...sheet, classes: [{ ...first, level }] }).success,
+      false,
+    );
+  }
 });
 
 test("base and custom contributions retain their order and limits across a JSON round trip", () => {
