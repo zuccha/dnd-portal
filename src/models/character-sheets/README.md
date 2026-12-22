@@ -43,6 +43,19 @@ e il metodo scelto (`maximum`, `average` o `roll`). Un tiro di 6, per esempio,
 genera il contributo `max(1, 6 + @con_mod)`. Cambiare la Costituzione aggiorna
 tutti i livelli senza ripetere i tiri.
 
+## Tiri salvezza
+
+Ogni caratteristica espone il grado di competenza e il modificatore del tiro
+salvezza. Per esempio, per Forza:
+
+| Target                                | Variabile        | Valore predefinito                       |
+| ------------------------------------- | ---------------- | ---------------------------------------- |
+| `abilities.strength.save_proficiency` | `@str_save_prof` | `0`                                      |
+| `abilities.strength.save`             | `@str_save`      | `@str_mod + floor(@str_save_prof * @pb)` |
+
+Il grado usa gli stessi moltiplicatori delle abilità. Per un bonus che si applica
+solo al tiro salvezza, aggiungi una Contribution a `abilities.strength.save`.
+
 ## Abilità
 
 Ogni abilità standard espone tre statistiche. Per esempio, per Intuizione:

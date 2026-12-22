@@ -1,27 +1,19 @@
 import { z } from "zod";
+import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureSkillSchema } from "../types/creature-skill";
 import { contributionSchema } from "./contribution.ts";
-import type { CreatureAbility } from "../types/creature-ability";
-
-//------------------------------------------------------------------------------
-// Character Ability
-//------------------------------------------------------------------------------
-
-const ability = z.enum([
-  "charisma",
-  "constitution",
-  "dexterity",
-  "intelligence",
-  "strength",
-  "wisdom",
-] as const satisfies readonly CreatureAbility[]);
 
 //------------------------------------------------------------------------------
 // Character Statistic
 //------------------------------------------------------------------------------
 
 export const characterStatisticSchema = z.union([
-  z.templateLiteral(["abilities.", ability, ".", z.enum(["maximum", "modifier", "score"])]),
+  z.templateLiteral([
+    "abilities.",
+    creatureAbilitySchema,
+    ".",
+    z.enum(["maximum", "modifier", "save", "save_proficiency", "score"]),
+  ]),
   z.enum(["armor_class", "hit_points.maximum", "proficiency_bonus"]),
   z.templateLiteral([
     "skills.",

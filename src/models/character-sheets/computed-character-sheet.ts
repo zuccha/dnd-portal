@@ -1,3 +1,4 @@
+import { creatureAbilities, type CreatureAbility } from "../types/creature-ability";
 import { creatureSkills, skillToAbility, type CreatureSkill } from "../types/creature-skill";
 import {
   computeStatistic,
@@ -10,7 +11,6 @@ import {
   FormulaError,
   formulaDependencyOrder,
 } from "./formula.ts";
-import type { CreatureAbility } from "../types/creature-ability";
 import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
@@ -33,6 +33,8 @@ export type ComputedCharacterSheet = {
     {
       maximum: ComputedStatistic;
       modifier: ComputedStatistic;
+      save: ComputedStatistic;
+      save_proficiency: ComputedStatistic;
       score: ComputedStatistic;
     }
   >;
@@ -138,6 +140,8 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
     return {
       maximum: resultFor(`abilities.${name}.maximum`),
       modifier: resultFor(`abilities.${name}.modifier`),
+      save: resultFor(`abilities.${name}.save`),
+      save_proficiency: resultFor(`abilities.${name}.save_proficiency`),
       score: resultFor(`abilities.${name}.score`),
     };
   }
@@ -186,7 +190,7 @@ type StatisticDefinition = {
 //------------------------------------------------------------------------------
 
 const baseStatistics: Record<
-  Exclude<CharacterStatistic, `skills.${string}`>,
+  Exclude<CharacterStatistic, `skills.${string}` | `abilities.${CreatureAbility}.save${string}`>,
   StatisticDefinition
 > = {
   "abilities.charisma.maximum": { default: "20", variable: "@cha_max" },
@@ -213,10 +217,25 @@ const baseStatistics: Record<
 };
 
 //------------------------------------------------------------------------------
-// Skill Statistics
+// Saving Throw Statistics
 //------------------------------------------------------------------------------
 
 const statistics = { ...baseStatistics } as Record<CharacterStatistic, StatisticDefinition>;
+for (const ability of creatureAbilities) {
+  const score = baseStatistics[`abilities.${ability}.score`].variable;
+  const modifier = baseStatistics[`abilities.${ability}.modifier`].variable;
+  const proficiency = `${score}_save_prof`;
+  statistics[`abilities.${ability}.save_proficiency`] = { default: "0", variable: proficiency };
+  statistics[`abilities.${ability}.save`] = {
+    default: `${modifier} + floor(${proficiency} * @pb)`,
+    variable: `${score}_save`,
+  };
+}
+
+//------------------------------------------------------------------------------
+// Skill Statistics
+//------------------------------------------------------------------------------
+
 for (const skill of creatureSkills) {
   const ability = skillToAbility[skill];
   const modifier = baseStatistics[`abilities.${ability}.modifier`].variable;

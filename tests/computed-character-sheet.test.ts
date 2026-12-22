@@ -30,6 +30,31 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
   assert.equal(result.hit_points.maximum.value, 0);
 });
 
+test("saving throws use the ability modifier and the total level proficiency bonus", () => {
+  const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
+  const result = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...sheet,
+      base: [
+        ...sheet.base,
+        { formula: "1", operation: "alternative", target: "abilities.dexterity.save_proficiency" },
+        { formula: "0.5", operation: "alternative", target: "abilities.wisdom.save_proficiency" },
+        { formula: "2", operation: "add", target: "abilities.dexterity.save" },
+        { formula: "@dex_save", operation: "set", target: "armor_class" },
+      ],
+      levels: [level, level, level, level, { ...level, class_id: crypto.randomUUID() }],
+    }),
+  );
+  assert.equal(result.abilities.dexterity.save.value, 9);
+  assert.equal(result.abilities.dexterity.modifier.value, 4);
+  assert.equal(result.abilities.wisdom.save.value, 0);
+  assert.equal(result.armor_class.value, 9);
+  for (const ability of Object.values(result.abilities)) {
+    if (ability.save_proficiency.value === 0)
+      assert.equal(ability.save.value, ability.modifier.value);
+  }
+});
+
 test("standard skills use their ability and the highest proficiency alternative", () => {
   const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
   const result = computeCharacterSheet(
