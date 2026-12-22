@@ -1,5 +1,4 @@
 import { Avatar, Box, Heading, HStack, Separator, Stack, Text, VStack } from "@chakra-ui/react";
-import { RotateCcwIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
@@ -7,7 +6,6 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { backgroundStore } from "~/models/resources/backgrounds/background-store";
 import { speciesStore } from "~/models/resources/species/species-store";
-import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 import CharacterClasses from "./character-classes";
 import SheetResourceName from "./sheet-resource-name";
@@ -20,7 +18,6 @@ import type { ReactNode } from "react";
 type CharacterHeaderProps = {
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
-  onReset: () => void;
   palette: Palette;
 };
 
@@ -28,12 +25,7 @@ type CharacterHeaderProps = {
 // Character Header
 //------------------------------------------------------------------------------
 
-export default function CharacterHeader({
-  character,
-  computed,
-  onReset,
-  palette,
-}: CharacterHeaderProps) {
+export default function CharacterHeader({ character, computed, palette }: CharacterHeaderProps) {
   const { t, tpi } = useI18nLangContext(i18nContext);
   const formatHeight = useFormatCm();
   const formatWeight = useFormatGrams();
@@ -104,16 +96,6 @@ export default function CharacterHeader({
           <CharacterClasses classes={computed.classes} />
         </VStack>
       </Stack>
-      <IconButton
-        Icon={RotateCcwIcon}
-        alignSelf="start"
-        aria-label={t("reset_character")}
-        label={t("reset_character")}
-        ms="auto"
-        onClick={onReset}
-        size="sm"
-        variant="ghost"
-      />
     </HStack>
   );
 }
@@ -168,7 +150,6 @@ const i18nContext = {
   "age": { en: "Age", it: "Età" },
   "background": { en: "Background", it: "Background" },
   "height": { en: "Height", it: "Altezza" },
-  "reset_character": { en: "Reset character", it: "Ripristina personaggio" },
   "species": { en: "Species", it: "Specie" },
   "weight": { en: "Weight", it: "Peso" },
   "years/*": { en: "<1> years", it: "<1> anni" },

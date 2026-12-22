@@ -21,7 +21,7 @@ export default function CharacterTabs({ palette, panels }: CharacterTabsProps) {
   const accent = { base: palette[800], _dark: palette[100] };
 
   return (
-    <Tabs.Root defaultValue="sheet" mt={5} size="sm" variant="plain">
+    <Tabs.Root defaultValue="sheet" size="sm" variant="plain">
       <Tabs.List borderBottomWidth="thin" display="flex" gap={0.5} overflowX="auto">
         {tabs.map((tab) => (
           <Tabs.Trigger
