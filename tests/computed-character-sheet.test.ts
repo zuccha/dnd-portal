@@ -30,6 +30,33 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
   assert.equal(result.hit_points.maximum.value, 0);
 });
 
+test("standard skills use their ability and the highest proficiency alternative", () => {
+  const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
+  const result = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...sheet,
+      base: [
+        ...sheet.base,
+        { formula: "0.5", operation: "alternative", target: "skills.insight.proficiency" },
+        { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
+        { formula: "2", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
+        { formula: "0.5", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
+        { formula: "10 + @insight", operation: "set", target: "armor_class" },
+      ],
+      levels: Array(5).fill(level),
+    }),
+  );
+  assert.equal(Object.keys(result.skills).length, 18);
+  for (const skill of Object.values(result.skills))
+    assert.notEqual(skill.modifier.value, undefined);
+  assert.equal(result.skills.stealth.modifier.value, 4);
+  assert.equal(result.skills.insight.modifier.value, 0);
+  assert.equal(result.skills.perception.modifier.value, 2);
+  assert.equal(result.skills.sleight_of_hand.proficiency.value, 2);
+  assert.equal(result.skills.sleight_of_hand.modifier.value, 10);
+  assert.equal(result.armor_class.value, 10);
+});
+
 test("formulas read the modified proficiency bonus at level 20", () => {
   const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
   const result = computeCharacterSheet(

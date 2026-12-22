@@ -1,3 +1,4 @@
+import { creatureSkills, skillToAbility, type CreatureSkill } from "../types/creature-skill";
 import {
   computeStatistic,
   type ComputedStatistic,
@@ -40,6 +41,13 @@ export type ComputedCharacterSheet = {
   hit_points: { maximum: ComputedStatistic };
   level: number;
   proficiency_bonus: ComputedStatistic;
+  skills: Record<
+    CreatureSkill,
+    {
+      modifier: ComputedStatistic;
+      proficiency: ComputedStatistic;
+    }
+  >;
 };
 
 //------------------------------------------------------------------------------
@@ -133,6 +141,14 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
     };
   }
 
+  const skills = {} as ComputedCharacterSheet["skills"];
+  for (const skill of creatureSkills) {
+    skills[skill] = {
+      modifier: resultFor(`skills.${skill}.modifier`),
+      proficiency: resultFor(`skills.${skill}.proficiency`),
+    };
+  }
+
   return {
     abilities: {
       charisma: ability("charisma"),
@@ -149,6 +165,7 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
     },
     level: sheet.levels.length,
     proficiency_bonus: resultFor("proficiency_bonus"),
+    skills,
   };
 }
 
@@ -166,7 +183,10 @@ type StatisticDefinition = {
 // Character Statistics
 //------------------------------------------------------------------------------
 
-const statistics: Record<CharacterStatistic, StatisticDefinition> = {
+const baseStatistics: Record<
+  Exclude<CharacterStatistic, `skills.${string}`>,
+  StatisticDefinition
+> = {
   "abilities.charisma.maximum": { default: "20", variable: "@cha_max" },
   "abilities.charisma.modifier": { default: "floor((@cha - 10) / 2)", variable: "@cha_mod" },
   "abilities.charisma.score": { default: "10", maximum: "@cha_max", variable: "@cha" },
@@ -189,6 +209,26 @@ const statistics: Record<CharacterStatistic, StatisticDefinition> = {
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
 };
+
+//------------------------------------------------------------------------------
+// Skill Statistics
+//------------------------------------------------------------------------------
+
+const statistics = { ...baseStatistics } as Record<CharacterStatistic, StatisticDefinition>;
+for (const skill of creatureSkills) {
+  const ability = skillToAbility[skill];
+  const modifier = baseStatistics[`abilities.${ability}.modifier`].variable;
+  const proficiency = `@${skill}_prof`;
+  statistics[`skills.${skill}.proficiency`] = { default: "0", variable: proficiency };
+  statistics[`skills.${skill}.modifier`] = {
+    default: `${modifier} + floor(${proficiency} * @pb)`,
+    variable: `@${skill}`,
+  };
+}
+
+//------------------------------------------------------------------------------
+// Allowed Variables
+//------------------------------------------------------------------------------
 
 const allowed = Object.fromEntries(
   [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [

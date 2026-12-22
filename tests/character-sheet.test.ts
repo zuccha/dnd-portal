@@ -147,7 +147,13 @@ test("only custom contributions require an ID", () => {
 });
 
 test("both lists reject unknown targets", () => {
-  for (const target of ["unknown", "abilities.unknown.score", "abilities.strength.unknown"]) {
+  for (const target of [
+    "unknown",
+    "abilities.unknown.score",
+    "abilities.strength.unknown",
+    "skills.sailing.modifier",
+    "skills.insight.unknown",
+  ]) {
     const entry = { formula: "1", id: crypto.randomUUID(), operation: "add", target };
     for (const key of ["base", "custom"]) {
       assert.equal(characterSheetSchema.safeParse({ ...sheet, [key]: [entry] }).success, false);

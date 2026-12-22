@@ -14,7 +14,11 @@ import {
 } from "../../types/creature-ability";
 import { useTranslateCreatureAlignment } from "../../types/creature-alignment";
 import { creatureSizes, useTranslateCreatureSize } from "../../types/creature-size";
-import { type CreatureSkill, useTranslateCreatureSkill } from "../../types/creature-skill";
+import {
+  type CreatureSkill,
+  skillToAbility,
+  useTranslateCreatureSkill,
+} from "../../types/creature-skill";
 import { useTranslateCreatureType } from "../../types/creature-type";
 import { creatureConditionStore } from "../creature-conditions/creature-condition-store";
 import { creatureTagStore } from "../creature-tags/creature-tag-store";
@@ -1260,25 +1264,4 @@ const i18nContext = {
     en: "Group",
     it: "Gruppo",
   },
-};
-
-const skillToAbility: Record<CreatureSkill, CreatureAbility> = {
-  acrobatics: "dexterity",
-  animal_handling: "wisdom",
-  arcana: "intelligence",
-  athletics: "strength",
-  deception: "charisma",
-  history: "intelligence",
-  insight: "wisdom",
-  intimidation: "charisma",
-  investigation: "intelligence",
-  medicine: "wisdom",
-  nature: "intelligence",
-  perception: "wisdom",
-  performance: "charisma",
-  persuasion: "charisma",
-  religion: "intelligence",
-  sleight_of_hand: "dexterity",
-  stealth: "dexterity",
-  survival: "wisdom",
 };

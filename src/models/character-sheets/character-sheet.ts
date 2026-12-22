@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { creatureSkillSchema } from "../types/creature-skill";
 import { contributionSchema } from "./contribution.ts";
 import type { CreatureAbility } from "../types/creature-ability";
 
@@ -22,6 +23,7 @@ const ability = z.enum([
 export const characterStatisticSchema = z.union([
   z.templateLiteral(["abilities.", ability, ".", z.enum(["maximum", "modifier", "score"])]),
   z.enum(["armor_class", "hit_points.maximum", "proficiency_bonus"]),
+  z.templateLiteral(["skills.", creatureSkillSchema, ".", z.enum(["modifier", "proficiency"])]),
 ]);
 
 export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
