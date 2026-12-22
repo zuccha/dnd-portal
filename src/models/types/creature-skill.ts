@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createTypeTranslationHooks } from "./_base";
+import type { CreatureAbility } from "./creature-ability";
 
 //------------------------------------------------------------------------------
 // Creature Skill
@@ -29,6 +30,31 @@ export const creatureSkillSchema = z.enum([
 export const creatureSkills = creatureSkillSchema.options;
 
 export type CreatureSkill = z.infer<typeof creatureSkillSchema>;
+
+//------------------------------------------------------------------------------
+// Skill To Ability
+//------------------------------------------------------------------------------
+
+export const skillToAbility: Record<CreatureSkill, CreatureAbility> = {
+  acrobatics: "dexterity",
+  animal_handling: "wisdom",
+  arcana: "intelligence",
+  athletics: "strength",
+  deception: "charisma",
+  history: "intelligence",
+  insight: "wisdom",
+  intimidation: "charisma",
+  investigation: "intelligence",
+  medicine: "wisdom",
+  nature: "intelligence",
+  perception: "wisdom",
+  performance: "charisma",
+  persuasion: "charisma",
+  religion: "intelligence",
+  sleight_of_hand: "dexterity",
+  stealth: "dexterity",
+  survival: "wisdom",
+};
 
 //------------------------------------------------------------------------------
 // Creature Skill Hooks

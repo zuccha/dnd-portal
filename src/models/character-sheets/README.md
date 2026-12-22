@@ -43,6 +43,21 @@ e il metodo scelto (`maximum`, `average` o `roll`). Un tiro di 6, per esempio,
 genera il contributo `max(1, 6 + @con_mod)`. Cambiare la Costituzione aggiorna
 tutti i livelli senza ripetere i tiri.
 
+## Abilità
+
+Ogni abilità standard espone due statistiche. Per esempio, per Intuizione:
+
+| Target                       | Variabile       | Valore predefinito                      |
+| ---------------------------- | --------------- | --------------------------------------- |
+| `skills.insight.proficiency` | `@insight_prof` | `0`                                     |
+| `skills.insight.modifier`    | `@insight`      | `@wis_mod + floor(@insight_prof * @pb)` |
+
+Il grado moltiplica il Bonus di Competenza: `0` nessuna competenza, `0.5` mezza
+competenza, `1` competenza, `2` maestria. Usa `alternative` per concedere un grado
+senza sommarlo agli altri: con BC +3, Factotum concede +1, ma se il personaggio
+ha già maestria mantiene +6. Per le altre abilità sostituisci `insight` con la
+chiave dell'abilità, per esempio `sleight_of_hand`.
+
 ## Operatori
 
 In ordine di precedenza decrescente. Le parentesi permettono di cambiare l'ordine
@@ -151,9 +166,9 @@ Sono accettati solo numeri finiti, anche per gli input e i risultati intermedi.
 Ogni espressione può contenere al massimo 512 token. Ad esempio, `10 + @dex_mod`
 contiene tre token.
 
-Per eseguire i [test del DSL](../../../tests/character-sheet-formula.test.ts)
+Per eseguire i test della scheda e del DSL
 dalla radice del progetto:
 
 ```sh
-node --test tests/character-sheet-formula.test.ts
+npm test
 ```
