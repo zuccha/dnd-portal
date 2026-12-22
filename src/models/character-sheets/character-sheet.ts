@@ -14,7 +14,7 @@ export const characterStatisticSchema = z.union([
     ".",
     z.enum(["maximum", "modifier", "save", "save_proficiency", "score"]),
   ]),
-  z.enum(["armor_class", "hit_points.maximum", "proficiency_bonus"]),
+  z.enum(["armor_class", "hit_points.maximum", "initiative", "proficiency_bonus"]),
   z.templateLiteral([
     "skills.",
     creatureSkillSchema,

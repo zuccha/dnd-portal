@@ -30,6 +30,21 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
   assert.equal(result.hit_points.maximum.value, 0);
 });
 
+test("initiative starts at the Dexterity modifier and accepts independent bonuses", () => {
+  assert.equal(computeCharacterSheet(sheet).initiative.value, 4);
+  const result = computeCharacterSheet({
+    ...sheet,
+    base: [
+      ...sheet.base,
+      { formula: "2", operation: "add", target: "initiative" },
+      { formula: "@initiative", operation: "set", target: "armor_class" },
+    ],
+  });
+  assert.equal(result.initiative.value, 6);
+  assert.equal(result.abilities.dexterity.modifier.value, 4);
+  assert.equal(result.armor_class.value, 6);
+});
+
 test("saving throws use the ability modifier and the total level proficiency bonus", () => {
   const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
   const result = computeCharacterSheet(
