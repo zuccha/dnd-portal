@@ -73,6 +73,29 @@ senza sommarlo agli altri: con BC +3, Factotum concede +1, ma se il personaggio
 ha già maestria mantiene +6. Per le altre abilità sostituisci `insight` con la
 chiave dell'abilità, per esempio `sleight_of_hand`.
 
+## Effetti sui tiri
+
+Le quattro operazioni seguenti si applicano a `initiative`, `abilities.<nome>.modifier`,
+`abilities.<nome>.save` e `skills.<nome>.modifier`. Come le altre Contributions,
+possono avere una `condition` booleana.
+
+```json
+[
+  { "operation": "advantage", "target": "skills.stealth.modifier" },
+  { "operation": "disadvantage", "target": "initiative" },
+  { "formula": "1d4", "operation": "add_dice", "target": "skills.perception.modifier" },
+  { "formula": "2d6", "operation": "subtract_dice", "target": "abilities.wisdom.save" }
+]
+```
+
+Un vantaggio e uno svantaggio si annullano indipendentemente dal numero di fonti.
+Per i dadi, `formula` indica un solo gruppo `NdM` con interi positivi. Il segno
+dipende dall'operazione. I gruppi rimangono in ordine e non si compensano.
+
+Gli effetti non eseguono lanci né modificano il valore numerico, anche in presenza
+di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
+`@perception` non include dadi extra nel calcolo della Percezione passiva.
+
 ## Operatori
 
 In ordine di precedenza decrescente. Le parentesi permettono di cambiare l'ordine

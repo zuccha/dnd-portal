@@ -1,10 +1,12 @@
 import { Box, Flex, HStack, Separator, Stack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import { adjustHitPoints, type HitPoints } from "~/models/character-sheets/hit-points";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "./sheet-box";
 import SheetNumberInput from "./sheet-number-input";
 import SheetStepButton from "./sheet-step-button";
+import StatisticValue from "./statistic-value";
 
 //------------------------------------------------------------------------------
 // Hit Points Box Props
@@ -12,7 +14,7 @@ import SheetStepButton from "./sheet-step-button";
 
 type HitPointsBoxProps = {
   hitPoints: HitPoints;
-  maximum: number | undefined;
+  maximum: ComputedStatistic;
   onChange: (hitPoints: HitPoints) => void;
   palette: Palette;
 };
@@ -24,9 +26,9 @@ type HitPointsBoxProps = {
 export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: HitPointsBoxProps) {
   const { t, ti } = useI18nLangContext(i18nContext);
   const { current, temporary } = hitPoints;
-  if (maximum === undefined) return <SheetBox title={t("title")}>-</SheetBox>;
+  if (maximum.value === undefined) return <SheetBox title={t("title")}>-</SheetBox>;
 
-  const limit = Math.max(0, maximum);
+  const limit = Math.max(0, maximum.value);
   const changeTemporary = (value: number) => onChange({ current, temporary: Math.max(0, value) });
 
   return (
@@ -74,7 +76,9 @@ export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: 
                 onValueChange={(value) => onChange({ current: value, temporary })}
                 value={current}
               />
-              <Text color="fg.muted"> / {limit}</Text>
+              <Text color="fg.muted">
+                 / <StatisticValue label={t("maximum")} statistic={{ ...maximum, value: limit }} />
+              </Text>
             </HStack>
             <Stack direction={{ base: "column", sm: "row" }} gap={2.5}>
               <SheetStepButton
@@ -135,6 +139,7 @@ export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: 
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  maximum: { en: "Maximum Hit Points", it: "Punti Ferita Massimi" },
   current: { en: "Current", it: "Attuali" },
   current_hp: { en: "Current HP", it: "PF attuali" },
   damage: { en: "Take <1> damage", it: "Subisci <1> danni" },

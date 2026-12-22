@@ -52,7 +52,6 @@ export default function SheetBox({ children, reset, title, ...props }: SheetBoxP
           alignContent="center"
           fontSize="xs"
           fontWeight="bold"
-          lineHeight="shorter"
           minH={4.5}
           px={reset ? 5 : 0}
           textAlign="center"

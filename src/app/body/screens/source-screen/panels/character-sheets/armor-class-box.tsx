@@ -7,6 +7,7 @@ import { formatSigned } from "~/utils/number";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "./sheet-box";
 import SheetIconCheckbox from "./sheet-icon-checkbox";
+import StatisticValue from "./statistic-value";
 
 //------------------------------------------------------------------------------
 // Armor Class Box Props
@@ -33,8 +34,8 @@ export default function ArmorClassBox({
 
   return (
     <SheetBox flexBasis={44} flexGrow={1} title={t("armor_class")}>
-      <Text fontSize="4xl" fontWeight="semibold" lineHeight="shorter" textAlign="center">
-        {armorClass.value ?? "-"}
+      <Text fontSize="4xl" fontWeight="semibold" textAlign="center">
+        <StatisticValue label={t("armor_class")} statistic={armorClass} />
       </Text>
       <HStack gap={1.5} justify="center" mt={1.5}>
         <SheetIconCheckbox

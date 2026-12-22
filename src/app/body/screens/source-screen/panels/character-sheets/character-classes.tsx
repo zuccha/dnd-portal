@@ -26,13 +26,7 @@ export default function CharacterClasses({ classes }: CharacterClassesProps) {
       </Text>
       {!classes.length && <Text fontSize="sm">-</Text>}
       {classes.map(({ class_id, level, subclass_id }) => (
-        <Text
-          key={class_id}
-          fontSize="sm"
-          fontWeight="bold"
-          lineHeight="short"
-          overflowWrap="anywhere"
-        >
+        <Text key={class_id} fontSize="sm" fontWeight="bold" overflowWrap="anywhere">
           <ClassName id={class_id} /> {level}
           {subclass_id && (
             <Span color="fg.muted" fontWeight="normal">

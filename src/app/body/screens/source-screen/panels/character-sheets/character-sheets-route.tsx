@@ -20,7 +20,7 @@ export default function CharacterSheetsRoute() {
 
   return (
     <Box bg="bg.muted" h="full" overflowY="auto">
-      <VStack align="stretch" maxW="7xl" mx="auto" p={{ base: 3, md: 6 }} w="full">
+      <VStack align="stretch" lineHeight={1.1} maxW="7xl" mx="auto" p={{ base: 3, md: 6 }} w="full">
         <PreviewControls selected={selected} onSelect={setSelected} onReset={setCharacter} />
         <CharacterHeader character={character} computed={computed} palette={palette} />
         <CharacterTabs

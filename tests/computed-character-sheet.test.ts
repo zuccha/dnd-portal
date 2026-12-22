@@ -45,6 +45,63 @@ test("initiative starts at the Dexterity modifier and accepts independent bonuse
   assert.equal(result.armor_class.value, 6);
 });
 
+test("roll effects preserve dice order and do not change dependent numeric values", () => {
+  const target = "skills.perception.modifier";
+  const result = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...sheet,
+      base: [
+        ...sheet.base,
+        { operation: "advantage", target },
+        { formula: "1d4", operation: "add_dice", target },
+        { condition: "@dex > 10", formula: "2d6", operation: "add_dice", target },
+        { formula: "1d4", operation: "subtract_dice", target },
+        { condition: "false", operation: "disadvantage", target },
+        { operation: "disadvantage", target: "initiative" },
+      ],
+    }),
+  );
+  const perception = result.skills.perception;
+  assert.equal(perception.modifier.advantage, "advantage");
+  assert.equal(perception.modifier.dice, "+ 1d4 + 2d6 - 1d4");
+  assert.equal(perception.modifier.value, -1);
+  assert.equal(perception.passive.value, 9);
+  assert.equal(perception.passive.dice, "");
+  assert.equal(result.initiative.advantage, "disadvantage");
+});
+
+test("opposing roll effects cancel regardless of count and retain their origins", () => {
+  const target = "abilities.strength.save";
+  const result = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...sheet,
+      base: [
+        { operation: "advantage", target },
+        { operation: "advantage", target },
+      ],
+      custom: [{ id: crypto.randomUUID(), operation: "disadvantage", target }],
+    }),
+  );
+  const save = result.abilities.strength.save;
+  assert.equal(save.advantage, undefined);
+  assert.deepEqual(
+    save.contributions.map((entry) => entry.origin.kind),
+    ["default", "base", "base", "custom"],
+  );
+});
+
+test("roll effects require a rollable target and unsigned dice notation", () => {
+  for (const entry of [
+    { operation: "advantage", target: "armor_class" },
+    { operation: "disadvantage", target: "skills.insight.passive" },
+    { formula: "1d6", operation: "add_dice", target: "hit_points.maximum" },
+    { formula: "-1d4", operation: "subtract_dice", target: "initiative" },
+    { formula: "0d6", operation: "add_dice", target: "abilities.wisdom.modifier" },
+  ]) {
+    assert.equal(characterSheetSchema.safeParse({ ...sheet, base: [entry] }).success, false);
+  }
+});
+
 test("saving throws use the ability modifier and the total level proficiency bonus", () => {
   const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
   const result = computeCharacterSheet(

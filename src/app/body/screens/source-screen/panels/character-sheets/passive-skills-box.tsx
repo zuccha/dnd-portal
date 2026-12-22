@@ -2,6 +2,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { type CreatureSkill, useCreatureSkillOptions } from "~/models/types/creature-skill";
 import SheetKeyValueBox from "./sheet-key-value-box";
+import StatisticValue from "./statistic-value";
 
 //------------------------------------------------------------------------------
 // Passive Skills Box Props
@@ -20,7 +21,16 @@ export default function PassiveSkillsBox({ enabledSkills, skills }: PassiveSkill
   const { t } = useI18nLangContext(i18nContext);
   const rows = useCreatureSkillOptions()
     .filter(({ value }) => enabledSkills.includes(value))
-    .map(({ label, value }) => ({ key: value, label, value: skills[value].passive.value ?? "-" }));
+    .map(({ label, value }) => ({
+      key: value,
+      label,
+      value: (
+        <StatisticValue
+          label={`${t("passive_skills")}: ${label}`}
+          statistic={skills[value].passive}
+        />
+      ),
+    }));
 
   return <SheetKeyValueBox rows={rows} title={t("passive_skills")} />;
 }

@@ -108,7 +108,9 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
       if (entry.operation === "add" && maximum !== undefined) entry.maximum ??= maximum;
       for (const source of [
         entry.condition,
-        entry.formula,
+        "formula" in entry && entry.operation !== "add_dice" && entry.operation !== "subtract_dice"
+          ? entry.formula
+          : undefined,
         entry.operation === "add" ? entry.maximum : undefined,
       ]) {
         if (source === undefined) continue;

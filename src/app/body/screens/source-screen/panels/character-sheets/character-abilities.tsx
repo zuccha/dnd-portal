@@ -43,7 +43,7 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
         label={label}
         palette={palette}
         proficiency={skill.proficiency.value}
-        value={skill.modifier.value ?? null}
+        statistic={skill.modifier}
       />
     );
     return { ability, row };
