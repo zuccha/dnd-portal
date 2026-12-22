@@ -45,12 +45,13 @@ tutti i livelli senza ripetere i tiri.
 
 ## Abilità
 
-Ogni abilità standard espone due statistiche. Per esempio, per Intuizione:
+Ogni abilità standard espone tre statistiche. Per esempio, per Intuizione:
 
-| Target                       | Variabile       | Valore predefinito                      |
-| ---------------------------- | --------------- | --------------------------------------- |
-| `skills.insight.proficiency` | `@insight_prof` | `0`                                     |
-| `skills.insight.modifier`    | `@insight`      | `@wis_mod + floor(@insight_prof * @pb)` |
+| Target                       | Variabile          | Valore predefinito                      |
+| ---------------------------- | ------------------ | --------------------------------------- |
+| `skills.insight.proficiency` | `@insight_prof`    | `0`                                     |
+| `skills.insight.modifier`    | `@insight`         | `@wis_mod + floor(@insight_prof * @pb)` |
+| `skills.insight.passive`     | `@insight_passive` | `10 + @insight`                         |
 
 Il grado moltiplica il Bonus di Competenza: `0` nessuna competenza, `0.5` mezza
 competenza, `1` competenza, `2` maestria. Usa `alternative` per concedere un grado

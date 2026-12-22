@@ -41,7 +41,7 @@ test("standard skills use their ability and the highest proficiency alternative"
         { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
         { formula: "2", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
         { formula: "0.5", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
-        { formula: "10 + @insight", operation: "set", target: "armor_class" },
+        { formula: "@insight_passive", operation: "set", target: "armor_class" },
       ],
       levels: Array(5).fill(level),
     }),
@@ -54,7 +54,19 @@ test("standard skills use their ability and the highest proficiency alternative"
   assert.equal(result.skills.perception.modifier.value, 2);
   assert.equal(result.skills.sleight_of_hand.proficiency.value, 2);
   assert.equal(result.skills.sleight_of_hand.modifier.value, 10);
+  for (const skill of Object.values(result.skills)) {
+    assert.equal(skill.passive.value, 10 + skill.modifier.value!);
+  }
   assert.equal(result.armor_class.value, 10);
+});
+
+test("passive bonuses do not change the skill modifier", () => {
+  const result = computeCharacterSheet({
+    ...sheet,
+    base: [...sheet.base, { formula: "5", operation: "add", target: "skills.perception.passive" }],
+  });
+  assert.equal(result.skills.perception.modifier.value, -1);
+  assert.equal(result.skills.perception.passive.value, 14);
 });
 
 test("formulas read the modified proficiency bonus at level 20", () => {

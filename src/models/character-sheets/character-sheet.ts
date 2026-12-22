@@ -23,7 +23,12 @@ const ability = z.enum([
 export const characterStatisticSchema = z.union([
   z.templateLiteral(["abilities.", ability, ".", z.enum(["maximum", "modifier", "score"])]),
   z.enum(["armor_class", "hit_points.maximum", "proficiency_bonus"]),
-  z.templateLiteral(["skills.", creatureSkillSchema, ".", z.enum(["modifier", "proficiency"])]),
+  z.templateLiteral([
+    "skills.",
+    creatureSkillSchema,
+    ".",
+    z.enum(["modifier", "passive", "proficiency"]),
+  ]),
 ]);
 
 export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
@@ -115,6 +120,9 @@ export const characterSheetSchema = z.object({
 
   // Death saves
   death_saves: deathSavesSchema,
+
+  // Display preferences
+  passive_skills: z.array(creatureSkillSchema).default(["insight", "investigation", "perception"]),
 
   // Contributions
   base: z.array(contributionWithTargetSchema).default([]),
