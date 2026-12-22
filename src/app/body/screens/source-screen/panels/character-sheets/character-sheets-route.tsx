@@ -1,4 +1,4 @@
-import { Box, HStack } from "@chakra-ui/react";
+import { Box, Button, HStack, VStack } from "@chakra-ui/react";
 import { useMemo } from "react";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { palettes } from "~/utils/palette";
@@ -19,18 +19,20 @@ export default function CharacterSheetsRoute() {
 
   return (
     <Box bg="bg.muted" h="full" overflowY="auto">
-      <Box maxW="7xl" mx="auto" p={{ base: 3, md: 6 }} w="full">
-        <CharacterHeader
-          character={character}
-          computed={computed}
-          onReset={() => setCharacter(previewCharacter)}
-          palette={palette}
-        />
+      <VStack align="stretch" maxW="7xl" mx="auto" p={{ base: 3, md: 6 }} w="full">
+        <HStack justify="flex-end">
+          <Box bgColor="bg.panel" rounded="sm">
+            <Button onClick={() => setCharacter(previewCharacter)} size="xs" variant="outline">
+              Reset
+            </Button>
+          </Box>
+        </HStack>
+        <CharacterHeader character={character} computed={computed} palette={palette} />
         <CharacterTabs
           palette={palette}
           panels={{
             sheet: (
-              <HStack align="stretch" gap={2} wrap="wrap">
+              <HStack align="stretch" wrap="wrap">
                 <ArmorClassBox
                   armorClass={computed.armor_class}
                   onEquippedChange={(shield_equipped) =>
@@ -49,7 +51,7 @@ export default function CharacterSheetsRoute() {
             ),
           }}
         />
-      </Box>
+      </VStack>
     </Box>
   );
 }
