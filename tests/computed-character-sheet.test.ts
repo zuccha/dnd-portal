@@ -27,6 +27,18 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
   assert.equal(result.armor_class.value, 10);
 });
 
+test("equipping a shield adds two to AC without persisting extra contributions", () => {
+  const equipped = characterSheetSchema.parse(
+    JSON.parse(JSON.stringify({ ...sheet, shield_equipped: true })),
+  );
+  assert.equal(computeCharacterSheet(equipped).armor_class.value, 16);
+  assert.equal(
+    computeCharacterSheet({ ...equipped, shield_equipped: false }).armor_class.value,
+    14,
+  );
+  assert.deepEqual(equipped.custom, []);
+});
+
 test("base scores replace defaults before calculating modifiers and AC", () => {
   const result = computeCharacterSheet(sheet);
   assert.equal(result.abilities.wisdom.modifier.value, -1);

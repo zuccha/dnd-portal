@@ -67,6 +67,9 @@ export const characterSheetSchema = z.object({
   height_cm: z.number().positive().optional(),
   weight_g: z.number().positive().optional(),
 
+  // Equipment
+  shield_equipped: z.boolean().default(false),
+
   // Contributions
   base: z.array(contributionWithTargetSchema).default([]),
   custom: z.array(customContributionSchema).default([]),

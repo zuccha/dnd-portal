@@ -14,7 +14,7 @@ const sheet = {
 
 test("an incomplete sheet does not invent scores or store derived values", () => {
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
-  assert.deepEqual(parsed, { ...sheet, base: [], custom: [] });
+  assert.deepEqual(parsed, { ...sheet, base: [], custom: [], shield_equipped: false });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
 });
 

@@ -29,6 +29,12 @@ export type ComputedCharacterSheet = {
 };
 
 //------------------------------------------------------------------------------
+// Shield Bonus
+//------------------------------------------------------------------------------
+
+export const shieldBonus = 2;
+
+//------------------------------------------------------------------------------
 // Compute Character Sheet
 //------------------------------------------------------------------------------
 
@@ -40,6 +46,13 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
 
   for (const { target, ...definition } of sheet.base) {
     groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
+  }
+  if (sheet.shield_equipped) {
+    groups[statistics.armor_class.variable]!.push({
+      formula: String(shieldBonus),
+      operation: "add",
+      origin: { id: "shield", kind: "equipment" },
+    });
   }
   for (const { description: _description, id, target, ...definition } of sheet.custom) {
     groups[statistics[target].variable]!.push({ ...definition, origin: { id, kind: "custom" } });
