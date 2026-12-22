@@ -1,5 +1,6 @@
 import { Checkbox, Icon } from "@chakra-ui/react";
 import type { Palette } from "~/utils/palette";
+import { sheetIconCheckboxSizes } from "./sheet-icon-checkbox-sizes";
 import type { LucideIcon } from "lucide-react";
 
 //------------------------------------------------------------------------------
@@ -12,6 +13,7 @@ type SheetIconCheckboxProps = {
   label: string;
   onCheckedChange: (checked: boolean) => void;
   palette: Palette;
+  size?: keyof typeof sheetIconCheckboxSizes;
 };
 
 //------------------------------------------------------------------------------
@@ -24,8 +26,10 @@ export default function SheetIconCheckbox({
   label,
   onCheckedChange,
   palette,
+  size = "xs",
 }: SheetIconCheckboxProps) {
   const accent = { base: palette[800], _dark: palette[100] };
+  const dimensions = sheetIconCheckboxSizes[size];
 
   return (
     <Checkbox.Root
@@ -38,12 +42,12 @@ export default function SheetIconCheckbox({
       <Checkbox.Control
         bg={checked ? accent : "transparent"}
         borderColor={accent}
-        boxSize={4.5}
+        boxSize={dimensions.control}
         color={checked ? "bg.panel" : accent}
         cursor="pointer"
         rounded="sm"
       >
-        <Icon as={icon} boxSize={3} />
+        <Icon as={icon} boxSize={dimensions.icon} />
       </Checkbox.Control>
     </Checkbox.Root>
   );
