@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { compileFormula, type FormulaReferences, type FormulaValue } from "./formula.ts";
+import {
+  compileFormula,
+  type CompiledFormula,
+  type FormulaReferences,
+  type FormulaValue,
+} from "./formula.ts";
 
 //------------------------------------------------------------------------------
 // Contribution
@@ -27,7 +32,7 @@ export type Contribution = z.infer<typeof contributionSchema>;
 //------------------------------------------------------------------------------
 
 export type ContributionOrigin =
-  | { kind: "base" }
+  | { kind: "base" | "default" }
   | {
       id: string;
       kind: "background" | "custom" | "equipment" | "feat" | "feature" | "option" | "species";
@@ -77,11 +82,12 @@ export type ComputedStatistic = {
 // Compute Statistic
 //------------------------------------------------------------------------------
 
-// Inputs are already ordered: base rules, acquired resources, then manual changes.
+// Inputs are already ordered: defaults, creation, acquired resources, then manual changes.
 export function computeStatistic(
   statistic: Statistic,
   allowed: FormulaReferences = {},
   values: Readonly<Record<string, FormulaValue>> = {},
+  compiled?: ReadonlyMap<string, CompiledFormula>,
 ): ComputedStatistic {
   const contributions: ComputedContribution[] = [];
   const additions: { entry: ComputedContribution; maximum: number | undefined; amount: number }[] =
@@ -95,7 +101,7 @@ export function computeStatistic(
     contributions.push(entry);
     try {
       const evaluate = (source: string) => {
-        const formula = compileFormula(source, allowed);
+        const formula = compiled?.get(source) ?? compileFormula(source, allowed);
         const inputs: Record<string, FormulaValue> = {};
         for (const key of formula.references) {
           const local = key.startsWith("$self.");

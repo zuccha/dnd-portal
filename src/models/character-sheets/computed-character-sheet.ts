@@ -1,0 +1,144 @@
+import {
+  computeStatistic,
+  type ComputedStatistic,
+  type StatisticContribution,
+} from "./contribution.ts";
+import {
+  compileFormula,
+  type CompiledFormula,
+  FormulaError,
+  formulaDependencyOrder,
+} from "./formula.ts";
+import type { CreatureAbility } from "../types/creature-ability";
+import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
+
+//------------------------------------------------------------------------------
+// Computed Character Sheet
+//------------------------------------------------------------------------------
+
+export type ComputedCharacterSheet = {
+  abilities: Record<
+    CreatureAbility,
+    {
+      maximum: ComputedStatistic;
+      modifier: ComputedStatistic;
+      score: ComputedStatistic;
+    }
+  >;
+  armor_class: ComputedStatistic;
+};
+
+//------------------------------------------------------------------------------
+// Compute Character Sheet
+//------------------------------------------------------------------------------
+
+export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterSheet {
+  const groups: Record<string, StatisticContribution[]> = {};
+  for (const { default: formula, variable } of Object.values(statistics)) {
+    groups[variable] = [{ formula, operation: "set", origin: { kind: "default" } }];
+  }
+
+  for (const { target, ...definition } of sheet.base) {
+    groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
+  }
+  for (const { description: _description, id, target, ...definition } of sheet.custom) {
+    groups[statistics[target].variable]!.push({ ...definition, origin: { id, kind: "custom" } });
+  }
+
+  const compiled = new Map<string, CompiledFormula>();
+  const graph: Record<string, { references: string[] }> = {};
+  for (const { maximum, variable } of Object.values(statistics)) {
+    const dependencies = new Set<string>();
+    for (const entry of groups[variable]!) {
+      if (entry.operation === "add" && maximum !== undefined) entry.maximum ??= maximum;
+      for (const source of [
+        entry.condition,
+        entry.formula,
+        entry.operation === "add" ? entry.maximum : undefined,
+      ]) {
+        if (source === undefined) continue;
+        try {
+          const formula = compiled.get(source) ?? compileFormula(source, allowed);
+          compiled.set(source, formula);
+          for (const ref of formula.references) dependencies.add(ref);
+        } catch (error) {
+          // computeStatistic reports invalid expressions on the individual contribution.
+          if (!(error instanceof FormulaError)) throw error;
+        }
+      }
+    }
+    graph[variable] = { references: [...dependencies] };
+  }
+
+  const results: Record<string, ComputedStatistic> = {};
+  const values: Record<string, number> = {};
+  for (const key of formulaDependencyOrder(graph)) {
+    const result = computeStatistic({ contributions: groups[key]! }, allowed, values, compiled);
+    results[key] = result;
+    if (result.value !== undefined) values[key] = result.value;
+  }
+
+  function resultFor(target: CharacterStatistic) {
+    return results[statistics[target].variable]!;
+  }
+
+  function ability(name: CreatureAbility) {
+    return {
+      maximum: resultFor(`abilities.${name}.maximum`),
+      modifier: resultFor(`abilities.${name}.modifier`),
+      score: resultFor(`abilities.${name}.score`),
+    };
+  }
+
+  return {
+    abilities: {
+      charisma: ability("charisma"),
+      constitution: ability("constitution"),
+      dexterity: ability("dexterity"),
+      intelligence: ability("intelligence"),
+      strength: ability("strength"),
+      wisdom: ability("wisdom"),
+    },
+    armor_class: resultFor("armor_class"),
+  };
+}
+
+//------------------------------------------------------------------------------
+// Statistic Definition
+//------------------------------------------------------------------------------
+
+type StatisticDefinition = {
+  default: string;
+  maximum?: string;
+  variable: string;
+};
+
+//------------------------------------------------------------------------------
+// Character Statistics
+//------------------------------------------------------------------------------
+
+const statistics: Record<CharacterStatistic, StatisticDefinition> = {
+  "abilities.charisma.maximum": { default: "20", variable: "@cha_max" },
+  "abilities.charisma.modifier": { default: "floor((@cha - 10) / 2)", variable: "@cha_mod" },
+  "abilities.charisma.score": { default: "10", maximum: "@cha_max", variable: "@cha" },
+  "abilities.constitution.maximum": { default: "20", variable: "@con_max" },
+  "abilities.constitution.modifier": { default: "floor((@con - 10) / 2)", variable: "@con_mod" },
+  "abilities.constitution.score": { default: "10", maximum: "@con_max", variable: "@con" },
+  "abilities.dexterity.maximum": { default: "20", variable: "@dex_max" },
+  "abilities.dexterity.modifier": { default: "floor((@dex - 10) / 2)", variable: "@dex_mod" },
+  "abilities.dexterity.score": { default: "10", maximum: "@dex_max", variable: "@dex" },
+  "abilities.intelligence.maximum": { default: "20", variable: "@int_max" },
+  "abilities.intelligence.modifier": { default: "floor((@int - 10) / 2)", variable: "@int_mod" },
+  "abilities.intelligence.score": { default: "10", maximum: "@int_max", variable: "@int" },
+  "abilities.strength.maximum": { default: "20", variable: "@str_max" },
+  "abilities.strength.modifier": { default: "floor((@str - 10) / 2)", variable: "@str_mod" },
+  "abilities.strength.score": { default: "10", maximum: "@str_max", variable: "@str" },
+  "abilities.wisdom.maximum": { default: "20", variable: "@wis_max" },
+  "abilities.wisdom.modifier": { default: "floor((@wis - 10) / 2)", variable: "@wis_mod" },
+  "abilities.wisdom.score": { default: "10", maximum: "@wis_max", variable: "@wis" },
+  "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+};
+
+const allowed = Object.fromEntries(
+  Object.values(statistics).map(({ variable }) => [variable, "number" as const]),
+);
