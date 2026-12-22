@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { characterSheetSchema } from "~/models/character-sheets/character-sheet";
 import { createLocalStore } from "~/store/local-store";
 import { createUuid } from "~/utils/uuid";
@@ -12,7 +13,7 @@ const fighterId = "b86b8814-e0e9-43ac-ab4c-1b86bd7780b2";
 // Preview Character
 //------------------------------------------------------------------------------
 
-export const previewCharacter = characterSheetSchema.parse({
+const brunilde = characterSheetSchema.parse({
   age: 112,
   background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
   base: [
@@ -46,11 +47,127 @@ export const previewCharacter = characterSheetSchema.parse({
 });
 
 //------------------------------------------------------------------------------
-// Preview Character Store
+// Rogue 7 / Wizard 5
 //------------------------------------------------------------------------------
 
-export const { use: usePreviewCharacter } = createLocalStore(
+const elara = characterSheetSchema.parse({
+  age: 93,
+  background_id: "d8969c76-7d15-4f24-ad19-58396521c83c",
+  base: [
+    { formula: "8", operation: "set", target: "abilities.strength.score" },
+    { formula: "18", operation: "set", target: "abilities.dexterity.score" },
+    { formula: "14", operation: "set", target: "abilities.constitution.score" },
+    { formula: "16", operation: "set", target: "abilities.intelligence.score" },
+    { formula: "12", operation: "set", target: "abilities.wisdom.score" },
+    { formula: "10", operation: "set", target: "abilities.charisma.score" },
+  ],
+  height_cm: 171,
+  hit_points: { current: 32, temporary: 8 },
+  id: createUuid(),
+  levels: [
+    ...Array.from({ length: 7 }, (_, i) => ({
+      class_id: "9e6324a8-e184-4e37-8c55-d7fc30ddb428",
+      hit_die_spent: i < 3,
+      hit_points: i === 0 ? 8 : 5,
+      hit_points_method: i === 0 ? "maximum" : "average",
+      subclass_id: i === 2 ? "b20e5c9a-3dae-482d-b5c3-6c677c8a5e8c" : null,
+    })),
+    ...Array.from({ length: 5 }, (_, i) => ({
+      class_id: "ad1653fb-2fed-4158-9a70-856ffad9224f",
+      hit_die_spent: i === 0,
+      hit_points: 4,
+      hit_points_method: "average",
+      subclass_id: i === 2 ? "7a561e00-cd59-47dc-af15-3d561c2097c7" : null,
+    })),
+  ],
+  name: "Elara Vesper",
+  source_id: brunilde.source_id,
+  species_id: "4325758b-0079-48e8-bf8c-a71a141fd6fb",
+  weight_g: 59000,
+});
+
+//------------------------------------------------------------------------------
+// Barbarian 20
+//------------------------------------------------------------------------------
+
+const torven = characterSheetSchema.parse({
+  age: 46,
+  background_id: brunilde.background_id,
+  base: [
+    { formula: "20", operation: "set", target: "abilities.strength.score" },
+    { formula: "14", operation: "set", target: "abilities.dexterity.score" },
+    { formula: "20", operation: "set", target: "abilities.constitution.score" },
+    { formula: "8", operation: "set", target: "abilities.intelligence.score" },
+    { formula: "12", operation: "set", target: "abilities.wisdom.score" },
+    { formula: "10", operation: "set", target: "abilities.charisma.score" },
+    { formula: "10 + @dex_mod + @con_mod", operation: "alternative", target: "armor_class" },
+  ],
+  height_cm: 224,
+  hit_points: { current: 218, temporary: 0 },
+  id: createUuid(),
+  levels: Array.from({ length: 20 }, (_, i) => ({
+    class_id: "15e27c30-d21e-4e8a-b9f7-3695d568fc51",
+    hit_die_spent: i < 6,
+    hit_points: i === 0 ? 12 : 7,
+    hit_points_method: i === 0 ? "maximum" : "average",
+    subclass_id: i === 2 ? "921929d8-afe2-4d15-b8f2-d9478eed3807" : null,
+  })),
+  name: "Torven Spezzamonti",
+  source_id: brunilde.source_id,
+  species_id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f",
+  weight_g: 145000,
+});
+
+//------------------------------------------------------------------------------
+// Preview Characters
+//------------------------------------------------------------------------------
+
+export const previewCharacters = { brunilde, elara, torven };
+
+//------------------------------------------------------------------------------
+// Preview Character Selection
+//------------------------------------------------------------------------------
+
+export const previewKeySchema = z.enum(["brunilde", "elara", "torven"]);
+export type PreviewKey = z.infer<typeof previewKeySchema>;
+
+//------------------------------------------------------------------------------
+// Selected Preview Store
+//------------------------------------------------------------------------------
+
+export const { use: useSelectedPreview } = createLocalStore<PreviewKey>(
+  "character-sheets.preview.selected",
+  "brunilde",
+  previewKeySchema.parse,
+);
+
+//------------------------------------------------------------------------------
+// Preview Character Stores
+//------------------------------------------------------------------------------
+
+const { use: useBrunilde } = createLocalStore(
   "character-sheets.preview",
-  previewCharacter,
+  brunilde,
   characterSheetSchema.parse,
 );
+
+const { use: useElara } = createLocalStore(
+  "character-sheets.preview.elara",
+  elara,
+  characterSheetSchema.parse,
+);
+
+const { use: useTorven } = createLocalStore(
+  "character-sheets.preview.torven",
+  torven,
+  characterSheetSchema.parse,
+);
+
+//------------------------------------------------------------------------------
+// Use Preview Character
+//------------------------------------------------------------------------------
+
+export function usePreviewCharacter(key: PreviewKey) {
+  const sheets = { brunilde: useBrunilde(), elara: useElara(), torven: useTorven() };
+  return sheets[key];
+}
