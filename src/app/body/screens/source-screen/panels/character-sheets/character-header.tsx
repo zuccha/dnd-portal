@@ -1,4 +1,14 @@
-import { Avatar, Box, Heading, HStack, Separator, Stack, Text, VStack } from "@chakra-ui/react";
+import {
+  Avatar,
+  Box,
+  Button,
+  Heading,
+  HStack,
+  Separator,
+  Stack,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
@@ -96,6 +106,45 @@ export default function CharacterHeader({ character, computed, palette }: Charac
           <CharacterClasses classes={computed.classes} />
         </VStack>
       </Stack>
+      <VStack
+        align="stretch"
+        aspectRatio={1}
+        borderColor="border"
+        borderWidth="thin"
+        flexShrink={0}
+        gap={0}
+        ms="auto"
+        overflow="hidden"
+        rounded="sm"
+        w={20}
+      >
+        <VStack align="center" flex={1} gap={0} justify="center" minH={0} px={2} py={1}>
+          <Text color="fg.muted" fontSize="2xs" textTransform="uppercase">
+            {t("level")}
+          </Text>
+          <Text
+            color={{ base: palette[800], _dark: palette[100] }}
+            fontSize="3xl"
+            fontWeight="bold"
+            lineHeight="shorter"
+          >
+            {computed.level}
+          </Text>
+        </VStack>
+        <Button
+          borderRadius={0}
+          borderColor="border"
+          borderWidth={0}
+          borderTopWidth="thin"
+          fontSize="xs"
+          fontWeight="bold"
+          h={6}
+          flexShrink={0}
+          variant="ghost"
+        >
+          {t("level_up")}
+        </Button>
+      </VStack>
     </HStack>
   );
 }
@@ -150,6 +199,8 @@ const i18nContext = {
   "age": { en: "Age", it: "Età" },
   "background": { en: "Background", it: "Background" },
   "height": { en: "Height", it: "Altezza" },
+  "level": { en: "Level", it: "Livello" },
+  "level_up": { en: "Level Up", it: "Level Up" },
   "species": { en: "Species", it: "Specie" },
   "weight": { en: "Weight", it: "Peso" },
   "years/*": { en: "<1> years", it: "<1> anni" },
