@@ -1,4 +1,4 @@
-import { Box, Grid, HStack, Switch, useToken } from "@chakra-ui/react";
+import { Box, Grid, HStack, Switch, VStack, useToken } from "@chakra-ui/react";
 import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -10,6 +10,7 @@ import { skillToAbility, useCreatureSkillOptions } from "~/models/types/creature
 import { createLocalStore } from "~/store/local-store";
 import type { Palette } from "~/utils/palette";
 import AbilityBox from "./ability-box";
+import FillerBox from "./filler-box";
 import SheetBox from "./sheet-box";
 import SkillRow from "./skill-row";
 
@@ -79,13 +80,16 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
         <Switch.Control _checked={{ bg: { base: palette[800], _dark: palette[100] } }} />
       </Switch.Root>
       {grouped ? (
-        <Box columnCount={2} columnGap={2} columnWidth={columnWidth}>
-          {boxes.map((box) => (
-            <Box key={box.key} breakInside="avoid" pb={2}>
-              {box}
-            </Box>
+        <Grid gap={2} templateColumns={`repeat(auto-fit, minmax(min(100%, ${columnWidth}), 1fr))`}>
+          {[boxes.slice(0, 3), boxes.slice(3)].map((column) => (
+            <VStack key={column[0]?.key} align="stretch" gap={0}>
+              <VStack align="stretch" gap={2}>
+                {column}
+              </VStack>
+              <FillerBox />
+            </VStack>
           ))}
-        </Box>
+        </Grid>
       ) : (
         <>
           <Grid
