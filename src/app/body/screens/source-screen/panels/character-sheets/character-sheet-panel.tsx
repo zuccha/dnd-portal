@@ -1,0 +1,47 @@
+import { HStack } from "@chakra-ui/react";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import type { Palette } from "~/utils/palette";
+import ArmorClassBox from "./armor-class-box";
+import HitPointsBox from "./hit-points-box";
+
+//------------------------------------------------------------------------------
+// Character Sheet Panel Props
+//------------------------------------------------------------------------------
+
+type CharacterSheetPanelProps = {
+  character: CharacterSheet;
+  computed: ComputedCharacterSheet;
+  onChange: (update: (current: CharacterSheet) => CharacterSheet) => void;
+  palette: Palette;
+};
+
+//------------------------------------------------------------------------------
+// Character Sheet Panel
+//------------------------------------------------------------------------------
+
+export default function CharacterSheetPanel({
+  character,
+  computed,
+  onChange,
+  palette,
+}: CharacterSheetPanelProps) {
+  return (
+    <HStack align="stretch" wrap="wrap">
+      <ArmorClassBox
+        armorClass={computed.armor_class}
+        onEquippedChange={(shield_equipped) =>
+          onChange((current) => ({ ...current, shield_equipped }))
+        }
+        palette={palette}
+        shieldEquipped={character.shield_equipped}
+      />
+      <HitPointsBox
+        hitPoints={character.hit_points}
+        maximum={computed.hit_points.maximum.value}
+        onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
+        palette={palette}
+      />
+    </HStack>
+  );
+}

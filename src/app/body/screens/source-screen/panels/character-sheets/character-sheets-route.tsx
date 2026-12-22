@@ -2,10 +2,9 @@ import { Box, Button, HStack, VStack } from "@chakra-ui/react";
 import { useMemo } from "react";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { palettes } from "~/utils/palette";
-import ArmorClassBox from "./armor-class-box";
 import CharacterHeader from "./character-header";
+import CharacterSheetPanel from "./character-sheet-panel";
 import CharacterTabs from "./character-tabs";
-import HitPointsBox from "./hit-points-box";
 import { previewCharacter, usePreviewCharacter } from "./preview-character";
 
 //------------------------------------------------------------------------------
@@ -32,22 +31,12 @@ export default function CharacterSheetsRoute() {
           palette={palette}
           panels={{
             sheet: (
-              <HStack align="stretch" wrap="wrap">
-                <ArmorClassBox
-                  armorClass={computed.armor_class}
-                  onEquippedChange={(shield_equipped) =>
-                    setCharacter((current) => ({ ...current, shield_equipped }))
-                  }
-                  palette={palette}
-                  shieldEquipped={character.shield_equipped}
-                />
-                <HitPointsBox
-                  hitPoints={character.hit_points}
-                  maximum={computed.hit_points.maximum.value}
-                  onChange={(hit_points) => setCharacter((current) => ({ ...current, hit_points }))}
-                  palette={palette}
-                />
-              </HStack>
+              <CharacterSheetPanel
+                character={character}
+                computed={computed}
+                onChange={(update) => setCharacter(update)}
+                palette={palette}
+              />
             ),
           }}
         />
