@@ -1,4 +1,4 @@
-import { Avatar, Box, Heading, HStack, Separator, Text, VStack } from "@chakra-ui/react";
+import { Avatar, Box, Heading, HStack, Separator, Stack, Text, VStack } from "@chakra-ui/react";
 import { RotateCcwIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
@@ -6,13 +6,17 @@ import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
+import CharacterClasses from "./character-classes";
 
 //------------------------------------------------------------------------------
 // Character Header Props
 //------------------------------------------------------------------------------
 
 type CharacterHeaderProps = {
-  character: Pick<CharacterSheet, "age" | "height_cm" | "image_url" | "name" | "weight_g">;
+  character: Pick<
+    CharacterSheet,
+    "age" | "classes" | "height_cm" | "image_url" | "name" | "weight_g"
+  >;
   onReset: () => void;
   palette: Palette;
 };
@@ -48,36 +52,50 @@ export default function CharacterHeader({ character, onReset, palette }: Charact
         </Avatar.Fallback>
         {image_url && <Avatar.Image alt={name} src={image_url} />}
       </Avatar.Root>
-      <VStack align="start" gap={1.5} minW={0}>
-        <Heading
-          as="h1"
-          fontFamily="body"
-          fontSize={{ base: "2xl", md: "3xl" }}
-          fontWeight="semibold"
-          lineHeight="shorter"
-          overflowWrap="anywhere"
-        >
-          {name}
-        </Heading>
-        <HStack
-          columnGap={{ base: 6, md: 3.5 }}
-          gap={0}
-          rowGap={1.5}
-          separator={<Separator alignSelf="stretch" hideBelow="md" orientation="vertical" />}
-          wrap="wrap"
-        >
-          {fields.map(({ label, value }) => (
-            <Box key={label} py={0.5}>
-              <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
-                {label}
-              </Text>
-              <Text fontSize="sm" fontWeight="bold" lineHeight="short">
-                {value}
-              </Text>
-            </Box>
-          ))}
-        </HStack>
-      </VStack>
+      <Stack
+        align={{ base: "start", md: "center" }}
+        direction={{ base: "column", md: "row" }}
+        gap={{ base: 1.5, md: 8 }}
+        minW={0}
+        separator={<Separator alignSelf="stretch" hideBelow="md" orientation="vertical" />}
+      >
+        <VStack align="start" gap={1.5} minW={0}>
+          <Heading
+            as="h1"
+            fontFamily="body"
+            fontSize={{ base: "2xl", md: "3xl" }}
+            fontWeight="semibold"
+            lineHeight="shorter"
+            overflowWrap="anywhere"
+          >
+            {name}
+          </Heading>
+          <HStack
+            columnGap={{ base: 6, md: 3.5 }}
+            gap={0}
+            rowGap={1.5}
+            separator={<Separator alignSelf="stretch" hideBelow="md" orientation="vertical" />}
+            wrap="wrap"
+          >
+            {fields.map(({ label, value }) => (
+              <Box key={label} py={0.5}>
+                <Text
+                  color="fg.muted"
+                  fontSize="2xs"
+                  fontWeight="semibold"
+                  textTransform="uppercase"
+                >
+                  {label}
+                </Text>
+                <Text fontSize="sm" fontWeight="bold" lineHeight="short">
+                  {value}
+                </Text>
+              </Box>
+            ))}
+          </HStack>
+        </VStack>
+        <CharacterClasses classes={character.classes} />
+      </Stack>
       <IconButton
         Icon={RotateCcwIcon}
         alignSelf="start"

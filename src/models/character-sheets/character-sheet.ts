@@ -50,6 +50,18 @@ export const customContributionSchema = contributionWithTargetSchema.and(
 export type CustomContribution = z.infer<typeof customContributionSchema>;
 
 //------------------------------------------------------------------------------
+// Character Sheet Class
+//------------------------------------------------------------------------------
+
+export const characterSheetClassSchema = z.object({
+  class_id: z.uuid(),
+  level: z.number().int().positive(),
+  subclass_id: z.uuid().nullable().default(null),
+});
+
+export type CharacterSheetClass = z.infer<typeof characterSheetClassSchema>;
+
+//------------------------------------------------------------------------------
 // Character Sheet
 //------------------------------------------------------------------------------
 
@@ -61,6 +73,9 @@ export const characterSheetSchema = z.object({
   // Character identity
   image_url: z.string().optional(),
   name: z.string().trim().min(1),
+
+  // Class progression
+  classes: z.array(characterSheetClassSchema).default([]),
 
   // Physical characteristics
   age: z.number().int().nonnegative().optional(),
