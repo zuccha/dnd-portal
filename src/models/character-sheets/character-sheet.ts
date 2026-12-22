@@ -21,7 +21,7 @@ const ability = z.enum([
 
 export const characterStatisticSchema = z.union([
   z.templateLiteral(["abilities.", ability, ".", z.enum(["maximum", "modifier", "score"])]),
-  z.enum(["armor_class", "hit_points.maximum"]),
+  z.enum(["armor_class", "hit_points.maximum", "proficiency_bonus"]),
 ]);
 
 export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;

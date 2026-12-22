@@ -8,7 +8,7 @@ condizione booleana può stabilire se un beneficio è applicabile.
 | --------------------------------------- | ------------------------------------------- |
 | Valore fisso                            | `10`                                        |
 | Modificatore di Destrezza               | `floor((@dex - 10) / 2)`                    |
-| Bonus di Competenza                     | `ceil(@level / 4) + 1`                      |
+| Bonus di Competenza (`@pb`)             | `2 + floor((@level - 1) / 4)`               |
 | CA con bonus di Destrezza limitato a +2 | `$self.base_armor_class + min(@dex_mod, 2)` |
 | Senza armatura né scudo                 | `!@has_armor && !@has_shield`               |
 | Bonus applicato solo dal quinto livello | `if(@level >= 5, 2, 0)`                     |

@@ -30,6 +30,22 @@ test("an empty sheet starts with neutral ability scores and unarmored AC", () =>
   assert.equal(result.hit_points.maximum.value, 0);
 });
 
+test("formulas read the modified proficiency bonus at level 20", () => {
+  const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
+  const result = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...sheet,
+      base: [{ formula: "@pb", operation: "set", target: "armor_class" }],
+      custom: [
+        { formula: "1", id: crypto.randomUUID(), operation: "add", target: "proficiency_bonus" },
+      ],
+      levels: Array(20).fill(level),
+    }),
+  );
+  assert.equal(result.proficiency_bonus.value, 7);
+  assert.equal(result.armor_class.value, 7);
+});
+
 test("aggregates interleaved classes in acquisition order without losing the subclass", () => {
   const fighter = crypto.randomUUID();
   const wizard = crypto.randomUUID();
@@ -46,6 +62,7 @@ test("aggregates interleaved classes in acquisition order without losing the sub
   });
   const result = computeCharacterSheet(input);
   assert.equal(result.level, 5);
+  assert.equal(result.proficiency_bonus.value, 3);
   assert.deepEqual(result.classes, [
     { class_id: fighter, level: 4, subclass_id: champion },
     { class_id: wizard, level: 1, subclass_id: null },
