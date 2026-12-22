@@ -3,9 +3,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheetClass } from "~/models/character-sheets/character-sheet";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
 import { characterSubclassStore } from "~/models/resources/character-subclasses/character-subclass-store";
-import { resourceNameI18nContext, type Resource } from "~/models/resources/resource";
-import { resourceDetailRoute } from "~/navigation/routes";
-import RouterLink from "~/ui/router-link";
+import SheetResourceName from "./sheet-resource-name";
 
 //------------------------------------------------------------------------------
 // Character Classes Props
@@ -61,7 +59,7 @@ const { useResource: useCharacterSubclass } = characterSubclassStore;
 
 function ClassName({ id }: { id: string }) {
   const resource = useCharacterClass(id);
-  return <ResourceName resource={resource} />;
+  return <SheetResourceName resource={resource} />;
 }
 
 //------------------------------------------------------------------------------
@@ -70,26 +68,7 @@ function ClassName({ id }: { id: string }) {
 
 function SubclassName({ id }: { id: string }) {
   const resource = useCharacterSubclass(id);
-  return <ResourceName resource={resource} />;
-}
-
-//------------------------------------------------------------------------------
-// Resource Name
-//------------------------------------------------------------------------------
-
-function ResourceName({ resource }: { resource: Resource | undefined }) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  if (!resource) return <Span color="fg.muted">{t("missing_resource")}</Span>;
-  return (
-    <RouterLink
-      color="inherit"
-      display="inline"
-      fontWeight="inherit"
-      to={resourceDetailRoute(resource.kind, resource.id)}
-    >
-      {resource.display_name[lang] || resource.name[lang] || t("name.missing")}
-    </RouterLink>
-  );
+  return <SheetResourceName resource={resource} />;
 }
 
 //------------------------------------------------------------------------------
@@ -97,7 +76,5 @@ function ResourceName({ resource }: { resource: Resource | undefined }) {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  ...resourceNameI18nContext,
   classes: { en: "Classes", it: "Classi" },
-  missing_resource: { en: "Missing resource", it: "Risorsa mancante" },
 };

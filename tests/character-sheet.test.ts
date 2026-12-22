@@ -14,8 +14,23 @@ const sheet = {
 
 test("an incomplete sheet does not invent scores or store derived values", () => {
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
-  assert.deepEqual(parsed, { ...sheet, base: [], classes: [], custom: [], shield_equipped: false });
+  assert.deepEqual(parsed, {
+    ...sheet,
+    background_id: null,
+    base: [],
+    classes: [],
+    custom: [],
+    shield_equipped: false,
+    species_id: null,
+  });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("retains origin references without a catalogue", () => {
+  const origins = { background_id: crypto.randomUUID(), species_id: crypto.randomUUID() };
+  const parsed = characterSheetSchema.parse({ ...sheet, ...origins });
+  assert.equal(parsed.background_id, origins.background_id);
+  assert.equal(parsed.species_id, origins.species_id);
 });
 
 test("retains class order, levels and optional subclass references without a catalogue", () => {

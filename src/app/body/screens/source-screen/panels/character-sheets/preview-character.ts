@@ -8,6 +8,7 @@ import { createUuid } from "~/utils/uuid";
 
 export const previewCharacter = characterSheetSchema.parse({
   age: 112,
+  background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
   base: [],
   classes: [
     {
@@ -21,6 +22,7 @@ export const previewCharacter = characterSheetSchema.parse({
   name: "Brunilde Ferrodiroccia",
   shield_equipped: true,
   source_id: "3bfdf6f7-780e-4d78-8db5-b0d5d05ab6f6",
+  species_id: "fc31c7cf-3aac-42dd-9296-381fdce2e317",
   weight_g: 78000,
 });
 

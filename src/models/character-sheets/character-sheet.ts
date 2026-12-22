@@ -74,6 +74,10 @@ export const characterSheetSchema = z.object({
   image_url: z.string().optional(),
   name: z.string().trim().min(1),
 
+  // Origins
+  background_id: z.uuid().nullable().default(null),
+  species_id: z.uuid().nullable().default(null),
+
   // Class progression
   classes: z.array(characterSheetClassSchema).default([]),
 
