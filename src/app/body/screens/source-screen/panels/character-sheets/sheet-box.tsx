@@ -1,21 +1,27 @@
 import { Box, Flex, Text, type FlexProps } from "@chakra-ui/react";
+import { RotateCcwIcon } from "lucide-react";
+import IconButton from "~/ui/icon-button";
 
 //------------------------------------------------------------------------------
 // Sheet Box Props
 //------------------------------------------------------------------------------
 
-type SheetBoxProps = FlexProps & { title: string };
+type SheetBoxProps = FlexProps & {
+  reset?: { label: string; onClick: () => void };
+  title: string;
+};
 
 //------------------------------------------------------------------------------
 // Sheet Box
 //------------------------------------------------------------------------------
 
-export default function SheetBox({ children, title, ...props }: SheetBoxProps) {
+export default function SheetBox({ children, reset, title, ...props }: SheetBoxProps) {
   return (
     <Flex
       as="section"
       bg="bg.panel"
       borderWidth="thin"
+      className="group"
       direction="column"
       minW={0}
       px={2.5}
@@ -23,7 +29,24 @@ export default function SheetBox({ children, title, ...props }: SheetBoxProps) {
       rounded="md"
       {...props}
     >
-      <Box borderBottomWidth="thin" pb={1}>
+      <Box borderBottomWidth="thin" pb={2} position="relative">
+        {reset && (
+          <IconButton
+            Icon={RotateCcwIcon}
+            aria-label={reset.label}
+            boxSize={5}
+            insetStart={0}
+            label={reset.label}
+            minW={0}
+            onClick={reset.onClick}
+            opacity={{ base: 1, md: 0 }}
+            position="absolute"
+            size="2xs"
+            variant="ghost"
+            _focusVisible={{ opacity: 1 }}
+            _groupHover={{ opacity: 1 }}
+          />
+        )}
         <Text
           as="h2"
           alignContent="center"
@@ -31,6 +54,7 @@ export default function SheetBox({ children, title, ...props }: SheetBoxProps) {
           fontWeight="bold"
           lineHeight="shorter"
           minH={4.5}
+          px={reset ? 5 : 0}
           textAlign="center"
           textTransform="uppercase"
         >
