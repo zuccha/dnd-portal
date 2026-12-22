@@ -5,6 +5,7 @@ import { palettes } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
 import CharacterHeader from "./character-header";
 import CharacterTabs from "./character-tabs";
+import HitPointsBox from "./hit-points-box";
 import { previewCharacter, usePreviewCharacter } from "./preview-character";
 
 //------------------------------------------------------------------------------
@@ -37,6 +38,12 @@ export default function CharacterSheetsRoute() {
                   }
                   palette={palette}
                   shieldEquipped={character.shield_equipped}
+                />
+                <HitPointsBox
+                  hitPoints={character.hit_points}
+                  maximum={computed.hit_points.maximum.value}
+                  onChange={(hit_points) => setCharacter((current) => ({ ...current, hit_points }))}
+                  palette={palette}
                 />
               </HStack>
             ),

@@ -32,7 +32,7 @@ export default function ArmorClassBox({
   const { t } = useI18nLangContext(i18nContext);
 
   return (
-    <SheetBox title={t("armor_class")} w={36}>
+    <SheetBox title={t("armor_class")} w={{ base: "full", md: 36 }}>
       <Text fontSize="4xl" fontWeight="semibold" lineHeight="shorter" textAlign="center">
         {armorClass.value ?? "-"}
       </Text>
