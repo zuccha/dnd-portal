@@ -1,5 +1,6 @@
 import { Box, VStack } from "@chakra-ui/react";
 import { useMemo } from "react";
+import { useActiveSourceCatalogue } from "~/models/catalogue/catalogue";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
@@ -16,7 +17,11 @@ export default function CharacterSheetsRoute() {
   const palette = palettes.rose;
   const [selected, setSelected] = useSelectedPreview();
   const [character, setCharacter] = usePreviewCharacter(selected);
-  const computed = useMemo(() => computeCharacterSheet(character), [character]);
+  const catalogue = useActiveSourceCatalogue();
+  const computed = useMemo(
+    () => computeCharacterSheet(character, catalogue),
+    [character, catalogue],
+  );
 
   return (
     <Box bg="bg.muted" h="full" overflowY="auto">

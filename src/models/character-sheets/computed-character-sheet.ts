@@ -11,6 +11,7 @@ import {
   FormulaError,
   formulaDependencyOrder,
 } from "./formula.ts";
+import type { ActiveSourceCatalogue } from "../catalogue/catalogue";
 import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
@@ -52,6 +53,13 @@ export type ComputedCharacterSheet = {
       proficiency: ComputedStatistic;
     }
   >;
+  speed: {
+    burrow: ComputedStatistic;
+    climb: ComputedStatistic;
+    fly: ComputedStatistic;
+    swim: ComputedStatistic;
+    walk: ComputedStatistic;
+  };
 };
 
 //------------------------------------------------------------------------------
@@ -64,7 +72,10 @@ export const shieldBonus = 2;
 // Compute Character Sheet
 //------------------------------------------------------------------------------
 
-export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterSheet {
+export function computeCharacterSheet(
+  sheet: CharacterSheet,
+  catalogue?: ActiveSourceCatalogue,
+): ComputedCharacterSheet {
   const groups: Record<string, StatisticContribution[]> = {};
   for (const { default: formula, variable } of Object.values(statistics)) {
     groups[variable] = [{ formula, operation: "set", origin: { kind: "default" } }];
@@ -72,6 +83,15 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
 
   for (const { target, ...definition } of sheet.base) {
     groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
+  }
+
+  const species = sheet.species_id ? catalogue?.species.get(sheet.species_id) : undefined;
+  if (species) {
+    groups[statistics["speed.walk"].variable]!.push({
+      formula: String(species.speed),
+      operation: "set",
+      origin: { id: species.id, kind: "species" },
+    });
   }
 
   const classes = new Map<string, ComputedCharacterClass>();
@@ -176,6 +196,13 @@ export function computeCharacterSheet(sheet: CharacterSheet): ComputedCharacterS
     level: sheet.levels.length,
     proficiency_bonus: resultFor("proficiency_bonus"),
     skills,
+    speed: {
+      burrow: resultFor("speed.burrow"),
+      climb: resultFor("speed.climb"),
+      fly: resultFor("speed.fly"),
+      swim: resultFor("speed.swim"),
+      walk: resultFor("speed.walk"),
+    },
   };
 }
 
@@ -219,6 +246,11 @@ const baseStatistics: Record<
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "initiative": { default: "@dex_mod", variable: "@initiative" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
+  "speed.burrow": { default: "0", variable: "@burrow_speed" },
+  "speed.climb": { default: "0", variable: "@climb_speed" },
+  "speed.fly": { default: "0", variable: "@fly_speed" },
+  "speed.swim": { default: "0", variable: "@swim_speed" },
+  "speed.walk": { default: "900", variable: "@speed" },
 };
 
 //------------------------------------------------------------------------------

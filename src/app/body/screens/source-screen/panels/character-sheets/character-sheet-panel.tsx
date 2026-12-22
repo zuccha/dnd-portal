@@ -10,6 +10,7 @@ import HitPointsBox from "./hit-points-box";
 import InitiativeBox from "./initiative-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
+import SpeedBox from "./speed-box";
 
 //------------------------------------------------------------------------------
 // Character Sheet Panel Props
@@ -62,6 +63,7 @@ export default function CharacterSheetPanel({
         </HStack>
         <SimpleGrid gap={2} minChildWidth={32}>
           <InitiativeBox initiative={computed.initiative} />
+          <SpeedBox speed={computed.speed} />
         </SimpleGrid>
         <HStack align="stretch" wrap="wrap">
           <HitDiceBox
