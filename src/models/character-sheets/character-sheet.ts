@@ -54,11 +54,22 @@ export type CustomContribution = z.infer<typeof customContributionSchema>;
 //------------------------------------------------------------------------------
 
 export const characterSheetSchema = z.object({
+  // Sheet identifiers
+  id: z.uuid(),
+  source_id: z.uuid(),
+
+  // Character identity
+  image_url: z.string().optional(),
+  name: z.string().trim().min(1),
+
+  // Physical characteristics
+  age: z.number().int().nonnegative().optional(),
+  height_cm: z.number().positive().optional(),
+  weight_g: z.number().positive().optional(),
+
+  // Contributions
   base: z.array(contributionWithTargetSchema).default([]),
   custom: z.array(customContributionSchema).default([]),
-  id: z.uuid(),
-  name: z.string().trim().min(1),
-  source_id: z.uuid(),
 });
 
 export type CharacterSheet = z.infer<typeof characterSheetSchema>;
