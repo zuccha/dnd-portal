@@ -104,7 +104,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 18;
+export const sourceBundleVersion = 19;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema

@@ -7,6 +7,7 @@ import { defaultResource, resourceSchema } from "../resource";
 
 export const creatureConditionSchema = resourceSchema.extend({
   kind: z.literal("creature_condition"),
+  max_level: z.number().int().positive().default(1),
 });
 
 export type CreatureCondition = z.infer<typeof creatureConditionSchema>;
@@ -18,4 +19,5 @@ export type CreatureCondition = z.infer<typeof creatureConditionSchema>;
 export const defaultCreatureCondition: CreatureCondition = {
   ...defaultResource,
   kind: "creature_condition",
+  max_level: 1,
 };

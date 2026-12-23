@@ -5,13 +5,15 @@ import {
   resourceFormDataSchema,
   resourceFormDataToResource,
 } from "../resource-form";
-import type { CreatureCondition } from "./creature-condition";
+import { creatureConditionSchema, type CreatureCondition } from "./creature-condition";
 
 //------------------------------------------------------------------------------
 // Creature Condition Form Data
 //------------------------------------------------------------------------------
 
-export const creatureConditionFormDataSchema = resourceFormDataSchema.extend({});
+export const creatureConditionFormDataSchema = resourceFormDataSchema.extend({
+  max_level: creatureConditionSchema.shape.max_level,
+});
 
 export type CreatureConditionFormData = z.infer<typeof creatureConditionFormDataSchema>;
 
@@ -25,6 +27,7 @@ export function creatureConditionFormDataToResource(
 ): Partial<CreatureCondition> {
   return createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
+    max_level: data.max_level,
   });
 }
 
