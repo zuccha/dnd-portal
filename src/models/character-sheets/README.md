@@ -24,6 +24,10 @@ con valore predefinito 900. `@fly_speed`, `@swim_speed`, `@climb_speed` e
 `@burrow_speed` partono da 0. Per volare alla stessa velocità con cui si cammina,
 usare `@speed` come formula per `speed.fly`.
 
+I raggi dei sensi (`@darkvision`, `@tremorsense`, `@blindsight` e `@truesight`)
+sono in centimetri e partono da 0. Per esempio, una contribution su
+`senses.darkvision` con formula `1800` assegna 18 m di Scurovisione.
+
 - **Numeri**: `0`, `42`, `-3`, `1.5`. Il separatore decimale è il punto, anche
   in italiano. Scrivere `0.5`, non `.5`. Non è supportata la notazione scientifica.
 - **Booleani**: `true` e `false`. Non ci sono conversioni implicite tra numeri e booleani.

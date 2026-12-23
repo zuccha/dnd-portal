@@ -16,6 +16,7 @@ export const characterStatisticSchema = z.union([
     z.enum(["maximum", "modifier", "save", "save_proficiency", "score"]),
   ]),
   z.enum(["armor_class", "hit_points.maximum", "initiative", "proficiency_bonus"]),
+  z.templateLiteral(["senses.", z.enum(["blindsight", "darkvision", "tremorsense", "truesight"])]),
   z.templateLiteral(["speed.", z.enum(["burrow", "climb", "fly", "swim", "walk"])]),
   z.templateLiteral([
     "skills.",
