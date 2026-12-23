@@ -1,5 +1,5 @@
-import { Grid, useToken } from "@chakra-ui/react";
-import { useMemo } from "react";
+import { Grid, HStack, Text } from "@chakra-ui/react";
+import { Fragment, useMemo } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheetLevel } from "~/models/character-sheets/character-sheet";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
@@ -8,7 +8,7 @@ import type { Palette } from "~/utils/palette";
 import { dieFaceIcons } from "./die-face-icons";
 import SheetBox from "./sheet-box";
 import SheetIconCheckbox from "./sheet-icon-checkbox";
-import { sheetIconCheckboxSizes } from "./sheet-icon-checkbox-sizes";
+import SheetStatusPopover from "./sheet-status-popover";
 
 //------------------------------------------------------------------------------
 // Hit Dice Box Props
@@ -29,55 +29,79 @@ export default function HitDiceBox({ levels, onChange, palette }: HitDiceBoxProp
   const ids = useMemo(() => [...new Set(levels.map(({ class_id }) => class_id))], [levels]);
   const classes = useCharacterClasses(ids);
   const size = levels.length <= 8 ? "md" : levels.length <= 12 ? "sm" : "xs";
-  const [columnWidth] = useToken("sizes", [String(sheetIconCheckboxSizes[size].control)]);
   const dice = levels.map(({ class_id, hit_die_spent }, index) => ({
     die: classes.find((entry) => entry.id === class_id)?.hit_point_die,
     index,
     spent: hit_die_spent,
   }));
-  dice.sort((a, b) => dieTypes.indexOf(a.die ?? "d20") - dieTypes.indexOf(b.die ?? "d20"));
+  const groups = [...dieTypes, undefined]
+    .map((die) => ({ die, entries: dice.filter((entry) => entry.die === die) }))
+    .filter(({ entries }) => entries.length > 0);
 
-  function setSpent(spent: boolean, index?: number) {
+  function setSpent(spent: boolean, indices: number[]) {
     onChange(
-      levels.map((level, i) =>
-        index === undefined || index === i ? { ...level, hit_die_spent: spent } : level,
-      ),
+      levels.map((level, i) => (indices.includes(i) ? { ...level, hit_die_spent: spent } : level)),
     );
   }
 
   return (
     <SheetBox
-      flex="1"
-      minW={40}
-      reset={{ label: t("reset"), onClick: () => setSpent(false) }}
+      flexBasis={40}
+      flexGrow={1}
+      reset={{
+        label: t("reset_all"),
+        onClick: () =>
+          setSpent(
+            false,
+            dice.map(({ index }) => index),
+          ),
+      }}
       title={t("title")}
     >
-      <Grid
-        gap={1.5}
-        justifyContent="center"
-        px={levels.length <= 12 ? undefined : 2}
-        templateColumns={`repeat(auto-fit, ${columnWidth})`}
-        textAlign="center"
-      >
-        {dice.length === 0 && "-"}
-        {dice.map(({ die, index, spent }) =>
-          die ? (
-            <SheetIconCheckbox
-              key={index}
-              checked={spent}
-              icon={dieFaceIcons[die]}
-              label={ti("die", die, String(index + 1))}
-              onCheckedChange={(checked) => setSpent(checked, index)}
-              palette={palette}
-              size={size}
-            />
-          ) : (
-            <span key={index} title={t("missing")}>
-              -
-            </span>
-          ),
-        )}
-      </Grid>
+      <HStack gap={1} justify="center" wrap="wrap">
+        {groups.length === 0 && <Text fontSize="sm">-</Text>}
+        {groups.map(({ die, entries }, groupIndex) => {
+          const available = entries.filter(({ spent }) => !spent).length;
+          const summary = `${available}/${entries.length} ${die ?? "?"}`;
+          return (
+            <Fragment key={die ?? "missing"}>
+              {groupIndex > 0 && (
+                <Text as="span" aria-hidden color="fg.muted">
+                  ·
+                </Text>
+              )}
+              {!die ? (
+                <Text fontSize="sm" title={t("missing")}>
+                  {summary}
+                </Text>
+              ) : (
+                <SheetStatusPopover
+                  summary={summary}
+                  title={`${t("title")} ${die}`}
+                  width="max-content"
+                >
+                  <Grid
+                    gap={1.5}
+                    templateColumns={`repeat(${Math.min(entries.length, 5)}, max-content)`}
+                  >
+                    {entries.map(({ index, spent }) => (
+                      <SheetIconCheckbox
+                        key={index}
+                        checked={spent}
+                        icon={dieFaceIcons[die]}
+                        label={ti("die", die, String(index + 1))}
+                        onCheckedChange={(checked) => setSpent(checked, [index])}
+                        palette={palette}
+                        size={size}
+                      />
+                    ))}
+                  </Grid>
+                </SheetStatusPopover>
+              )}
+            </Fragment>
+          );
+        })}
+      </HStack>
     </SheetBox>
   );
 }
@@ -95,6 +119,6 @@ const { useResources: useCharacterClasses } = characterClassStore;
 const i18nContext = {
   die: { en: "Hit Die <1> (level <2>)", it: "Dado Vita <1> (livello <2>)" },
   missing: { en: "Missing class", it: "Classe mancante" },
-  reset: { en: "Reset Hit Dice", it: "Ripristina Dadi Vita" },
+  reset_all: { en: "Reset all Hit Dice", it: "Ripristina tutti i Dadi Vita" },
   title: { en: "Hit Dice", it: "Dadi Vita" },
 };
