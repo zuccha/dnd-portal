@@ -26,7 +26,13 @@ type HitPointsBoxProps = {
 export default function HitPointsBox({ hitPoints, maximum, onChange, palette }: HitPointsBoxProps) {
   const { t, ti } = useI18nLangContext(i18nContext);
   const { current, temporary } = hitPoints;
-  if (maximum.value === undefined) return <SheetBox title={t("title")}>-</SheetBox>;
+  if (maximum.value === undefined) {
+    return (
+      <SheetBox flexBasis="md" flexGrow={2} title={t("title")}>
+        -
+      </SheetBox>
+    );
+  }
 
   const limit = Math.max(0, maximum.value);
   const changeTemporary = (value: number) => onChange({ current, temporary: Math.max(0, value) });
