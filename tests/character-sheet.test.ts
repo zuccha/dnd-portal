@@ -18,11 +18,14 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     ...sheet,
     background_id: null,
     base: [],
+    condition_ids: [],
+    condition_immunity_ids: [],
     custom: [],
     death_saves: {
       failures: [false, false, false],
       successes: [false, false, false],
     },
+    exhaustion_level: 0,
     hit_points: { current: 0, temporary: 0 },
     levels: [],
     passive_skills: ["insight", "investigation", "perception"],
@@ -31,6 +34,26 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     species_size: null,
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("retains active conditions and immunities separately", () => {
+  const condition_ids = [crypto.randomUUID()];
+  const condition_immunity_ids = [crypto.randomUUID()];
+  const parsed = characterSheetSchema.parse({ ...sheet, condition_ids, condition_immunity_ids });
+  assert.deepEqual(parsed.condition_ids, condition_ids);
+  assert.deepEqual(parsed.condition_immunity_ids, condition_immunity_ids);
+});
+
+test("exhaustion accepts only integer levels from zero to six", () => {
+  for (const exhaustion_level of [0, 1, 6]) {
+    assert.equal(
+      characterSheetSchema.parse({ ...sheet, exhaustion_level }).exhaustion_level,
+      exhaustion_level,
+    );
+  }
+  for (const exhaustion_level of [-1, 1.5, 7]) {
+    assert.equal(characterSheetSchema.safeParse({ ...sheet, exhaustion_level }).success, false);
+  }
 });
 
 test("retains the selected passive skills, including an empty selection", () => {

@@ -4,6 +4,7 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
 import CharacterAbilities from "./character-abilities";
+import ConditionsBox from "./conditions-box";
 import DeathSavesBox from "./death-saves-box";
 import HitDiceBox from "./hit-dice-box";
 import HitPointsBox from "./hit-points-box";
@@ -86,6 +87,15 @@ export default function CharacterSheetPanel({
           <DeathSavesBox
             deathSaves={character.death_saves}
             onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
+            palette={palette}
+          />
+          <ConditionsBox
+            active={character.condition_ids}
+            exhaustionLevel={character.exhaustion_level}
+            immune={character.condition_immunity_ids}
+            onChange={(condition_ids, exhaustion_level) =>
+              onChange((current) => ({ ...current, condition_ids, exhaustion_level }))
+            }
             palette={palette}
           />
         </HStack>

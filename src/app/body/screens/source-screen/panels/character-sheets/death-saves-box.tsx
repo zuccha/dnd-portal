@@ -1,10 +1,9 @@
-import { HStack, VStack } from "@chakra-ui/react";
+import { chakra, HStack, Icon } from "@chakra-ui/react";
 import { HeartIcon, SkullIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { deathSavesSchema, type DeathSaves } from "~/models/character-sheets/character-sheet";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "./sheet-box";
-import SheetIconCheckbox from "./sheet-icon-checkbox";
 
 //------------------------------------------------------------------------------
 // Death Saves Box Props
@@ -31,28 +30,45 @@ export default function DeathSavesBox({ deathSaves, onChange, palette }: DeathSa
 
   return (
     <SheetBox
-      flex="1"
-      minW={40}
+      flexBasis={40}
+      flexGrow={1}
       reset={{ label: t("reset"), onClick: () => onChange(deathSavesSchema.parse(undefined)) }}
       title={t("title")}
     >
-      <VStack gap={1.5}>
+      <HStack gap={1.5} justify="center" wrap="wrap">
         {(["successes", "failures"] as const).map((row) => (
-          <HStack key={row} gap={1.5}>
+          <HStack key={row} gap={0}>
             {deathSaves[row].map((checked, index) => (
-              <SheetIconCheckbox
+              <chakra.button
                 key={index}
-                checked={checked}
-                icon={row === "successes" ? HeartIcon : SkullIcon}
-                label={ti(row, String(index + 1))}
-                onCheckedChange={(value) => toggle(row, index, value)}
-                palette={palette}
-                size="md"
-              />
+                aria-label={ti(row, String(index + 1))}
+                aria-pressed={checked}
+                boxSize={5}
+                color={checked ? { base: palette[800], _dark: palette[100] } : "fg.muted"}
+                cursor="pointer"
+                focusVisibleRing="inside"
+                onClick={() => toggle(row, index, !checked)}
+                type="button"
+                _hover={{ bg: "bg.muted" }}
+              >
+                <Icon
+                  as={row === "successes" ? HeartIcon : SkullIcon}
+                  boxSize={4}
+                  fill={checked ? "currentColor" : "none"}
+                >
+                  {checked && row === "failures" && (
+                    <chakra.g fill="bg.panel" stroke="none">
+                      <circle cx={9} cy={12} r={2} />
+                      <circle cx={15} cy={12} r={2} />
+                      <path d="M12 15 10.5 18h3Z" />
+                    </chakra.g>
+                  )}
+                </Icon>
+              </chakra.button>
             ))}
           </HStack>
         ))}
-      </VStack>
+      </HStack>
     </SheetBox>
   );
 }
