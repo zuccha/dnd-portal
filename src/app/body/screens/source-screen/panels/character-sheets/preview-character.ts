@@ -31,6 +31,11 @@ const brunilde = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "skills.intimidation.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
   ],
+  condition_defenses: {
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b01": "vulnerability", // Charmed
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b04": "resistance", // Frightened
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b0a": "immunity", // Poisoned
+  },
   custom: [
     { id: createUuid(), operation: "disadvantage", target: "initiative" },
     { id: createUuid(), operation: "advantage", target: "skills.athletics.modifier" },
@@ -94,6 +99,11 @@ const elara = characterSheetSchema.parse({
     { formula: "2", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
     { formula: "2", operation: "alternative", target: "skills.stealth.proficiency" },
   ],
+  condition_defenses: {
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b01": "immunity", // Charmed
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b03": "vulnerability", // Exhaustion
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b08": "resistance", // Paralyzed
+  },
   custom: [
     { formula: "@speed", id: createUuid(), operation: "set", target: "speed.fly" },
     { id: createUuid(), operation: "advantage", target: "skills.stealth.modifier" },
@@ -160,6 +170,10 @@ const torven = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.survival.proficiency" },
   ],
+  condition_defenses: {
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b03": "immunity", // Exhaustion
+    "59c0bb45-edcb-43be-b5e9-b8a3da981b04": "immunity", // Frightened
+  },
   height_cm: 224,
   hit_points: { current: 218, temporary: 0 },
   id: createUuid(),

@@ -42,6 +42,7 @@ export type ComputedCharacterSheet = {
   >;
   armor_class: ComputedStatistic;
   classes: ComputedCharacterClass[];
+  condition_defenses: CharacterSheet["condition_defenses"];
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -202,6 +203,7 @@ export function computeCharacterSheet(
     },
     armor_class: resultFor("armor_class"),
     classes: [...classes.values()],
+    condition_defenses: sheet.condition_defenses,
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
     },

@@ -1,4 +1,4 @@
-import { chakra, Popover, Portal } from "@chakra-ui/react";
+import { chakra, Popover, Portal, VisuallyHidden } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 type SheetStatusPopoverProps = {
   children: ReactNode;
-  summary: string;
+  summary: ReactNode;
   title: string;
   width?: Popover.ContentProps["width"];
 };
@@ -26,7 +26,6 @@ export default function SheetStatusPopover({
     <Popover.Root lazyMount unmountOnExit>
       <Popover.Trigger asChild>
         <chakra.button
-          aria-label={`${title}: ${summary}`}
           cursor="pointer"
           focusVisibleRing="outside"
           fontSize="sm"
@@ -38,6 +37,7 @@ export default function SheetStatusPopover({
           _hover={{ bg: "bg.subtle" }}
           _open={{ bg: "bg.muted" }}
         >
+          <VisuallyHidden>{title}: </VisuallyHidden>
           {summary}
         </chakra.button>
       </Popover.Trigger>

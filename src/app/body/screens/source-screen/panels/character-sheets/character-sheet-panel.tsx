@@ -90,12 +90,9 @@ export default function CharacterSheetPanel({
             palette={palette}
           />
           <ConditionsBox
-            active={character.condition_ids}
-            exhaustionLevel={character.exhaustion_level}
-            immune={character.condition_immunity_ids}
-            onChange={(condition_ids, exhaustion_level) =>
-              onChange((current) => ({ ...current, condition_ids, exhaustion_level }))
-            }
+            active={character.conditions}
+            defenses={computed.condition_defenses}
+            onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
             palette={palette}
           />
         </HStack>
