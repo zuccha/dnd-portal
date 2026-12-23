@@ -129,9 +129,12 @@ export const characterSheetSchema = z.object({
   death_saves: deathSavesSchema,
 
   // Conditions
-  condition_ids: z.array(z.uuid()).default([]),
-  condition_immunity_ids: z.array(z.uuid()).default([]),
-  exhaustion_level: z.number().int().min(0).max(6).default(0),
+  condition_defenses: z
+    .record(z.uuid(), z.enum(["immunity", "resistance", "vulnerability"]))
+    .default({}),
+  conditions: z
+    .array(z.object({ condition_id: z.uuid(), level: z.number().int().positive() }))
+    .default([]),
 
   // Display preferences
   passive_skills: z.array(creatureSkillSchema).default(["insight", "investigation", "perception"]),
