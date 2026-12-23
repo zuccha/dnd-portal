@@ -1,0 +1,61 @@
+import { Text } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { useFormatCm } from "~/measures/distance";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import SheetBox from "./sheet-box";
+import SheetKeyValueBox from "./sheet-key-value-box";
+import StatisticValue from "./statistic-value";
+
+//------------------------------------------------------------------------------
+// Senses Box Props
+//------------------------------------------------------------------------------
+
+type SensesBoxProps = {
+  senses: ComputedCharacterSheet["senses"];
+};
+
+//------------------------------------------------------------------------------
+// Senses Box
+//------------------------------------------------------------------------------
+
+export default function SensesBox({ senses }: SensesBoxProps) {
+  const { t } = useI18nLangContext(i18nContext);
+  const format = useFormatCm();
+  const rows = senseKinds
+    .filter((kind) => (senses[kind].value ?? 0) > 0)
+    .map((kind) => ({
+      key: kind,
+      label: t(kind),
+      value: <StatisticValue format={format} label={t(kind)} statistic={senses[kind]} />,
+    }));
+
+  if (rows.length === 0) {
+    return (
+      <SheetBox title={t("senses")}>
+        <Text color="fg.muted" textAlign="center">
+          -
+        </Text>
+      </SheetBox>
+    );
+  }
+
+  return <SheetKeyValueBox rows={rows} title={t("senses")} />;
+}
+
+//------------------------------------------------------------------------------
+// Sense Kinds
+//------------------------------------------------------------------------------
+
+const senseKinds = ["darkvision", "tremorsense", "blindsight", "truesight"] as const;
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  blindsight: { en: "Blindsight", it: "Vista Cieca" },
+  darkvision: { en: "Darkvision", it: "Scurovisione" },
+  senses: { en: "Senses", it: "Sensi" },
+  tremorsense: { en: "Tremorsense", it: "Percezione Tellurica" },
+  truesight: { en: "Truesight", it: "Vista Pura" },
+};

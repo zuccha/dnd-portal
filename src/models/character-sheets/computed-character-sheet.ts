@@ -46,6 +46,12 @@ export type ComputedCharacterSheet = {
   initiative: ComputedStatistic;
   level: number;
   proficiency_bonus: ComputedStatistic;
+  senses: {
+    blindsight: ComputedStatistic;
+    darkvision: ComputedStatistic;
+    tremorsense: ComputedStatistic;
+    truesight: ComputedStatistic;
+  };
   size: CreatureSize | null;
   skills: Record<
     CreatureSkill,
@@ -202,6 +208,12 @@ export function computeCharacterSheet(
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
     proficiency_bonus: resultFor("proficiency_bonus"),
+    senses: {
+      blindsight: resultFor("senses.blindsight"),
+      darkvision: resultFor("senses.darkvision"),
+      tremorsense: resultFor("senses.tremorsense"),
+      truesight: resultFor("senses.truesight"),
+    },
     size,
     skills,
     speed: {
@@ -254,6 +266,10 @@ const baseStatistics: Record<
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "initiative": { default: "@dex_mod", variable: "@initiative" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
+  "senses.blindsight": { default: "0", variable: "@blindsight" },
+  "senses.darkvision": { default: "0", variable: "@darkvision" },
+  "senses.tremorsense": { default: "0", variable: "@tremorsense" },
+  "senses.truesight": { default: "0", variable: "@truesight" },
   "speed.burrow": { default: "0", variable: "@burrow_speed" },
   "speed.climb": { default: "0", variable: "@climb_speed" },
   "speed.fly": { default: "0", variable: "@fly_speed" },
