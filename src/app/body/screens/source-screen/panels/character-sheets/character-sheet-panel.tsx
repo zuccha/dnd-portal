@@ -1,4 +1,4 @@
-import { Grid, HStack, SimpleGrid, VStack } from "@chakra-ui/react";
+import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
@@ -47,12 +47,20 @@ export default function CharacterSheetPanel({
         <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
       </VStack>
       <VStack align="stretch">
-        <SimpleGrid gap={2} minChildWidth={32}>
-          <SizeBox size={computed.size} />
-          <InitiativeBox initiative={computed.initiative} />
-          <SpeedBox speed={computed.speed} />
-          <SensesBox senses={computed.senses} />
-        </SimpleGrid>
+        <HStack align="stretch" wrap="wrap">
+          <Grid flexBasis={32} flexGrow={1} minW={0}>
+            <SizeBox size={computed.size} />
+          </Grid>
+          <Grid flexBasis={32} flexGrow={1} minW={0}>
+            <InitiativeBox initiative={computed.initiative} />
+          </Grid>
+          <Grid flexBasis={32} flexGrow={1} minW={0}>
+            <SpeedBox speed={computed.speed} />
+          </Grid>
+          <Grid flexBasis={32} flexGrow={1} minW={0}>
+            <SensesBox senses={computed.senses} />
+          </Grid>
+        </HStack>
         <HStack align="stretch" wrap="wrap">
           <ArmorClassBox
             armorClass={computed.armor_class}
