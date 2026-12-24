@@ -78,6 +78,7 @@ export type RelatedResourceEntriesByKind = {
   creature: {};
   creature_family: {};
   creature_tag: {};
+  damage_type: {};
   deity: { chronicle_entries: RelatedEntry<"chronicle_entry"> };
   deity_domain: {};
   era: {};
@@ -166,6 +167,7 @@ export const relationGroupByResourceKind = {
   creature_condition: {},
   creature_family: {},
   creature_tag: {},
+  damage_type: {},
   deity: { chronicle_entries: "chronicle_entries_and_world_resources" },
   deity_domain: {},
   era: {},

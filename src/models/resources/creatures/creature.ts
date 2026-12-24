@@ -7,7 +7,6 @@ import { creatureChallengeRatingSchema } from "../../types/creature-challenge-ra
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
-import { damageTypeSchema } from "../../types/damage-type";
 import { summonerLanguageModeSchema } from "../../types/summoner-language-mode";
 import {
   type TranslationFields,
@@ -42,9 +41,9 @@ export const creatureBaseSchema = resourceSchema.extend({
   condition_immunity_ids: z.array(z.uuid()),
   condition_resistance_ids: z.array(z.uuid()),
   condition_vulnerability_ids: z.array(z.uuid()),
-  damage_immunities: z.array(damageTypeSchema),
-  damage_resistances: z.array(damageTypeSchema),
-  damage_vulnerabilities: z.array(damageTypeSchema),
+  damage_immunities: z.array(z.uuid()),
+  damage_resistances: z.array(z.uuid()),
+  damage_vulnerabilities: z.array(z.uuid()),
   darkvision: z.number(),
   experience_points: z.number(),
   family_id: z.uuid().nullable(),

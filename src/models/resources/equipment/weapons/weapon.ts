@@ -1,5 +1,4 @@
 import z from "zod";
-import { damageTypeSchema } from "../../../types/damage-type";
 import { weaponPropertySchema } from "../../../types/weapon-property";
 import { weaponTypeSchema } from "../../../types/weapon-type";
 import { defaultEquipment, equipmentSchema, equipmentTranslationFields } from "../equipment";
@@ -12,7 +11,7 @@ import type { TranslationFields } from "../../resource";
 export const weaponSchema = equipmentSchema.extend({
   ammunition_ids: z.array(z.uuid()),
   damage: z.string(),
-  damage_type: damageTypeSchema,
+  damage_type: z.uuid().nullable().default(null),
   damage_versatile: z.string().nullish(),
   kind: z.literal("weapon"),
   is_melee: z.boolean(),
@@ -34,7 +33,7 @@ export const defaultWeapon: Weapon = {
   ...defaultEquipment,
   ammunition_ids: [],
   damage: "",
-  damage_type: "slashing",
+  damage_type: null,
   damage_versatile: undefined,
   kind: "weapon",
   is_melee: true,

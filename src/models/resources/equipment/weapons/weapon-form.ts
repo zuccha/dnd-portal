@@ -1,6 +1,5 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
-import { damageTypeSchema } from "../../../types/damage-type";
 import { weaponPropertySchema } from "../../../types/weapon-property";
 import { weaponTypeSchema } from "../../../types/weapon-type";
 import { createResourceFormDataPatch, type ResourceFormOutput } from "../../resource-form";
@@ -14,7 +13,7 @@ import type { Weapon } from "./weapon";
 export const weaponFormDataSchema = equipmentFormDataSchema.extend({
   ammunition_ids: z.array(z.uuid()).default([]),
   damage: z.string().default(""),
-  damage_type: damageTypeSchema.default("slashing"),
+  damage_type: z.uuid().nullable().default(null),
   damage_versatile: z.string().default(""),
   is_melee: z.boolean().default(true),
   is_ranged: z.boolean().default(false),

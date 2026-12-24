@@ -14,6 +14,7 @@ import { creatureConditionSchema } from "../resources/creature-conditions/creatu
 import { creatureFamilySchema } from "../resources/creature-families/creature-family";
 import { creatureTagSchema } from "../resources/creature-tags/creature-tag";
 import { creatureSchema } from "../resources/creatures/creature";
+import { damageTypeSchema } from "../resources/damage-types/damage-type";
 import { deitySchema } from "../resources/deities/deity";
 import { deityDomainSchema } from "../resources/deity-domains/deity-domain";
 import { armorSchema } from "../resources/equipment/armors/armor";
@@ -73,6 +74,7 @@ export const sourceBundleResourcesSchema = z.object({
   creatures: creatureSchema.array().default([]),
   creature_conditions: creatureConditionSchema.array().default([]),
   creature_families: creatureFamilySchema.array().default([]),
+  damage_types: damageTypeSchema.array().default([]),
   deities: deitySchema.array().default([]),
   deity_domains: deityDomainSchema.array().default([]),
   eras: eraSchema.array().default([]),
@@ -104,7 +106,7 @@ export const sourceBundleResourcesSchema = z.object({
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 19;
+export const sourceBundleVersion = 20;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema
@@ -170,6 +172,7 @@ export const sourceBundleResourceKeyByKind = {
   creature_condition: "creature_conditions",
   creature_family: "creature_families",
   creature_tag: "creature_tags",
+  damage_type: "damage_types",
   deity: "deities",
   deity_domain: "deity_domains",
   era: "eras",

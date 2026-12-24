@@ -11,6 +11,7 @@ import {
   type CreatureLanguageGroup,
   type CreatureLanguages,
 } from "~/models/resources/creatures/creature-languages";
+import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { languageStore } from "~/models/resources/languages/language-store";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
@@ -26,7 +27,6 @@ import {
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 import { useCreatureTypeOptions } from "~/models/types/creature-type";
-import { useDamageTypeOptions } from "~/models/types/damage-type";
 import { useLanguageScopeOptions } from "~/models/types/language-scope";
 import { useSummonerLanguageModeOptions } from "~/models/types/summoner-language-mode";
 import CaptionInput from "~/ui/caption-input";
@@ -42,6 +42,7 @@ import {
   createInputField,
   createLargeSwitchField,
   createMultipleSelectEnumField,
+  createMultipleSelectIdsField,
   createNumberInputField,
   createResourceSearchField,
   createSingleResourceField,
@@ -301,7 +302,7 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
   // Damages
   //----------------------------------------------------------------------------
 
-  const DamageImmunitiesField = createMultipleSelectEnumField({
+  const DamageImmunitiesField = createMultipleSelectIdsField({
     i18nContext: {
       label: {
         en: "Damage Immunities",
@@ -313,10 +314,10 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
       },
     },
     useField: form.createUseField("damage_immunities"),
-    useOptions: useDamageTypeOptions,
+    useOptions: damageTypeStore.useResourceOptions,
   });
 
-  const DamageResistancesField = createMultipleSelectEnumField({
+  const DamageResistancesField = createMultipleSelectIdsField({
     i18nContext: {
       label: {
         en: "Damage Resistances",
@@ -328,10 +329,10 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
       },
     },
     useField: form.createUseField("damage_resistances"),
-    useOptions: useDamageTypeOptions,
+    useOptions: damageTypeStore.useResourceOptions,
   });
 
-  const DamageVulnerabilitiesField = createMultipleSelectEnumField({
+  const DamageVulnerabilitiesField = createMultipleSelectIdsField({
     i18nContext: {
       label: {
         en: "Damage Vulnerabilities",
@@ -343,7 +344,7 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
       },
     },
     useField: form.createUseField("damage_vulnerabilities"),
-    useOptions: useDamageTypeOptions,
+    useOptions: damageTypeStore.useResourceOptions,
   });
 
   //----------------------------------------------------------------------------
@@ -868,9 +869,12 @@ export function createCreatureEditor(form: Form<CreatureFormData>) {
 
         {/* Damage Interactions */}
         <HStack align="flex-start" gap={4} w="full">
-          <DamageImmunitiesField defaultValue={resource.damage_immunities} />
-          <DamageResistancesField defaultValue={resource.damage_resistances} />
-          <DamageVulnerabilitiesField defaultValue={resource.damage_vulnerabilities} />
+          <DamageImmunitiesField defaultValue={resource.damage_immunities} sourceId={sourceId} />
+          <DamageResistancesField defaultValue={resource.damage_resistances} sourceId={sourceId} />
+          <DamageVulnerabilitiesField
+            defaultValue={resource.damage_vulnerabilities}
+            sourceId={sourceId}
+          />
         </HStack>
 
         {/* Condition Interactions */}

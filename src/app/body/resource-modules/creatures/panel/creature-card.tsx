@@ -41,10 +41,15 @@ export function CreatureCard({
   ].map((field) => ({
     label: field.label,
     value:
-      linkResources && field.conditions.length > 0 ? (
+      linkResources && (field.conditions.length > 0 || field.damages.length > 0) ? (
         <>
-          {field.damages.length > 0 && `${field.damages.map(({ value }) => value).join(", ")}; `}
-          <PokerCard.Links palette={palette} resources={field.conditions} />
+          {field.damages.length > 0 && (
+            <PokerCard.Links palette={palette} resources={field.damages} />
+          )}
+          {field.damages.length > 0 && field.conditions.length > 0 && "; "}
+          {field.conditions.length > 0 && (
+            <PokerCard.Links palette={palette} resources={field.conditions} />
+          )}
         </>
       ) : (
         field.value

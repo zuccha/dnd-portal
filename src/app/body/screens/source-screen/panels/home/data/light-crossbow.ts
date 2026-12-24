@@ -27,7 +27,7 @@ const lightCrossbow = weaponSchema.parse({
   weight: 2500,
   ammunition_ids: ["06653ae8-374a-4624-b7bc-2b3511e0a562"],
   damage: "1d8",
-  damage_type: "piercing",
+  damage_type: "e7f365c8-88e0-5f60-8b93-007a0a7c1208",
   damage_versatile: null,
   mastery_id: "f685c156-d0be-48e1-8d7e-80705e8901a5",
   is_melee: false,

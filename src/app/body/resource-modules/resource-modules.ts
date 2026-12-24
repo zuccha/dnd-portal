@@ -13,6 +13,7 @@ import { resourceModule as creatureConditions } from "./creature-conditions/crea
 import { resourceModule as creatureFamilies } from "./creature-families/creature-families-module";
 import { resourceModule as creatureTags } from "./creature-tags/creature-tags-module";
 import { resourceModule as creatures } from "./creatures/creatures-module";
+import { resourceModule as damageTypes } from "./damage-types/damage-types-module";
 import { resourceModule as deities } from "./deities/deities-module";
 import { resourceModule as deityDomains } from "./deity-domains/deity-domains-module";
 import { resourceModule as armors } from "./equipment/armors/armors-module";
@@ -61,6 +62,7 @@ export const resourceModules: ResourceModule[] = [
   characterOptionTypes,
   characterSubclasses,
   creatureConditions,
+  damageTypes,
   creatureFamilies,
   creatureTags,
   creatures,

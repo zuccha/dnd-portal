@@ -46,6 +46,7 @@ export const resourcePanelTranslations = {
   [Route.ResourcesRulesAttitudes]: { en: "Attitudes", it: "Atteggiamenti" },
   [Route.ResourcesRulesHazards]: { en: "Hazards", it: "Pericoli" },
   [Route.ResourcesRulesConditions]: { en: "Conditions", it: "Condizioni" },
+  [Route.ResourcesRulesDamageTypes]: { en: "Damage Types", it: "Tipi di Danno" },
   [Route.ResourcesWorld]: { en: "Setting", it: "Ambientazione" },
   [Route.ResourcesWorldDeities]: { en: "Deities", it: "Divinità" },
   [Route.ResourcesWorldDeityDomains]: { en: "Domains", it: "Domini" },

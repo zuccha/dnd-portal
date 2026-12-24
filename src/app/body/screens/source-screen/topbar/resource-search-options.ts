@@ -58,6 +58,14 @@ export const resourceKindSearchOptions: ResourceKindSearchOption[] = [
     },
   },
   {
+    kind: "damage_type",
+    route: Route.ResourcesRulesDamageTypes,
+    searchNames: {
+      en: "damage type damage types",
+      it: "tipo di danno tipi di danno",
+    },
+  },
+  {
     kind: "hazard",
     route: Route.ResourcesRulesHazards,
     searchNames: {

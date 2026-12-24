@@ -40,7 +40,7 @@ export function WeaponCard({
       }
       firstPageInfoRight={
         <PokerCard.Arrow
-          label={localizedResource.damage_type.label}
+          label={localizedResource.damage_type.card_label}
           palette={palette}
           value={localizedResource.damage_line}
         />

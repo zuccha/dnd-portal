@@ -46,6 +46,7 @@ import type { CreatureCondition } from "../resources/creature-conditions/creatur
 import type { CreatureFamily } from "../resources/creature-families/creature-family";
 import type { CreatureTag } from "../resources/creature-tags/creature-tag";
 import type { Creature } from "../resources/creatures/creature";
+import type { DamageType } from "../resources/damage-types/damage-type";
 import type { Deity } from "../resources/deities/deity";
 import type { DeityDomain } from "../resources/deity-domains/deity-domain";
 import type { Armor } from "../resources/equipment/armors/armor";
@@ -207,6 +208,7 @@ export function createCatalogue(id: string) {
     creature_condition: createResourcesById<CreatureCondition>("creature_condition"),
     creature_family: createResourcesById<CreatureFamily>("creature_family"),
     creature_tag: createResourcesById<CreatureTag>("creature_tag"),
+    damage_type: createResourcesById<DamageType>("damage_type"),
     deity: createResourcesById<Deity>("deity"),
     deity_domain: createResourcesById<DeityDomain>("deity_domain"),
     era: createResourcesById<Era>("era"),
@@ -256,6 +258,7 @@ export function createCatalogue(id: string) {
     creature_condition: createResourcesIdsBySourceId("creature_condition"),
     creature_family: createResourcesIdsBySourceId("creature_family"),
     creature_tag: createResourcesIdsBySourceId("creature_tag"),
+    damage_type: createResourcesIdsBySourceId("damage_type"),
     deity: createResourcesIdsBySourceId("deity"),
     deity_domain: createResourcesIdsBySourceId("deity_domain"),
     era: createResourcesIdsBySourceId("era"),
@@ -305,6 +308,7 @@ export function createCatalogue(id: string) {
     creature_condition: createResourcesBySourceId("creature_condition"),
     creature_family: createResourcesBySourceId("creature_family"),
     creature_tag: createResourcesBySourceId("creature_tag"),
+    damage_type: createResourcesBySourceId("damage_type"),
     deity: createResourcesBySourceId("deity"),
     deity_domain: createResourcesBySourceId("deity_domain"),
     era: createResourcesBySourceId("era"),
@@ -1160,6 +1164,7 @@ export function createCatalogue(id: string) {
       ["creature_condition", importedBundle.resources.creature_conditions],
       ["creature_family", importedBundle.resources.creature_families],
       ["creature_tag", importedBundle.resources.creature_tags],
+      ["damage_type", importedBundle.resources.damage_types],
       ["deity", importedBundle.resources.deities],
       ["deity_domain", importedBundle.resources.deity_domains],
       ["era", importedBundle.resources.eras],

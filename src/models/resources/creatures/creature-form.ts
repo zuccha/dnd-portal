@@ -7,7 +7,6 @@ import { creatureChallengeRatingSchema } from "../../types/creature-challenge-ra
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { creatureTypeSchema } from "../../types/creature-type";
-import { damageTypeSchema } from "../../types/damage-type";
 import { summonerLanguageModeSchema } from "../../types/summoner-language-mode";
 import {
   createResourceFormDataI18nValue,
@@ -43,9 +42,9 @@ export const creatureFormDataSchema = resourceFormDataSchema.extend({
   condition_immunity_ids: z.array(z.uuid()).default([]),
   condition_resistance_ids: z.array(z.uuid()).default([]),
   condition_vulnerability_ids: z.array(z.uuid()).default([]),
-  damage_immunities: z.array(damageTypeSchema).default([]),
-  damage_resistances: z.array(damageTypeSchema).default([]),
-  damage_vulnerabilities: z.array(damageTypeSchema).default([]),
+  damage_immunities: z.array(z.uuid()).default([]),
+  damage_resistances: z.array(z.uuid()).default([]),
+  damage_vulnerabilities: z.array(z.uuid()).default([]),
   darkvision: z.number().default(0),
   experience_points: z.number().default(200),
   family_id: z.uuid().nullable().default(null),

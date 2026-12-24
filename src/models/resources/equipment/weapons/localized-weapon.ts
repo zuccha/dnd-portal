@@ -5,9 +5,9 @@ import { cmToDistanceValue } from "~/measures/distance";
 import { heading } from "~/ui/rich-text-page";
 import { formatNumber } from "~/utils/number";
 import { nilUuid } from "~/utils/uuid";
-import { useTranslateDamageType } from "../../../types/damage-type";
 import { useTranslateWeaponProperty } from "../../../types/weapon-property";
 import { useTranslateWeaponType } from "../../../types/weapon-type";
+import { damageTypeStore } from "../../damage-types/damage-type-store";
 import {
   formatDescription,
   localizedFieldSchema,
@@ -31,6 +31,7 @@ import type { WeaponMastery } from "../../weapon-masteries/weapon-mastery";
 //------------------------------------------------------------------------------
 
 const useWeaponMastery = weaponMasteryStore.useResource;
+const useLocalizedDamageType = damageTypeStore.useLocalizedResource;
 
 const useLocalizedEquipmentEntries = equipmentReferenceStore.useLocalizedEquipmentEntries;
 
@@ -47,7 +48,10 @@ export const localizedWeaponSchema = localizedEquipmentSchema(
   }),
   damage: localizedFieldSchema,
   damage_line: z.string(),
-  damage_type: localizedFieldSchema,
+  damage_type: localizedFieldSchema.extend({
+    card_label: z.string(),
+    resource: localizedResourceLinkSchema(z.literal("damage_type")).nullable(),
+  }),
   damage_versatile: localizedFieldSchema,
   is_ranged: z.boolean(),
   is_melee: z.boolean(),
@@ -67,7 +71,7 @@ type WeaponLocalizationContext = EquipmentLocalizationContext & {
   localizedEquipmentEntries: ReturnType<
     typeof equipmentReferenceStore.useLocalizedEquipmentEntries
   >;
-  translateDamageType: ReturnType<typeof useTranslateDamageType>;
+  damageType: ReturnType<typeof useLocalizedDamageType>;
   weaponMastery: WeaponMastery | undefined;
   translateWeaponProperty: ReturnType<typeof useTranslateWeaponProperty>;
   translateWeaponType: ReturnType<typeof useTranslateWeaponType>;
@@ -82,7 +86,7 @@ export function useWeaponLocalizationContext(
   related: Parameters<typeof useEquipmentLocalizationContext>[1],
 ): WeaponLocalizationContext {
   const context = useEquipmentLocalizationContext(weapon, related, i18nContext);
-  const translateDamageType = useTranslateDamageType(context.lang);
+  const damageType = useLocalizedDamageType(weapon.damage_type ?? nilUuid);
   const weaponMastery = useWeaponMastery(weapon.mastery_id ?? nilUuid);
   const translateWeaponProperty = useTranslateWeaponProperty(context.lang);
   const translateWeaponType = useTranslateWeaponType(context.lang);
@@ -92,7 +96,7 @@ export function useWeaponLocalizationContext(
     () => ({
       ...context,
       localizedEquipmentEntries,
-      translateDamageType,
+      damageType,
       translateWeaponProperty,
       translateWeaponType,
       weaponMastery,
@@ -100,7 +104,7 @@ export function useWeaponLocalizationContext(
     [
       context,
       localizedEquipmentEntries,
-      translateDamageType,
+      damageType,
       translateWeaponProperty,
       translateWeaponType,
       weaponMastery,
@@ -116,10 +120,15 @@ export function localizeWeapon(
   weapon: Weapon,
   context: WeaponLocalizationContext,
 ): LocalizedWeapon {
-  const damageType = context.translateDamageType(weapon.damage_type);
-  const damageValue = context.ti("damage_extended", weapon.damage, damageType);
+  const damageTypeName = context.damageType?.name ?? "";
+  const damageTypeDisplayName = context.damageType?.display_name?.value || damageTypeName;
+  const damageValue = context.damageType
+    ? context.ti("damage_extended", weapon.damage, damageTypeDisplayName)
+    : weapon.damage;
   const damageVersatileValue = weapon.damage_versatile
-    ? context.ti("damage_extended", weapon.damage_versatile, damageType)
+    ? context.damageType
+      ? context.ti("damage_extended", weapon.damage_versatile, damageTypeDisplayName)
+      : weapon.damage_versatile
     : "";
   const damageModifier = weapon.properties.includes("finesse")
     ? context.t("damage_modifier.dex_or_str")
@@ -183,8 +192,18 @@ export function localizeWeapon(
     },
     damage_line: damageLine,
     damage_type: {
-      label: context.ti("damage.type", damageType),
-      value: damageType,
+      label: context.t("damage.type"),
+      card_label: context.damageType
+        ? context.ti("damage.type.label", damageTypeDisplayName)
+        : context.t("damage"),
+      resource: context.damageType
+        ? {
+            id: context.damageType.id,
+            kind: "damage_type",
+            name: damageTypeName,
+          }
+        : null,
+      value: damageTypeName,
     },
     damage_versatile: {
       label: context.t("versatile"),
@@ -222,6 +241,10 @@ const i18nContext = {
     it: "Danni",
   },
   "damage.type": {
+    en: "Damage Type",
+    it: "Tipo di Danno",
+  },
+  "damage.type.label": {
     en: "<1> Damage",
     it: "Danni <1>",
   },

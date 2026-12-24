@@ -35,6 +35,7 @@ import {
   ZapIcon,
   type LucideIcon,
   ShieldPlusIcon,
+  DropletsIcon,
 } from "lucide-react";
 import { Route } from "~/navigation/routes";
 
@@ -195,6 +196,7 @@ export const rulesPanelIds = [
   panelItem(Route.ResourcesRulesActionOptions, CornerDownRightIcon, { modifier: true }),
   panelItem(Route.ResourcesRulesAttitudes, DramaIcon),
   panelItem(Route.ResourcesRulesConditions, CircleAlertIcon),
+  panelItem(Route.ResourcesRulesDamageTypes, DropletsIcon),
   panelItem(Route.ResourcesRulesHazards, TriangleAlertIcon),
 ] as const;
 

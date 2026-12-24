@@ -27,11 +27,11 @@ export default function CreatureDetail({
     ? [creature.immunities, creature.resistances, creature.vulnerabilities].map((field) => ({
         label: field.label,
         value:
-          field.conditions.length > 0 ? (
+          field.conditions.length > 0 || field.damages.length > 0 ? (
             <>
-              {field.damages.length > 0 &&
-                `${field.damages.map(({ value }) => value).join(", ")}; `}
-              <ResourceDetailLinks resources={field.conditions} />
+              {field.damages.length > 0 && <ResourceDetailLinks resources={field.damages} />}
+              {field.damages.length > 0 && field.conditions.length > 0 && "; "}
+              {field.conditions.length > 0 && <ResourceDetailLinks resources={field.conditions} />}
             </>
           ) : (
             field.value

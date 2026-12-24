@@ -16,6 +16,7 @@ import { CreatureConditionCard } from "../../../../resource-modules/creature-con
 import { CreatureFamilyCard } from "../../../../resource-modules/creature-families/panel/creature-family-card.tsx";
 import { CreatureTagCard } from "../../../../resource-modules/creature-tags/panel/creature-tag-card.tsx";
 import { CreatureCard } from "../../../../resource-modules/creatures/panel/creature-card.tsx";
+import { DamageTypeCard } from "../../../../resource-modules/damage-types/panel/damage-type-card.tsx";
 import { DeityCard } from "../../../../resource-modules/deities/panel/deity-card.tsx";
 import { DeityDomainCard } from "../../../../resource-modules/deity-domains/panel/deity-domain-card.tsx";
 import { ArmorCard } from "../../../../resource-modules/equipment/armors/panel/armor-card.tsx";
@@ -115,6 +116,7 @@ export const printDeckRegistry = {
   creature_tag: CreatureTagCard,
   deity: DeityCard,
   deity_domain: DeityDomainCard,
+  damage_type: DamageTypeCard,
   era: EraCard,
   faction: FactionCard,
   feat: FeatCard,

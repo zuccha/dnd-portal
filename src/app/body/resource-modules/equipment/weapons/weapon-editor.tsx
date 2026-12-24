@@ -1,10 +1,10 @@
 import { HStack } from "@chakra-ui/react";
+import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { equipmentReferenceStore } from "~/models/resources/equipment/equipment-reference-store";
 import type { Weapon } from "~/models/resources/equipment/weapons/weapon";
 import type { WeaponFormData } from "~/models/resources/equipment/weapons/weapon-form";
 import { weaponModifierStore } from "~/models/resources/modifiers/equipment/weapons/weapon-modifier-store";
 import { weaponMasteryStore } from "~/models/resources/weapon-masteries/weapon-mastery-store";
-import { useDamageTypeOptions } from "~/models/types/damage-type";
 import { useWeaponPropertyOptions } from "~/models/types/weapon-property";
 import { useWeaponTypeOptions } from "~/models/types/weapon-type";
 import type { Form } from "~/utils/form";
@@ -13,8 +13,8 @@ import {
   createInputField,
   createMultipleSelectEnumField,
   createResourceSearchField,
-  createSelectEnumField,
   createSingleResourceField,
+  createSelectEnumField,
   createSwitchField,
 } from "../../resource-editor-form";
 import { createEquipmentEditor } from "../equipment-editor";
@@ -84,10 +84,13 @@ export function createWeaponEditor(form: Form<WeaponFormData>) {
     useField: form.createUseField("damage_versatile"),
   });
 
-  const DamageTypeField = createSelectEnumField({
-    i18nContext: { label: { en: "Damage Type", it: "Tipo di Danno" } },
+  const DamageTypeField = createSingleResourceField({
+    i18nContext: {
+      label: { en: "Damage Type", it: "Tipo di Danno" },
+      placeholder: { en: "Search damage types", it: "Cerca tipi di danno" },
+    },
     useField: form.createUseField("damage_type"),
-    useOptions: useDamageTypeOptions,
+    useOptions: damageTypeStore.useResourceOptions,
   });
 
   //----------------------------------------------------------------------------
@@ -180,7 +183,7 @@ export function createWeaponEditor(form: Form<WeaponFormData>) {
             defaultValue={resource.damage_versatile ?? ""}
             hidden={!properties.includes("versatile")}
           />
-          <DamageTypeField defaultValue={resource.damage_type} />
+          <DamageTypeField defaultValue={resource.damage_type} sourceId={sourceId} />
           <AmmunitionIdsField
             defaultValue={resource.ammunition_ids}
             hidden={!properties.includes("ammunition")}
