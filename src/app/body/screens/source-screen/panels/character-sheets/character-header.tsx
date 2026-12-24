@@ -118,7 +118,7 @@ export default function CharacterHeader({ character, computed, palette }: Charac
         w={20}
       >
         <VStack align="center" flex={1} gap={0} justify="center" minH={0} px={2} py={1}>
-          <Text color="fg.muted" fontSize="2xs" textTransform="uppercase">
+          <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
             {t("level")}
           </Text>
           <Text
