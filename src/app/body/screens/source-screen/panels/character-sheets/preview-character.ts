@@ -36,6 +36,10 @@ const brunilde = characterSheetSchema.parse({
     "59c0bb45-edcb-43be-b5e9-b8a3da981b04": "resistance", // Frightened
     "59c0bb45-edcb-43be-b5e9-b8a3da981b0a": "immunity", // Poisoned
   },
+  damage_defenses: {
+    "e7f365c8-88e0-5f60-8b93-007a0a7c1204": "resistance", // Fire
+    "e7f365c8-88e0-5f60-8b93-007a0a7c1209": "immunity", // Poison
+  },
   custom: [
     { id: createUuid(), operation: "disadvantage", target: "initiative" },
     { id: createUuid(), operation: "advantage", target: "skills.athletics.modifier" },
