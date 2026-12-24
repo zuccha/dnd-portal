@@ -87,6 +87,24 @@ const config = defineConfig({
             _dark: "{colors.gray.300}",
           },
         },
+        "fg.advantage": {
+          value: {
+            base: "{colors.green.700}",
+            _dark: "{colors.green.300}",
+          },
+        },
+        "fg.disadvantage": {
+          value: {
+            base: "{colors.red.700}",
+            _dark: "{colors.red.300}",
+          },
+        },
+        "fg.immunity": {
+          value: {
+            base: "{colors.blue.700}",
+            _dark: "{colors.blue.300}",
+          },
+        },
       },
     },
   },

@@ -54,7 +54,7 @@ export default function StatisticValue({ format, label, signed, statistic }: Sta
           <Icon
             as={TriangleIcon}
             boxSize="0.67em"
-            color={advantage === "advantage" ? "fg.success" : "fg.error"}
+            color={advantage === "advantage" ? "fg.advantage" : "fg.disadvantage"}
             fill="currentColor"
             flexShrink={0}
             transform={advantage === "disadvantage" ? "rotate(180deg)" : undefined}
