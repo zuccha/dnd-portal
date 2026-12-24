@@ -79,9 +79,10 @@ export default function CharacterSheetPanel({
           />
         </HStack>
         <HStack align="stretch" wrap="wrap">
-          <HitDiceBox
-            levels={character.levels}
-            onChange={(levels) => onChange((current) => ({ ...current, levels }))}
+          <ConditionsBox
+            active={character.conditions}
+            defenses={computed.condition_defenses}
+            onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
             palette={palette}
           />
           <DeathSavesBox
@@ -89,10 +90,9 @@ export default function CharacterSheetPanel({
             onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
             palette={palette}
           />
-          <ConditionsBox
-            active={character.conditions}
-            defenses={computed.condition_defenses}
-            onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
+          <HitDiceBox
+            levels={character.levels}
+            onChange={(levels) => onChange((current) => ({ ...current, levels }))}
             palette={palette}
           />
         </HStack>
