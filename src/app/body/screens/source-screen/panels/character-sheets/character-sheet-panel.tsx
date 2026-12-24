@@ -5,6 +5,7 @@ import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
+import DamageDefensesBox from "./damage-defenses-box";
 import DeathSaveButtons from "./death-save-buttons";
 import HitDicePopover from "./hit-dice-popover";
 import HitPointsBox from "./hit-points-box";
@@ -92,12 +93,16 @@ export default function CharacterSheetPanel({
             palette={palette}
           />
         </HStack>
-        <HStack align="stretch" wrap="wrap">
+        <HStack align="center" columnGap={4} justify="space-between" rowGap={1} wrap="wrap">
           <ConditionsBox
             active={character.conditions}
-            defenses={computed.condition_defenses}
+            defenses={character.condition_defenses}
             onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
             palette={palette}
+          />
+          <DamageDefensesBox
+            defenses={character.damage_defenses}
+            onChange={(damage_defenses) => onChange((current) => ({ ...current, damage_defenses }))}
           />
         </HStack>
       </VStack>

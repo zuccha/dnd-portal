@@ -1,21 +1,11 @@
-import {
-  Checkbox,
-  HStack,
-  Icon,
-  NativeSelect,
-  SimpleGrid,
-  Text,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
 import { DiamondIcon, TriangleIcon } from "lucide-react";
-import { Fragment } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
-import SheetBox from "./sheet-box";
-import SheetStatusPopover from "./sheet-status-popover";
+import { AddPill, DefensePill } from "./defense-pill";
 
 //------------------------------------------------------------------------------
 // Conditions Box Props
@@ -33,9 +23,9 @@ type ConditionsBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function ConditionsBox({ active, defenses, onChange, palette }: ConditionsBoxProps) {
-  const { t } = useI18nLangContext(i18nContext);
+  const { t, ti } = useI18nLangContext(i18nContext);
   const options = useConditionOptions().map(({ label, value }) => ({
-    displayLabel: <ConditionLabel defense={defenses[value]} label={label} />,
+    defense: defenses[value],
     id: value,
     label,
     level: active.find(({ condition_id }) => condition_id === value)?.level ?? 0,
@@ -43,7 +33,6 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
   }));
   const binary = options.filter(({ maxLevel }) => maxLevel === 1);
   const graded = options.filter(({ maxLevel }) => maxLevel > 1);
-  const selected = options.filter(({ level }) => level > 0);
 
   function setLevel(id: string, level: number) {
     const next = active.filter(({ condition_id }) => condition_id !== id);
@@ -51,88 +40,91 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
     onChange(next);
   }
 
-  const summary = selected.map(({ displayLabel, id, level, maxLevel }, index) => (
-    <Fragment key={id}>
-      {index > 0 && ", "}
-      {displayLabel}
-      {maxLevel > 1 && ` ${level}`}
-    </Fragment>
-  ));
-  if (selected.length < active.length) {
-    summary.push(
-      <Fragment key="missing">
-        {selected.length > 0 && ", "}
-        {t("missing")}
-      </Fragment>,
-    );
-  }
-
   return (
-    <SheetBox
-      flexBasis={80}
-      flexGrow={2}
-      reset={{ label: t("reset_all"), onClick: () => onChange([]) }}
-      title={t("title")}
-    >
-      <SheetStatusPopover summary={summary.length ? summary : t("none")} title={t("title")}>
-        {options.length === 0 && (
+    <HStack align="center" gap={1} wrap="wrap">
+      <AddPill label={t("add_condition")} width="sm">
+        {options.length === 0 ? (
           <Text color="fg.muted" fontSize="sm">
             {t("empty")}
           </Text>
+        ) : (
+          <>
+            <SimpleGrid columns={2} gap={2}>
+              {binary.map(({ defense, id, label, level }) => (
+                <Checkbox.Root
+                  key={id}
+                  checked={level > 0}
+                  cursor="pointer"
+                  onCheckedChange={({ checked }) => setLevel(id, checked ? 1 : 0)}
+                  size="sm"
+                >
+                  <Checkbox.HiddenInput />
+                  <Checkbox.Control
+                    cursor="pointer"
+                    _checked={{
+                      bg: { base: palette[800], _dark: palette[100] },
+                      borderColor: "transparent",
+                      color: "bg.panel",
+                    }}
+                  >
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  <Checkbox.Label cursor="pointer">
+                    <ConditionLabel defense={defense} label={label} />
+                  </Checkbox.Label>
+                </Checkbox.Root>
+              ))}
+            </SimpleGrid>
+            {graded.map(({ defense, id, label, level, maxLevel }) => (
+              <HStack
+                key={id}
+                as="label"
+                borderTopWidth="thin"
+                fontSize="sm"
+                justify="space-between"
+                mt={3}
+                pt={3}
+              >
+                <ConditionLabel defense={defense} label={label} />
+                <NativeSelect.Root size="xs" w={16}>
+                  <NativeSelect.Field
+                    aria-label={label}
+                    onChange={(event) => setLevel(id, Number(event.target.value))}
+                    value={level}
+                  >
+                    {Array.from({ length: maxLevel + 1 }, (_, n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+              </HStack>
+            ))}
+          </>
         )}
-        <SimpleGrid columns={2} gap={2}>
-          {binary.map(({ displayLabel, id, level }) => (
-            <Checkbox.Root
-              key={id}
-              checked={level > 0}
-              cursor="pointer"
-              onCheckedChange={({ checked }) => setLevel(id, checked ? 1 : 0)}
-              size="sm"
-            >
-              <Checkbox.HiddenInput />
-              <Checkbox.Control
-                cursor="pointer"
-                _checked={{
-                  bg: { base: palette[800], _dark: palette[100] },
-                  borderColor: "transparent",
-                  color: "bg.panel",
-                }}
-              >
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <Checkbox.Label cursor="pointer">{displayLabel}</Checkbox.Label>
-            </Checkbox.Root>
-          ))}
-        </SimpleGrid>
-        {graded.map(({ displayLabel, id, label, level, maxLevel }) => (
-          <HStack
-            key={id}
-            as="label"
-            borderTopWidth="thin"
-            fontSize="sm"
-            justify="space-between"
-            mt={3}
-            pt={3}
+      </AddPill>
+      {active.map(({ condition_id, level }) => {
+        const condition = options.find(({ id }) => id === condition_id);
+        const label = condition?.label ?? t("missing");
+        const pillLabel =
+          condition?.maxLevel && condition.maxLevel > 1 ? `${label} ${level}` : label;
+        const removeLabel = ti("remove", label);
+        const onRemove = () => setLevel(condition_id, 0);
+
+        return (
+          <DefensePill
+            key={condition_id}
+            defense={condition?.defense}
+            onRemove={onRemove}
+            removeLabel={removeLabel}
           >
-            {displayLabel}
-            <NativeSelect.Root size="xs" w={16}>
-              <NativeSelect.Field
-                aria-label={label}
-                onChange={(event) => setLevel(id, Number(event.target.value))}
-                value={level}
-              >
-                {Array.from({ length: maxLevel + 1 }, (_, n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
-          </HStack>
-        ))}
-      </SheetStatusPopover>
-    </SheetBox>
+            {pillLabel}
+          </DefensePill>
+        );
+      })}
+    </HStack>
   );
 }
 
@@ -150,37 +142,55 @@ type ConditionLabelProps = {
 //------------------------------------------------------------------------------
 
 function ConditionLabel({ defense, label }: ConditionLabelProps) {
+  return (
+    <HStack as="span" display="inline-flex" gap={1}>
+      {label}
+      {defense && <ConditionDefenseMarker defense={defense} />}
+    </HStack>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Condition Defense Marker Props
+//------------------------------------------------------------------------------
+
+type ConditionDefenseMarkerProps = {
+  defense: NonNullable<CharacterLabelDefense>;
+};
+
+//------------------------------------------------------------------------------
+// Condition Defense Marker
+//------------------------------------------------------------------------------
+
+function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
   const { t } = useI18nLangContext(i18nContext);
-  if (!defense) return label;
-  const description = t(defense);
-  const immune = defense === "immunity";
+  const label = t(defense);
 
   return (
-    <Text
-      as="span"
-      display="inline-flex"
-      alignItems="center"
-      gap={1}
-      color={immune ? "fg.muted" : undefined}
-    >
-      {label}
-      <Tooltip content={description}>
-        <Icon
-          as={immune ? DiamondIcon : TriangleIcon}
-          boxSize="0.67em"
-          color={defense === "vulnerability" ? "fg.error" : "fg.success"}
-          fill="currentColor"
-          transform={defense === "vulnerability" ? "rotate(180deg)" : undefined}
-        />
-      </Tooltip>
-      <VisuallyHidden>{description}</VisuallyHidden>
-    </Text>
+    <Tooltip content={label}>
+      <Icon
+        as={defense === "immunity" ? DiamondIcon : TriangleIcon}
+        aria-label={label}
+        boxSize="0.67em"
+        color={
+          defense === "immunity"
+            ? "fg.immunity"
+            : defense === "resistance"
+              ? "fg.advantage"
+              : "fg.disadvantage"
+        }
+        fill="currentColor"
+        transform={defense === "vulnerability" ? "rotate(180deg)" : undefined}
+      />
+    </Tooltip>
   );
 }
 
 //------------------------------------------------------------------------------
 // Condition Resources
 //------------------------------------------------------------------------------
+
+type CharacterLabelDefense = CharacterSheet["condition_defenses"][string];
 
 const { getResource, useResourceOptions: useConditionOptions } = creatureConditionStore;
 
@@ -189,18 +199,11 @@ const { getResource, useResourceOptions: useConditionOptions } = creatureConditi
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  add_condition: { en: "Condition", it: "Condizione" },
   empty: { en: "No conditions available.", it: "Nessuna condizione disponibile." },
-  immunity: { en: "Immune", it: "Immune" },
+  immunity: { en: "Immunity", it: "Immunità" },
   missing: { en: "Unavailable condition", it: "Condizione non disponibile" },
-  none: { en: "None", it: "Nessuna" },
-  reset_all: { en: "Clear all conditions", it: "Azzera tutte le condizioni" },
-  resistance: {
-    en: "Resistance: Advantage on rolls to resist or end this condition.",
-    it: "Resistenza: Vantaggio ai tiri per resistere a questa condizione o porvi fine.",
-  },
-  title: { en: "Conditions", it: "Condizioni" },
-  vulnerability: {
-    en: "Vulnerability: Disadvantage on rolls to resist or end this condition.",
-    it: "Vulnerabilità: Svantaggio ai tiri per resistere a questa condizione o porvi fine.",
-  },
+  remove: { en: "Remove <1>", it: "Rimuovi <1>" },
+  resistance: { en: "Resistance", it: "Resistenza" },
+  vulnerability: { en: "Vulnerability", it: "Vulnerabilità" },
 };
