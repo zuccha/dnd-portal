@@ -114,7 +114,7 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
           </SheetBox>
         </>
       )}
-      <HStack columnGap={3.5} justify="center" rowGap={1} wrap="wrap">
+      <HStack columnGap={3.5} justify="center" rowGap={0} wrap="wrap">
         <SkillRow label={t("none")} palette={palette} proficiency={0} />
         <SkillRow label={t("half")} palette={palette} proficiency={0.5} />
         <SkillRow label={t("proficient")} palette={palette} proficiency={1} />
