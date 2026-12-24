@@ -89,6 +89,14 @@ export const deathSavesSchema = z
 export type DeathSaves = z.infer<typeof deathSavesSchema>;
 
 //------------------------------------------------------------------------------
+// Character Defense
+//------------------------------------------------------------------------------
+
+export const characterDefenseSchema = z.enum(["immunity", "resistance", "vulnerability"]);
+
+export type CharacterDefense = z.infer<typeof characterDefenseSchema>;
+
+//------------------------------------------------------------------------------
 // Character Sheet
 //------------------------------------------------------------------------------
 
@@ -129,12 +137,13 @@ export const characterSheetSchema = z.object({
   death_saves: deathSavesSchema,
 
   // Conditions
-  condition_defenses: z
-    .record(z.uuid(), z.enum(["immunity", "resistance", "vulnerability"]))
-    .default({}),
+  condition_defenses: z.record(z.uuid(), characterDefenseSchema).default({}),
   conditions: z
     .array(z.object({ condition_id: z.uuid(), level: z.number().int().positive() }))
     .default([]),
+
+  // Damage defenses
+  damage_defenses: z.record(z.uuid(), characterDefenseSchema).default({}),
 
   // Display preferences
   passive_skills: z.array(creatureSkillSchema).default(["insight", "investigation", "perception"]),
