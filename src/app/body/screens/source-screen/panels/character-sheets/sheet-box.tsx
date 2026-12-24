@@ -1,12 +1,15 @@
-import { Box, Flex, Text, type FlexProps } from "@chakra-ui/react";
+import { Flex, Text, type FlexProps } from "@chakra-ui/react";
 import { RotateCcwIcon } from "lucide-react";
 import IconButton from "~/ui/icon-button";
+import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Sheet Box Props
 //------------------------------------------------------------------------------
 
 type SheetBoxProps = FlexProps & {
+  headerStart?: ReactNode;
+  headerEnd?: ReactNode;
   reset?: { label: string; onClick: () => void };
   title: string;
 };
@@ -15,7 +18,14 @@ type SheetBoxProps = FlexProps & {
 // Sheet Box
 //------------------------------------------------------------------------------
 
-export default function SheetBox({ children, reset, title, ...props }: SheetBoxProps) {
+export default function SheetBox({
+  children,
+  headerStart,
+  headerEnd,
+  reset,
+  title,
+  ...props
+}: SheetBoxProps) {
   return (
     <Flex
       as="section"
@@ -29,7 +39,15 @@ export default function SheetBox({ children, reset, title, ...props }: SheetBoxP
       rounded="md"
       {...props}
     >
-      <Box borderBottomWidth="thin" mx={-2.5} pb={2} position="relative" px={2.5}>
+      <Flex
+        align="center"
+        wrap="wrap"
+        borderBottomWidth="thin"
+        mx={-2.5}
+        pb={2}
+        position="relative"
+        px={2.5}
+      >
         {reset && (
           <IconButton
             Icon={RotateCcwIcon}
@@ -47,7 +65,15 @@ export default function SheetBox({ children, reset, title, ...props }: SheetBoxP
             _groupHover={{ opacity: 1 }}
           />
         )}
+        {headerStart && (
+          <Flex flex={1} minW="max-content">
+            {headerStart}
+          </Flex>
+        )}
         <Text
+          flex={headerStart || headerEnd ? "0 1 auto" : 1}
+          order={{ base: headerStart ? -1 : 0, sm: 0 }}
+          w={{ base: "full", sm: "auto" }}
           as="h2"
           alignContent="center"
           fontSize="xs"
@@ -59,7 +85,12 @@ export default function SheetBox({ children, reset, title, ...props }: SheetBoxP
         >
           {title}
         </Text>
-      </Box>
+        {headerEnd && (
+          <Flex flex={1} minW="max-content" justify="end">
+            {headerEnd}
+          </Flex>
+        )}
+      </Flex>
       <Flex direction="column" flex={1} justify="center" minW={0} pt={2}>
         {children}
       </Flex>

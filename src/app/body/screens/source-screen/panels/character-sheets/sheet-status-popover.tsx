@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 type SheetStatusPopoverProps = {
   children: ReactNode;
+  fontSize?: "sm" | "xs";
   summary: ReactNode;
   title: string;
   width?: Popover.ContentProps["width"];
@@ -18,6 +19,7 @@ type SheetStatusPopoverProps = {
 
 export default function SheetStatusPopover({
   children,
+  fontSize = "sm",
   summary,
   title,
   width,
@@ -28,7 +30,7 @@ export default function SheetStatusPopover({
         <chakra.button
           cursor="pointer"
           focusVisibleRing="outside"
-          fontSize="sm"
+          fontSize={fontSize}
           fontWeight="semibold"
           maxW="full"
           alignSelf="center"
