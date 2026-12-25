@@ -9,6 +9,7 @@ import RouterLink from "~/ui/router-link";
 //------------------------------------------------------------------------------
 
 type SheetResourceNameProps = {
+  bold?: boolean;
   resource: Resource | undefined;
 };
 
@@ -16,14 +17,14 @@ type SheetResourceNameProps = {
 // Sheet Resource Name
 //------------------------------------------------------------------------------
 
-export default function SheetResourceName({ resource }: SheetResourceNameProps) {
+export default function SheetResourceName({ bold, resource }: SheetResourceNameProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
   if (!resource) return <Span color="fg.muted">{t("missing_resource")}</Span>;
   return (
     <RouterLink
       color="inherit"
       display="inline"
-      fontWeight="inherit"
+      fontWeight={bold ? "medium" : "inherit"}
       to={resourceDetailRoute(resource.kind, resource.id)}
     >
       {resource.display_name[lang] || resource.name[lang] || t("name.missing")}
