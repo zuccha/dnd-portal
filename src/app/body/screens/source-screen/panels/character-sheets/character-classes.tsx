@@ -1,5 +1,4 @@
-import { Box, Span, Text } from "@chakra-ui/react";
-import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { Span, Text } from "@chakra-ui/react";
 import type { ComputedCharacterClass } from "~/models/character-sheets/computed-character-sheet";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
 import { characterSubclassStore } from "~/models/resources/character-subclasses/character-subclass-store";
@@ -18,25 +17,22 @@ type CharacterClassesProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterClasses({ classes }: CharacterClassesProps) {
-  const { t } = useI18nLangContext(i18nContext);
   return (
-    <Box minW={0} py={0.5}>
-      <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
-        {t("classes")}
-      </Text>
-      {!classes.length && <Text fontSize="sm">-</Text>}
-      {classes.map(({ class_id, level, subclass_id }) => (
-        <Text key={class_id} fontSize="sm" fontWeight="bold" overflowWrap="anywhere">
-          <ClassName id={class_id} /> {level}
+    <Text fontSize="sm" overflowWrap="anywhere">
+      {classes.map(({ class_id, level, subclass_id }, index) => (
+        <Span key={class_id}>
+          {index > 0 && " • "}
+          <ClassName id={class_id} /> <Span fontWeight="medium">{level}</Span>
           {subclass_id && (
-            <Span color="fg.muted" fontWeight="normal">
-              {" · "}
+            <Span color="fg.muted">
+              {" ("}
               <SubclassName id={subclass_id} />
+              {")"}
             </Span>
           )}
-        </Text>
+        </Span>
       ))}
-    </Box>
+    </Text>
   );
 }
 
@@ -53,7 +49,7 @@ const { useResource: useCharacterSubclass } = characterSubclassStore;
 
 function ClassName({ id }: { id: string }) {
   const resource = useCharacterClass(id);
-  return <SheetResourceName resource={resource} />;
+  return <SheetResourceName bold resource={resource} />;
 }
 
 //------------------------------------------------------------------------------
@@ -64,11 +60,3 @@ function SubclassName({ id }: { id: string }) {
   const resource = useCharacterSubclass(id);
   return <SheetResourceName resource={resource} />;
 }
-
-//------------------------------------------------------------------------------
-// Translations
-//------------------------------------------------------------------------------
-
-const i18nContext = {
-  classes: { en: "Classes", it: "Classi" },
-};
