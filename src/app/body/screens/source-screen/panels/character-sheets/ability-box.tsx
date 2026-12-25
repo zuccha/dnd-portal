@@ -53,7 +53,7 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
           <StatisticValue label={translateAbility(ability)} statistic={score} />
         </Text>
       </Grid>
-      <Box borderTopWidth="thin" py={1}>
+      <Box borderTopWidth="thin" mx={-2.5} px={2.5} py={1}>
         <SkillRow
           label={t("save")}
           palette={palette}
@@ -63,7 +63,7 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
         />
       </Box>
       {children && (
-        <Box borderTopWidth="thin" pt={1}>
+        <Box borderTopWidth="thin" mx={-2.5} px={2.5} pt={1}>
           {children}
         </Box>
       )}
