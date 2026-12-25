@@ -1,4 +1,4 @@
-import { Text } from "@chakra-ui/react";
+import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { type CreatureSize, useTranslateCreatureSize } from "~/models/types/creature-size";
 import SheetBox from "./sheet-box";
@@ -21,9 +21,9 @@ export default function SizeBox({ size }: SizeBoxProps) {
 
   return (
     <SheetBox title={t("size")}>
-      <Text fontSize="xl" fontWeight="semibold" textAlign="center">
+      <Center flex={1} fontSize="xl" fontWeight="semibold" p={1.5} textAlign="center">
         {size ? translateSize(size) : "-"}
-      </Text>
+      </Center>
     </SheetBox>
   );
 }

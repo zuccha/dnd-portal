@@ -1,4 +1,4 @@
-import { Text } from "@chakra-ui/react";
+import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -32,9 +32,9 @@ export default function SensesBox({ senses }: SensesBoxProps) {
   if (rows.length === 0) {
     return (
       <SheetBox title={t("senses")}>
-        <Text color="fg.muted" textAlign="center">
+        <Center color="fg.muted" flex={1}>
           -
-        </Text>
+        </Center>
       </SheetBox>
     );
   }

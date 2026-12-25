@@ -1,4 +1,4 @@
-import { HStack, Text } from "@chakra-ui/react";
+import { HStack, Text, VStack } from "@chakra-ui/react";
 import { ShieldIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { shieldBonus } from "~/models/character-sheets/computed-character-sheet";
@@ -34,22 +34,24 @@ export default function ArmorClassBox({
 
   return (
     <SheetBox flexBasis={44} flexGrow={1} title={t("armor_class")}>
-      <Text fontSize="4xl" fontWeight="semibold" textAlign="center">
-        <StatisticValue label={t("armor_class")} statistic={armorClass} />
-      </Text>
-      <HStack gap={1.5} justify="center" mt={1.5}>
-        <SheetIconCheckbox
-          checked={shieldEquipped}
-          icon={ShieldIcon}
-          label={t("equipped")}
-          onCheckedChange={onEquippedChange}
-          palette={palette}
-        />
-        <Text fontSize="sm" fontWeight="bold">
-          {formatSigned(shieldBonus)}
+      <VStack gap={1.5} p={2}>
+        <Text fontSize="4xl" fontWeight="semibold" textAlign="center">
+          <StatisticValue label={t("armor_class")} statistic={armorClass} />
         </Text>
-        <Text fontSize="sm">{t("shield")}</Text>
-      </HStack>
+        <HStack gap={1.5} justify="center">
+          <SheetIconCheckbox
+            checked={shieldEquipped}
+            icon={ShieldIcon}
+            label={t("equipped")}
+            onCheckedChange={onEquippedChange}
+            palette={palette}
+          />
+          <Text fontSize="sm" fontWeight="bold">
+            {formatSigned(shieldBonus)}
+          </Text>
+          <Text fontSize="sm">{t("shield")}</Text>
+        </HStack>
+      </VStack>
     </SheetBox>
   );
 }

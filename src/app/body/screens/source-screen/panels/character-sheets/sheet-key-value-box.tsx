@@ -18,9 +18,16 @@ type SheetKeyValueBoxProps = {
 export default function SheetKeyValueBox({ rows, title }: SheetKeyValueBoxProps) {
   return (
     <SheetBox title={title}>
-      <VStack align="stretch" gap={1.5} mx={-2.5} separator={<Separator />}>
+      <VStack
+        align="stretch"
+        flex={1}
+        gap={1.5}
+        justify="center"
+        py={1.5}
+        separator={<Separator />}
+      >
         {rows.map(({ key, label, value }) => (
-          <HStack key={key} align="baseline" justify="space-between" px={3}>
+          <HStack key={key} align="baseline" justify="space-between" px={2.5}>
             <Text color="fg.muted" fontSize="sm">
               {label}
             </Text>

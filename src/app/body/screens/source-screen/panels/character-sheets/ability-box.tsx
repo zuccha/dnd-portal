@@ -1,4 +1,4 @@
-import { Box, Grid, Text } from "@chakra-ui/react";
+import { Box, Grid, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { type CreatureAbility, useTranslateCreatureAbility } from "~/models/types/creature-ability";
@@ -29,12 +29,11 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
   const { modifier, save, save_proficiency, score } = stats;
 
   return (
-    <SheetBox pb={1} title={translateAbility(ability)} breakInside="avoid">
+    <SheetBox title={translateAbility(ability)} breakInside="avoid">
       <Grid
         alignItems="baseline"
         fontWeight="semibold"
         gap={2.5}
-        mt={-2}
         py={1.5}
         templateColumns="1fr auto 1fr"
       >
@@ -53,7 +52,7 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
           <StatisticValue label={translateAbility(ability)} statistic={score} />
         </Text>
       </Grid>
-      <Box borderTopWidth="thin" mx={-2.5} pb={children ? 1 : 0} px={2.5} pt={1}>
+      <Box px={2.5} py={1.5}>
         <SkillRow
           label={t("save")}
           palette={palette}
@@ -63,9 +62,9 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
         />
       </Box>
       {children && (
-        <Box borderTopWidth="thin" mx={-2.5} px={2.5} pt={1}>
+        <VStack align="stretch" gap={1.5} px={2.5} py={1.5}>
           {children}
-        </Box>
+        </VStack>
       )}
     </SheetBox>
   );
