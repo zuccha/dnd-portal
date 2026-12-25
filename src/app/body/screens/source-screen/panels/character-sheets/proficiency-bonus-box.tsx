@@ -1,4 +1,4 @@
-import { Text } from "@chakra-ui/react";
+import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import SheetBox from "./sheet-box";
@@ -21,9 +21,9 @@ export default function ProficiencyBonusBox({ proficiencyBonus }: ProficiencyBon
 
   return (
     <SheetBox title={t("proficiency_bonus")}>
-      <Text fontSize="3xl" fontWeight="semibold" textAlign="center">
+      <Center flex={1} fontSize="3xl" fontWeight="semibold" p={1.5} textAlign="center">
         <StatisticValue label={t("proficiency_bonus")} signed statistic={proficiencyBonus} />
-      </Text>
+      </Center>
     </SheetBox>
   );
 }

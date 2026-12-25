@@ -1,4 +1,4 @@
-import { Text } from "@chakra-ui/react";
+import { Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -23,19 +23,21 @@ export default function SpeedBox({ speed }: SpeedBoxProps) {
 
   return (
     <SheetBox title={t("speed")} textAlign="center">
-      <Text fontSize="xl" fontWeight="semibold">
-        <StatisticValue format={format} label={t("speed")} statistic={speed.walk} />
-      </Text>
-      {additionalSpeeds.map((kind) =>
-        (speed[kind].value ?? 0) > 0 ? (
-          <Text key={kind} fontSize="xs" fontWeight="semibold" mt={1}>
-            <Text as="span" color="fg.muted" fontWeight="normal">
-              {t(kind)}
-            </Text>{" "}
-            <StatisticValue format={format} label={t(kind)} statistic={speed[kind]} />
-          </Text>
-        ) : null,
-      )}
+      <VStack gap={1} p={1.5}>
+        <Text fontSize="xl" fontWeight="semibold">
+          <StatisticValue format={format} label={t("speed")} statistic={speed.walk} />
+        </Text>
+        {additionalSpeeds.map((kind) =>
+          (speed[kind].value ?? 0) > 0 ? (
+            <Text key={kind} fontSize="xs" fontWeight="semibold">
+              <Text as="span" color="fg.muted" fontWeight="normal">
+                {t(kind)}
+              </Text>{" "}
+              <StatisticValue format={format} label={t(kind)} statistic={speed[kind]} />
+            </Text>
+          ) : null,
+        )}
+      </VStack>
     </SheetBox>
   );
 }

@@ -36,17 +36,20 @@ export default function DeathSaveButtons({ deathSaves, onChange, palette }: Deat
               key={index}
               aria-label={ti(row, String(index + 1))}
               aria-pressed={checked}
-              boxSize={4.5}
+              boxSize={3}
               color={checked ? { base: palette[800], _dark: palette[100] } : "fg.muted"}
               cursor="pointer"
+              display="grid"
               focusVisibleRing="inside"
               onClick={() => toggle(row, index, !checked)}
+              placeItems="center"
+              p={0}
               type="button"
               _hover={{ bg: "bg.muted" }}
             >
               <Icon
                 as={row === "successes" ? HeartIcon : SkullIcon}
-                boxSize={4}
+                boxSize={3}
                 fill={checked ? "currentColor" : "none"}
               >
                 {checked && row === "failures" && (

@@ -1,4 +1,4 @@
-import { Box, Grid, HStack, Switch, VStack, useToken } from "@chakra-ui/react";
+import { Grid, HStack, Switch, VStack, useToken } from "@chakra-ui/react";
 import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -31,7 +31,6 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
   const { lang, t } = useI18nLangContext(i18nContext);
   const [grouped, setGrouped] = useGroupedSkills();
   const [columnWidth] = useToken("sizes", ["36"]);
-  const [borderColor] = useToken("colors", ["border"]);
   const abbreviation = useTranslateCreatureAbilityShort(lang);
   const skills = useCreatureSkillOptions().map(({ label, value }) => {
     const ability = skillToAbility[value];
@@ -64,7 +63,6 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
       </AbilityBox>
     );
   });
-
   return (
     <>
       <Switch.Root
@@ -101,20 +99,19 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
             {boxes}
           </Grid>
           <SheetBox title={t("skills")}>
-            <Box
-              columnCount={2}
+            <Grid
               columnGap={4}
-              columnWidth={columnWidth}
-              columnRuleColor={borderColor}
-              columnRuleStyle="solid"
-              columnRuleWidth="thin"
+              px={2.5}
+              py={2}
+              rowGap={1}
+              templateColumns={`repeat(auto-fit, minmax(min(100%, ${columnWidth}), 1fr))`}
             >
               {skills.map(({ row }) => row)}
-            </Box>
+            </Grid>
           </SheetBox>
         </>
       )}
-      <HStack columnGap={3.5} justify="center" rowGap={0} wrap="wrap">
+      <HStack columnGap={3.5} justify="center" rowGap={1} wrap="wrap">
         <SkillRow label={t("none")} palette={palette} proficiency={0} />
         <SkillRow label={t("half")} palette={palette} proficiency={0.5} />
         <SkillRow label={t("proficient")} palette={palette} proficiency={1} />

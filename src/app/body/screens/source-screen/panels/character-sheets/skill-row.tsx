@@ -34,14 +34,12 @@ export default function SkillRow({
   const half = proficiency === 0.5;
 
   return (
-    <HStack breakInside="avoid" fontSize="xs" gap={0.5} minH={4.5} minW={0}>
+    <HStack breakInside="avoid" fontSize="xs" gap={0.5}>
       <Circle
         aria-hidden
         bg={trained ? accent : "transparent"}
         borderColor={trained || half ? accent : "fg.muted"}
         borderWidth="thin"
-        flexShrink={0}
-        me={0.5}
         overflow="hidden"
         size={2.5}
       >

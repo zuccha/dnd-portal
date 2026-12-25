@@ -53,7 +53,6 @@ export default function HitPointsBox({
       ) : (
         <>
           <Stack
-            mt={-2}
             align="center"
             direction={{ base: "column", sm: "row" }}
             flex={1}
@@ -150,7 +149,7 @@ export default function HitPointsBox({
               </HStack>
             </VStack>
           </Stack>
-          <Flex aria-hidden bg="border" h={1.5} mx={-2.5} mb={-2} flexShrink={0}>
+          <Flex aria-hidden bg="border" h={1.5}>
             <Box bg={{ base: palette[800], _dark: palette[100] }} flex={Math.min(current, limit)} />
             <Box bg={{ base: palette[100], _dark: palette[700] }} flex={temporary} />
             <Box flex={Math.max(0, limit - current)} />
