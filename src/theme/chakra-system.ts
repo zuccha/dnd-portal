@@ -101,8 +101,20 @@ const config = defineConfig({
         },
         "fg.immunity": {
           value: {
-            base: "{colors.blue.700}",
-            _dark: "{colors.blue.300}",
+            base: "{colors.teal.600}",
+            _dark: "{colors.teal.300}",
+          },
+        },
+        "fg.resistance": {
+          value: {
+            base: "{colors.green.600}",
+            _dark: "{colors.green.300}",
+          },
+        },
+        "fg.vulnerability": {
+          value: {
+            base: "{colors.red.600}",
+            _dark: "{colors.red.300}",
           },
         },
       },

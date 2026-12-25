@@ -1,8 +1,9 @@
 import { chakra, HStack, Icon, Popover, Portal, VisuallyHidden } from "@chakra-ui/react";
-import { DiamondIcon, PlusIcon, TriangleIcon, XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
 import Tooltip from "~/ui/tooltip";
+import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "./defense-icons";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -22,9 +23,8 @@ type DefensePillProps = {
 
 export function DefensePill({ children, defense, onRemove, removeLabel }: DefensePillProps) {
   const { t } = useI18nLangContext(i18nContext);
-  const immunity = defense === "immunity";
-  const vulnerability = defense === "vulnerability";
   const label = defense ? t(defense) : undefined;
+  const DefenseIcon = defense ? defenseIcons[defense] : undefined;
 
   return (
     <HStack
@@ -56,12 +56,10 @@ export function DefensePill({ children, defense, onRemove, removeLabel }: Defens
           <>
             <Tooltip content={label} showArrow>
               <Icon
-                as={immunity ? DiamondIcon : TriangleIcon}
+                as={DefenseIcon}
                 aria-label={label}
                 boxSize="0.67em"
                 color={defenseColor(defense)}
-                fill="currentColor"
-                transform={vulnerability ? "rotate(180deg)" : undefined}
               />
             </Tooltip>
             <VisuallyHidden>{label}</VisuallyHidden>
@@ -73,13 +71,23 @@ export function DefensePill({ children, defense, onRemove, removeLabel }: Defens
 }
 
 //------------------------------------------------------------------------------
+// Defense Icons
+//------------------------------------------------------------------------------
+
+const defenseIcons = {
+  immunity: ImmunityIcon,
+  resistance: ResistanceIcon,
+  vulnerability: VulnerabilityIcon,
+};
+
+//------------------------------------------------------------------------------
 // Defense Color
 //------------------------------------------------------------------------------
 
 function defenseColor(defense: CharacterDefense) {
   if (defense === "immunity") return "fg.immunity";
-  if (defense === "resistance") return "fg.advantage";
-  return "fg.disadvantage";
+  if (defense === "resistance") return "fg.resistance";
+  return "fg.vulnerability";
 }
 
 //------------------------------------------------------------------------------

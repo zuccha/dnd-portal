@@ -1,10 +1,10 @@
 import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
-import { DiamondIcon, TriangleIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
+import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "./defense-icons";
 import { AddPill, DefensePill } from "./defense-pill";
 
 //------------------------------------------------------------------------------
@@ -169,18 +169,22 @@ function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
   return (
     <Tooltip content={label}>
       <Icon
-        as={defense === "immunity" ? DiamondIcon : TriangleIcon}
+        as={
+          defense === "immunity"
+            ? ImmunityIcon
+            : defense === "resistance"
+              ? ResistanceIcon
+              : VulnerabilityIcon
+        }
         aria-label={label}
         boxSize="0.67em"
         color={
           defense === "immunity"
             ? "fg.immunity"
             : defense === "resistance"
-              ? "fg.advantage"
-              : "fg.disadvantage"
+              ? "fg.resistance"
+              : "fg.vulnerability"
         }
-        fill="currentColor"
-        transform={defense === "vulnerability" ? "rotate(180deg)" : undefined}
       />
     </Tooltip>
   );
