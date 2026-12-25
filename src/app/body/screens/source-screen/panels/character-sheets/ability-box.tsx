@@ -29,7 +29,7 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
   const { modifier, save, save_proficiency, score } = stats;
 
   return (
-    <SheetBox title={translateAbility(ability)} breakInside="avoid">
+    <SheetBox pb={1} title={translateAbility(ability)} breakInside="avoid">
       <Grid
         alignItems="baseline"
         fontWeight="semibold"
@@ -53,7 +53,7 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
           <StatisticValue label={translateAbility(ability)} statistic={score} />
         </Text>
       </Grid>
-      <Box borderTopWidth="thin" mx={-2.5} px={2.5} py={1}>
+      <Box borderTopWidth="thin" mx={-2.5} pb={children ? 1 : 0} px={2.5} pt={1}>
         <SkillRow
           label={t("save")}
           palette={palette}
