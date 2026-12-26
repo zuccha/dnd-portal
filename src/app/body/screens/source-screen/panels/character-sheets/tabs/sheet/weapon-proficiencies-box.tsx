@@ -1,0 +1,65 @@
+import { HStack, Text, VStack } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { weaponTypes } from "~/models/types/weapon-type";
+import type { Palette } from "~/utils/palette";
+import SheetBox from "../../components/sheet-box";
+import ProficiencyList from "./proficiency-list";
+import SkillRow from "./skill-row";
+
+//------------------------------------------------------------------------------
+// Weapon Proficiencies Box Props
+//------------------------------------------------------------------------------
+
+type WeaponProficienciesBoxProps = {
+  palette: Palette;
+  proficiencies: ComputedCharacterSheet["proficiencies"];
+};
+
+//------------------------------------------------------------------------------
+// Weapon Proficiencies Box
+//------------------------------------------------------------------------------
+
+export default function WeaponProficienciesBox({
+  palette,
+  proficiencies,
+}: WeaponProficienciesBoxProps) {
+  const { lang, t } = useI18nLangContext(i18nContext);
+  const extra = proficiencies.weapon_extra?.value[lang];
+  const resources = proficiencies.weapons;
+  const trained = proficiencies.weapon_types;
+
+  return (
+    <SheetBox title={t("weapons")}>
+      <VStack gap={1.5} px={2.5} py={1.5}>
+        <HStack justify="center" wrap="wrap" columnGap={3} rowGap={1}>
+          {weaponTypes.map((type) => (
+            <SkillRow
+              key={type}
+              label={t(type)}
+              palette={palette}
+              proficiency={trained.some(({ value }) => value === type) ? 1 : 0}
+            />
+          ))}
+        </HStack>
+        {(extra || resources.length > 0) && (
+          <Text fontSize="sm" textAlign="center">
+            {extra}
+            {extra && resources.length > 0 && ", "}
+            {resources.length > 0 && <ProficiencyList entries={resources} />}
+          </Text>
+        )}
+      </VStack>
+    </SheetBox>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  martial: { en: "Martial", it: "Da Guerra" },
+  simple: { en: "Simple", it: "Semplici" },
+  weapons: { en: "Weapons", it: "Armi" },
+};

@@ -105,6 +105,26 @@ Gli effetti non eseguono lanci né modificano il valore numerico, anche in prese
 di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
 `@perception` non include dadi extra nel calcolo della Percezione passiva.
 
+## Competenze
+
+Le operazioni `grant` e `revoke` aggiungono e rimuovono una competenza.
+Usano `value` invece di `formula`. La `condition` facoltativa viene valutata
+sulle statistiche già calcolate.
+
+```ts
+{ operation: "grant", target: "proficiencies.armor_types", value: "light" }
+{ operation: "revoke", target: "proficiencies.armor_types", value: "light", condition: "@level < 3" }
+```
+
+I target `proficiencies.armor_types` e `proficiencies.weapon_types` richiedono
+un valore del rispettivo enum. Per `proficiencies.armor_ids`, `proficiencies.language_ids`,
+`proficiencies.tool_ids` e `proficiencies.weapon_ids` si usa l'UUID della risorsa.
+
+L'ordine è base, background, classe iniziale, modifiche personalizzate.
+Per ogni coppia target/valore conta l'ultima operazione applicabile.
+Una revoca azzera le provenienze attive, ma non cancella la cronologia
+in `computed.proficiencies.contributions`.
+
 ## Operatori
 
 In ordine di precedenza decrescente. Le parentesi permettono di cambiare l'ordine

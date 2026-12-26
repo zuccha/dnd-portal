@@ -17,6 +17,21 @@ const brunilde = characterSheetSchema.parse({
   age: 112,
   background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
   base: [
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "48c1436d-1a47-4d82-8ebb-ca52d34c87ff",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "0cb8f58f-b25c-4b26-a412-e7b901e65881",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "ee68b22d-36a3-42ec-9af3-bbb410c16b36",
+    },
     { formula: "15", operation: "set", target: "abilities.strength.score" },
     { formula: "13", operation: "set", target: "abilities.dexterity.score" },
     { formula: "14", operation: "set", target: "abilities.constitution.score" },
@@ -86,6 +101,21 @@ const elara = characterSheetSchema.parse({
   age: 93,
   background_id: "d8969c76-7d15-4f24-ad19-58396521c83c",
   base: [
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "48c1436d-1a47-4d82-8ebb-ca52d34c87ff",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "4082dd6e-3992-44f3-801a-413e145c0f83",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "17ff8174-1388-4d00-9821-db7381d8daec",
+    },
     { formula: "8", operation: "set", target: "abilities.strength.score" },
     { formula: "18", operation: "set", target: "abilities.dexterity.score" },
     { formula: "14", operation: "set", target: "abilities.constitution.score" },
@@ -159,6 +189,21 @@ const torven = characterSheetSchema.parse({
   age: 46,
   background_id: brunilde.background_id,
   base: [
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "48c1436d-1a47-4d82-8ebb-ca52d34c87ff",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "8b97bbc6-9039-4cd5-b4dd-1b99ff2d4747",
+    },
+    {
+      operation: "grant",
+      target: "proficiencies.language_ids",
+      value: "ee68b22d-36a3-42ec-9af3-bbb410c16b36",
+    },
     { formula: "20", operation: "set", target: "abilities.strength.score" },
     { formula: "14", operation: "set", target: "abilities.dexterity.score" },
     { formula: "20", operation: "set", target: "abilities.constitution.score" },
