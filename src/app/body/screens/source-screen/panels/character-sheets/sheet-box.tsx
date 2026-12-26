@@ -34,7 +34,7 @@ export default function SheetBox({
       separator={<Separator w="full" />}
       {...props}
     >
-      <Flex align="center" px={2.5} py={1.5} position="relative" wrap="wrap">
+      <Flex align="center" px={2.5} py={2} position="relative" wrap="wrap">
         {headerStart && (
           <Flex flex={1} minW="max-content">
             {headerStart}

@@ -21,7 +21,7 @@ export default function ProficiencyBonusBox({ proficiencyBonus }: ProficiencyBon
 
   return (
     <SheetBox title={t("proficiency_bonus")}>
-      <Center flex={1} fontSize="3xl" fontWeight="semibold" p={1.5} textAlign="center">
+      <Center flex={1} fontSize="3xl" fontWeight="semibold" p={3} textAlign="center">
         <StatisticValue label={t("proficiency_bonus")} signed statistic={proficiencyBonus} />
       </Center>
     </SheetBox>

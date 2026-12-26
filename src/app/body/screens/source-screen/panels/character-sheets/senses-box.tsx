@@ -32,8 +32,8 @@ export default function SensesBox({ senses }: SensesBoxProps) {
   if (rows.length === 0) {
     return (
       <SheetBox title={t("senses")}>
-        <Center color="fg.muted" flex={1}>
-          -
+        <Center color="fg.muted" flex={1} p={3}>
+          —
         </Center>
       </SheetBox>
     );

@@ -24,7 +24,7 @@ export default function StatisticValue({ format, label, signed, statistic }: Sta
   const { ti } = useI18nLangContext(i18nContext);
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
-  const number = value === undefined ? "-" : formatValue(value);
+  const number = value === undefined ? "—" : formatValue(value);
   const result = dice ? `${number} ${dice}` : number;
 
   const summary = advantage ? ti(advantage, result) : result;
