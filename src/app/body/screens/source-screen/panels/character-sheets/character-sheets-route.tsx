@@ -4,10 +4,10 @@ import { useActiveSourceCatalogue } from "~/models/catalogue/catalogue";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
-import CharacterSheetPanel from "./character-sheet-panel";
 import CharacterTabs from "./character-tabs";
 import { usePreviewCharacter, useSelectedPreview } from "./preview-character";
 import PreviewControls from "./preview-controls";
+import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
 
 //------------------------------------------------------------------------------
 // Character Sheets Route

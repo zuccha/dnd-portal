@@ -9,9 +9,9 @@ import {
 import { skillToAbility, useCreatureSkillOptions } from "~/models/types/creature-skill";
 import { createLocalStore } from "~/store/local-store";
 import type { Palette } from "~/utils/palette";
+import FillerBox from "../../components/filler-box";
+import SheetBox from "../../components/sheet-box";
 import AbilityBox from "./ability-box";
-import FillerBox from "./filler-box";
-import SheetBox from "./sheet-box";
 import SkillRow from "./skill-row";
 
 //------------------------------------------------------------------------------

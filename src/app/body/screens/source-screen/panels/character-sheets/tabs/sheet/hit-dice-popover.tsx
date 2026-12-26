@@ -6,9 +6,9 @@ import type { CharacterSheetLevel } from "~/models/character-sheets/character-sh
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
 import { dieTypes } from "~/models/types/die-type";
 import type { Palette } from "~/utils/palette";
-import { dieFaceIcons } from "./die-face-icons";
-import SheetIconCheckbox from "./sheet-icon-checkbox";
-import SheetStatusPopover from "./sheet-status-popover";
+import { dieFaceIcons } from "../../components/die-face-icons";
+import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
+import SheetStatusPopover from "../../components/sheet-status-popover";
 
 //------------------------------------------------------------------------------
 // Hit Dice Popover Props

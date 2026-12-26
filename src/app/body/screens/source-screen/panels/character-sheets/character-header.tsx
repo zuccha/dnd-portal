@@ -6,7 +6,7 @@ import { backgroundStore } from "~/models/resources/backgrounds/background-store
 import { speciesStore } from "~/models/resources/species/species-store";
 import type { Palette } from "~/utils/palette";
 import CharacterClasses from "./character-classes";
-import SheetResourceName from "./sheet-resource-name";
+import SheetResourceName from "./components/sheet-resource-name";
 
 //------------------------------------------------------------------------------
 // Character Header Props

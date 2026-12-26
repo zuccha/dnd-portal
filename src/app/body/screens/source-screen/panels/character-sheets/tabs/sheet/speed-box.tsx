@@ -2,8 +2,8 @@ import { Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import SheetBox from "./sheet-box";
-import StatisticValue from "./statistic-value";
+import SheetBox from "../../components/sheet-box";
+import StatisticValue from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Speed Box Props

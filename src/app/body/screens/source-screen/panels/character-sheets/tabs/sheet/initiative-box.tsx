@@ -1,28 +1,28 @@
 import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import { type CreatureSize, useTranslateCreatureSize } from "~/models/types/creature-size";
-import SheetBox from "./sheet-box";
+import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import SheetBox from "../../components/sheet-box";
+import StatisticValue from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
-// Size Box Props
+// Initiative Box Props
 //------------------------------------------------------------------------------
 
-type SizeBoxProps = {
-  size: CreatureSize | null;
+type InitiativeBoxProps = {
+  initiative: ComputedStatistic;
 };
 
 //------------------------------------------------------------------------------
-// Size Box
+// Initiative Box
 //------------------------------------------------------------------------------
 
-export default function SizeBox({ size }: SizeBoxProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const translateSize = useTranslateCreatureSize(lang);
+export default function InitiativeBox({ initiative }: InitiativeBoxProps) {
+  const { t } = useI18nLangContext(i18nContext);
 
   return (
-    <SheetBox title={t("size")}>
+    <SheetBox title={t("initiative")}>
       <Center flex={1} fontSize="xl" fontWeight="semibold" p={3} textAlign="center">
-        {size ? translateSize(size) : "-"}
+        <StatisticValue label={t("initiative")} signed statistic={initiative} />
       </Center>
     </SheetBox>
   );
@@ -33,5 +33,5 @@ export default function SizeBox({ size }: SizeBoxProps) {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  size: { en: "Size", it: "Taglia" },
+  initiative: { en: "Initiative", it: "Iniziativa" },
 };
