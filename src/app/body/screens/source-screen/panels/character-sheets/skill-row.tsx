@@ -40,6 +40,7 @@ export default function SkillRow({
         bg={trained ? accent : "transparent"}
         borderColor={trained || half ? accent : "fg.muted"}
         borderWidth="thin"
+        me={statistic ? undefined : 1}
         overflow="hidden"
         size={2.5}
       >
@@ -49,11 +50,11 @@ export default function SkillRow({
         )}
       </Circle>
       {statistic && (
-        <Text flexShrink={0} fontWeight="semibold" me={3} textAlign="right" w={6}>
+        <Text fontWeight="semibold" me={3} textAlign="right" w={6}>
           <StatisticValue label={statisticLabel ?? label} signed statistic={statistic} />
         </Text>
       )}
-      <Text color={trained ? "fg" : "fg.muted"} minW={0} overflowWrap="anywhere">
+      <Text color={trained ? "fg" : "fg.muted"} overflowWrap="anywhere">
         {label}
       </Text>
       {abbreviation && (
