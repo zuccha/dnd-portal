@@ -14,6 +14,7 @@ import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
 import SensesBox from "./senses-box";
 import SizeBox from "./size-box";
+import SkillProficiencyLegend from "./skill-proficiency-legend";
 import SpeedBox from "./speed-box";
 
 //------------------------------------------------------------------------------
@@ -47,6 +48,7 @@ export default function CharacterSheetPanel({
         <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
         <CharacterAbilities computed={computed} palette={palette} />
         <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
+        <SkillProficiencyLegend palette={palette} />
       </VStack>
       <VStack align="stretch">
         <HStack align="stretch" wrap="wrap">

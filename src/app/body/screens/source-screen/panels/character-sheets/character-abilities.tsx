@@ -1,4 +1,4 @@
-import { Grid, HStack, Switch, VStack, useToken } from "@chakra-ui/react";
+import { Grid, Switch, VStack, useToken } from "@chakra-ui/react";
 import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -111,12 +111,6 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
           </SheetBox>
         </>
       )}
-      <HStack columnGap={3.5} justify="center" rowGap={1} wrap="wrap">
-        <SkillRow label={t("none")} palette={palette} proficiency={0} />
-        <SkillRow label={t("half")} palette={palette} proficiency={0.5} />
-        <SkillRow label={t("proficient")} palette={palette} proficiency={1} />
-        <SkillRow label={t("expertise")} palette={palette} proficiency={2} />
-      </HStack>
     </>
   );
 }
@@ -136,10 +130,6 @@ const { use: useGroupedSkills } = createLocalStore(
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  expertise: { en: "Expertise", it: "Maestria" },
   grouped: { en: "Group skills by ability", it: "Abilità raggruppate per caratteristica" },
-  half: { en: "Half Proficiency", it: "Mezza Competenza" },
-  none: { en: "Not Proficient", it: "Non Competente" },
-  proficient: { en: "Proficiency", it: "Competenza" },
   skills: { en: "Skills", it: "Abilità" },
 };
