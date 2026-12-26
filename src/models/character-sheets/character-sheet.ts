@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { armorTypeSchema } from "../types/armor-type";
 import { creatureAbilitySchema } from "../types/creature-ability";
+import { creatureAlignmentSchema } from "../types/creature-alignment";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
 import { weaponTypeSchema } from "../types/weapon-type";
@@ -143,6 +144,7 @@ export const characterSheetSchema = z.object({
   source_id: z.uuid(),
 
   // Character identity
+  alignment: creatureAlignmentSchema.nullable().default(null),
   image_url: z.string().optional(),
   name: z.string().trim().min(1),
 

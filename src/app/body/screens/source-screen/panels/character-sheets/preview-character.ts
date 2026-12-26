@@ -15,6 +15,7 @@ const fighterId = "b86b8814-e0e9-43ac-ab4c-1b86bd7780b2";
 
 const brunilde = characterSheetSchema.parse({
   age: 112,
+  alignment: "lawful_good",
   background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
   base: [
     {
@@ -99,6 +100,7 @@ const brunilde = characterSheetSchema.parse({
 
 const elara = characterSheetSchema.parse({
   age: 93,
+  alignment: "chaotic_good",
   background_id: "d8969c76-7d15-4f24-ad19-58396521c83c",
   base: [
     {
@@ -187,6 +189,7 @@ const elara = characterSheetSchema.parse({
 
 const torven = characterSheetSchema.parse({
   age: 46,
+  alignment: "true_neutral",
   background_id: brunilde.background_id,
   base: [
     {
