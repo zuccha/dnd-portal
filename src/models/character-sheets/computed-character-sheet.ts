@@ -3,6 +3,7 @@ import { creatureSkills, skillToAbility, type CreatureSkill } from "../types/cre
 import {
   computeStatistic,
   type ComputedStatistic,
+  type ContributionOrigin,
   type StatisticContribution,
 } from "./contribution.ts";
 import {
@@ -13,7 +14,11 @@ import {
 } from "./formula.ts";
 import type { ActiveSourceCatalogue } from "../catalogue/catalogue";
 import type { CreatureSize } from "../types/creature-size";
-import type { CharacterSheet, CharacterStatistic } from "./character-sheet.ts";
+import type {
+  CharacterSheet,
+  CharacterStatistic,
+  ProficiencyContribution,
+} from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
 // Computed Character Class
@@ -46,6 +51,7 @@ export type ComputedCharacterSheet = {
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
+  proficiencies: ReturnType<typeof computeProficiencies>;
   proficiency_bonus: ComputedStatistic;
   senses: {
     blindsight: ComputedStatistic;
@@ -90,7 +96,9 @@ export function computeCharacterSheet(
     groups[variable] = [{ formula, operation: "set", origin: { kind: "default" } }];
   }
 
-  for (const { target, ...definition } of sheet.base) {
+  for (const entry of sheet.base) {
+    if ("value" in entry) continue;
+    const { target, ...definition } = entry;
     groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
   }
 
@@ -130,8 +138,11 @@ export function computeCharacterSheet(
       origin: { id: "shield", kind: "equipment" },
     });
   }
-  for (const { description: _description, id, target, ...definition } of sheet.custom) {
-    groups[statistics[target].variable]!.push({ ...definition, origin: { id, kind: "custom" } });
+  for (const entry of sheet.custom) {
+    if ("value" in entry) continue;
+    const origin = { id: entry.id, kind: "custom" } as const;
+    const { description: _description, id: _id, target, ...definition } = entry;
+    groups[statistics[target].variable]!.push({ ...definition, origin });
   }
 
   const compiled = new Map<string, CompiledFormula>();
@@ -209,6 +220,7 @@ export function computeCharacterSheet(
     },
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
+    proficiencies: computeProficiencies(sheet, values, catalogue),
     proficiency_bonus: resultFor("proficiency_bonus"),
     senses: {
       blindsight: resultFor("senses.blindsight"),
@@ -227,6 +239,131 @@ export function computeCharacterSheet(
     },
   };
 }
+
+//------------------------------------------------------------------------------
+// Compute Proficiencies
+//------------------------------------------------------------------------------
+
+function computeProficiencies(
+  sheet: CharacterSheet,
+  values: Record<string, number>,
+  catalogue?: ActiveSourceCatalogue,
+) {
+  const entries: SourcedProficiency[] = [];
+  for (const entry of sheet.base) {
+    if ("value" in entry) entries.push({ ...entry, origin: { kind: "base" } });
+  }
+
+  const first = sheet.levels[0];
+  const initial = first && catalogue?.character_class.get(first.class_id);
+  const background = sheet.background_id
+    ? catalogue?.background.get(sheet.background_id)
+    : undefined;
+  if (background?.tool_proficiency_id) {
+    entries.push({
+      operation: "grant",
+      origin: { id: background.id, kind: "background" },
+      target: "proficiencies.tool_ids",
+      value: background.tool_proficiency_id,
+    });
+  }
+  const classOrigin = initial && { class_id: initial.id, kind: "level" as const, level: 1 };
+  if (initial && classOrigin) {
+    for (const value of initial.armor_proficiencies) {
+      entries.push({
+        operation: "grant",
+        origin: classOrigin,
+        target: "proficiencies.armor_types",
+        value,
+      });
+    }
+    for (const value of initial.weapon_proficiencies) {
+      entries.push({
+        operation: "grant",
+        origin: classOrigin,
+        target: "proficiencies.weapon_types",
+        value,
+      });
+    }
+    for (const value of initial.tool_proficiency_ids) {
+      entries.push({
+        operation: "grant",
+        origin: classOrigin,
+        target: "proficiencies.tool_ids",
+        value,
+      });
+    }
+  }
+
+  for (const entry of sheet.custom) {
+    if ("value" in entry) entries.push({ ...entry, origin: { id: entry.id, kind: "custom" } });
+  }
+
+  const contributions = entries.map((entry) => {
+    try {
+      if (entry.condition) {
+        const active = compileFormula(entry.condition, allowed).evaluate(values);
+        if (typeof active !== "boolean") throw new Error("Expected a boolean condition");
+        if (!active) return { ...entry, status: "condition_not_met" as const };
+      }
+      return { ...entry, status: "applied" as const };
+    } catch (error) {
+      return { ...entry, error: String(error), status: "error" as const };
+    }
+  });
+
+  function collect<T extends string>(
+    items: { operation: "grant" | "revoke"; origin: ContributionOrigin; value: T }[],
+  ) {
+    const active = new Map<T, ContributionOrigin[]>();
+    for (const { operation, origin, value } of items) {
+      if (operation === "revoke") active.delete(value);
+      else active.set(value, [...(active.get(value) ?? []), origin]);
+    }
+    return Array.from(active, ([value, origins]) => ({ origins, value }));
+  }
+
+  const applied = contributions.filter((entry) => entry.status === "applied");
+  return {
+    armor_extra: initial &&
+      classOrigin && { origin: classOrigin, value: initial.armor_proficiencies_extra },
+    armor_types: collect(applied.filter((entry) => entry.target === "proficiencies.armor_types")),
+    armors: collect(applied.filter((entry) => entry.target === "proficiencies.armor_ids")).map(
+      (entry) => ({
+        ...entry,
+        resource: catalogue?.armor.get(entry.value),
+      }),
+    ),
+    contributions,
+    languages: collect(
+      applied.filter((entry) => entry.target === "proficiencies.language_ids"),
+    ).map((entry) => ({
+      ...entry,
+      resource: catalogue?.language.get(entry.value),
+    })),
+    tools: collect(applied.filter((entry) => entry.target === "proficiencies.tool_ids")).map(
+      (entry) => ({
+        ...entry,
+        resource: catalogue?.tool.get(entry.value),
+      }),
+    ),
+    weapon_extra: initial &&
+      classOrigin && { origin: classOrigin, value: initial.weapon_proficiencies_extra },
+    weapon_types: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_types")),
+    weapons: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_ids")).map(
+      (entry) => ({
+        ...entry,
+        resource: catalogue?.weapon.get(entry.value),
+      }),
+    ),
+  };
+}
+
+//------------------------------------------------------------------------------
+// Sourced Proficiency
+//------------------------------------------------------------------------------
+
+type SourcedProficiency = ProficiencyContribution & { origin: ContributionOrigin };
 
 //------------------------------------------------------------------------------
 // Statistic Definition

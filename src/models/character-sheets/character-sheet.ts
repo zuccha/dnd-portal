@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { armorTypeSchema } from "../types/armor-type";
 import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
+import { weaponTypeSchema } from "../types/weapon-type";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 
 //------------------------------------------------------------------------------
@@ -38,7 +40,7 @@ const rollTargetSchema = z.union([
   z.templateLiteral(["skills.", creatureSkillSchema, ".modifier"]),
 ]);
 
-export const contributionWithTargetSchema = contributionSchema
+const statisticWithTargetSchema = contributionSchema
   .and(z.object({ target: characterStatisticSchema }))
   .refine(
     ({ operation, target }) =>
@@ -46,6 +48,41 @@ export const contributionWithTargetSchema = contributionSchema
       rollTargetSchema.safeParse(target).success,
     { message: "Roll effects require a rollable statistic", path: ["target"] },
   );
+
+//------------------------------------------------------------------------------
+// Proficiency Contribution
+//------------------------------------------------------------------------------
+
+const proficiencyOperation = z.object({
+  condition: z.string().trim().min(1).optional(),
+  operation: z.enum(["grant", "revoke"]),
+});
+
+const proficiencyContributionSchema = z.discriminatedUnion("target", [
+  proficiencyOperation.extend({
+    target: z.literal("proficiencies.armor_types"),
+    value: armorTypeSchema,
+  }),
+  proficiencyOperation.extend({
+    target: z.literal("proficiencies.weapon_types"),
+    value: weaponTypeSchema,
+  }),
+  proficiencyOperation.extend({ target: z.literal("proficiencies.armor_ids"), value: z.uuid() }),
+  proficiencyOperation.extend({ target: z.literal("proficiencies.language_ids"), value: z.uuid() }),
+  proficiencyOperation.extend({ target: z.literal("proficiencies.tool_ids"), value: z.uuid() }),
+  proficiencyOperation.extend({ target: z.literal("proficiencies.weapon_ids"), value: z.uuid() }),
+]);
+
+export type ProficiencyContribution = z.infer<typeof proficiencyContributionSchema>;
+
+//------------------------------------------------------------------------------
+// Contribution With Target
+//------------------------------------------------------------------------------
+
+export const contributionWithTargetSchema = z.union([
+  proficiencyContributionSchema,
+  statisticWithTargetSchema,
+]);
 
 export type ContributionWithTarget = z.infer<typeof contributionWithTargetSchema>;
 

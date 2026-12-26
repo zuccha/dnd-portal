@@ -3,6 +3,7 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ArmorClassBox from "./armor-class-box";
+import ArmorProficienciesBox from "./armor-proficiencies-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
 import DamageDefensesBox from "./damage-defenses-box";
@@ -10,12 +11,15 @@ import DeathSaveButtons from "./death-save-buttons";
 import HitDicePopover from "./hit-dice-popover";
 import HitPointsBox from "./hit-points-box";
 import InitiativeBox from "./initiative-box";
+import LanguageProficienciesBox from "./language-proficiencies-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficiencyBonusBox from "./proficiency-bonus-box";
 import SensesBox from "./senses-box";
 import SizeBox from "./size-box";
 import SkillProficiencyLegend from "./skill-proficiency-legend";
 import SpeedBox from "./speed-box";
+import ToolProficienciesBox from "./tool-proficiencies-box";
+import WeaponProficienciesBox from "./weapon-proficiencies-box";
 
 //------------------------------------------------------------------------------
 // Character Sheet Panel Props
@@ -49,6 +53,10 @@ export default function CharacterSheetPanel({
         <CharacterAbilities computed={computed} palette={palette} />
         <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
         <SkillProficiencyLegend palette={palette} />
+        <ArmorProficienciesBox palette={palette} proficiencies={computed.proficiencies} />
+        <WeaponProficienciesBox palette={palette} proficiencies={computed.proficiencies} />
+        <ToolProficienciesBox proficiencies={computed.proficiencies} />
+        <LanguageProficienciesBox proficiencies={computed.proficiencies} />
       </VStack>
       <VStack align="stretch">
         <HStack align="stretch" wrap="wrap">
