@@ -4,8 +4,8 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
-import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "./defense-icons";
-import { AddPill, DefensePill } from "./defense-pill";
+import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "../../components/defense-icons";
+import { AddPill, DefensePill } from "../../components/defense-pill";
 
 //------------------------------------------------------------------------------
 // Conditions Box Props

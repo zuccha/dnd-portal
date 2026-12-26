@@ -1,8 +1,8 @@
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { type CreatureSkill, useCreatureSkillOptions } from "~/models/types/creature-skill";
-import SheetKeyValueBox from "./sheet-key-value-box";
-import StatisticValue from "./statistic-value";
+import SheetKeyValueBox from "../../components/sheet-key-value-box";
+import StatisticValue from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Passive Skills Box Props

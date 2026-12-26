@@ -5,9 +5,9 @@ import { shieldBonus } from "~/models/character-sheets/computed-character-sheet"
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import { formatSigned } from "~/utils/number";
 import type { Palette } from "~/utils/palette";
-import SheetBox from "./sheet-box";
-import SheetIconCheckbox from "./sheet-icon-checkbox";
-import StatisticValue from "./statistic-value";
+import SheetBox from "../../components/sheet-box";
+import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
+import StatisticValue from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Armor Class Box Props

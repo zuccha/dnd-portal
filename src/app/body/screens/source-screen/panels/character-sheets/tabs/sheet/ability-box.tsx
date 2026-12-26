@@ -3,9 +3,9 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { type CreatureAbility, useTranslateCreatureAbility } from "~/models/types/creature-ability";
 import type { Palette } from "~/utils/palette";
-import SheetBox from "./sheet-box";
+import SheetBox from "../../components/sheet-box";
+import StatisticValue from "../../components/statistic-value";
 import SkillRow from "./skill-row";
-import StatisticValue from "./statistic-value";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------

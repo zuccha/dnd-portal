@@ -2,7 +2,7 @@ import { Span, Text } from "@chakra-ui/react";
 import type { ComputedCharacterClass } from "~/models/character-sheets/computed-character-sheet";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
 import { characterSubclassStore } from "~/models/resources/character-subclasses/character-subclass-store";
-import SheetResourceName from "./sheet-resource-name";
+import SheetResourceName from "./components/sheet-resource-name";
 
 //------------------------------------------------------------------------------
 // Character Classes Props

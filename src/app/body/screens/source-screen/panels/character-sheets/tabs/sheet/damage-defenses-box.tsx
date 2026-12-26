@@ -2,7 +2,7 @@ import { HStack, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterDefense, CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
-import { AddPill, DefensePill } from "./defense-pill";
+import { AddPill, DefensePill } from "../../components/defense-pill";
 
 //------------------------------------------------------------------------------
 // Damage Defenses Box Props

@@ -2,7 +2,7 @@ import { Box, Circle, HStack, Icon, Text } from "@chakra-ui/react";
 import { StarIcon } from "lucide-react";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import type { Palette } from "~/utils/palette";
-import StatisticValue from "./statistic-value";
+import StatisticValue from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Skill Row Props

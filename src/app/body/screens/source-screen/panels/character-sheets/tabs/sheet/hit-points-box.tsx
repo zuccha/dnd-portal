@@ -3,10 +3,10 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import { adjustHitPoints, type HitPoints } from "~/models/character-sheets/hit-points";
 import type { Palette } from "~/utils/palette";
-import SheetBox from "./sheet-box";
-import SheetNumberInput from "./sheet-number-input";
-import SheetStepButton from "./sheet-step-button";
-import StatisticValue from "./statistic-value";
+import SheetBox from "../../components/sheet-box";
+import SheetNumberInput from "../../components/sheet-number-input";
+import SheetStepButton from "../../components/sheet-step-button";
+import StatisticValue from "../../components/statistic-value";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
