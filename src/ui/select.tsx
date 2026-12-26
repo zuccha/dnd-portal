@@ -54,6 +54,7 @@ export default function Select<T>({
   withinDialog,
   ...rest
 }: SelectProps<T>) {
+  const invalid = rest["aria-invalid"];
   const stringifiedOptions = useMemo(
     () => options.map((o) => ({ ...o, value: stringify(o.value) })),
     [options, stringify],
@@ -114,7 +115,11 @@ export default function Select<T>({
     >
       <ChakraSelect.HiddenSelect aria-labelledby="" />
       <ChakraSelect.Control>
-        <ChakraSelect.Trigger cursor={rest.disabled ? undefined : "pointer"}>
+        <ChakraSelect.Trigger
+          aria-invalid={invalid}
+          borderColor={invalid ? "red.500" : undefined}
+          cursor={rest.disabled ? undefined : "pointer"}
+        >
           <ChakraSelect.ValueText placeholder={placeholder} />
         </ChakraSelect.Trigger>
         <ChakraSelect.IndicatorGroup>
