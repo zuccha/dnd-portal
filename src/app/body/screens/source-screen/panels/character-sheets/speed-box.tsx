@@ -23,7 +23,7 @@ export default function SpeedBox({ speed }: SpeedBoxProps) {
 
   return (
     <SheetBox title={t("speed")} textAlign="center">
-      <VStack gap={1} p={1.5}>
+      <VStack gap={1} justify="center" p={3}>
         <Text fontSize="xl" fontWeight="semibold">
           <StatisticValue format={format} label={t("speed")} statistic={speed.walk} />
         </Text>

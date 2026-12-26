@@ -21,7 +21,7 @@ export default function InitiativeBox({ initiative }: InitiativeBoxProps) {
 
   return (
     <SheetBox title={t("initiative")}>
-      <Center flex={1} fontSize="xl" fontWeight="semibold" p={1.5} textAlign="center">
+      <Center flex={1} fontSize="xl" fontWeight="semibold" p={3} textAlign="center">
         <StatisticValue label={t("initiative")} signed statistic={initiative} />
       </Center>
     </SheetBox>

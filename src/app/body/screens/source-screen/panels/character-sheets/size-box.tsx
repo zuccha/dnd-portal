@@ -21,7 +21,7 @@ export default function SizeBox({ size }: SizeBoxProps) {
 
   return (
     <SheetBox title={t("size")}>
-      <Center flex={1} fontSize="xl" fontWeight="semibold" p={1.5} textAlign="center">
+      <Center flex={1} fontSize="xl" fontWeight="semibold" p={3} textAlign="center">
         {size ? translateSize(size) : "-"}
       </Center>
     </SheetBox>
