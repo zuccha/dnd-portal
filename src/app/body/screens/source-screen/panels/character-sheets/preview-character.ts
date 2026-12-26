@@ -14,10 +14,27 @@ const fighterId = "b86b8814-e0e9-43ac-ab4c-1b86bd7780b2";
 //------------------------------------------------------------------------------
 
 const brunilde = characterSheetSchema.parse({
-  age: 112,
-  alignment: "lawful_good",
   background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
   base: [
+    { formula: "112", operation: "set", target: "age" },
+    { formula: "132", operation: "set", target: "height_cm" },
+    { formula: "78000", operation: "set", target: "weight_g" },
+    { operation: "set", target: "alignment", value: "lawful_good" },
+    {
+      operation: "vulnerability",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b01",
+    },
+    {
+      operation: "resistance",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b04",
+    },
+    {
+      operation: "resistance",
+      target: "damage_defenses",
+      value: "e7f365c8-88e0-5f60-8b93-007a0a7c1204",
+    },
     {
       operation: "grant",
       target: "proficiencies.language_ids",
@@ -39,7 +56,6 @@ const brunilde = characterSheetSchema.parse({
     { formula: "10", operation: "set", target: "abilities.intelligence.score" },
     { formula: "12", operation: "set", target: "abilities.wisdom.score" },
     { formula: "8", operation: "set", target: "abilities.charisma.score" },
-    { formula: "3600", operation: "set", target: "senses.darkvision" },
     { formula: "1", operation: "alternative", target: "abilities.strength.save_proficiency" },
     { formula: "1", operation: "alternative", target: "abilities.constitution.save_proficiency" },
     { formula: "1", operation: "alternative", target: "skills.athletics.proficiency" },
@@ -47,15 +63,6 @@ const brunilde = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "skills.intimidation.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
   ],
-  condition_defenses: {
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b01": "vulnerability", // Charmed
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b04": "resistance", // Frightened
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b0a": "immunity", // Poisoned
-  },
-  damage_defenses: {
-    "e7f365c8-88e0-5f60-8b93-007a0a7c1204": "resistance", // Fire
-    "e7f365c8-88e0-5f60-8b93-007a0a7c1209": "immunity", // Poison
-  },
   custom: [
     { id: createUuid(), operation: "disadvantage", target: "initiative" },
     { id: createUuid(), operation: "advantage", target: "skills.athletics.modifier" },
@@ -72,7 +79,6 @@ const brunilde = characterSheetSchema.parse({
       target: "skills.stealth.modifier",
     },
   ],
-  height_cm: 132,
   hit_points: { current: 41, temporary: 0 },
   id: createUuid(),
   levels: [
@@ -91,7 +97,6 @@ const brunilde = characterSheetSchema.parse({
   shield_equipped: true,
   source_id: "3bfdf6f7-780e-4d78-8db5-b0d5d05ab6f6",
   species_id: "fc31c7cf-3aac-42dd-9296-381fdce2e317",
-  weight_g: 78000,
 });
 
 //------------------------------------------------------------------------------
@@ -99,10 +104,27 @@ const brunilde = characterSheetSchema.parse({
 //------------------------------------------------------------------------------
 
 const elara = characterSheetSchema.parse({
-  age: 93,
-  alignment: "chaotic_good",
   background_id: "d8969c76-7d15-4f24-ad19-58396521c83c",
   base: [
+    { formula: "93", operation: "set", target: "age" },
+    { formula: "171", operation: "set", target: "height_cm" },
+    { formula: "59000", operation: "set", target: "weight_g" },
+    { operation: "set", target: "alignment", value: "chaotic_good" },
+    {
+      operation: "immunity",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b01",
+    },
+    {
+      operation: "vulnerability",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b03",
+    },
+    {
+      operation: "resistance",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b08",
+    },
     {
       operation: "grant",
       target: "proficiencies.language_ids",
@@ -135,11 +157,6 @@ const elara = characterSheetSchema.parse({
     { formula: "2", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
     { formula: "2", operation: "alternative", target: "skills.stealth.proficiency" },
   ],
-  condition_defenses: {
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b01": "immunity", // Charmed
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b03": "vulnerability", // Exhaustion
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b08": "resistance", // Paralyzed
-  },
   custom: [
     { formula: "@speed", id: createUuid(), operation: "set", target: "speed.fly" },
     { id: createUuid(), operation: "advantage", target: "skills.stealth.modifier" },
@@ -158,7 +175,6 @@ const elara = characterSheetSchema.parse({
     },
     { id: createUuid(), operation: "disadvantage", target: "abilities.strength.save" },
   ],
-  height_cm: 171,
   hit_points: { current: 32, temporary: 8 },
   id: createUuid(),
   levels: [
@@ -180,7 +196,6 @@ const elara = characterSheetSchema.parse({
   name: "Elara Vesper",
   source_id: brunilde.source_id,
   species_id: "4325758b-0079-48e8-bf8c-a71a141fd6fb",
-  weight_g: 59000,
 });
 
 //------------------------------------------------------------------------------
@@ -188,10 +203,22 @@ const elara = characterSheetSchema.parse({
 //------------------------------------------------------------------------------
 
 const torven = characterSheetSchema.parse({
-  age: 46,
-  alignment: "true_neutral",
   background_id: brunilde.background_id,
   base: [
+    { formula: "46", operation: "set", target: "age" },
+    { formula: "224", operation: "set", target: "height_cm" },
+    { formula: "145000", operation: "set", target: "weight_g" },
+    { operation: "set", target: "alignment", value: "true_neutral" },
+    {
+      operation: "immunity",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b03",
+    },
+    {
+      operation: "immunity",
+      target: "condition_defenses",
+      value: "59c0bb45-edcb-43be-b5e9-b8a3da981b04",
+    },
     {
       operation: "grant",
       target: "proficiencies.language_ids",
@@ -222,11 +249,6 @@ const torven = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.survival.proficiency" },
   ],
-  condition_defenses: {
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b03": "immunity", // Exhaustion
-    "59c0bb45-edcb-43be-b5e9-b8a3da981b04": "immunity", // Frightened
-  },
-  height_cm: 224,
   hit_points: { current: 218, temporary: 0 },
   id: createUuid(),
   levels: Array.from({ length: 20 }, (_, i) => ({
@@ -239,7 +261,6 @@ const torven = characterSheetSchema.parse({
   name: "Torven Spezzamonti",
   source_id: brunilde.source_id,
   species_id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f",
-  weight_g: 145000,
 });
 
 //------------------------------------------------------------------------------

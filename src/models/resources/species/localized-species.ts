@@ -5,7 +5,9 @@ import { useTranslateCreatureSize } from "../../types/creature-size";
 import { useTranslateCreatureType } from "../../types/creature-type";
 import {
   type ResourceLocalizationContext,
+  formatDescription,
   localizeResource,
+  localizeResourceText,
   localizedFieldSchema,
   localizedResourceSchema,
   useResourceLocalizationContext,
@@ -75,9 +77,16 @@ export function localizeSpecies(
   const sizes = species.sizes.map(context.translateCreatureSize).join("/");
   const type = context.translateCreatureType(species.type);
   const speed = context.formatCm(species.speed);
+  const localized = localizeResource(species, context);
+  const benefits = species.benefits.map((benefit) => {
+    const name = localizeResourceText(benefit.name, context);
+    const description = localizeResourceText(benefit.description, context);
+    return [name && `**${name}.**`, description].filter(Boolean).join(" ");
+  });
 
   return {
-    ...localizeResource(species, context),
+    ...localized,
+    description: formatDescription(localized.description, ...benefits),
     descriptor: context.ti("descriptor", sizes, type),
 
     sizes: { label: context.t("sizes"), value: sizes },

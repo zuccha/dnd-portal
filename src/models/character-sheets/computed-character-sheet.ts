@@ -13,11 +13,14 @@ import {
   formulaDependencyOrder,
 } from "./formula.ts";
 import type { ActiveSourceCatalogue } from "../catalogue/catalogue";
-import type { CreatureSize } from "../types/creature-size";
 import type {
+  CharacterDefense,
   CharacterSheet,
   CharacterStatistic,
+  ContributionWithTarget,
+  DefenseContribution,
   ProficiencyContribution,
+  TraitContribution,
 } from "./character-sheet.ts";
 
 //------------------------------------------------------------------------------
@@ -34,7 +37,7 @@ export type ComputedCharacterClass = {
 // Computed Character Sheet
 //------------------------------------------------------------------------------
 
-export type ComputedCharacterSheet = {
+export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   abilities: Record<
     CreatureAbility,
     {
@@ -45,9 +48,13 @@ export type ComputedCharacterSheet = {
       score: ComputedStatistic;
     }
   >;
+  age: ComputedStatistic;
   armor_class: ComputedStatistic;
   classes: ComputedCharacterClass[];
-  condition_defenses: CharacterSheet["condition_defenses"];
+  condition_defenses: Record<string, CharacterDefense>;
+  damage_defenses: Record<string, CharacterDefense>;
+  defense_contributions: ReturnType<typeof computeDefenses>["defense_contributions"];
+  height_cm: ComputedStatistic;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -59,7 +66,6 @@ export type ComputedCharacterSheet = {
     tremorsense: ComputedStatistic;
     truesight: ComputedStatistic;
   };
-  size: CreatureSize | null;
   skills: Record<
     CreatureSkill,
     {
@@ -75,6 +81,7 @@ export type ComputedCharacterSheet = {
     swim: ComputedStatistic;
     walk: ComputedStatistic;
   };
+  weight_g: ComputedStatistic;
 };
 
 //------------------------------------------------------------------------------
@@ -93,14 +100,28 @@ export function computeCharacterSheet(
 ): ComputedCharacterSheet {
   const groups: Record<string, StatisticContribution[]> = {};
   for (const { default: formula, variable } of Object.values(statistics)) {
-    groups[variable] = [{ formula, operation: "set", origin: { kind: "default" } }];
+    groups[variable] =
+      formula === undefined ? [] : [{ formula, operation: "set", origin: { kind: "default" } }];
   }
 
-  for (const entry of sheet.base) {
-    if ("value" in entry) continue;
-    const { target, ...definition } = entry;
-    groups[statistics[target].variable]!.push({ ...definition, origin: { kind: "base" } });
+  const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
+  const proficiencies: SourcedProficiency[] = [];
+  const traits: (TraitContribution & { origin: ContributionOrigin })[] = [];
+
+  function apply(entry: ContributionWithTarget, origin: ContributionOrigin) {
+    if (!("value" in entry)) {
+      const { target, ...definition } = entry;
+      groups[statistics[target].variable]!.push({ ...definition, origin });
+    } else if (entry.target === "damage_defenses" || entry.target === "condition_defenses") {
+      defenses.push({ ...entry, origin });
+    } else if (entry.operation === "set") {
+      traits.push({ ...entry, origin });
+    } else {
+      proficiencies.push({ ...entry, origin });
+    }
   }
+
+  for (const entry of sheet.base) apply(entry, { kind: "base" });
 
   const species = sheet.species_id ? catalogue?.species.get(sheet.species_id) : undefined;
   const sizes = species?.sizes;
@@ -108,12 +129,29 @@ export function computeCharacterSheet(
   if (sizes?.length === 1) size = sizes[0]!;
   else if (sizes && size && !sizes.includes(size)) size = null;
 
+  if (size && sheet.species_id) {
+    apply(
+      { operation: "set", target: "size", value: size },
+      { id: sheet.species_id, kind: "species" },
+    );
+  }
+
   if (species) {
     groups[statistics["speed.walk"].variable]!.push({
       formula: String(species.speed),
       operation: "set",
       origin: { id: species.id, kind: "species" },
     });
+    for (const benefit of species.benefits) {
+      const origin = { benefit_id: benefit.id, id: species.id, kind: "species" } as const;
+      for (const entry of benefit.contributions) {
+        const condition =
+          benefit.condition && entry.condition
+            ? `(${benefit.condition}) && (${entry.condition})`
+            : (benefit.condition ?? entry.condition);
+        apply({ ...entry, condition }, origin);
+      }
+    }
   }
 
   const classes = new Map<string, ComputedCharacterClass>();
@@ -138,13 +176,10 @@ export function computeCharacterSheet(
       origin: { id: "shield", kind: "equipment" },
     });
   }
-  for (const entry of sheet.custom) {
-    if ("value" in entry) continue;
-    const origin = { id: entry.id, kind: "custom" } as const;
-    const { description: _description, id: _id, target, ...definition } = entry;
-    groups[statistics[target].variable]!.push({ ...definition, origin });
+  const classNotes = collectProficiencies(sheet, proficiencies, catalogue);
+  for (const { description: _description, id, ...entry } of sheet.custom) {
+    apply(entry, { id, kind: "custom" });
   }
-
   const compiled = new Map<string, CompiledFormula>();
   const graph: Record<string, { references: string[] }> = {};
   for (const { maximum, variable } of Object.values(statistics)) {
@@ -160,7 +195,8 @@ export function computeCharacterSheet(
       ]) {
         if (source === undefined) continue;
         try {
-          const formula = compiled.get(source) ?? compileFormula(source, allowed);
+          const formula =
+            compiled.get(source) ?? compileFormula(source, allowedStatisticReferences);
           compiled.set(source, formula);
           for (const ref of formula.references) dependencies.add(ref);
         } catch (error) {
@@ -175,7 +211,12 @@ export function computeCharacterSheet(
   const results: Record<string, ComputedStatistic> = {};
   const values: Record<string, number> = { "@level": sheet.levels.length };
   for (const key of formulaDependencyOrder(graph)) {
-    const result = computeStatistic({ contributions: groups[key]! }, allowed, values, compiled);
+    const result = computeStatistic(
+      { contributions: groups[key]! },
+      allowedStatisticReferences,
+      values,
+      compiled,
+    );
     results[key] = result;
     if (result.value !== undefined) values[key] = result.value;
   }
@@ -212,15 +253,18 @@ export function computeCharacterSheet(
       strength: ability("strength"),
       wisdom: ability("wisdom"),
     },
+    age: resultFor("age"),
     armor_class: resultFor("armor_class"),
     classes: [...classes.values()],
-    condition_defenses: sheet.condition_defenses,
+    ...computeDefenses(defenses, values),
+    ...computeTraits(traits, values),
+    height_cm: resultFor("height_cm"),
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
     },
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
-    proficiencies: computeProficiencies(sheet, values, catalogue),
+    proficiencies: computeProficiencies(proficiencies, values, classNotes, catalogue),
     proficiency_bonus: resultFor("proficiency_bonus"),
     senses: {
       blindsight: resultFor("senses.blindsight"),
@@ -228,7 +272,6 @@ export function computeCharacterSheet(
       tremorsense: resultFor("senses.tremorsense"),
       truesight: resultFor("senses.truesight"),
     },
-    size,
     skills,
     speed: {
       burrow: resultFor("speed.burrow"),
@@ -237,23 +280,19 @@ export function computeCharacterSheet(
       swim: resultFor("speed.swim"),
       walk: resultFor("speed.walk"),
     },
+    weight_g: resultFor("weight_g"),
   };
 }
 
 //------------------------------------------------------------------------------
-// Compute Proficiencies
+// Collect Class and Background Proficiencies
 //------------------------------------------------------------------------------
 
-function computeProficiencies(
+function collectProficiencies(
   sheet: CharacterSheet,
-  values: Record<string, number>,
+  entries: SourcedProficiency[],
   catalogue?: ActiveSourceCatalogue,
 ) {
-  const entries: SourcedProficiency[] = [];
-  for (const entry of sheet.base) {
-    if ("value" in entry) entries.push({ ...entry, origin: { kind: "base" } });
-  }
-
   const first = sheet.levels[0];
   const initial = first && catalogue?.character_class.get(first.class_id);
   const background = sheet.background_id
@@ -295,14 +334,26 @@ function computeProficiencies(
     }
   }
 
-  for (const entry of sheet.custom) {
-    if ("value" in entry) entries.push({ ...entry, origin: { id: entry.id, kind: "custom" } });
-  }
+  return {
+    armor_extra: initial &&
+      classOrigin && { origin: classOrigin, value: initial.armor_proficiencies_extra },
+    weapon_extra: initial &&
+      classOrigin && { origin: classOrigin, value: initial.weapon_proficiencies_extra },
+  };
+}
 
-  const contributions = entries.map((entry) => {
+//------------------------------------------------------------------------------
+// Evaluate Conditional Contributions
+//------------------------------------------------------------------------------
+
+function evaluateConditions<T extends { condition?: string }>(
+  entries: T[],
+  values: Record<string, number>,
+) {
+  return entries.map((entry) => {
     try {
       if (entry.condition) {
-        const active = compileFormula(entry.condition, allowed).evaluate(values);
+        const active = compileFormula(entry.condition, allowedStatisticReferences).evaluate(values);
         if (typeof active !== "boolean") throw new Error("Expected a boolean condition");
         if (!active) return { ...entry, status: "condition_not_met" as const };
       }
@@ -311,6 +362,60 @@ function computeProficiencies(
       return { ...entry, error: String(error), status: "error" as const };
     }
   });
+}
+
+//------------------------------------------------------------------------------
+// Compute Traits
+//------------------------------------------------------------------------------
+
+function computeTraits(
+  entries: (TraitContribution & { origin: ContributionOrigin })[],
+  values: Record<string, number>,
+) {
+  const trait_contributions = evaluateConditions(entries, values);
+  const result: {
+    [K in TraitContribution["target"]]: Extract<TraitContribution, { target: K }>["value"] | null;
+  } = { alignment: null, size: null };
+  for (const entry of trait_contributions) {
+    if (entry.status !== "applied") continue;
+    if (entry.target === "alignment") result.alignment = entry.value;
+    else result.size = entry.value;
+  }
+  return { ...result, trait_contributions };
+}
+
+//------------------------------------------------------------------------------
+// Compute Defenses
+//------------------------------------------------------------------------------
+
+function computeDefenses(
+  entries: (DefenseContribution & { origin: ContributionOrigin })[],
+  values: Record<string, number>,
+) {
+  const defense_contributions = evaluateConditions(entries, values);
+  const result: Record<DefenseContribution["target"], Record<string, CharacterDefense>> = {
+    condition_defenses: {},
+    damage_defenses: {},
+  };
+  for (const { operation, status, target, value } of defense_contributions) {
+    if (status !== "applied") continue;
+    if (operation === "revoke") delete result[target][value];
+    else result[target][value] = operation;
+  }
+  return { ...result, defense_contributions };
+}
+
+//------------------------------------------------------------------------------
+// Compute Proficiencies
+//------------------------------------------------------------------------------
+
+function computeProficiencies(
+  entries: SourcedProficiency[],
+  values: Record<string, number>,
+  classNotes: ReturnType<typeof collectProficiencies>,
+  catalogue?: ActiveSourceCatalogue,
+) {
+  const contributions = evaluateConditions(entries, values);
 
   function collect<T extends string>(
     items: { operation: "grant" | "revoke"; origin: ContributionOrigin; value: T }[],
@@ -325,8 +430,7 @@ function computeProficiencies(
 
   const applied = contributions.filter((entry) => entry.status === "applied");
   return {
-    armor_extra: initial &&
-      classOrigin && { origin: classOrigin, value: initial.armor_proficiencies_extra },
+    ...classNotes,
     armor_types: collect(applied.filter((entry) => entry.target === "proficiencies.armor_types")),
     armors: collect(applied.filter((entry) => entry.target === "proficiencies.armor_ids")).map(
       (entry) => ({
@@ -347,8 +451,6 @@ function computeProficiencies(
         resource: catalogue?.tool.get(entry.value),
       }),
     ),
-    weapon_extra: initial &&
-      classOrigin && { origin: classOrigin, value: initial.weapon_proficiencies_extra },
     weapon_types: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_types")),
     weapons: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_ids")).map(
       (entry) => ({
@@ -370,7 +472,7 @@ type SourcedProficiency = ProficiencyContribution & { origin: ContributionOrigin
 //------------------------------------------------------------------------------
 
 type StatisticDefinition = {
-  default: string;
+  default?: string;
   maximum?: string;
   variable: string;
 };
@@ -401,7 +503,9 @@ const baseStatistics: Record<
   "abilities.wisdom.maximum": { default: "20", variable: "@wis_max" },
   "abilities.wisdom.modifier": { default: "floor((@wis - 10) / 2)", variable: "@wis_mod" },
   "abilities.wisdom.score": { default: "10", maximum: "@wis_max", variable: "@wis" },
+  "age": { variable: "@age" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+  "height_cm": { variable: "@height_cm" },
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "initiative": { default: "@dex_mod", variable: "@initiative" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
@@ -414,13 +518,14 @@ const baseStatistics: Record<
   "speed.fly": { default: "0", variable: "@fly_speed" },
   "speed.swim": { default: "0", variable: "@swim_speed" },
   "speed.walk": { default: "900", variable: "@speed" },
+  "weight_g": { variable: "@weight_g" },
 };
 
 //------------------------------------------------------------------------------
 // Saving Throw Statistics
 //------------------------------------------------------------------------------
 
-const statistics = { ...baseStatistics } as Record<CharacterStatistic, StatisticDefinition>;
+export const statistics = { ...baseStatistics } as Record<CharacterStatistic, StatisticDefinition>;
 for (const ability of creatureAbilities) {
   const score = baseStatistics[`abilities.${ability}.score`].variable;
   const modifier = baseStatistics[`abilities.${ability}.modifier`].variable;
@@ -455,7 +560,7 @@ for (const skill of creatureSkills) {
 // Allowed Variables
 //------------------------------------------------------------------------------
 
-const allowed = Object.fromEntries(
+export const allowedStatisticReferences = Object.fromEntries(
   [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
     variable,
     "number" as const,

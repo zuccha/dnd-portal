@@ -106,14 +106,11 @@ export default function CharacterSheetPanel({
         <HStack align="center" columnGap={4} justify="space-between" rowGap={1} wrap="wrap">
           <ConditionsBox
             active={character.conditions}
-            defenses={character.condition_defenses}
+            defenses={computed.condition_defenses}
             onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
             palette={palette}
           />
-          <DamageDefensesBox
-            defenses={character.damage_defenses}
-            onChange={(damage_defenses) => onChange((current) => ({ ...current, damage_defenses }))}
-          />
+          <DamageDefensesBox defenses={computed.damage_defenses} />
         </HStack>
       </VStack>
     </Grid>

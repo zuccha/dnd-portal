@@ -18,7 +18,15 @@ export const characterStatisticSchema = z.union([
     ".",
     z.enum(["maximum", "modifier", "save", "save_proficiency", "score"]),
   ]),
-  z.enum(["armor_class", "hit_points.maximum", "initiative", "proficiency_bonus"]),
+  z.enum([
+    "age",
+    "armor_class",
+    "height_cm",
+    "hit_points.maximum",
+    "initiative",
+    "proficiency_bonus",
+    "weight_g",
+  ]),
   z.templateLiteral(["senses.", z.enum(["blindsight", "darkvision", "tremorsense", "truesight"])]),
   z.templateLiteral(["speed.", z.enum(["burrow", "climb", "fly", "swim", "walk"])]),
   z.templateLiteral([
@@ -32,14 +40,18 @@ export const characterStatisticSchema = z.union([
 export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
 
 //------------------------------------------------------------------------------
-// Contribution With Target
+// Roll Target
 //------------------------------------------------------------------------------
 
-const rollTargetSchema = z.union([
+export const rollTargetSchema = z.union([
   z.literal("initiative"),
   z.templateLiteral(["abilities.", creatureAbilitySchema, ".", z.enum(["modifier", "save"])]),
   z.templateLiteral(["skills.", creatureSkillSchema, ".modifier"]),
 ]);
+
+//------------------------------------------------------------------------------
+// Statistic With Target
+//------------------------------------------------------------------------------
 
 const statisticWithTargetSchema = contributionSchema
   .and(z.object({ target: characterStatisticSchema }))
@@ -49,6 +61,35 @@ const statisticWithTargetSchema = contributionSchema
       rollTargetSchema.safeParse(target).success,
     { message: "Roll effects require a rollable statistic", path: ["target"] },
   );
+
+//------------------------------------------------------------------------------
+// Character Defense
+//------------------------------------------------------------------------------
+
+export const characterDefenseSchema = z.enum(["immunity", "resistance", "vulnerability"]);
+
+export type CharacterDefense = z.infer<typeof characterDefenseSchema>;
+
+//------------------------------------------------------------------------------
+// Defense Contribution
+//------------------------------------------------------------------------------
+
+const defenseOperation = z.object({
+  condition: z.string().trim().min(1).optional(),
+  operation: characterDefenseSchema.or(z.literal("revoke")),
+  value: z.uuid(),
+});
+
+//------------------------------------------------------------------------------
+// Defense Targets
+//------------------------------------------------------------------------------
+
+const defenseContributionSchema = z.discriminatedUnion("target", [
+  defenseOperation.extend({ target: z.literal("condition_defenses") }),
+  defenseOperation.extend({ target: z.literal("damage_defenses") }),
+]);
+
+export type DefenseContribution = z.infer<typeof defenseContributionSchema>;
 
 //------------------------------------------------------------------------------
 // Proficiency Contribution
@@ -77,12 +118,30 @@ const proficiencyContributionSchema = z.discriminatedUnion("target", [
 export type ProficiencyContribution = z.infer<typeof proficiencyContributionSchema>;
 
 //------------------------------------------------------------------------------
+// Character Trait Contribution
+//------------------------------------------------------------------------------
+
+const traitOperation = z.object({
+  condition: z.string().trim().min(1).optional(),
+  operation: z.literal("set"),
+});
+
+const traitContributionSchema = z.discriminatedUnion("target", [
+  traitOperation.extend({ target: z.literal("alignment"), value: creatureAlignmentSchema }),
+  traitOperation.extend({ target: z.literal("size"), value: creatureSizeSchema }),
+]);
+
+export type TraitContribution = z.infer<typeof traitContributionSchema>;
+
+//------------------------------------------------------------------------------
 // Contribution With Target
 //------------------------------------------------------------------------------
 
 export const contributionWithTargetSchema = z.union([
+  defenseContributionSchema,
   proficiencyContributionSchema,
   statisticWithTargetSchema,
+  traitContributionSchema,
 ]);
 
 export type ContributionWithTarget = z.infer<typeof contributionWithTargetSchema>;
@@ -127,14 +186,6 @@ export const deathSavesSchema = z
 export type DeathSaves = z.infer<typeof deathSavesSchema>;
 
 //------------------------------------------------------------------------------
-// Character Defense
-//------------------------------------------------------------------------------
-
-export const characterDefenseSchema = z.enum(["immunity", "resistance", "vulnerability"]);
-
-export type CharacterDefense = z.infer<typeof characterDefenseSchema>;
-
-//------------------------------------------------------------------------------
 // Character Sheet
 //------------------------------------------------------------------------------
 
@@ -144,7 +195,6 @@ export const characterSheetSchema = z.object({
   source_id: z.uuid(),
 
   // Character identity
-  alignment: creatureAlignmentSchema.nullable().default(null),
   image_url: z.string().optional(),
   name: z.string().trim().min(1),
 
@@ -155,11 +205,6 @@ export const characterSheetSchema = z.object({
 
   // Class progression
   levels: z.array(characterSheetLevelSchema).default([]),
-
-  // Physical characteristics
-  age: z.number().int().nonnegative().optional(),
-  height_cm: z.number().positive().optional(),
-  weight_g: z.number().positive().optional(),
 
   // Equipment
   shield_equipped: z.boolean().default(false),
@@ -176,13 +221,9 @@ export const characterSheetSchema = z.object({
   death_saves: deathSavesSchema,
 
   // Conditions
-  condition_defenses: z.record(z.uuid(), characterDefenseSchema).default({}),
   conditions: z
     .array(z.object({ condition_id: z.uuid(), level: z.number().int().positive() }))
     .default([]),
-
-  // Damage defenses
-  damage_defenses: z.record(z.uuid(), characterDefenseSchema).default({}),
 
   // Display preferences
   passive_skills: z.array(creatureSkillSchema).default(["insight", "investigation", "perception"]),

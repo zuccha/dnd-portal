@@ -1,9 +1,11 @@
 import { HStack } from "@chakra-ui/react";
+import { validateBenefits } from "~/models/character-sheets/validate-benefits";
 import type { Species } from "~/models/resources/species/species";
 import type { SpeciesFormData } from "~/models/resources/species/species-form";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import type { Form } from "~/utils/form";
+import BenefitsEditor from "../benefits/benefits-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createDistanceInputField,
@@ -26,6 +28,12 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   const ResourceEditor = createResourceEditor(form);
+
+  //----------------------------------------------------------------------------
+  // Benefits
+  //----------------------------------------------------------------------------
+
+  const useBenefits = form.createUseField("benefits", validateBenefits);
 
   //----------------------------------------------------------------------------
   // Sizes
@@ -67,6 +75,7 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   return function SpeciesEditor({ resource }: SpeciesEditorProps) {
+    const benefits = useBenefits(resource.benefits);
     return (
       <ResourceEditor resource={resource}>
         <HStack align="flex-start" gap={4}>
@@ -74,6 +83,12 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
           <SizesField defaultValue={resource.sizes} />
           <SpeedField defaultValue={resource.speed} />
         </HStack>
+        <ResourceEditor.Description resource={resource} />
+        <BenefitsEditor
+          error={benefits.error}
+          onChange={benefits.onValueChange}
+          value={benefits.value}
+        />
       </ResourceEditor>
     );
   };

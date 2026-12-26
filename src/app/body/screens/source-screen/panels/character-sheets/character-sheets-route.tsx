@@ -32,7 +32,7 @@ export default function CharacterSheetsRoute() {
         <CharacterTabs
           palette={palette}
           panels={{
-            origins: <CharacterOriginsPanel character={character} />,
+            origins: <CharacterOriginsPanel character={character} computed={computed} />,
             sheet: (
               <CharacterSheetPanel
                 key={selected}

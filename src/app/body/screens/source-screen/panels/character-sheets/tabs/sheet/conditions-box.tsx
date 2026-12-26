@@ -1,6 +1,6 @@
 import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { CharacterDefense, CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
@@ -13,7 +13,7 @@ import { AddPill, DefensePill } from "../../components/defense-pill";
 
 type ConditionsBoxProps = {
   active: CharacterSheet["conditions"];
-  defenses: CharacterSheet["condition_defenses"];
+  defenses: Record<string, CharacterDefense>;
   onChange: (conditions: CharacterSheet["conditions"]) => void;
   palette: Palette;
 };
@@ -133,7 +133,7 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
 //------------------------------------------------------------------------------
 
 type ConditionLabelProps = {
-  defense: CharacterSheet["condition_defenses"][string] | undefined;
+  defense: CharacterDefense | undefined;
   label: string;
 };
 
@@ -194,7 +194,7 @@ function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
 // Condition Resources
 //------------------------------------------------------------------------------
 
-type CharacterLabelDefense = CharacterSheet["condition_defenses"][string];
+type CharacterLabelDefense = CharacterDefense;
 
 const { getResource, useResourceOptions: useConditionOptions } = creatureConditionStore;
 

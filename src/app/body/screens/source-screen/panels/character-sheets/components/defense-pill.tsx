@@ -13,8 +13,8 @@ import type { ReactNode } from "react";
 type DefensePillProps = {
   children: ReactNode;
   defense?: CharacterDefense;
-  onRemove: () => void;
-  removeLabel: string;
+  onRemove?: () => void;
+  removeLabel?: string;
 };
 
 //------------------------------------------------------------------------------
@@ -34,22 +34,24 @@ export function DefensePill({ children, defense, onRemove, removeLabel }: Defens
       gap={1}
       h={7}
       pe={2}
-      ps={1}
+      ps={onRemove ? 1 : 2}
       rounded="full"
     >
-      <chakra.button
-        aria-label={removeLabel}
-        boxSize={5}
-        cursor="pointer"
-        display="grid"
-        onClick={onRemove}
-        placeItems="center"
-        rounded="full"
-        type="button"
-        _hover={{ bg: "bg.muted" }}
-      >
-        <Icon as={XIcon} boxSize={3} />
-      </chakra.button>
+      {onRemove && (
+        <chakra.button
+          aria-label={removeLabel}
+          boxSize={5}
+          cursor="pointer"
+          display="grid"
+          onClick={onRemove}
+          placeItems="center"
+          rounded="full"
+          type="button"
+          _hover={{ bg: "bg.muted" }}
+        >
+          <Icon as={XIcon} boxSize={3} />
+        </chakra.button>
+      )}
       <chakra.span alignItems="center" display="inline-flex" fontSize="sm" gap={1}>
         {children}
         {defense && (

@@ -105,6 +105,37 @@ Gli effetti non eseguono lanci né modificano il valore numerico, anche in prese
 di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
 `@perception` non include dadi extra nel calcolo della Percezione passiva.
 
+## Benefici della specie
+
+Ogni elemento di `species.benefits` ha un UUID stabile, un nome e una descrizione
+localizzati e una lista ordinata di contributi. Il nome e il testo compaiono
+dopo la descrizione della specie. Un beneficio può essere solo descrittivo.
+
+Per esempio, Robustezza Nanica aggiunge un PF per livello del personaggio:
+
+```ts
+{ formula: "@level", operation: "add", target: "hit_points.maximum" }
+```
+
+La scheda conserva il riferimento alla specie, non una copia dei benefici.
+Il calcolo li applica dopo `base`, registrando `origin.id` (specie) e
+`origin.benefit_id`. Se sia il beneficio sia il contributo hanno una
+`condition`, devono risultare vere entrambe.
+
+Per `condition_defenses` e `damage_defenses`, `value` è l'UUID della condizione
+o del tipo di danno. Le operazioni sono `resistance`, `vulnerability`,
+`immunity` e `revoke`. Vale l'ultima operazione applicabile per ciascun UUID.
+Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
+`custom`. Rimuovendolo torna a valere la difesa precedente.
+
+## Dati anagrafici
+
+`age` (`@age`, anni), `height_cm` (`@height_cm`, centimetri) e `weight_g`
+(`@weight_g`, grammi) sono statistiche numeriche senza valore predefinito.
+Per `alignment` e `size` vale l'ultimo `set` applicabile, con il valore
+dell'enum in `value`. La specie fornisce la propria taglia o quella scelta
+in `species_size` prima di applicare i suoi benefici.
+
 ## Competenze
 
 Le operazioni `grant` e `revoke` aggiungono e rimuovono una competenza.

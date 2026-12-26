@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
+import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
 
 //------------------------------------------------------------------------------
 // Character Sheet Fixture
@@ -18,7 +19,6 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     ...sheet,
     background_id: null,
     base: [],
-    condition_defenses: {},
     conditions: [],
     custom: [],
     death_saves: {
@@ -41,24 +41,54 @@ test("retains condition defenses independently of active conditions", () => {
     { condition_id, level: 1 },
     { condition_id: crypto.randomUUID(), level: 7 },
   ];
-  const condition_defenses = {
-    [condition_id]: "immunity",
-    [crypto.randomUUID()]: "resistance",
-    [crypto.randomUUID()]: "vulnerability",
-  };
-  const parsed = characterSheetSchema.parse({ ...sheet, condition_defenses, conditions });
+  const base = [{ operation: "immunity", target: "condition_defenses", value: condition_id }];
+  const parsed = characterSheetSchema.parse({ ...sheet, base, conditions });
   assert.deepEqual(parsed.conditions, conditions);
-  assert.deepEqual(parsed.condition_defenses, condition_defenses);
+  assert.deepEqual(computeCharacterSheet(parsed).condition_defenses, {
+    [condition_id]: "immunity",
+  });
 });
 
 test("condition defenses require a condition UUID and one supported defense", () => {
-  for (const condition_defenses of [
-    { invalid: "immunity" },
-    { [crypto.randomUUID()]: "unknown" },
-    { [crypto.randomUUID()]: ["resistance", "vulnerability"] },
+  for (const entry of [
+    { operation: "immunity", value: "invalid" },
+    { operation: "unknown", value: crypto.randomUUID() },
   ]) {
-    assert.equal(characterSheetSchema.safeParse({ ...sheet, condition_defenses }).success, false);
+    const base = [{ ...entry, target: "condition_defenses" }];
+    assert.equal(characterSheetSchema.safeParse({ ...sheet, base }).success, false);
   }
+});
+
+test("removing custom contributions restores physical traits and defenses", () => {
+  const value = crypto.randomUUID();
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "42", operation: "set", target: "age" },
+      { operation: "set", target: "alignment", value: "lawful_good" },
+      { operation: "resistance", target: "damage_defenses", value },
+    ],
+    custom: [
+      { formula: "10", id: crypto.randomUUID(), operation: "add", target: "age" },
+      {
+        condition: "@age > 50",
+        id: crypto.randomUUID(),
+        operation: "set",
+        target: "alignment",
+        value: "true_neutral",
+      },
+      { id: crypto.randomUUID(), operation: "revoke", target: "damage_defenses", value },
+    ],
+  });
+  const changed = computeCharacterSheet(parsed);
+  assert.equal(changed.age.value, 52);
+  assert.equal(changed.alignment, "true_neutral");
+  assert.equal(changed.damage_defenses[value], undefined);
+  const original = computeCharacterSheet({ ...parsed, custom: [] });
+  assert.equal(original.age.value, 42);
+  assert.equal(original.height_cm.value, undefined);
+  assert.equal(original.alignment, "lawful_good");
+  assert.equal(original.damage_defenses[value], "resistance");
 });
 
 test("active conditions require positive integer levels", () => {
