@@ -1,4 +1,5 @@
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
+import { computeActivatableBenefits } from "./benefits/usage";
 import { computeDefenses } from "./contributions/defenses";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeTraits } from "./contributions/traits";
@@ -33,6 +34,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
       score: ComputedStatistic;
     }
   >;
+  activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
   classes: ComputedCharacterClass[];
@@ -79,7 +81,7 @@ export function computeCharacterSheet(
 ): ComputedCharacterSheet {
   const contributions = collectContributions(sheet, catalogue);
   const resolved = resolveStatistics(contributions.groups, sheet.levels.length);
-  return buildComputedCharacterSheet(sheet.levels.length, contributions, resolved, catalogue);
+  return buildComputedCharacterSheet(sheet, contributions, resolved, catalogue);
 }
 
 //------------------------------------------------------------------------------
@@ -87,8 +89,15 @@ export function computeCharacterSheet(
 //------------------------------------------------------------------------------
 
 function buildComputedCharacterSheet(
-  level: number,
-  { classes, classNotes, defenses, proficiencies, traits }: ReturnType<typeof collectContributions>,
+  sheet: CharacterSheet,
+  {
+    classes,
+    classNotes,
+    defenses,
+    proficiencies,
+    activatableBenefits,
+    traits,
+  }: ReturnType<typeof collectContributions>,
   { resultFor, values }: ReturnType<typeof resolveStatistics>,
   catalogue?: ActiveSourceCatalogue,
 ): ComputedCharacterSheet {
@@ -120,6 +129,7 @@ function buildComputedCharacterSheet(
       strength: ability("strength"),
       wisdom: ability("wisdom"),
     },
+    activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
     classes,
@@ -130,7 +140,7 @@ function buildComputedCharacterSheet(
       maximum: resultFor("hit_points.maximum"),
     },
     initiative: resultFor("initiative"),
-    level,
+    level: sheet.levels.length,
     proficiencies: computeProficiencies(proficiencies, values, classNotes, catalogue),
     proficiency_bonus: resultFor("proficiency_bonus"),
     senses: {

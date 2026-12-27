@@ -2,6 +2,7 @@ import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
+import ActivatableBenefitsBox from "./activatable-benefits-box";
 import ArmorClassBox from "./armor-class-box";
 import ArmorProficienciesBox from "./armor-proficiencies-box";
 import CharacterAbilities from "./character-abilities";
@@ -112,6 +113,11 @@ export default function CharacterSheetPanel({
           />
           <DamageDefensesBox defenses={computed.damage_defenses} />
         </HStack>
+        <ActivatableBenefitsBox
+          activatableBenefits={computed.activatable_benefits}
+          onChange={onChange}
+          palette={palette}
+        />
       </VStack>
     </Grid>
   );

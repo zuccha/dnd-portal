@@ -10,6 +10,7 @@ type SheetNumberInputProps = {
   label: string;
   max?: number;
   onValueChange: (value: number) => void;
+  size?: "sm" | "lg";
   value: number;
 };
 
@@ -22,6 +23,7 @@ export default function SheetNumberInput({
   label,
   max,
   onValueChange,
+  size = "lg",
   value,
 }: SheetNumberInputProps) {
   const [text, setText] = useState(String(value));
@@ -50,9 +52,9 @@ export default function SheetNumberInput({
       aria-label={label}
       caretColor="fg"
       color={color ?? "fg"}
-      fontSize="4xl"
+      fontSize={size === "sm" ? "sm" : "4xl"}
       fontWeight="semibold"
-      h={10}
+      h={size === "sm" ? 4 : 10}
       inputMode="numeric"
       lineHeight={1}
       minW={0}

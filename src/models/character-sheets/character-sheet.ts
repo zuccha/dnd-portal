@@ -185,6 +185,11 @@ export const characterSheetSchema = z.object({
     })
     .default({ current: 0, temporary: 0 }),
 
+  // Benefit usage
+  spent_uses: z
+    .record(z.uuid(), z.union([z.number().int().nonnegative(), z.array(z.boolean())]))
+    .default({}),
+
   // Death saves
   death_saves: deathSavesSchema,
 

@@ -37,6 +37,7 @@ export function validateBenefits(benefits: Benefit[]) {
     if (
       !benefitSchema.safeParse(benefit).success ||
       !Object.values(benefit.name).some((name) => name?.trim()) ||
+      !isValidFormula(benefit.uses?.maximum, "number") ||
       !isValidFormula(benefit.condition, "boolean")
     )
       return "invalid_benefit";

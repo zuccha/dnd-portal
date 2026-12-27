@@ -7,8 +7,12 @@ import { isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
+import SortableListDropIndicator from "~/ui/sortable-list-drop-indicator";
+import SortableListHandle from "~/ui/sortable-list-handle";
+import { useSortableList } from "~/ui/use-sortable-list";
 import { createUuid } from "~/utils/uuid";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import BenefitUsageEditor from "./benefit-usage-editor";
 import ContributionEditor from "./contribution-editor";
 
 //------------------------------------------------------------------------------
@@ -30,6 +34,16 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
   const { t } = useI18nLangContext(i18nContext);
   const [active, setActive] = useState<string>();
 
+  const getSortableItemProps = useSortableList(value, (id, toIndex) => {
+    const fromIndex = value.findIndex((item) => item.id === id);
+    const benefit = value[fromIndex];
+    if (!benefit || fromIndex === toIndex) return;
+    const next = [...value];
+    next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, benefit);
+    onChange(next);
+  });
+
   function add() {
     const id = createUuid();
     onChange([...value, { contributions: [], description: {}, id, name: {} }]);
@@ -48,12 +62,18 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
         </Text>
         <IconButton Icon={PlusIcon} size="xs" label={t("add")} variant="ghost" onClick={add} />
       </HStack>
-      {value.map(({ condition, contributions, description, id, name }) => {
+      {value.map((benefit, index) => {
+        const { activation, condition, contributions, description, id, name, uses } = benefit;
+        const { dragHandleProps, dropPosition, itemProps } = getSortableItemProps(id, index);
         const open = id === active;
         const title = name[lang] || Object.values(name).find(Boolean) || t("name");
         return (
-          <Box key={id} borderWidth="thin" rounded="sm" overflow="hidden">
-            <HStack gap={0} bg="bg.muted" pe={1}>
+          <Box key={id} borderWidth="thin" rounded="sm" position="relative" {...itemProps}>
+            {dropPosition && <SortableListDropIndicator gap={1} position={dropPosition} />}
+            <HStack gap={0} bg="bg.muted" pe={1} roundedTop="sm">
+              {value.length > 1 && (
+                <SortableListHandle label={`${t("drag")}: ${title}`} {...dragHandleProps} />
+              )}
               <Button
                 type="button"
                 variant="ghost"
@@ -71,7 +91,9 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                 <Text as="span" ms="auto" color="fg.muted" fontWeight="normal">
                   {contributions.length
                     ? `${t("effects")}: ${contributions.length}`
-                    : t("text_only")}
+                    : activation || uses
+                      ? t("usable")
+                      : t("text_only")}
                 </Text>
               </Button>
               <IconButton
@@ -103,6 +125,11 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                   onValueChange={(text) =>
                     update(id, { description: { ...description, [lang]: text } })
                   }
+                />
+                <BenefitUsageEditor
+                  activation={activation}
+                  uses={uses}
+                  onChange={(patch) => update(id, patch)}
                 />
                 <Input
                   aria-label={t("condition")}
@@ -170,6 +197,7 @@ const i18nContext = {
   benefits: { en: "Benefits", it: "Benefici" },
   condition: { en: "Benefit condition (optional)", it: "Condizione del beneficio (facoltativa)" },
   description: { en: "Description", it: "Descrizione" },
+  drag: { en: "Reorder benefit", it: "Riordina beneficio" },
   effects: { en: "Contributions", it: "Contributi" },
   name: { en: "Benefit name", it: "Nome del beneficio" },
   placeholder: {
@@ -177,5 +205,6 @@ const i18nContext = {
     it: "Descrivi il beneficio e quando si applica",
   },
   remove: { en: "Remove benefit", it: "Rimuovi beneficio" },
+  usable: { en: "Usable", it: "Utilizzabile" },
   text_only: { en: "Text only", it: "Solo testo" },
 };

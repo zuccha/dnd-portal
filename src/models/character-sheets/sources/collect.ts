@@ -45,7 +45,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: ActiveSo
 
   for (const entry of sheet.base) apply(entry, { kind: "base" });
 
-  collectSpecies(sheet, apply, catalogue);
+  const activatableBenefits = collectSpecies(sheet, apply, catalogue);
   collectBackground(sheet, apply, catalogue);
   const { classes, classNotes } = collectLevels(sheet, apply, catalogue);
   collectEquipment(sheet, apply);
@@ -53,5 +53,5 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: ActiveSo
     apply(entry, { id, kind: "custom" });
   }
 
-  return { classes, classNotes, defenses, groups, proficiencies, traits };
+  return { activatableBenefits, classes, classNotes, defenses, groups, proficiencies, traits };
 }

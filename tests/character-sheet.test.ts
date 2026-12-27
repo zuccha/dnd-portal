@@ -31,6 +31,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     shield_equipped: false,
     species_id: null,
     species_size: null,
+    spent_uses: {},
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
 });

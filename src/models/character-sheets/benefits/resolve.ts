@@ -11,8 +11,11 @@ export function applyBenefits(
   source: Extract<ContributionOrigin, { id: string }>,
   apply: ApplyContribution,
 ) {
+  const activatableBenefits = [];
   for (const benefit of benefits) {
     const origin = { ...source, benefit_id: benefit.id };
+    if (benefit.activation)
+      activatableBenefits.push({ ...benefit, activation: benefit.activation, origin });
     for (const entry of benefit.contributions) {
       const condition =
         benefit.condition && entry.condition
@@ -21,4 +24,5 @@ export function applyBenefits(
       apply({ ...entry, condition }, origin);
     }
   }
+  return activatableBenefits;
 }

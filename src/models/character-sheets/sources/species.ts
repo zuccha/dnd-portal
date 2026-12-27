@@ -25,8 +25,8 @@ export function collectSpecies(
     );
   }
 
-  if (!species) return;
+  if (!species) return [];
   const origin = { id: species.id, kind: "species" } as const;
   apply({ formula: String(species.speed), operation: "set", target: "speed.walk" }, origin);
-  applyBenefits(species.benefits, origin, apply);
+  return applyBenefits(species.benefits, origin, apply);
 }
