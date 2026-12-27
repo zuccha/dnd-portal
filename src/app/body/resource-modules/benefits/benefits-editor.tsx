@@ -3,6 +3,7 @@ import { ChevronDownIcon, ChevronRightIcon, PlusIcon, XIcon } from "lucide-react
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Benefit } from "~/models/character-sheets/benefit";
+import { isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
@@ -105,6 +106,7 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                 />
                 <Input
                   aria-label={t("condition")}
+                  aria-invalid={!isValidFormula(condition, "boolean")}
                   placeholder={t("condition")}
                   size="xs"
                   value={condition ?? ""}

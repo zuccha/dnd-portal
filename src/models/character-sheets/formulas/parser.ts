@@ -1,0 +1,93 @@
+import { FormulaError } from "./expression";
+import type { Token } from "./tokenizer";
+
+//------------------------------------------------------------------------------
+// Syntax Tree
+//------------------------------------------------------------------------------
+
+export type Node = { position: number } & (
+  | { kind: "number"; value: number }
+  | { kind: "boolean"; value: boolean }
+  | { kind: "reference"; name: string }
+  | { kind: "unary"; op: string; operand: Node }
+  | { kind: "binary"; op: string; left: Node; right: Node }
+  | { kind: "call"; name: string; args: Node[] }
+);
+//------------------------------------------------------------------------------
+// Binary Operators
+//------------------------------------------------------------------------------
+
+const precedence: Record<string, number> = {
+  "!=": 3,
+  "%": 6,
+  "&&": 2,
+  "*": 6,
+  "+": 5,
+  "-": 5,
+  "/": 6,
+  "<": 4,
+  "<=": 4,
+  "==": 3,
+  ">": 4,
+  ">=": 4,
+  "||": 1,
+};
+
+//------------------------------------------------------------------------------
+// Parse Formula
+//------------------------------------------------------------------------------
+
+export function parse(tokens: Token[]): Node {
+  let index = 0;
+  function peek() {
+    return tokens[index]!;
+  }
+  function accept(text: string) {
+    if (peek().text !== text) return false;
+    index++;
+    return true;
+  }
+  function expect(text: string) {
+    if (!accept(text)) throw new FormulaError(`Expected '${text}'`, peek().position);
+  }
+  function primary(): Node {
+    const { position, text: name } = peek();
+    if (!name) throw new FormulaError("Expected expression", position);
+    index++;
+    if (name === "(") {
+      const inner = expression();
+      expect(")");
+      return inner;
+    }
+    if (["!", "-", "+"].includes(name))
+      return { kind: "unary", op: name, operand: primary(), position };
+    if (/^\d/.test(name)) return { kind: "number", position, value: Number(name) };
+    if (name === "true" || name === "false")
+      return { kind: "boolean", position, value: name === "true" };
+    if (name.startsWith("@") || name.startsWith("$")) return { kind: "reference", name, position };
+    if (!accept("(")) throw new FormulaError(`Unexpected token '${name}'`, position);
+    const args: Node[] = [];
+    if (!accept(")")) {
+      do {
+        args.push(expression());
+      } while (accept(","));
+      expect(")");
+    }
+    return { args, kind: "call", name, position };
+  }
+  // Equal precedence associates to the left.
+  function expression(minimum = 1): Node {
+    let left = primary();
+    while (Object.hasOwn(precedence, peek().text)) {
+      const { position, text: op } = peek();
+      const priority = precedence[op]!;
+      if (priority < minimum) break;
+      index++;
+      left = { kind: "binary", left, op, position, right: expression(priority + 1) };
+    }
+    return left;
+  }
+  const result = expression();
+  if (peek().text) throw new FormulaError(`Unexpected token '${peek().text}'`, peek().position);
+  return result;
+}

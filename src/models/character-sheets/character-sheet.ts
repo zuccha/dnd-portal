@@ -1,53 +1,21 @@
 import { z } from "zod";
 import { armorTypeSchema } from "../types/armor-type";
-import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureAlignmentSchema } from "../types/creature-alignment";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
 import { weaponTypeSchema } from "../types/weapon-type";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
+import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
-// Character Statistic
+// Statistic Targets
 //------------------------------------------------------------------------------
 
-export const characterStatisticSchema = z.union([
-  z.templateLiteral([
-    "abilities.",
-    creatureAbilitySchema,
-    ".",
-    z.enum(["maximum", "modifier", "save", "save_proficiency", "score"]),
-  ]),
-  z.enum([
-    "age",
-    "armor_class",
-    "height_cm",
-    "hit_points.maximum",
-    "initiative",
-    "proficiency_bonus",
-    "weight_g",
-  ]),
-  z.templateLiteral(["senses.", z.enum(["blindsight", "darkvision", "tremorsense", "truesight"])]),
-  z.templateLiteral(["speed.", z.enum(["burrow", "climb", "fly", "swim", "walk"])]),
-  z.templateLiteral([
-    "skills.",
-    creatureSkillSchema,
-    ".",
-    z.enum(["modifier", "passive", "proficiency"]),
-  ]),
-]);
-
-export type CharacterStatistic = z.infer<typeof characterStatisticSchema>;
-
-//------------------------------------------------------------------------------
-// Roll Target
-//------------------------------------------------------------------------------
-
-export const rollTargetSchema = z.union([
-  z.literal("initiative"),
-  z.templateLiteral(["abilities.", creatureAbilitySchema, ".", z.enum(["modifier", "save"])]),
-  z.templateLiteral(["skills.", creatureSkillSchema, ".modifier"]),
-]);
+export {
+  characterStatisticSchema,
+  rollTargetSchema,
+  type CharacterStatistic,
+} from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
 // Statistic With Target

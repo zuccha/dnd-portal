@@ -1,89 +1,96 @@
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import { statistics } from "~/models/character-sheets/computed-character-sheet";
+import { contributionTargets } from "~/models/character-sheets/contributions/targets";
+import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
+
+//------------------------------------------------------------------------------
+// Contribution Target
+//------------------------------------------------------------------------------
+
+type Target = (typeof contributionTargets)[number];
+
+//------------------------------------------------------------------------------
+// Contribution Target Paths
+//------------------------------------------------------------------------------
+
+const paths = {
+  "age": ["personal", "age"],
+  "alignment": ["personal", "alignment"],
+  "armor_class": ["armor_class", "score"],
+  "condition_defenses": ["defenses", "condition"],
+  "damage_defenses": ["defenses", "damage"],
+  "height_cm": ["personal", "height_cm"],
+  "hit_points.maximum": ["hit_points", "maximum"],
+  "initiative": ["initiative", "score"],
+  "proficiencies.armor_ids": ["proficiencies", "armor_specific"],
+  "proficiencies.armor_types": ["proficiencies", "armor_category"],
+  "proficiencies.language_ids": ["proficiencies", "language"],
+  "proficiencies.tool_ids": ["proficiencies", "tool_specific"],
+  "proficiencies.weapon_ids": ["proficiencies", "weapon_specific"],
+  "proficiencies.weapon_types": ["proficiencies", "weapon_category"],
+  "proficiency_bonus": ["proficiency_bonus", "score"],
+  "size": ["personal", "size"],
+  "weight_g": ["personal", "weight_g"],
+} satisfies Record<
+  Exclude<Target, `${"abilities" | "skills" | "speed" | "senses"}.${string}`>,
+  [string, string]
+>;
+
+//------------------------------------------------------------------------------
+// Contribution Target Path
+//------------------------------------------------------------------------------
+
+function pathFor(target: Target): [string, string, string?] {
+  if (Object.hasOwn(paths, target)) return paths[target as keyof typeof paths];
+  const [group, item, field] = target.split(".");
+  if (field === "save" || field === "save_proficiency")
+    return ["saving_throw", item!, field === "save" ? "modifier" : "proficiency"];
+  return [group!, item!, field];
+}
 
 //------------------------------------------------------------------------------
 // Contribution Targets
 //------------------------------------------------------------------------------
 
 export function useContributionTargets() {
-  const { t } = useI18nLangContext(i18nContext);
+  const { lang, t } = useI18nLangContext(i18nContext);
   const abilities = useCreatureAbilityOptions();
   const skills = useCreatureSkillOptions();
-  type Field = { label: string; value: string };
-  type Item = { fields: Field[]; label: string; value: string };
-  const leaf = (label: string, value: string): Item => ({ label, value, fields: [] });
-  const fieldItems = (labels: Field[], prefix: string, fields: Field[]): Item[] =>
-    labels.map(({ label, value }) => ({
-      label,
-      value: `${prefix}.${value}`,
-      fields: fields.map((field) => ({
-        label: field.label,
-        value: `${prefix}.${value}.${field.value}`,
-      })),
-    }));
-  const category = (key: string, items: ReturnType<typeof leaf>[]) => ({
-    label: t(key),
-    items,
-  });
-  const skillFields = [
-    { label: t("proficiency"), value: "proficiency" },
-    { label: t("modifier"), value: "modifier" },
-    { label: t("passive"), value: "passive" },
-  ];
-  const abilityFields = [
-    { label: t("modifier"), value: "modifier" },
-    { label: t("score"), value: "score" },
-    { label: t("maximum"), value: "maximum" },
-  ];
-  const saveFields = [
-    { label: t("proficiency"), value: "save_proficiency" },
-    { label: t("modifier"), value: "save" },
-  ];
-  const categories = [
-    category("personal", [
-      leaf(t("height_cm"), "height_cm"),
-      leaf(t("alignment"), "alignment"),
-      leaf(t("age"), "age"),
-      leaf(t("weight_g"), "weight_g"),
-      leaf(t("size"), "size"),
-    ]),
-    category("skills", fieldItems(skills, "skills", skillFields)),
-    category("proficiency_bonus", [leaf(t("score"), "proficiency_bonus")]),
-    category("abilities", fieldItems(abilities, "abilities", abilityFields)),
-    category("armor_class", [leaf(t("score"), "armor_class")]),
-    category("proficiencies", [
-      leaf(t("weapon_category"), "proficiencies.weapon_types"),
-      leaf(t("weapon_specific"), "proficiencies.weapon_ids"),
-      leaf(t("armor_category"), "proficiencies.armor_types"),
-      leaf(t("armor_specific"), "proficiencies.armor_ids"),
-      leaf(t("language"), "proficiencies.language_ids"),
-      leaf(t("tool_specific"), "proficiencies.tool_ids"),
-    ]),
-    category("defenses", [
-      leaf(t("condition"), "condition_defenses"),
-      leaf(t("damage"), "damage_defenses"),
-    ]),
-    category("hit_points", [leaf(t("maximum"), "hit_points.maximum")]),
-    category("senses", [
-      leaf(t("tremorsense"), "senses.tremorsense"),
-      leaf(t("darkvision"), "senses.darkvision"),
-      leaf(t("blindsight"), "senses.blindsight"),
-      leaf(t("truesight"), "senses.truesight"),
-    ]),
-    category("saving_throw", fieldItems(abilities, "abilities", saveFields)),
-    category("speed", [
-      leaf(t("walk"), "speed.walk"),
-      leaf(t("swim"), "speed.swim"),
-      leaf(t("climb"), "speed.climb"),
-      leaf(t("burrow"), "speed.burrow"),
-      leaf(t("fly"), "speed.fly"),
-    ]),
-  ].sort((a, b) => a.label.localeCompare(b.label));
-  return categories;
+  const names = new Map<string, string>(
+    [...abilities, ...skills].map(({ label, value }) => [value, label]),
+  );
+  return groupContributionTargets(lang, (key) => names.get(key) ?? t(key));
 }
 
+//------------------------------------------------------------------------------
+// Group and Sort Contribution Targets
+//------------------------------------------------------------------------------
+
+export function groupContributionTargets(lang: string, t: (key: string) => string) {
+  const compare = (a: { label: string }, b: { label: string }) =>
+    a.label.localeCompare(b.label, lang);
+  type Option = { label: string; value: Target };
+  type Item = Option & { fields: Option[] };
+  const groups = new Map<string, Map<string, Item>>();
+  for (const value of contributionTargets) {
+    const [group, key, property] = pathFor(value);
+    const items = groups.get(group) ?? new Map<string, Item>();
+    groups.set(group, items);
+    const label = t(key);
+    const item = items.get(key) ?? { fields: [], label, value };
+    item.fields.push({ label: property ? t(property) : label, value });
+    items.set(key, item);
+  }
+  return Array.from(groups, ([group, entries]) => {
+    const items = [...entries.values()].sort(compare);
+    for (const item of items) {
+      item.fields.sort(compare);
+      item.value = item.fields[0]!.value;
+    }
+    return { items, label: t(group), value: items[0]!.value };
+  }).sort(compare);
+}
 //------------------------------------------------------------------------------
 // Formula Variables
 //------------------------------------------------------------------------------
@@ -113,6 +120,7 @@ const i18nContext = {
   fly: { en: "Fly", it: "Volo" },
   height_cm: { en: "Height (cm)", it: "Altezza (cm)" },
   hit_points: { en: "Hit Points", it: "Punti Ferita" },
+  initiative: { en: "Initiative", it: "Iniziativa" },
   language: { en: "Language", it: "Lingua" },
   maximum: { en: "Maximum", it: "Punteggio Massimo" },
   modifier: { en: "Modifier", it: "Modificatore" },

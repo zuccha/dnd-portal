@@ -1,0 +1,119 @@
+import { z } from "zod";
+import { creatureAbilities } from "../../types/creature-ability";
+import { creatureSkills, skillToAbility } from "../../types/creature-skill";
+
+//------------------------------------------------------------------------------
+// Statistic Definition
+//------------------------------------------------------------------------------
+
+type Definition = { default?: string; maximum?: string; roll?: boolean; variable: string };
+
+//------------------------------------------------------------------------------
+// Repeated Statistics
+//------------------------------------------------------------------------------
+
+function repeated<P extends string, K extends string, F extends string>(
+  prefix: P,
+  keys: readonly K[],
+  define: (key: K) => Record<F, Definition>,
+) {
+  const result: Record<string, Definition> = {};
+  for (const key of keys) {
+    const fields = define(key);
+    for (const field in fields) result[`${prefix}.${key}.${field}`] = fields[field];
+  }
+  return result as Record<`${P}.${K}.${F}`, Definition>;
+}
+
+//------------------------------------------------------------------------------
+// Ability and Skill Statistics
+//------------------------------------------------------------------------------
+
+function abilityVariable(ability: string) {
+  return `@${ability.slice(0, 3)}`;
+}
+
+//------------------------------------------------------------------------------
+// Character Statistics
+//------------------------------------------------------------------------------
+
+const definitions = {
+  ...repeated("abilities", creatureAbilities, (ability) => {
+    const score = abilityVariable(ability);
+    return {
+      maximum: { default: "20", variable: `${score}_max` },
+      modifier: { default: `floor((${score} - 10) / 2)`, roll: true, variable: `${score}_mod` },
+      save: {
+        default: `${score}_mod + floor(${score}_save_prof * @pb)`,
+        roll: true,
+        variable: `${score}_save`,
+      },
+      save_proficiency: { default: "0", variable: `${score}_save_prof` },
+      score: { default: "10", maximum: `${score}_max`, variable: score },
+    };
+  }),
+  ...repeated("skills", creatureSkills, (skill) => {
+    const modifier = `${abilityVariable(skillToAbility[skill])}_mod`;
+    return {
+      modifier: {
+        default: `${modifier} + floor(@${skill}_prof * @pb)`,
+        roll: true,
+        variable: `@${skill}`,
+      },
+      passive: { default: `10 + @${skill}`, variable: `@${skill}_passive` },
+      proficiency: { default: "0", variable: `@${skill}_prof` },
+    };
+  }),
+  "age": { variable: "@age" },
+  "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+  "height_cm": { variable: "@height_cm" },
+  "hit_points.maximum": { default: "0", variable: "@max_hp" },
+  "initiative": { default: "@dex_mod", roll: true, variable: "@initiative" },
+  "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
+  "senses.blindsight": { default: "0", variable: "@blindsight" },
+  "senses.darkvision": { default: "0", variable: "@darkvision" },
+  "senses.tremorsense": { default: "0", variable: "@tremorsense" },
+  "senses.truesight": { default: "0", variable: "@truesight" },
+  "speed.burrow": { default: "0", variable: "@burrow_speed" },
+  "speed.climb": { default: "0", variable: "@climb_speed" },
+  "speed.fly": { default: "0", variable: "@fly_speed" },
+  "speed.swim": { default: "0", variable: "@swim_speed" },
+  "speed.walk": { default: "900", variable: "@speed" },
+  "weight_g": { variable: "@weight_g" },
+} satisfies Record<string, Definition>;
+
+//------------------------------------------------------------------------------
+// Character Statistic
+//------------------------------------------------------------------------------
+
+export type CharacterStatistic = keyof typeof definitions;
+
+//------------------------------------------------------------------------------
+// Statistic Registry
+//------------------------------------------------------------------------------
+
+export const statistics: Readonly<Record<CharacterStatistic, Definition>> = definitions;
+
+//------------------------------------------------------------------------------
+// Statistic Targets
+//------------------------------------------------------------------------------
+
+export const characterStatisticSchema = z.enum(Object.keys(statistics) as CharacterStatistic[]);
+
+//------------------------------------------------------------------------------
+// Roll Targets
+//------------------------------------------------------------------------------
+
+export const rollTargetSchema = characterStatisticSchema.refine(
+  (target) => !!statistics[target].roll,
+);
+//------------------------------------------------------------------------------
+// Allowed Variables
+//------------------------------------------------------------------------------
+
+export const allowedStatisticReferences = Object.fromEntries(
+  [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
+    variable,
+    "number" as const,
+  ]),
+);

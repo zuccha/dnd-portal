@@ -1,16 +1,13 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
 import { CircleIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { ContributionWithTarget } from "~/models/character-sheets/character-sheet";
 import {
-  characterDefenseSchema,
-  characterStatisticSchema,
-  contributionWithTargetSchema,
-  rollTargetSchema,
-  type ContributionWithTarget,
-} from "~/models/character-sheets/character-sheet";
-import { allowedStatisticReferences } from "~/models/character-sheets/computed-character-sheet";
-import { rollOperationSchema } from "~/models/character-sheets/contribution";
-import { compileFormula } from "~/models/character-sheets/formula";
+  operationsFor,
+  withTarget,
+  withOperation,
+} from "~/models/character-sheets/contributions/targets";
+import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import Select from "~/ui/select";
@@ -35,132 +32,38 @@ export default function ContributionEditor({ onChange, onRemove, value }: Contri
   const { t } = useI18nLangContext(i18nContext);
   const { condition, operation, target } = value;
   const groups = useContributionTargets();
-  const categoryIndex = groups.findIndex(({ items }) =>
-    items.some(
-      ({ value, fields }) => value === target || fields.some((field) => field.value === target),
-    ),
-  );
-  const category = groups[categoryIndex]!;
-  const itemIndex = category.items.findIndex(
-    ({ value, fields }) => value === target || fields.some((field) => field.value === target),
-  );
-  const item = category.items[itemIndex]!;
-  const operations =
-    "value" in value
-      ? target === "alignment" || target === "size"
-        ? ["set"]
-        : target === "damage_defenses" || target === "condition_defenses"
-          ? [...characterDefenseSchema.options, "revoke"]
-          : ["grant", "revoke"]
-      : [
-          "set",
-          "alternative",
-          "override",
-          "add",
-          ...(rollTargetSchema.safeParse(target).success ? rollOperationSchema.options : []),
-        ];
-
-  function changeTarget(next: string) {
-    if (next === target) return;
-    switch (next) {
-      case "alignment":
-        return onChange({ condition, operation: "set", target: next, value: "true_neutral" });
-      case "size":
-        return onChange({ condition, operation: "set", target: next, value: "medium" });
-      case "condition_defenses":
-      case "damage_defenses":
-        return onChange({ condition, operation: "resistance", target: next, value: "" });
-      case "proficiencies.armor_types":
-        return onChange({ condition, operation: "grant", target: next, value: "light" });
-      case "proficiencies.weapon_types":
-        return onChange({ condition, operation: "grant", target: next, value: "simple" });
-      case "proficiencies.tool_ids":
-      case "proficiencies.armor_ids":
-      case "proficiencies.weapon_ids":
-      case "proficiencies.language_ids":
-        return onChange({ condition, operation: "grant", target: next, value: "" });
-      default: {
-        const statistic = characterStatisticSchema.parse(next);
-        if (
-          !("value" in value) &&
-          (!rollOperationSchema.safeParse(operation).success ||
-            rollTargetSchema.safeParse(next).success)
-        ) {
-          return onChange({ ...value, target: statistic });
-        }
-        onChange({ condition, formula: "0", operation: "add", target: statistic });
-      }
-    }
+  const category = groups.find((group) =>
+    group.items.some((item) => item.fields.some((field) => field.value === target)),
+  )!;
+  const item = category.items.find((item) => item.fields.some((field) => field.value === target))!;
+  const operations = operationsFor(target);
+  function changeTarget(next: ContributionWithTarget["target"]) {
+    if (next !== target) onChange(withTarget(value, next));
   }
-
-  function changeOperation(next: string) {
-    if ("value" in value) {
-      if (value.operation === "set") return;
-      if (value.target === "damage_defenses" || value.target === "condition_defenses") {
-        onChange({
-          ...value,
-          operation: next === "revoke" ? next : characterDefenseSchema.parse(next),
-        });
-      } else if (next === "revoke" || next === "grant") onChange({ ...value, operation: next });
-      return;
-    }
-    const base = { condition, target: value.target };
-    if (next === "advantage" || next === "disadvantage") {
-      onChange({ ...base, operation: next });
-    } else if (next === "add_dice" || next === "subtract_dice") {
-      const formula =
-        value.operation === "add_dice" || value.operation === "subtract_dice"
-          ? value.formula
-          : "1d4";
-      onChange({ ...base, formula, operation: next });
-    } else if (next === "set" || next === "alternative" || next === "override" || next === "add") {
-      const formula =
-        "formula" in value && !rollOperationSchema.safeParse(operation).success
-          ? value.formula
-          : "0";
-      onChange(
-        contributionWithTargetSchema.parse({
-          ...base,
-          condition: condition?.trim() || undefined,
-          formula: formula.trim() || "0",
-          operation: next,
-        }),
-      );
-    }
-  }
-
   return (
     <HStack align="flex-start" gap={1}>
-      <HStack h="var(--chakra-sizes-8)" justify="center" flexShrink={0} color="fg.muted">
+      <HStack h={8} justify="center" flexShrink={0} color="fg.muted" w={8}>
         <CircleIcon size={6} fill="currentColor" strokeWidth={0} aria-hidden="true" />
       </HStack>
       <VStack align="stretch" flex="1" gap={1} minW={0}>
         <HStack gap={1}>
-          <Select
+          <Select.Enum
             minW={0}
             size="xs"
-            options={groups.map(({ label }, value) => ({ label, value }))}
-            parse={(value) => Number(value)}
-            stringify={(value) => String(value)}
-            value={categoryIndex}
+            options={groups}
+            value={category.value}
             aria-label={t("category")}
-            onValueChange={(index) => {
-              const next = groups[index]!.items[0]!;
-              changeTarget(next.fields[0]?.value ?? next.value);
-            }}
+            onValueChange={changeTarget}
           />
           <Select.Enum
             minW={0}
             size="xs"
-            options={category.items.map(({ label, value }) => ({ label, value }))}
+            options={category.items}
             aria-label={t("target")}
             value={item.value}
-            onValueChange={(next) => {
-              const selected = category.items.find(({ value }) => value === next)!;
-              changeTarget(selected.fields[0]?.value ?? selected.value);
-            }}
+            onValueChange={changeTarget}
           />
-          {item.fields.length > 0 && (
+          {item.fields.length > 1 && (
             <Select.Enum
               minW={0}
               size="xs"
@@ -178,18 +81,14 @@ export default function ContributionEditor({ onChange, onRemove, value }: Contri
             options={operations.map((op) => ({ label: t(op), value: op }))}
             aria-label={t("operation")}
             value={operation}
-            onValueChange={changeOperation}
+            onValueChange={(next) => onChange(withOperation(value, next))}
           />
           {"value" in value && <ContributionValueSelect entry={value} onChange={onChange} />}
           {"formula" in value && (
             <Input
               size="xs"
               aria-label={t("formula")}
-              aria-invalid={
-                value.operation !== "add_dice" &&
-                value.operation !== "subtract_dice" &&
-                !isValidFormula(value.formula, "number")
-              }
+              aria-invalid={!hasValidFormula(value)}
               placeholder={t("formula")}
               value={value.formula}
               onValueChange={(formula) => onChange({ ...value, formula })}
@@ -249,15 +148,3 @@ const i18nContext = {
   target: { en: "Target", it: "Destinazione" },
   vulnerability: { en: "Vulnerability", it: "Vulnerabilità" },
 };
-
-//------------------------------------------------------------------------------
-// Formula Validation
-//------------------------------------------------------------------------------
-
-function isValidFormula(source: string, type: "boolean" | "number") {
-  try {
-    return compileFormula(source, allowedStatisticReferences).type === type;
-  } catch {
-    return false;
-  }
-}

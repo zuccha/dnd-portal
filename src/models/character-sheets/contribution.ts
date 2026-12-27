@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { resolveNumeric } from "./contributions/numeric";
+import { resolveRoll } from "./contributions/roll";
 import {
   compileFormula,
   type CompiledFormula,
@@ -18,6 +20,10 @@ const expressionSchema = conditionalSchema.extend({
   formula: z.string().trim().min(1),
 });
 
+//------------------------------------------------------------------------------
+// Roll Operations
+//------------------------------------------------------------------------------
+
 export const rollOperationSchema = z.enum([
   "advantage",
   "disadvantage",
@@ -25,15 +31,25 @@ export const rollOperationSchema = z.enum([
   "subtract_dice",
 ]);
 
+//------------------------------------------------------------------------------
+// Dice Formula
+//------------------------------------------------------------------------------
+
+export const diceFormulaSchema = z
+  .string()
+  .trim()
+  .regex(/^[1-9]\d*d[1-9]\d*$/);
+
+//------------------------------------------------------------------------------
+// Contribution Schema
+//------------------------------------------------------------------------------
+
 export const contributionSchema = z.discriminatedUnion("operation", [
   conditionalSchema.extend({
     operation: rollOperationSchema.extract(["advantage", "disadvantage"]),
   }),
   conditionalSchema.extend({
-    formula: z
-      .string()
-      .trim()
-      .regex(/^[1-9]\d*d[1-9]\d*$/),
+    formula: diceFormulaSchema,
     operation: rollOperationSchema.extract(["add_dice", "subtract_dice"]),
   }),
   expressionSchema.extend({
@@ -114,32 +130,13 @@ export function computeStatistic(
   compiled?: ReadonlyMap<string, CompiledFormula>,
 ): ComputedStatistic {
   const contributions: ComputedContribution[] = [];
-  const dice: string[] = [];
-  let advantage = false;
-  let disadvantage = false;
-  const additions: { entry: ComputedContribution; maximum: number | undefined; amount: number }[] =
-    [];
-  let base: { entry: ComputedContribution; value: number } | undefined;
-  let override: ComputedContribution | undefined;
-  const alternatives: { entry: ComputedContribution; value: number }[] = [];
 
+  const limits = new Map<ComputedContribution, number>();
   for (const { self, ...definition } of statistic.contributions) {
     const entry: ComputedContribution = { ...definition, status: "superseded" };
     contributions.push(entry);
     try {
-      const evaluate = (source: string) => {
-        const formula = compiled?.get(source) ?? compileFormula(source, allowed);
-        const inputs: Record<string, FormulaValue> = {};
-        for (const key of formula.references) {
-          const local = key.startsWith("$self.");
-          const context = local ? self : values;
-          const name = local ? key.slice("$self.".length) : key;
-          if (!context || !Object.hasOwn(context, name)) continue;
-          const value = context[name];
-          if (value !== undefined) inputs[key] = value;
-        }
-        return formula.evaluate(inputs);
-      };
+      const evaluate = createEvaluator(allowed, values, self, compiled);
       if (definition.condition !== undefined) {
         const active = evaluate(definition.condition);
         if (typeof active !== "boolean") throw new Error("Expected a boolean condition");
@@ -148,40 +145,24 @@ export function computeStatistic(
           continue;
         }
       }
-      switch (definition.operation) {
-        case "advantage":
-        case "disadvantage":
-          advantage ||= definition.operation === "advantage";
-          disadvantage ||= definition.operation === "disadvantage";
-          entry.status = "applied";
-          continue;
-        case "add_dice":
-        case "subtract_dice":
-          dice.push(`${definition.operation === "add_dice" ? "+" : "-"} ${definition.formula}`);
-          entry.status = "applied";
-          continue;
-      }
+
+      if (
+        !("formula" in definition) ||
+        definition.operation === "add_dice" ||
+        definition.operation === "subtract_dice"
+      )
+        continue;
       const value = evaluate(definition.formula);
       if (typeof value !== "number") throw new Error("Expected a numeric contribution");
       entry.value = value;
-      switch (definition.operation) {
-        case "set":
-          base = { entry, value };
-          break;
-        case "alternative":
-          alternatives.push({ entry, value });
-          break;
-        case "override":
-          override = entry;
-          break;
-        case "add": {
-          const maximum =
-            definition.maximum === undefined ? statistic.maximum : evaluate(definition.maximum);
-          if (maximum !== undefined && (typeof maximum !== "number" || !Number.isFinite(maximum)))
-            throw new Error("Expected a numeric maximum");
-          additions.push({ amount: value, entry, maximum });
-          break;
-        }
+
+      if (definition.operation === "add") {
+        const maximum =
+          definition.maximum === undefined ? statistic.maximum : evaluate(definition.maximum);
+        if (maximum !== undefined && (typeof maximum !== "number" || !Number.isFinite(maximum)))
+          throw new Error("Expected a numeric maximum");
+
+        if (maximum !== undefined) limits.set(entry, maximum);
       }
     } catch (error) {
       entry.error = error instanceof Error ? error.message : String(error);
@@ -189,46 +170,35 @@ export function computeStatistic(
     }
   }
 
-  const roll = {
-    advantage: advantage === disadvantage ? undefined : advantage ? "advantage" : "disadvantage",
-    dice: dice.join(" "),
-  } as const;
+  const roll = resolveRoll(contributions);
+  return {
+    ...roll,
+    contributions,
+    value: resolveNumeric(contributions, statistic.best_value, limits),
+  };
+}
 
-  if (override) {
-    for (const entry of contributions) {
-      if (entry.status === "superseded") entry.status = "overridden";
-    }
-    override.status = "applied";
-    return { ...roll, contributions, value: override.value };
-  }
+//------------------------------------------------------------------------------
+// Evaluate with Local References
+//------------------------------------------------------------------------------
 
-  for (const candidate of alternatives) {
-    if (
-      !base ||
-      (statistic.best_value === "min" ? candidate.value < base.value : candidate.value > base.value)
-    )
-      base = candidate;
-  }
-  if (!base) {
-    for (const { entry } of additions) {
-      entry.status = "error";
-      entry.error = "Missing base value";
+function createEvaluator(
+  allowed: FormulaReferences,
+  values: Readonly<Record<string, FormulaValue>>,
+  self: StatisticContribution["self"],
+  compiled?: ReadonlyMap<string, CompiledFormula>,
+) {
+  return (source: string) => {
+    const formula = compiled?.get(source) ?? compileFormula(source, allowed);
+    const inputs: Record<string, FormulaValue> = {};
+    for (const key of formula.references) {
+      const local = key.startsWith("$self.");
+      const context = local ? self : values;
+      const name = local ? key.slice("$self.".length) : key;
+      if (!context || !Object.hasOwn(context, name)) continue;
+      const value = context[name];
+      if (value !== undefined) inputs[key] = value;
     }
-    return { ...roll, contributions, value: undefined };
-  }
-  base.entry.status = "applied";
-  let value = base.value;
-  for (const { amount, entry, maximum } of additions) {
-    // A lower cap must not undo an earlier increase beyond that cap.
-    const delta = maximum === undefined ? amount : Math.min(amount, Math.max(0, maximum - value));
-    if (!Number.isFinite(value + delta)) {
-      entry.error = "Non-finite result";
-      entry.status = "error";
-      continue;
-    }
-    entry.applied_amount = delta;
-    entry.status = "applied";
-    value += delta;
-  }
-  return { ...roll, contributions, value };
+    return formula.evaluate(inputs);
+  };
 }
