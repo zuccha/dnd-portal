@@ -1,5 +1,6 @@
 import z from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
+import { benefitListSchema } from "../../character-sheets/benefit";
 import { characterLevelSchema } from "../../types/character-level";
 import { featCategorySchema } from "../../types/feat-category";
 import {
@@ -14,6 +15,7 @@ import {
 //------------------------------------------------------------------------------
 
 export const featSchema = resourceSchema.extend({
+  benefits: benefitListSchema,
   category: featCategorySchema,
   is_repeatable: z.boolean().default(false),
   kind: z.literal("feat"),
@@ -29,6 +31,7 @@ export type Feat = z.infer<typeof featSchema>;
 
 export const defaultFeat: Feat = {
   ...defaultResource,
+  benefits: [],
   category: "general",
   is_repeatable: false,
   kind: "feat",

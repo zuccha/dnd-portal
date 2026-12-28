@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import z from "zod";
 import { translate } from "~/i18n/i18n-string";
 import { useTranslateFeatCategory } from "../../types/feat-category";
+import { describeBenefits } from "../describe-benefits";
 import {
   type ResourceLocalizationContext,
   localizeResource,
@@ -55,8 +56,10 @@ export function localizeFeat(feat: Feat, context: FeatLocalizationContext): Loca
   const prerequisite = translate(feat.prerequisite, context.lang);
   const minLevel = feat.minimum_level ? `${feat.minimum_level}` : "";
 
+  const localized = localizeResource(feat, context);
   return {
-    ...localizeResource(feat, context),
+    ...localized,
+    description: describeBenefits(localized.description, feat.benefits, context),
     descriptor: context.ti("descriptor", category),
 
     category,
@@ -75,6 +78,7 @@ const i18nContext = {
     en: "<1> Feat", // 1 = category
     it: "Talento <1>", // 1 = category
   },
+  level: { en: "Level <1>", it: "Livello <1>" },
   min_level: {
     en: "Minimum Level",
     it: "Livello Minimo",

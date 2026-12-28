@@ -1,5 +1,6 @@
 import { HStack } from "@chakra-ui/react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
+import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Feat } from "~/models/resources/feats/feat";
 import type { FeatFormData } from "~/models/resources/feats/feat-form";
 import {
@@ -9,6 +10,7 @@ import {
 } from "~/models/types/character-level";
 import { useFeatCategoryOptions } from "~/models/types/feat-category";
 import type { Form } from "~/utils/form";
+import BenefitsEditor from "../benefits/benefits-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createInputField,
@@ -94,10 +96,17 @@ export function createFeatEditor(form: Form<FeatFormData>) {
   });
 
   //----------------------------------------------------------------------------
+  // Benefits
+  //----------------------------------------------------------------------------
+
+  const useBenefits = form.createUseField("benefits", validateBenefitList);
+
+  //----------------------------------------------------------------------------
   // Feat Editor
   //----------------------------------------------------------------------------
 
   return function FeatEditor({ resource }: FeatEditorProps) {
+    const benefits = useBenefits(resource.benefits);
     const { lang } = useResourceEditorLang();
 
     return (
@@ -111,6 +120,12 @@ export function createFeatEditor(form: Form<FeatFormData>) {
           <MinLevelField defaultValue={resource.minimum_level} w="5em" />
           <PrerequisiteField defaultValue={resource.prerequisite[lang] ?? ""} />
         </HStack>
+        <ResourceEditor.Description resource={resource} />
+        <BenefitsEditor
+          error={benefits.error}
+          onChange={benefits.onValueChange}
+          value={benefits.value}
+        />
       </ResourceEditor>
     );
   };
