@@ -1,6 +1,7 @@
 import { HStack } from "@chakra-ui/react";
 import { useCallback } from "react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
+import { validateReplacementRules } from "~/models/character-sheets/choices/replacements";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Feat } from "~/models/resources/feats/feat";
 import type { FeatFormData } from "~/models/resources/feats/feat-form";
@@ -13,6 +14,7 @@ import { useFeatCategoryOptions } from "~/models/types/feat-category";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
 import ChoicesEditor from "../benefits/choices-editor";
+import ReplacementRulesEditor from "../benefits/replacement-rules-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createInputField,
@@ -109,6 +111,11 @@ export function createFeatEditor(form: Form<FeatFormData>) {
 
   return function FeatEditor({ resource }: FeatEditorProps) {
     const choices = useChoices(resource.choices);
+    const validateRules = useCallback(
+      (rules: typeof resource.replacement_rules) => validateReplacementRules(rules, choices.value),
+      [choices.value],
+    );
+    const rules = form.useField("replacement_rules", resource.replacement_rules, validateRules);
     const validate = useCallback(
       (benefits: typeof resource.benefits) =>
         validateBenefitList({ benefits, choices: choices.value }),
@@ -130,6 +137,11 @@ export function createFeatEditor(form: Form<FeatFormData>) {
         </HStack>
         <ResourceEditor.Description resource={resource} />
         <ChoicesEditor value={choices.value} onChange={choices.onValueChange} />
+        <ReplacementRulesEditor
+          choices={choices.value}
+          value={rules.value}
+          onChange={rules.onValueChange}
+        />
         <BenefitsEditor
           choices={choices.value}
           error={benefits.error}

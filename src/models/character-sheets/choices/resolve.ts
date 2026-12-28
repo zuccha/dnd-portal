@@ -70,7 +70,11 @@ export function bindFormula(source: string | undefined, scope: ChoiceScope) {
 // Choice Availability
 //------------------------------------------------------------------------------
 
-function available(condition: string | undefined, scope: ChoiceScope, level: number) {
+export function choiceConditionMet(
+  condition: string | undefined,
+  scope: ChoiceScope,
+  level: number,
+) {
   if (!condition) return true;
   try {
     return (
@@ -126,7 +130,7 @@ export function resolveChoices(
     };
     const status =
       !matchesOption({ group: choice.requires_option }, scope.answers) ||
-      !available(choice.condition, scope, level)
+      !choiceConditionMet(choice.condition, scope, level)
         ? "inactive"
         : selected.length > choice.count ||
             new Set(selected).size !== selected.length ||

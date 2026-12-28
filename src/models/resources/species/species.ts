@@ -1,5 +1,6 @@
 import z from "zod";
 import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
+import { replacementRulesSchema } from "../../character-sheets/choices/schema";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureTypeSchema } from "../../types/creature-type";
 import {
@@ -16,6 +17,7 @@ import {
 export const speciesSchema = resourceSchema.extend({
   benefits: benefitListSchema,
   choices: choiceListSchema,
+  replacement_rules: replacementRulesSchema,
   kind: z.literal("species"),
   sizes: z.array(creatureSizeSchema).min(1),
   speed: z.number(),
@@ -32,6 +34,7 @@ export const defaultSpecies: Species = {
   ...defaultResource,
   benefits: [],
   choices: [],
+  replacement_rules: [],
   kind: "species",
   sizes: ["medium"],
   speed: 900,

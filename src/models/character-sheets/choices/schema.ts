@@ -92,3 +92,24 @@ export type Choice = z.infer<typeof choiceSchema>;
 
 export const answersSchema = z.record(z.uuid(), z.array(z.string())).default({});
 export type Answers = z.infer<typeof answersSchema>;
+
+//------------------------------------------------------------------------------
+// Choice Replacement Rules
+//------------------------------------------------------------------------------
+
+export const replacementRuleSchema = z.object({
+  choice_ids: z
+    .array(z.uuid())
+    .min(1)
+    .refine((ids) => new Set(ids).size === ids.length),
+  condition: z.string().trim().min(1).optional(),
+  count: z.number().int().positive(),
+  trigger: z.enum(["level_up", "long_rest", "short_rest"]),
+});
+export type ReplacementRule = z.infer<typeof replacementRuleSchema>;
+
+//------------------------------------------------------------------------------
+// Replacement Rule List
+//------------------------------------------------------------------------------
+
+export const replacementRulesSchema = z.array(replacementRuleSchema).default([]);

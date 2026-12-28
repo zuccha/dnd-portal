@@ -51,6 +51,11 @@ export default function ChoicesEditor({ value, onChange }: ChoicesEditorProps) {
           </Button>
         </HStack>
       </HStack>
+      {value.length === 0 && (
+        <Text color="fg.muted" fontSize="xs">
+          {t("empty")}
+        </Text>
+      )}
       {value.map((item, index) => {
         const title = item.name[lang] || Object.values(item.name).find(Boolean) || t("choice");
         const invalid = !validChoice(item, value.slice(0, index));
@@ -81,6 +86,7 @@ export default function ChoicesEditor({ value, onChange }: ChoicesEditorProps) {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  empty: { en: "No choices defined.", it: "Nessuna scelta definita." },
   choice: { en: "Choice", it: "Scelta" },
   choices: { en: "Choices", it: "Scelte" },
 };

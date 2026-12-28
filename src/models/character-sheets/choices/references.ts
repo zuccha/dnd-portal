@@ -81,17 +81,7 @@ export function validChoice(c: Choice, previous: Choice[]) {
       ))
   )
     return false;
-  if (c.condition) {
-    try {
-      if (
-        compileFormula(c.condition, { "@level": "number", ...choiceVariables(previous) }).type !==
-        "boolean"
-      )
-        return false;
-    } catch {
-      return false;
-    }
-  }
+  if (!validChoiceCondition(c.condition, previous)) return false;
   if (c.type === "enum") return c.count <= new Set(enumValues(c)).size;
   if (c.type === "resource") {
     const defaults = c.default_ids ?? [];
@@ -114,4 +104,20 @@ export function validChoice(c: Choice, previous: Choice[]) {
         c.fields.every((f) => validField(f, o.values[f.key])),
     )
   );
+}
+
+//------------------------------------------------------------------------------
+// Choice Condition Validation
+//------------------------------------------------------------------------------
+
+export function validChoiceCondition(condition: string | undefined, choices: Choice[]) {
+  if (condition === undefined) return true;
+  try {
+    return (
+      compileFormula(condition, { "@level": "number", ...choiceVariables(choices) }).type ===
+      "boolean"
+    );
+  } catch {
+    return false;
+  }
 }

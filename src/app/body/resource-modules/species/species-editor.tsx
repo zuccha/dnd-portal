@@ -1,5 +1,6 @@
 import { HStack } from "@chakra-ui/react";
 import { useCallback } from "react";
+import { validateReplacementRules } from "~/models/character-sheets/choices/replacements";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Species } from "~/models/resources/species/species";
 import type { SpeciesFormData } from "~/models/resources/species/species-form";
@@ -8,6 +9,7 @@ import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
 import ChoicesEditor from "../benefits/choices-editor";
+import ReplacementRulesEditor from "../benefits/replacement-rules-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createDistanceInputField,
@@ -78,6 +80,11 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
 
   return function SpeciesEditor({ resource }: SpeciesEditorProps) {
     const choices = useChoices(resource.choices);
+    const validateRules = useCallback(
+      (rules: typeof resource.replacement_rules) => validateReplacementRules(rules, choices.value),
+      [choices.value],
+    );
+    const rules = form.useField("replacement_rules", resource.replacement_rules, validateRules);
     const validate = useCallback(
       (benefits: typeof resource.benefits) =>
         validateBenefitList({ benefits, choices: choices.value }),
@@ -93,6 +100,11 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
         </HStack>
         <ResourceEditor.Description resource={resource} />
         <ChoicesEditor value={choices.value} onChange={choices.onValueChange} />
+        <ReplacementRulesEditor
+          choices={choices.value}
+          value={rules.value}
+          onChange={rules.onValueChange}
+        />
         <BenefitsEditor
           choices={choices.value}
           error={benefits.error}

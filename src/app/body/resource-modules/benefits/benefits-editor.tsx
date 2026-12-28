@@ -45,6 +45,11 @@ export default function BenefitsEditor({ choices, error, value, onChange }: Bene
           </Button>
         </HStack>
       </HStack>
+      {value.length === 0 && (
+        <Text color="fg.muted" fontSize="xs">
+          {t("empty")}
+        </Text>
+      )}
       {value.map((item, index) => {
         const title = item.name[lang] || Object.values(item.name).find(Boolean) || t("benefit");
         const { activation, contributions, group, uses } = item;
@@ -88,6 +93,7 @@ export default function BenefitsEditor({ choices, error, value, onChange }: Bene
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  empty: { en: "No benefits defined.", it: "Nessun beneficio definito." },
   benefit: { en: "Benefit", it: "Beneficio" },
   benefits: { en: "Benefits", it: "Benefici" },
   effects: { en: "Contributions", it: "Contributi" },
