@@ -3,8 +3,8 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { weaponTypes } from "~/models/types/weapon-type";
 import type { Palette } from "~/utils/palette";
-import SheetBox from "../../components/sheet-box";
 import ProficiencyList from "./proficiency-list";
+import ProficiencySection from "./proficiency-section";
 import SkillRow from "./skill-row";
 
 //------------------------------------------------------------------------------
@@ -30,7 +30,7 @@ export default function WeaponProficienciesBox({
   const trained = proficiencies.weapon_types;
 
   return (
-    <SheetBox title={t("weapons")}>
+    <ProficiencySection palette={palette} title={t("weapons")}>
       <VStack gap={1.5} px={2.5} py={1.5}>
         <HStack justify="center" wrap="wrap" columnGap={3} rowGap={1}>
           {weaponTypes.map((type) => (
@@ -50,7 +50,7 @@ export default function WeaponProficienciesBox({
           </Text>
         )}
       </VStack>
-    </SheetBox>
+    </ProficiencySection>
   );
 }
 
