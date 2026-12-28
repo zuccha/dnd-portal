@@ -53,7 +53,7 @@ export default function SheetNumberInput({
       caretColor="fg"
       color={color ?? "fg"}
       fontSize={size === "sm" ? "sm" : "4xl"}
-      fontWeight="semibold"
+      fontWeight={size === "sm" ? "normal" : "semibold"}
       h={size === "sm" ? 4 : 10}
       inputMode="numeric"
       lineHeight={1}

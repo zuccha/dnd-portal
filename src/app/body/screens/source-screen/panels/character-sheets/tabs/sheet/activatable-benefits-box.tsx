@@ -1,4 +1,4 @@
-import { HStack, Text, chakra } from "@chakra-ui/react";
+import { chakra } from "@chakra-ui/react";
 import { Fragment, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { translate } from "~/i18n/i18n-string";
@@ -9,9 +9,9 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import type { Palette } from "~/utils/palette";
+import BenefitUses from "../../components/benefit-uses";
 import SheetDescription from "../../components/sheet-description";
 import SheetGroupedTable from "../../components/sheet-grouped-table";
-import SheetNumberInput from "../../components/sheet-number-input";
 import { useChoiceText } from "../../use-choice-text";
 
 //------------------------------------------------------------------------------
@@ -33,7 +33,7 @@ export default function ActivatableBenefitsBox({
   onChange,
   palette,
 }: ActivatableBenefitsBoxProps) {
-  const { lang, t, ti } = useI18nLangContext(i18nContext);
+  const { lang, t } = useI18nLangContext(i18nContext);
   const [system] = useI18nSystem();
   const [expandedId, setExpandedId] = useState<string>();
   const interpolate = useChoiceText(lang);
@@ -45,14 +45,6 @@ export default function ActivatableBenefitsBox({
     }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
 
-  function spend(id: string, value: number | boolean[]) {
-    onChange((sheet) => {
-      const spent_uses = { ...sheet.spent_uses };
-      if (typeof value === "number" ? value > 0 : value.some(Boolean)) spent_uses[id] = value;
-      else delete spent_uses[id];
-      return { ...sheet, spent_uses };
-    });
-  }
   return (
     <SheetGroupedTable title={t("activatable_benefits")} empty={t("empty")}>
       {active.length > 0 &&
@@ -90,103 +82,60 @@ export default function ActivatableBenefitsBox({
                     {t("recharge")}
                   </chakra.th>
                 </chakra.tr>
-                {rows.map(
-                  ({
-                    checked,
+                {rows.map((row) => {
+                  const { choices, description, id, label, recharge } = row;
+                  const text = interpolate(
+                    localizeResourceText(description, { lang, system }),
                     choices,
-                    description,
-                    id,
-                    invalidLimit,
-                    label,
-                    maximum,
-                    spent,
-                    recharge,
-                  }) => {
-                    const text = interpolate(
-                      localizeResourceText(description, { lang, system }),
-                      choices,
-                    );
-                    const open = expandedId === id;
-                    const used = Math.min(spent, maximum ?? 0);
-                    const compact = checked && checked.length > 3;
-                    return (
-                      <Fragment key={id}>
-                        <chakra.tr
-                          bg="bg.panel"
-                          borderWidth="thin"
-                          cursor={text ? "pointer" : undefined}
-                          onClick={(event) => {
-                            if (!text || (event.target as HTMLElement).closest("input")) return;
-                            setExpandedId(open ? undefined : id);
-                          }}
-                        >
-                          <chakra.td w="1%" whiteSpace="nowrap" px={3} py={2} textAlign="center">
-                            {maximum === undefined ? (
-                              <Text color="fg.muted">
-                                {invalidLimit ? t("invalid") : t("unlimited")}
-                              </Text>
-                            ) : checked ? (
-                              <HStack h={4} justify="center" gap={compact ? 0.5 : 1}>
-                                {checked.map((isChecked, i) => (
-                                  <chakra.input
-                                    key={i}
-                                    type="checkbox"
-                                    cursor="pointer"
-                                    boxSize={compact ? 3.5 : 4}
-                                    flexShrink={0}
-                                    accentColor={palette[700]}
-                                    aria-label={ti("use", label, String(i + 1))}
-                                    checked={isChecked}
-                                    onChange={(e) => {
-                                      const next = [...checked];
-                                      next[i] = e.target.checked;
-                                      spend(id, next);
-                                    }}
-                                  />
-                                ))}
-                              </HStack>
-                            ) : (
-                              <HStack gap={0} justify="center">
-                                <SheetNumberInput
-                                  label={ti("spent", label)}
-                                  max={maximum}
-                                  onValueChange={(value) => spend(id, Math.min(value, maximum))}
-                                  size="sm"
-                                  value={used}
-                                />
-                                <Text color="fg.muted">/{maximum}</Text>
-                              </HStack>
-                            )}
-                          </chakra.td>
-                          <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
-                            {text ? (
-                              <chakra.button
-                                type="button"
-                                textAlign="start"
-                                cursor="pointer"
-                                aria-expanded={open}
-                              >
-                                {label}
-                              </chakra.button>
-                            ) : (
-                              label
-                            )}
-                          </chakra.td>
-                          <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
-                            {recharge ? t(recharge) : "—"}
+                  );
+                  const open = expandedId === id;
+                  return (
+                    <Fragment key={id}>
+                      <chakra.tr
+                        bg="bg.panel"
+                        borderWidth="thin"
+                        cursor={text ? "pointer" : undefined}
+                        onClick={(event) => {
+                          if (!text || (event.target as HTMLElement).closest("input")) return;
+                          setExpandedId(open ? undefined : id);
+                        }}
+                      >
+                        <chakra.td w="1%" whiteSpace="nowrap" px={3} py={2} textAlign="center">
+                          <BenefitUses
+                            benefit={row}
+                            label={label}
+                            onChange={onChange}
+                            palette={palette}
+                          />
+                        </chakra.td>
+                        <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
+                          {text ? (
+                            <chakra.button
+                              type="button"
+                              textAlign="start"
+                              cursor="pointer"
+                              aria-expanded={open}
+                            >
+                              {label}
+                            </chakra.button>
+                          ) : (
+                            label
+                          )}
+                        </chakra.td>
+                        <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
+                          {recharge ? t(recharge) : "—"}
+                        </chakra.td>
+                      </chakra.tr>
+                      {text && open && (
+                        <chakra.tr bg="bg.panel" borderWidth="thin">
+                          <chakra.td colSpan={3}>
+                            <SheetDescription text={text} />
                           </chakra.td>
                         </chakra.tr>
-                        {text && open && (
-                          <chakra.tr bg="bg.panel" borderWidth="thin">
-                            <chakra.td colSpan={3}>
-                              <SheetDescription text={text} />
-                            </chakra.td>
-                          </chakra.tr>
-                        )}
-                      </Fragment>
-                    );
-                  },
-                )}
+                      )}
+                    </Fragment>
+                  );
+                })}
               </chakra.tbody>
             );
           })}
@@ -205,13 +154,9 @@ const i18nContext = {
   bonus_action: { en: "Bonus Actions", it: "Azioni Bonus" },
   empty: { en: "No active capabilities", it: "Nessuna capacità attivabile" },
   free: { en: "Free Actions", it: "Azioni Gratuite" },
-  invalid: { en: "Invalid limit", it: "Limite non valido" },
   reaction: { en: "Reactions", it: "Reazioni" },
   recharge: { en: "Recharge", it: "Ricarica" },
   special: { en: "Special Activations", it: "Attivazioni Speciali" },
-  spent: { en: "<1>: spent uses", it: "<1>: utilizzi spesi" },
-  unlimited: { en: "At will", it: "A volontà" },
   unnamed: { en: "Unnamed", it: "Senza nome" },
-  use: { en: "<1>: use <2> spent", it: "<1>: utilizzo <2> speso" },
   uses: { en: "Uses", it: "Usi" },
 };

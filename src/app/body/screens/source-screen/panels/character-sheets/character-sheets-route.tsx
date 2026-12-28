@@ -39,10 +39,19 @@ export default function CharacterSheetsRoute() {
               <CharacterCapabilitiesPanel
                 palette={palette}
                 catalogue={catalogue}
-                feats={computed.feats}
+                key={selected}
+                computed={computed}
+                onChange={(update) => setCharacter(update)}
               />
             ),
-            origins: <CharacterOriginsPanel character={character} computed={computed} />,
+            origins: (
+              <CharacterOriginsPanel
+                onChange={(update) => setCharacter(update)}
+                palette={palette}
+                character={character}
+                computed={computed}
+              />
+            ),
             sheet: (
               <CharacterSheetPanel
                 key={selected}

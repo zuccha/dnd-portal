@@ -1,4 +1,4 @@
-import { VStack } from "@chakra-ui/react";
+import { Box, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
@@ -6,6 +6,7 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import { speciesStore } from "~/models/resources/species/species-store";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
+import type { Palette } from "~/utils/palette";
 import SheetBenefits from "../../components/sheet-benefits";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
@@ -18,6 +19,8 @@ import { useChoiceText } from "../../use-choice-text";
 
 type SpeciesBoxProps = {
   computed: ComputedCharacterSheet;
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
+  palette: Palette;
   origin: NonNullable<CharacterSheet["species"]>;
 };
 
@@ -25,13 +28,14 @@ type SpeciesBoxProps = {
 // Species Box
 //------------------------------------------------------------------------------
 
-export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
+export default function SpeciesBox({ computed, origin, onChange, palette }: SpeciesBoxProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
   const species = useSpecies(origin.id);
   const [system] = useI18nSystem();
   const context = { lang, system };
   const interpolate = useChoiceText(lang);
   const sizes = useCreatureSizeOptions().filter((o) => species?.sizes.includes(o.value));
+  const selectedSize = sizes.find((o) => o.value === origin.size)?.label;
   const description = interpolate(
     localizeResourceText(species?.description, context),
     computed.choices,
@@ -45,14 +49,24 @@ export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
   const entries = species?.benefits ?? [];
   return (
     <SheetBox title={title}>
-      <VStack align="stretch" gap={0} divideY="thin">
+      <VStack align="stretch" gap={0} divideY="thin" divideColor="border">
         {description && <SheetDescription text={description} />}
         {sizes.length > 1 && (
-          <SheetDescription
-            text={`**${t("size")}.** ${sizes.find((o) => o.value === origin.size)?.label ?? "—"}`}
-          />
+          <Box p={3}>
+            <Text fontSize="sm" fontWeight="semibold" mb={1}>
+              {t("size")}
+            </Text>
+            <SheetDescription
+              unpadded
+              selections={selectedSize ? [{ key: "size", value: selectedSize }] : undefined}
+              text={selectedSize ? "[[#size]]." : "—"}
+            />
+          </Box>
         )}
         <SheetBenefits
+          activatableBenefits={computed.activatable_benefits}
+          onChange={onChange}
+          palette={palette}
           benefits={computed.species_benefits}
           choices={computed.choices}
           entries={entries}

@@ -1,4 +1,4 @@
-import { SimpleGrid, VStack } from "@chakra-ui/react";
+import { SimpleGrid, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCmWithUnit } from "~/measures/distance";
@@ -6,6 +6,7 @@ import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment";
+import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import AbilityScoresBox from "./ability-scores-box";
@@ -20,13 +21,20 @@ import SpeciesBox from "./species-box";
 type CharacterOriginsPanelProps = {
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
+  palette: Palette;
 };
 
 //------------------------------------------------------------------------------
 // Character Origins Panel
 //------------------------------------------------------------------------------
 
-export default function CharacterOriginsPanel({ character, computed }: CharacterOriginsPanelProps) {
+export default function CharacterOriginsPanel({
+  character,
+  computed,
+  onChange,
+  palette,
+}: CharacterOriginsPanelProps) {
   const { lang, t, tpi } = useI18nLangContext(i18nContext);
   const [system] = useI18nSystem();
   const heightUnit = system === "metric" ? "cm" : "ft";
@@ -61,7 +69,14 @@ export default function CharacterOriginsPanel({ character, computed }: Character
           value={alignment ? translateAlignment(alignment) : undefined}
         />
       </SimpleGrid>
-      {character.species && <SpeciesBox origin={character.species} computed={computed} />}
+      {character.species && (
+        <SpeciesBox
+          palette={palette}
+          onChange={onChange}
+          origin={character.species}
+          computed={computed}
+        />
+      )}
       {character.background && (
         <BackgroundBox
           origin={character.background}
@@ -71,7 +86,13 @@ export default function CharacterOriginsPanel({ character, computed }: Character
       <AbilityScoresBox abilities={computed.abilities} />
       {personalFields.map((field) => (
         <SheetBox key={field} title={t(field)}>
-          <SheetDescription text={character[field].trim() ? character[field] : "—"} />
+          {character[field].trim() ? (
+            <SheetDescription text={character[field]} />
+          ) : (
+            <Text p={3} fontSize="sm" textAlign="center">
+              —
+            </Text>
+          )}
         </SheetBox>
       ))}
     </VStack>

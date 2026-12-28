@@ -1,11 +1,15 @@
-import { Box } from "@chakra-ui/react";
+import { Box, HStack, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import type { BenefitEntry } from "~/models/character-sheets/benefit";
+import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import { orderedEntries } from "~/models/character-sheets/benefits/list";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
+import type { Palette } from "~/utils/palette";
 import { useChoiceText } from "../use-choice-text";
+import BenefitUses from "./benefit-uses";
 import SheetDescription from "./sheet-description";
 
 //------------------------------------------------------------------------------
@@ -16,7 +20,10 @@ type SheetBenefitsProps = {
   benefits: ComputedCharacterSheet["species_benefits"];
   choices: ComputedCharacterSheet["choices"];
   entries: BenefitEntry[];
-  unpadded?: boolean;
+  activatableBenefits: ComputedCharacterSheet["activatable_benefits"];
+  grantPath?: string;
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
+  palette: Palette;
 };
 //------------------------------------------------------------------------------
 // Sheet Benefits
@@ -26,15 +33,25 @@ export default function SheetBenefits({
   benefits,
   choices,
   entries,
-  unpadded,
+  activatableBenefits,
+  grantPath,
+  onChange,
+  palette,
 }: SheetBenefitsProps) {
-  const { lang, ti } = useI18nLangContext(labels);
+  const { lang, t, ti } = useI18nLangContext(labels);
   const [system] = useI18nSystem();
   const context = { lang, system };
   const interpolate = useChoiceText(lang);
+
   function renderBenefit(id: string) {
     const b = benefits.find((item) => item.id === id);
     if (!b) return null;
+    const benefit = activatableBenefits.find(
+      (item) =>
+        item.status === "applied" &&
+        (grantPath ? item.origin.grant_path === grantPath : item.origin.kind === "species") &&
+        item.origin.benefit_id === id,
+    );
     const name = localizeResourceText(b.name, context);
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
@@ -42,10 +59,32 @@ export default function SheetBenefits({
     return (
       <Box
         key={b.id}
-        ps={b.requires_option ? 4 : 0}
+        px={b.requires_option ? 7 : 3}
+        py={3}
         opacity={b.unlock_level === null ? undefined : 0.6}
       >
-        <SheetDescription unpadded={unpadded} text={`${title ? `**${title}.** ` : ""}${body}`} />
+        <HStack wrap="wrap" mb={body ? 1 : 0}>
+          <Text fontSize="sm" fontWeight="bold">
+            {title}
+          </Text>
+          {benefit && (
+            <Box alignSelf="center">
+              <BenefitUses
+                checkboxSize={3}
+                benefit={benefit}
+                label={title}
+                palette={palette}
+                onChange={onChange}
+              />
+            </Box>
+          )}
+          {benefit?.recharge && benefit.recharge !== "none" && (
+            <Text fontSize="sm" color="fg.muted">
+              [{t(benefit.recharge)}]
+            </Text>
+          )}
+        </HStack>
+        {body && <SheetDescription unpadded text={body} />}
       </Box>
     );
   }
@@ -71,11 +110,14 @@ export default function SheetBenefits({
         const body = interpolate(description, choices, "name", selection ? choice.key : undefined);
         const answer = selection && !body.includes(marker) ? `${marker}${suffix}.` : body;
         return (
-          <Box key={choice.id} ps={choice.requires_option ? 4 : 0}>
+          <Box key={choice.id} px={choice.requires_option ? 7 : 3} py={3}>
+            <Text fontSize="sm" fontWeight="semibold" mb={1}>
+              {title}
+            </Text>
             <SheetDescription
-              unpadded={unpadded}
+              unpadded
               selections={selection ? [{ key: choice.key, value: selection }] : undefined}
-              text={`**${title}.** ${answer}`}
+              text={answer}
             />
           </Box>
         );
@@ -87,4 +129,4 @@ export default function SheetBenefits({
 // Translations
 //------------------------------------------------------------------------------
 
-const labels = { level: { en: "Level <1>", it: "Livello <1>" } };
+const labels = { ...benefitLabels, level: { en: "Level <1>", it: "Livello <1>" } };

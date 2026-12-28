@@ -1,0 +1,91 @@
+import { HStack, Text, chakra } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import type { Palette } from "~/utils/palette";
+import SheetNumberInput from "./sheet-number-input";
+
+//------------------------------------------------------------------------------
+// Benefit Uses Props
+//------------------------------------------------------------------------------
+
+type BenefitUsesProps = {
+  benefit: Omit<ComputedCharacterSheet["activatable_benefits"][number], "name">;
+  checkboxSize?: number;
+  label: string;
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
+  palette: Palette;
+};
+
+//------------------------------------------------------------------------------
+// Benefit Uses
+//------------------------------------------------------------------------------
+
+export default function BenefitUses({
+  benefit,
+  checkboxSize,
+  label,
+  onChange,
+  palette,
+}: BenefitUsesProps) {
+  const { t, ti } = useI18nLangContext(labels);
+  const { checked, id, maximum, invalidLimit, spent } = benefit;
+  const used = Math.min(spent, maximum ?? 0);
+  const compact = checked && checked.length > 3;
+  function spend(value: number | boolean[]) {
+    onChange((sheet) => {
+      const spent_uses = { ...sheet.spent_uses };
+      if (typeof value === "number" ? value > 0 : value.some(Boolean)) spent_uses[id] = value;
+      else delete spent_uses[id];
+      return { ...sheet, spent_uses };
+    });
+  }
+
+  return maximum === undefined ? (
+    <Text color="fg.muted">{invalidLimit ? t("invalid") : t("unlimited")}</Text>
+  ) : checked ? (
+    <HStack h={4} justify="center" gap={compact ? 0.5 : 1}>
+      {checked.map((isChecked, i) => (
+        <chakra.input
+          key={i}
+          type="checkbox"
+          cursor="pointer"
+          boxSize={checkboxSize ?? (compact ? 3.5 : 4)}
+          flexShrink={0}
+          accentColor={palette[700]}
+          aria-label={ti("use", label, String(i + 1))}
+          checked={isChecked}
+          onChange={(e) => {
+            const next = [...checked];
+            next[i] = e.target.checked;
+            spend(next);
+          }}
+        />
+      ))}
+    </HStack>
+  ) : (
+    <HStack align="center" gap={0} justify="center" lineHeight="normal">
+      <SheetNumberInput
+        label={ti("spent", label)}
+        max={maximum}
+        onValueChange={(value) => spend(Math.min(value, maximum))}
+        size="sm"
+        value={used}
+      />
+      <Text color="fg.muted" fontSize="sm" h={4} lineHeight="normal" alignContent="center">
+        /{maximum}
+      </Text>
+    </HStack>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const labels = {
+  invalid: { en: "Invalid limit", it: "Limite non valido" },
+  spent: { en: "<1>: spent uses", it: "<1>: utilizzi spesi" },
+  unlimited: { en: "At will", it: "A volontà" },
+  use: { en: "<1>: use <2> spent", it: "<1>: utilizzo <2> speso" },
+};

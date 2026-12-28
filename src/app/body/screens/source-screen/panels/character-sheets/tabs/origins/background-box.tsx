@@ -1,3 +1,4 @@
+import { VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { defaultBackground } from "~/models/resources/backgrounds/background";
@@ -70,35 +71,39 @@ export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxPr
 
   return (
     <SheetBox title={title}>
-      {description && <SheetDescription text={description} />}
-      <SheetDescription
-        selections={increases}
-        text={formatField(ability_scores.label, selectedScores || ability_scores.value)}
-      />
-      <SheetDescription text={formatField(feat.label, linkedValue("feat", feat))} />
-      <SheetDescription text={formatField(skill_proficiencies.label, skill_proficiencies.value)} />
-      <SheetDescription
-        selections={
-          toolVariantId
-            ? [
-                {
-                  key: "tool",
-                  value: serializeResourceLink(
-                    { id: toolVariantId, kind: "tool" },
-                    tool_proficiency.link_text,
-                  ),
-                },
-              ]
-            : undefined
-        }
-        text={formatField(
-          tool_proficiency.label,
-          linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined),
+      <VStack align="stretch" gap={0} divideY="thin" divideColor="border">
+        {description && <SheetDescription text={description} />}
+        <SheetDescription
+          selections={increases}
+          text={formatField(ability_scores.label, selectedScores || ability_scores.value)}
+        />
+        <SheetDescription text={formatField(feat.label, linkedValue("feat", feat))} />
+        <SheetDescription
+          text={formatField(skill_proficiencies.label, skill_proficiencies.value)}
+        />
+        <SheetDescription
+          selections={
+            toolVariantId
+              ? [
+                  {
+                    key: "tool",
+                    value: serializeResourceLink(
+                      { id: toolVariantId, kind: "tool" },
+                      tool_proficiency.link_text,
+                    ),
+                  },
+                ]
+              : undefined
+          }
+          text={formatField(
+            tool_proficiency.label,
+            linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined),
+          )}
+        />
+        {starting_equipment && (
+          <SheetDescription text={formatField(t("equipment"), starting_equipment)} />
         )}
-      />
-      {starting_equipment && (
-        <SheetDescription text={formatField(t("equipment"), starting_equipment)} />
-      )}
+      </VStack>
     </SheetBox>
   );
 }

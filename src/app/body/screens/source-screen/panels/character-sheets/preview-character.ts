@@ -353,10 +353,40 @@ const dragonborn = characterSheetSchema.parse({
 });
 
 //------------------------------------------------------------------------------
+// Human Preview
+//------------------------------------------------------------------------------
+
+const human = characterSheetSchema.parse({
+  background: brunilde.background,
+  base: [
+    ...brunilde.base.filter(
+      ({ target }) =>
+        !["age", "height_cm", "weight_g", "condition_defenses", "damage_defenses"].includes(target),
+    ),
+    { formula: "28", operation: "set", target: "age" },
+    { formula: "178", operation: "set", target: "height_cm" },
+    { formula: "76000", operation: "set", target: "weight_g" },
+  ],
+  hit_points: { current: 30, temporary: 0 },
+  id: createUuid(),
+  levels: brunilde.levels.slice(0, 3),
+  name: "Dario Valenti",
+  source_id: brunilde.source_id,
+  species: {
+    choices: {
+      "920eb9bb-b309-4ae1-b9dd-1b2abdfae200": ["survival"],
+      "df72cf1a-1503-45bc-8af4-2e8629203927": ["e83d5292-7535-4f38-9607-6ba76be66c14"],
+    },
+    id: "61f7e882-b644-4496-bacf-86430617c4d1",
+    size: "medium",
+  },
+});
+
+//------------------------------------------------------------------------------
 // Preview Characters
 //------------------------------------------------------------------------------
 
-export const previewCharacters = { brunilde, dragonborn, drow, elara, torven, woodElf };
+export const previewCharacters = { brunilde, dragonborn, drow, elara, human, torven, woodElf };
 
 //------------------------------------------------------------------------------
 // Preview Character Selection
@@ -367,6 +397,7 @@ export const previewKeySchema = z.enum([
   "dragonborn",
   "drow",
   "elara",
+  "human",
   "torven",
   "woodElf",
 ]);
@@ -385,6 +416,12 @@ export const { use: useSelectedPreview } = createLocalStore<PreviewKey>(
 //------------------------------------------------------------------------------
 // Preview Character Stores
 //------------------------------------------------------------------------------
+
+const { use: useHuman } = createLocalStore(
+  "character-sheets.preview.human",
+  human,
+  characterSheetSchema.parse,
+);
 
 const { use: useDrow } = createLocalStore(
   "character-sheets.preview.drow",
@@ -437,6 +474,7 @@ export function usePreviewCharacter(key: PreviewKey) {
     dragonborn: useDragonborn(),
     drow: useDrow(),
     elara: useElara(),
+    human: useHuman(),
     torven: useTorven(),
     woodElf: useWoodElf(),
   };
