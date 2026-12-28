@@ -11,6 +11,7 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import type { Palette } from "~/utils/palette";
 import SheetDescription from "../../components/sheet-description";
 import SheetNumberInput from "../../components/sheet-number-input";
+import { useChoiceText } from "../../use-choice-text";
 
 //------------------------------------------------------------------------------
 // Activatable Benefits Box Props
@@ -34,6 +35,7 @@ export default function ActivatableBenefitsBox({
   const { lang, t, ti } = useI18nLangContext(i18nContext);
   const [system] = useI18nSystem();
   const [expandedId, setExpandedId] = useState<string>();
+  const interpolate = useChoiceText(lang);
   const active = activatableBenefits
     .filter((row) => row.status === "applied")
     .map(({ name, ...row }) => ({
@@ -115,6 +117,7 @@ export default function ActivatableBenefitsBox({
                   {rows.map(
                     ({
                       checked,
+                      choices,
                       description,
                       id,
                       invalidLimit,
@@ -123,7 +126,10 @@ export default function ActivatableBenefitsBox({
                       spent,
                       recharge,
                     }) => {
-                      const text = localizeResourceText(description, { lang, system });
+                      const text = interpolate(
+                        localizeResourceText(description, { lang, system }),
+                        choices,
+                      );
                       const open = expandedId === id;
                       const used = Math.min(spent, maximum ?? 0);
                       const compact = checked && checked.length > 3;

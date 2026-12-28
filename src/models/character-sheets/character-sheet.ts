@@ -4,6 +4,7 @@ import { creatureAlignmentSchema } from "../types/creature-alignment";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
 import { weaponTypeSchema } from "../types/weapon-type";
+import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
 
@@ -167,9 +168,15 @@ export const characterSheetSchema = z.object({
   name: z.string().trim().min(1),
 
   // Origins
-  background_id: z.uuid().nullable().default(null),
-  species_id: z.uuid().nullable().default(null),
-  species_size: creatureSizeSchema.nullable().default(null),
+  background: z.object({ choices: answersSchema, id: z.uuid() }).nullable().default(null),
+  species: z
+    .object({
+      choices: answersSchema,
+      id: z.uuid(),
+      size: creatureSizeSchema.nullable().default(null),
+    })
+    .nullable()
+    .default(null),
 
   // Class progression
   levels: z.array(characterSheetLevelSchema).default([]),

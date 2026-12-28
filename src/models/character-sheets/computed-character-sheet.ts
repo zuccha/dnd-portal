@@ -1,5 +1,6 @@
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { computeActivatableBenefits } from "./benefits/usage";
+import { evaluateConditions } from "./contributions/conditions";
 import { computeDefenses } from "./contributions/defenses";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeTraits } from "./contributions/traits";
@@ -37,6 +38,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
   condition_defenses: Record<string, CharacterDefense>;
   damage_defenses: Record<string, CharacterDefense>;
@@ -61,6 +63,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
       proficiency: ComputedStatistic;
     }
   >;
+  species_benefits: ReturnType<typeof visibleBenefits>;
   speed: {
     burrow: ComputedStatistic;
     climb: ComputedStatistic;
@@ -91,6 +94,8 @@ export function computeCharacterSheet(
 function buildComputedCharacterSheet(
   sheet: CharacterSheet,
   {
+    choices,
+    speciesBenefits,
     classes,
     classNotes,
     defenses,
@@ -132,6 +137,7 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    choices,
     classes,
     ...computeDefenses(defenses, values),
     ...computeTraits(traits, values),
@@ -150,6 +156,7 @@ function buildComputedCharacterSheet(
       truesight: resultFor("senses.truesight"),
     },
     skills,
+    species_benefits: visibleBenefits(speciesBenefits, values),
     speed: {
       burrow: resultFor("speed.burrow"),
       climb: resultFor("speed.climb"),
@@ -159,4 +166,29 @@ function buildComputedCharacterSheet(
     },
     weight_g: resultFor("weight_g"),
   };
+}
+
+//------------------------------------------------------------------------------
+// Current and Future Species Benefits
+//------------------------------------------------------------------------------
+
+function visibleBenefits(
+  entries: ReturnType<typeof collectContributions>["speciesBenefits"],
+  values: Record<string, number>,
+) {
+  const evaluated = evaluateConditions(entries, values);
+  type VisibleBenefit = (typeof evaluated)[number] & { unlock_level: number | null };
+
+  return evaluated.flatMap<VisibleBenefit>((entry) => {
+    if (entry.status === "applied") return [{ ...entry, unlock_level: null }];
+    if (entry.status === "error" || !entry.condition?.includes("@level")) return [];
+    for (let level = (values["@level"] ?? 0) + 1; level <= 20; level++) {
+      if (
+        evaluateConditions([{ condition: entry.condition }], { ...values, "@level": level })[0]
+          ?.status === "applied"
+      )
+        return [{ ...entry, unlock_level: level }];
+    }
+    return [];
+  });
 }

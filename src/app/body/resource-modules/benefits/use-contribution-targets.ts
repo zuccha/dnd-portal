@@ -1,4 +1,7 @@
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { BenefitContribution } from "~/models/character-sheets/benefit";
+import { choiceReferences } from "~/models/character-sheets/choices/references";
+import type { Choice } from "~/models/character-sheets/choices/schema";
 import { contributionTargets } from "~/models/character-sheets/contributions/targets";
 import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
@@ -8,7 +11,7 @@ import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 // Contribution Target
 //------------------------------------------------------------------------------
 
-type Target = (typeof contributionTargets)[number];
+type Target = BenefitContribution["target"];
 
 //------------------------------------------------------------------------------
 // Contribution Target Paths
@@ -53,27 +56,45 @@ function pathFor(target: Target): [string, string, string?] {
 // Contribution Targets
 //------------------------------------------------------------------------------
 
-export function useContributionTargets() {
+export function useContributionTargets(choices: Choice[], current: Target) {
   const { lang, t } = useI18nLangContext(i18nContext);
   const abilities = useCreatureAbilityOptions();
   const skills = useCreatureSkillOptions();
   const names = new Map<string, string>(
     [...abilities, ...skills].map(({ label, value }) => [value, label]),
   );
-  return groupContributionTargets(lang, (key) => names.get(key) ?? t(key));
+  const targets = new Set<Target>(contributionTargets);
+  targets.add(current);
+  for (const ref of choiceReferences(choices, "enum", "ability")) {
+    for (const prop of ["score", "maximum", "modifier", "save", "save_proficiency"] as const)
+      targets.add(`abilities.${ref}.${prop}`);
+  }
+  for (const ref of choiceReferences(choices, "enum", "skill")) {
+    for (const prop of ["modifier", "passive", "proficiency"] as const)
+      targets.add(`skills.${ref}.${prop}`);
+  }
+  return groupContributionTargets(
+    lang,
+    (key) => (key.startsWith("#") ? key : (names.get(key) ?? t(key))),
+    targets,
+  );
 }
 
 //------------------------------------------------------------------------------
 // Group and Sort Contribution Targets
 //------------------------------------------------------------------------------
 
-export function groupContributionTargets(lang: string, t: (key: string) => string) {
+export function groupContributionTargets(
+  lang: string,
+  t: (key: string) => string,
+  targets: Iterable<Target> = contributionTargets,
+) {
   const compare = (a: { label: string }, b: { label: string }) =>
     a.label.localeCompare(b.label, lang);
   type Option = { label: string; value: Target };
   type Item = Option & { fields: Option[] };
   const groups = new Map<string, Map<string, Item>>();
-  for (const value of contributionTargets) {
+  for (const value of targets) {
     const [group, key, property] = pathFor(value);
     const items = groups.get(group) ?? new Map<string, Item>();
     groups.set(group, items);

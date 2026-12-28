@@ -14,7 +14,7 @@ const fighterId = "b86b8814-e0e9-43ac-ab4c-1b86bd7780b2";
 //------------------------------------------------------------------------------
 
 const brunilde = characterSheetSchema.parse({
-  background_id: "0bb031db-8086-439a-9800-ab23ae51caee",
+  background: { id: "0bb031db-8086-439a-9800-ab23ae51caee" },
   base: [
     { formula: "112", operation: "set", target: "age" },
     { formula: "132", operation: "set", target: "height_cm" },
@@ -96,7 +96,7 @@ const brunilde = characterSheetSchema.parse({
   name: "Brunilde Ferrodiroccia",
   shield_equipped: true,
   source_id: "3bfdf6f7-780e-4d78-8db5-b0d5d05ab6f6",
-  species_id: "fc31c7cf-3aac-42dd-9296-381fdce2e317",
+  species: { id: "fc31c7cf-3aac-42dd-9296-381fdce2e317" },
 });
 
 //------------------------------------------------------------------------------
@@ -104,7 +104,7 @@ const brunilde = characterSheetSchema.parse({
 //------------------------------------------------------------------------------
 
 const elara = characterSheetSchema.parse({
-  background_id: "d8969c76-7d15-4f24-ad19-58396521c83c",
+  background: { id: "d8969c76-7d15-4f24-ad19-58396521c83c" },
   base: [
     { formula: "93", operation: "set", target: "age" },
     { formula: "171", operation: "set", target: "height_cm" },
@@ -195,7 +195,7 @@ const elara = characterSheetSchema.parse({
   ],
   name: "Elara Vesper",
   source_id: brunilde.source_id,
-  species_id: "4325758b-0079-48e8-bf8c-a71a141fd6fb",
+  species: { id: "4325758b-0079-48e8-bf8c-a71a141fd6fb" },
 });
 
 //------------------------------------------------------------------------------
@@ -203,7 +203,7 @@ const elara = characterSheetSchema.parse({
 //------------------------------------------------------------------------------
 
 const torven = characterSheetSchema.parse({
-  background_id: brunilde.background_id,
+  background: brunilde.background,
   base: [
     { formula: "46", operation: "set", target: "age" },
     { formula: "224", operation: "set", target: "height_cm" },
@@ -260,20 +260,50 @@ const torven = characterSheetSchema.parse({
   })),
   name: "Torven Spezzamonti",
   source_id: brunilde.source_id,
-  species_id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f",
+  species: { id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f" },
+});
+
+//------------------------------------------------------------------------------
+// Dragonborn Preview
+//------------------------------------------------------------------------------
+
+const dragonborn = characterSheetSchema.parse({
+  ...brunilde,
+  base: brunilde.base
+    .filter(
+      (entry) =>
+        !["age", "height_cm", "weight_g", "condition_defenses", "damage_defenses"].includes(
+          entry.target,
+        ),
+    )
+    .concat([
+      { formula: "30", operation: "set", target: "age" },
+      { formula: "190", operation: "set", target: "height_cm" },
+      { formula: "100000", operation: "set", target: "weight_g" },
+    ]),
+  custom: [],
+  id: createUuid(),
+  levels: brunilde.levels.slice(0, 4),
+  name: "Arjhan",
+  species: {
+    choices: {
+      "41610b34-0358-444c-889b-e2ca3e7f8aca": ["fabbf246-79ac-4e9e-b4fe-6829455f6630"],
+    },
+    id: "599a2d99-a512-428f-a1d0-a2edd4e1fa59",
+  },
 });
 
 //------------------------------------------------------------------------------
 // Preview Characters
 //------------------------------------------------------------------------------
 
-export const previewCharacters = { brunilde, elara, torven };
+export const previewCharacters = { brunilde, dragonborn, elara, torven };
 
 //------------------------------------------------------------------------------
 // Preview Character Selection
 //------------------------------------------------------------------------------
 
-export const previewKeySchema = z.enum(["brunilde", "elara", "torven"]);
+export const previewKeySchema = z.enum(["brunilde", "dragonborn", "elara", "torven"]);
 export type PreviewKey = z.infer<typeof previewKeySchema>;
 
 //------------------------------------------------------------------------------
@@ -290,22 +320,34 @@ export const { use: useSelectedPreview } = createLocalStore<PreviewKey>(
 // Preview Character Stores
 //------------------------------------------------------------------------------
 
-const { use: useBrunilde } = createLocalStore(
-  "character-sheets.preview",
-  brunilde,
+const { use: useDragonborn } = createLocalStore(
+  "character-sheets.preview.dragonborn",
+  dragonborn,
   characterSheetSchema.parse,
 );
 
-const { use: useElara } = createLocalStore(
-  "character-sheets.preview.elara",
-  elara,
-  characterSheetSchema.parse,
+const { use: useBrunilde } = createLocalStore("character-sheets.preview", brunilde, (value) =>
+  characterSheetSchema.parse({
+    background: brunilde.background,
+    species: brunilde.species,
+    ...z.looseObject({}).parse(value),
+  }),
 );
 
-const { use: useTorven } = createLocalStore(
-  "character-sheets.preview.torven",
-  torven,
-  characterSheetSchema.parse,
+const { use: useElara } = createLocalStore("character-sheets.preview.elara", elara, (value) =>
+  characterSheetSchema.parse({
+    background: elara.background,
+    species: elara.species,
+    ...z.looseObject({}).parse(value),
+  }),
+);
+
+const { use: useTorven } = createLocalStore("character-sheets.preview.torven", torven, (value) =>
+  characterSheetSchema.parse({
+    background: torven.background,
+    species: torven.species,
+    ...z.looseObject({}).parse(value),
+  }),
 );
 
 //------------------------------------------------------------------------------
@@ -313,6 +355,11 @@ const { use: useTorven } = createLocalStore(
 //------------------------------------------------------------------------------
 
 export function usePreviewCharacter(key: PreviewKey) {
-  const sheets = { brunilde: useBrunilde(), elara: useElara(), torven: useTorven() };
+  const sheets = {
+    brunilde: useBrunilde(),
+    dragonborn: useDragonborn(),
+    elara: useElara(),
+    torven: useTorven(),
+  };
   return sheets[key];
 }

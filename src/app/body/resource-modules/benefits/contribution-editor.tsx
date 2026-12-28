@@ -1,7 +1,8 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
 import { CircleIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { ContributionWithTarget } from "~/models/character-sheets/character-sheet";
+import type { BenefitContribution } from "~/models/character-sheets/benefit";
+import type { Choice } from "~/models/character-sheets/choices/schema";
 import {
   operationsFor,
   withTarget,
@@ -19,25 +20,31 @@ import { useContributionTargets } from "./use-contribution-targets";
 //------------------------------------------------------------------------------
 
 type ContributionEditorProps = {
-  onChange: (value: ContributionWithTarget) => void;
+  choices: Choice[];
+  onChange: (value: BenefitContribution) => void;
   onRemove: () => void;
-  value: ContributionWithTarget;
+  value: BenefitContribution;
 };
 
 //------------------------------------------------------------------------------
 // Contribution Editor
 //------------------------------------------------------------------------------
 
-export default function ContributionEditor({ onChange, onRemove, value }: ContributionEditorProps) {
+export default function ContributionEditor({
+  choices,
+  onChange,
+  onRemove,
+  value,
+}: ContributionEditorProps) {
   const { t } = useI18nLangContext(i18nContext);
   const { condition, operation, target } = value;
-  const groups = useContributionTargets();
+  const groups = useContributionTargets(choices, target);
   const category = groups.find((group) =>
     group.items.some((item) => item.fields.some((field) => field.value === target)),
   )!;
   const item = category.items.find((item) => item.fields.some((field) => field.value === target))!;
   const operations = operationsFor(target);
-  function changeTarget(next: ContributionWithTarget["target"]) {
+  function changeTarget(next: BenefitContribution["target"]) {
     if (next !== target) onChange(withTarget(value, next));
   }
   return (
@@ -83,12 +90,14 @@ export default function ContributionEditor({ onChange, onRemove, value }: Contri
             value={operation}
             onValueChange={(next) => onChange(withOperation(value, next))}
           />
-          {"value" in value && <ContributionValueSelect entry={value} onChange={onChange} />}
+          {"value" in value && (
+            <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
+          )}
           {"formula" in value && (
             <Input
               size="xs"
               aria-label={t("formula")}
-              aria-invalid={!hasValidFormula(value)}
+              aria-invalid={!hasValidFormula(value, choices)}
               placeholder={t("formula")}
               value={value.formula}
               onValueChange={(formula) => onChange({ ...value, formula })}
@@ -99,7 +108,7 @@ export default function ContributionEditor({ onChange, onRemove, value }: Contri
           <Input
             size="xs"
             aria-label={t("condition")}
-            aria-invalid={!!condition && !isValidFormula(condition, "boolean")}
+            aria-invalid={!!condition && !isValidFormula(condition, "boolean", choices)}
             placeholder={t("condition")}
             value={condition ?? ""}
             onValueChange={(text) => onChange({ ...value, condition: text || undefined })}
@@ -108,7 +117,7 @@ export default function ContributionEditor({ onChange, onRemove, value }: Contri
             <Input
               size="xs"
               aria-label={t("maximum")}
-              aria-invalid={!!value.maximum && !isValidFormula(value.maximum, "number")}
+              aria-invalid={!!value.maximum && !isValidFormula(value.maximum, "number", choices)}
               placeholder={t("maximum")}
               value={value.maximum ?? ""}
               onValueChange={(maximum) => onChange({ ...value, maximum: maximum || undefined })}

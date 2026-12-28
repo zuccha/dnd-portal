@@ -15,7 +15,7 @@ export function computeActivatableBenefits(
   spent: CharacterSheet["spent_uses"],
 ) {
   return evaluateConditions(entries, values).map(
-    ({ activation, description, id, name, origin, status, uses }) => {
+    ({ activation, choices, description, id, name, origin, status, uses }) => {
       const maximum = uses?.maximum ? evaluateMaximum(uses.maximum, values) : undefined;
       const saved = spent[id] ?? 0;
       const checked =
@@ -27,6 +27,7 @@ export function computeActivatableBenefits(
       return {
         activation: activation.type,
         checked,
+        choices,
         description,
         id,
         invalidLimit: !!uses?.maximum && maximum === undefined,

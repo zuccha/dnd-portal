@@ -72,6 +72,8 @@ export type ContributionOrigin =
   | { class_id: string; kind: "level"; level: number }
   | {
       benefit_id?: string;
+      choice_id?: string;
+      option_id?: string;
       id: string;
       kind: "background" | "custom" | "equipment" | "feat" | "feature" | "option" | "species";
     };

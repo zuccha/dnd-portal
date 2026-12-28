@@ -128,13 +128,45 @@ o del tipo di danno. Le operazioni sono `resistance`, `vulnerability`,
 Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 `custom`. Rimuovendolo torna a valere la difesa precedente.
 
+## Scelte
+
+La specie dichiara `choices` separatamente da `benefits`. La scheda salva in
+`species.choices` un record indicizzato per UUID della scelta. Ogni risposta
+è un array di UUID di opzioni (`explicit`), UUID di risorse (`resource`) o
+chiavi di abilità/caratteristiche (`enum`). Le chiavi DSL non sono tradotte.
+Le liste di risorse o valori enum vuote consentono tutte le alternative.
+
+- `#lineage.drow` è vero se Drow è selezionato, anche in una scelta multipla.
+- `#lineage.high && @level >= 3` combina una scelta con il livello.
+- `#ancestry:damage_type` legge il campo risorsa dell'opzione selezionata:
+  la resistenza del Dragonide usa questo UUID come valore del contributo.
+- `skills.#training.proficiency` e `abilities.#increase.score` generano un
+  contributo per ciascuna risposta. Per una lingua si usa invece
+  `target: "proficiencies.language_ids", value: "#languages"`.
+- Un campo numerico di una scelta singola, ad esempio `#lineage:bonus`,
+  può comparire in una formula. I riferimenti sono locali alla risorsa.
+
+Una scelta può dipendere da `@level` e da scelte precedenti. Solo le risposte
+complete e valide generano contributi. Cambiare l'ordine non cambia gli UUID.
+Le risposte inattive vengono conservate, ma non applicate.
+
+### Scelte nel rich text
+
+Nelle descrizioni si può usare `[[#chiave]]` per la risposta o
+`[[#chiave:campo]]` per il valore di un campo. Ad esempio:
+`1d10 danni [[#ancestry:damage_type|del tipo determinato dalla discendenza]]`.
+La scheda trasforma i riferimenti a risorse in link con il nome di visualizzazione
+localizzato (in sua assenza, il nome). Per le risposte multiple usa una lista
+nella lingua corrente. Senza una risposta valida, anche nella carta e nel
+dettaglio della specie, rimane il testo dopo `|` oppure una stringa vuota.
+
 ## Dati anagrafici
 
 `age` (`@age`, anni), `height_cm` (`@height_cm`, centimetri) e `weight_g`
 (`@weight_g`, grammi) sono statistiche numeriche senza valore predefinito.
 Per `alignment` e `size` vale l'ultimo `set` applicabile, con il valore
 dell'enum in `value`. La specie fornisce la propria taglia o quella scelta
-in `species_size` prima di applicare i suoi benefici.
+in `species.size` prima di applicare i suoi benefici.
 
 ## Competenze
 

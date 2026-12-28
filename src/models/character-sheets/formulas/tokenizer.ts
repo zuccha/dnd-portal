@@ -11,7 +11,8 @@ export type Token = { position: number; text: string };
 //------------------------------------------------------------------------------
 
 export function tokenize(source: string) {
-  const token = /(?:@|\$self\.)?[a-zA-Z_]\w*|\d+(?:\.\d+)?|&&|\|\||==|!=|<=|>=|[()+*/%,!<>-]/y;
+  const token =
+    /#[a-zA-Z_]\w*(?:[.:][a-zA-Z_]\w*)?|(?:@|\$self\.)?[a-zA-Z_]\w*|\d+(?:\.\d+)?|&&|\|\||==|!=|<=|>=|[()+*/%,!<>-]/y;
 
   const tokens: Token[] = [];
   let position = 0;

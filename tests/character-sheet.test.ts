@@ -17,7 +17,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
   assert.deepEqual(parsed, {
     ...sheet,
-    background_id: null,
+    background: null,
     base: [],
     conditions: [],
     custom: [],
@@ -29,8 +29,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     levels: [],
     passive_skills: ["insight", "investigation", "perception"],
     shield_equipped: false,
-    species_id: null,
-    species_size: null,
+    species: null,
     spent_uses: {},
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
@@ -132,10 +131,10 @@ test("stores current and temporary HP without allowing contributions to either",
 });
 
 test("retains origin references without a catalogue", () => {
-  const origins = { background_id: crypto.randomUUID(), species_id: crypto.randomUUID() };
+  const origins = { background: { id: crypto.randomUUID() }, species: { id: crypto.randomUUID() } };
   const parsed = characterSheetSchema.parse({ ...sheet, ...origins });
-  assert.equal(parsed.background_id, origins.background_id);
-  assert.equal(parsed.species_id, origins.species_id);
+  assert.equal(parsed.background?.id, origins.background?.id);
+  assert.equal(parsed.species?.id, origins.species?.id);
 });
 
 test("retains the hit point choice and subclass acquisition on each level", () => {

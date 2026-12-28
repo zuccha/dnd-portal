@@ -1,8 +1,5 @@
-import {
-  contributionWithTargetSchema,
-  characterDefenseSchema,
-  type ContributionWithTarget,
-} from "../character-sheet";
+import { benefitContributionSchema, type BenefitContribution } from "../benefit";
+import { characterDefenseSchema, type ContributionWithTarget } from "../character-sheet";
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema, statistics } from "../statistics/definitions";
 
@@ -56,7 +53,7 @@ export const contributionTargets = [
 //------------------------------------------------------------------------------
 
 function isValueTarget(
-  target: ContributionWithTarget["target"],
+  target: BenefitContribution["target"],
 ): target is ValueContribution["target"] {
   return Object.hasOwn(initialValues, target);
 }
@@ -64,7 +61,7 @@ function isValueTarget(
 // Allowed Operations
 //------------------------------------------------------------------------------
 
-export function operationsFor(target: ContributionWithTarget["target"]): string[] {
+export function operationsFor(target: BenefitContribution["target"]): string[] {
   if (isValueTarget(target)) {
     switch (initialValues[target].operation) {
       case "set":
@@ -80,7 +77,13 @@ export function operationsFor(target: ContributionWithTarget["target"]): string[
     "alternative",
     "override",
     "add",
-    ...(statistics[target].roll ? rollOperationSchema.options : []),
+    ...((
+      target.includes("#")
+        ? /\.(modifier|save)$/.test(target)
+        : statistics[characterStatisticSchema.parse(target)].roll
+    )
+      ? rollOperationSchema.options
+      : []),
   ];
 }
 
@@ -89,14 +92,14 @@ export function operationsFor(target: ContributionWithTarget["target"]): string[
 //------------------------------------------------------------------------------
 
 export function withTarget(
-  entry: ContributionWithTarget,
-  target: ContributionWithTarget["target"],
-): ContributionWithTarget {
+  entry: BenefitContribution,
+  target: BenefitContribution["target"],
+): BenefitContribution {
   const { condition } = entry;
   if (target === entry.target) return entry;
   if (isValueTarget(target)) return { ...initialValues[target], condition };
   if (!("value" in entry) && operationsFor(target).includes(entry.operation))
-    return { ...entry, target };
+    return benefitContributionSchema.parse({ ...entry, target });
   return { condition, formula: "0", operation: "add", target };
 }
 
@@ -104,10 +107,7 @@ export function withTarget(
 // Change Contribution Operation
 //------------------------------------------------------------------------------
 
-export function withOperation(
-  entry: ContributionWithTarget,
-  operation: string,
-): ContributionWithTarget {
+export function withOperation(entry: BenefitContribution, operation: string): BenefitContribution {
   if (entry.operation === operation) return entry;
   if ("value" in entry) {
     if (entry.operation === "set") return entry;
@@ -116,20 +116,22 @@ export function withOperation(
         ...entry,
         operation: operation === "revoke" ? operation : characterDefenseSchema.parse(operation),
       };
-    return operation === "grant" || operation === "revoke" ? { ...entry, operation } : entry;
+    return operation === "grant" || operation === "revoke"
+      ? ({ ...entry, operation } as BenefitContribution)
+      : entry;
   }
   const { condition, target } = entry;
   switch (operation) {
     case "advantage":
     case "disadvantage":
-      return { condition, operation, target };
+      return benefitContributionSchema.parse({ condition, operation, target });
     case "add_dice":
     case "subtract_dice": {
       const formula =
         entry.operation === "add_dice" || entry.operation === "subtract_dice"
           ? entry.formula
           : "1d4";
-      return { condition, formula, operation, target };
+      return benefitContributionSchema.parse({ condition, formula, operation, target });
     }
     case "add":
     case "set":
@@ -139,7 +141,7 @@ export function withOperation(
         "formula" in entry && !rollOperationSchema.safeParse(entry.operation).success
           ? entry.formula.trim() || "0"
           : "0";
-      return contributionWithTargetSchema.parse({
+      return benefitContributionSchema.parse({
         condition: condition?.trim() || undefined,
         formula,
         operation,

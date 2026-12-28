@@ -3,6 +3,7 @@ import { ChevronDownIcon, ChevronRightIcon, PlusIcon, XIcon } from "lucide-react
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Benefit } from "~/models/character-sheets/benefit";
+import type { Choice } from "~/models/character-sheets/choices/schema";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
@@ -20,6 +21,7 @@ import ContributionEditor from "./contribution-editor";
 //------------------------------------------------------------------------------
 
 type BenefitsEditorProps = {
+  choices: Choice[];
   error?: string;
   onChange: (benefits: Benefit[]) => void;
   value: Benefit[];
@@ -29,7 +31,7 @@ type BenefitsEditorProps = {
 // Benefits Editor
 //------------------------------------------------------------------------------
 
-export default function BenefitsEditor({ error, onChange, value }: BenefitsEditorProps) {
+export default function BenefitsEditor({ choices, error, onChange, value }: BenefitsEditorProps) {
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
   const [active, setActive] = useState<string>();
@@ -127,13 +129,14 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                   }
                 />
                 <BenefitUsageEditor
+                  choices={choices}
                   activation={activation}
                   uses={uses}
                   onChange={(patch) => update(id, patch)}
                 />
                 <Input
                   aria-label={t("condition")}
-                  aria-invalid={!isValidFormula(condition, "boolean")}
+                  aria-invalid={!isValidFormula(condition, "boolean", choices)}
                   placeholder={t("condition")}
                   size="xs"
                   value={condition ?? ""}
@@ -162,6 +165,7 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                   <VStack align="stretch" gap={1.5} mt={-2}>
                     {contributions.map((entry, index) => (
                       <ContributionEditor
+                        choices={choices}
                         key={index}
                         value={entry}
                         onChange={(next) =>

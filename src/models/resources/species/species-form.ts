@@ -1,6 +1,7 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
 import { benefitSchema } from "../../character-sheets/benefit";
+import { choiceSchema } from "../../character-sheets/choices/schema";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureTypeSchema } from "../../types/creature-type";
 import {
@@ -17,6 +18,7 @@ import type { Species } from "./species";
 
 export const speciesFormDataSchema = resourceFormDataSchema.extend({
   benefits: z.array(benefitSchema).default([]),
+  choices: z.array(choiceSchema).default([]),
   sizes: z.array(creatureSizeSchema).min(1).default(["medium"]),
   speed: z.number().default(30),
   type: creatureTypeSchema.default("humanoid"),
@@ -35,6 +37,7 @@ export function speciesFormDataToResource(
   const resource = createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
     benefits: data.benefits,
+    choices: data.choices,
     sizes: data.sizes,
     speed: data.speed,
     type: data.type,

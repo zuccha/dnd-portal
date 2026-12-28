@@ -57,7 +57,7 @@ export default function CharacterOriginsPanel({ character, computed }: Character
           value={alignment ? translateAlignment(alignment) : undefined}
         />
       </SimpleGrid>
-      {character.species_id && <SpeciesBox id={character.species_id} />}
+      {character.species && <SpeciesBox origin={character.species} computed={computed} />}
     </VStack>
   );
 }

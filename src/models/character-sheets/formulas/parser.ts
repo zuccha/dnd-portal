@@ -64,7 +64,8 @@ export function parse(tokens: Token[]): Node {
     if (/^\d/.test(name)) return { kind: "number", position, value: Number(name) };
     if (name === "true" || name === "false")
       return { kind: "boolean", position, value: name === "true" };
-    if (name.startsWith("@") || name.startsWith("$")) return { kind: "reference", name, position };
+    if (name.startsWith("#") || name.startsWith("@") || name.startsWith("$"))
+      return { kind: "reference", name, position };
     if (!accept("(")) throw new FormulaError(`Unexpected token '${name}'`, position);
     const args: Node[] = [];
     if (!accept(")")) {

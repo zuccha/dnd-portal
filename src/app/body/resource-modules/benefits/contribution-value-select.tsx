@@ -1,31 +1,38 @@
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
-import type {
-  DefenseContribution,
-  ProficiencyContribution,
-  TraitContribution,
-} from "~/models/character-sheets/character-sheet";
+import type { BenefitContribution } from "~/models/character-sheets/benefit";
+import {
+  choiceReferences,
+  resourceTargets as kinds,
+} from "~/models/character-sheets/choices/references";
+import type { Choice } from "~/models/character-sheets/choices/schema";
 import { resourceNameI18nContext } from "~/models/resources/resource";
 import { armorTypeSchema, useArmorTypeOptions } from "~/models/types/armor-type";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { weaponTypeSchema, useWeaponTypeOptions } from "~/models/types/weapon-type";
 import Select from "~/ui/select";
+import BenefitResourceSearch from "./benefit-resource-search";
 
 //------------------------------------------------------------------------------
 // Contribution Value Select Props
 //------------------------------------------------------------------------------
 
 type ContributionValueSelectProps = {
-  entry: DefenseContribution | ProficiencyContribution | TraitContribution;
-  onChange: (next: DefenseContribution | ProficiencyContribution | TraitContribution) => void;
+  choices: Choice[];
+  entry: Extract<BenefitContribution, { value: string }>;
+  onChange: (next: Extract<BenefitContribution, { value: string }>) => void;
 };
 
 //------------------------------------------------------------------------------
 // Contribution Value Select
 //------------------------------------------------------------------------------
 
-export default function ContributionValueSelect({ entry, onChange }: ContributionValueSelectProps) {
+export default function ContributionValueSelect({
+  choices,
+  entry,
+  onChange,
+}: ContributionValueSelectProps) {
   const { lang, t } = useI18nLangContext(resourceNameI18nContext);
   const resources = useActiveSourceReferenceResources();
   const armorTypes = useArmorTypeOptions();
@@ -74,17 +81,28 @@ export default function ContributionValueSelect({ entry, onChange }: Contributio
     }
   };
 
-  const selectOptions = [
-    { label: "—", value: "" },
-    ...(entry.value && !options.some(({ value }) => value === entry.value)
-      ? [{ label: entry.value, value: entry.value }]
-      : []),
-    ...options,
-  ];
+  const refs =
+    entry.target === "proficiencies.armor_types" || entry.target === "proficiencies.weapon_types"
+      ? []
+      : choiceReferences(choices, "resource", kinds[entry.target]);
+  if (
+    entry.target !== "proficiencies.armor_types" &&
+    entry.target !== "proficiencies.weapon_types"
+  ) {
+    return (
+      <BenefitResourceSearch
+        label={entry.target}
+        options={[...refs.map((value) => ({ label: value, value })), ...options]}
+        value={entry.value}
+        onChange={change}
+      />
+    );
+  }
+
   return (
     <Select.Enum
       size="xs"
-      options={selectOptions}
+      options={options}
       aria-label={entry.target}
       aria-invalid={!entry.value}
       value={entry.value}
@@ -92,16 +110,3 @@ export default function ContributionValueSelect({ entry, onChange }: Contributio
     />
   );
 }
-
-//------------------------------------------------------------------------------
-// Resource Kinds
-//------------------------------------------------------------------------------
-
-const kinds = {
-  "condition_defenses": "creature_condition",
-  "damage_defenses": "damage_type",
-  "proficiencies.armor_ids": "armor",
-  "proficiencies.language_ids": "language",
-  "proficiencies.tool_ids": "tool",
-  "proficiencies.weapon_ids": "weapon",
-} as const;

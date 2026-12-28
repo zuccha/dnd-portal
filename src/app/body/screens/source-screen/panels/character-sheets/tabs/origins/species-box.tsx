@@ -1,25 +1,75 @@
+import { Box } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { useI18nSystem } from "~/i18n/i18n-system";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { localizeResourceText } from "~/models/resources/localized-resource";
 import { speciesStore } from "~/models/resources/species/species-store";
+import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
+import { useChoiceText } from "../../use-choice-text";
 
 //------------------------------------------------------------------------------
 // Species Box Props
 //------------------------------------------------------------------------------
 
-type SpeciesBoxProps = { id: string };
+type SpeciesBoxProps = {
+  computed: ComputedCharacterSheet;
+  origin: NonNullable<CharacterSheet["species"]>;
+};
 
 //------------------------------------------------------------------------------
 // Species Box
 //------------------------------------------------------------------------------
 
-export default function SpeciesBox({ id }: SpeciesBoxProps) {
-  const { t, ti } = useI18nLangContext(i18nContext);
-  const species = useLocalizedSpecies(id);
+export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
+  const { lang, t, ti } = useI18nLangContext(i18nContext);
+  const species = useSpecies(origin.id);
+  const [system] = useI18nSystem();
+  const context = { lang, system };
+  const interpolate = useChoiceText(lang);
+  const sizes = useCreatureSizeOptions().filter((o) => species?.sizes.includes(o.value));
+  const description = interpolate(
+    localizeResourceText(species?.description, context),
+    computed.choices,
+  );
 
   return (
-    <SheetBox title={ti("species", species?.name ?? t("missing"))}>
-      <SheetDescription text={species?.description ?? ""} />
+    <SheetBox title={ti("species", localizeResourceText(species?.name, context) || t("missing"))}>
+      {description && <SheetDescription text={description} />}
+      {sizes.length > 1 && (
+        <SheetDescription
+          text={`**${t("size")}.** ${sizes.find((o) => o.value === origin.size)?.label ?? "—"}`}
+        />
+      )}
+      {computed.choices.map(({ choice, status }) => {
+        if (status === "inactive") return null;
+        const title = localizeResourceText(choice.name, context) || choice.key;
+        const selection = interpolate(`[[#${choice.key}]]`, computed.choices, "name");
+        const fields = choice.type === "explicit" ? choice.fields : [];
+        const details = fields.flatMap((field) => {
+          const value = interpolate(`[[#${choice.key}:${field.key}]]`, computed.choices, "name");
+          const label = localizeResourceText(field.name, context) || field.key;
+          return value ? [`${label}: ${value}`] : [];
+        });
+        const suffix = details.length ? ` (${details.join("; ")})` : "";
+        const answer = selection
+          ? `${selection}${suffix}.`
+          : interpolate(localizeResourceText(choice.description, context), computed.choices);
+        return <SheetDescription key={choice.id} text={`**${title}.** ${answer}`} />;
+      })}
+      {computed.species_benefits.map((b) => {
+        const name = localizeResourceText(b.name, context);
+        const title =
+          b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
+        const body = interpolate(localizeResourceText(b.description, context), computed.choices);
+        return (
+          <Box key={b.id} opacity={b.unlock_level === null ? undefined : 0.6}>
+            <SheetDescription text={`${title ? `**${title}.** ` : ""}${body}`} />
+          </Box>
+        );
+      })}
     </SheetBox>
   );
 }
@@ -28,13 +78,15 @@ export default function SpeciesBox({ id }: SpeciesBoxProps) {
 // Species Store
 //------------------------------------------------------------------------------
 
-const { useLocalizedResource: useLocalizedSpecies } = speciesStore;
+const { useResource: useSpecies } = speciesStore;
 
 //------------------------------------------------------------------------------
 // Translations
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  level: { en: "Level <1>", it: "Livello <1>" },
   missing: { en: "Unavailable", it: "Non disponibile" },
+  size: { en: "Size", it: "Taglia" },
   species: { en: "Species: <1>", it: "Specie: <1>" },
 };

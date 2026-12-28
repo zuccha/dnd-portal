@@ -24,7 +24,9 @@ type CharacterHeaderProps = {
 
 export default function CharacterHeader({ character, computed, palette }: CharacterHeaderProps) {
   const { t } = useI18nLangContext(i18nContext);
-  const { background_id, image_url, name, species_id } = character;
+  const { image_url, name } = character;
+  const background_id = character.background?.id;
+  const species_id = character.species?.id;
   const hasIdentityDetails = species_id || background_id;
 
   return (

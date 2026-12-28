@@ -61,6 +61,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
     onValueChange,
     ...textareaProps
   } = props;
+  const buttonSize = textareaProps.size === "xs" ? "2xs" : "xs";
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useI18nLangContext(i18nContext);
   const isMac = isMacOS();
@@ -228,7 +229,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("bold")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
             <IconButton
@@ -237,7 +238,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("italic")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
             <IconButton
@@ -246,7 +247,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("header")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
             {allowMetricImperial && (
@@ -256,7 +257,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
                 onClick={() => formatSelection("metric_imperial")}
                 onMouseDown={handleToolbarMouseDown}
                 rounded="sm"
-                size="xs"
+                size={buttonSize}
                 variant="ghost"
               />
             )}
@@ -267,7 +268,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
                 onClick={requestLink}
                 onMouseDown={handleToolbarMouseDown}
                 rounded="sm"
-                size="xs"
+                size={buttonSize}
                 variant="ghost"
               />
             )}
@@ -277,7 +278,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("page_break")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
             <IconButton
@@ -286,7 +287,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("table")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
             <IconButton
@@ -295,7 +296,7 @@ export default function RichTextTextareaField(props: RichTextTextareaFieldProps)
               onClick={() => formatSelection("action")}
               onMouseDown={handleToolbarMouseDown}
               rounded="sm"
-              size="xs"
+              size={buttonSize}
               variant="ghost"
             />
           </HStack>

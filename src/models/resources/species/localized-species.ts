@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import z from "zod";
 import { useFormatCmWithUnit } from "~/measures/distance";
+import { interpolateChoices } from "../../character-sheets/choices/text";
 import { useTranslateCreatureSize } from "../../types/creature-size";
 import { useTranslateCreatureType } from "../../types/creature-type";
 import {
@@ -78,6 +79,18 @@ export function localizeSpecies(
   const type = context.translateCreatureType(species.type);
   const speed = context.formatCm(species.speed);
   const localized = localizeResource(species, context);
+  const choices = species.choices.map((choice) => {
+    const name = localizeResourceText(choice.name, context);
+    const description = localizeResourceText(choice.description, context);
+    const options =
+      choice.type === "explicit" && !description.includes(":::table")
+        ? choice.options
+            .map((o) => localizeResourceText(o.name, context))
+            .filter(Boolean)
+            .join("; ")
+        : "";
+    return [name && `**${name}.**`, description, options].filter(Boolean).join(" ");
+  });
   const benefits = species.benefits.map((benefit) => {
     const name = localizeResourceText(benefit.name, context);
     const description = localizeResourceText(benefit.description, context);
@@ -86,7 +99,9 @@ export function localizeSpecies(
 
   return {
     ...localized,
-    description: formatDescription(localized.description, ...benefits),
+    description: interpolateChoices(
+      formatDescription(localized.description, ...choices, ...benefits),
+    ),
     descriptor: context.ti("descriptor", sizes, type),
 
     sizes: { label: context.t("sizes"), value: sizes },

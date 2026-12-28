@@ -11,9 +11,7 @@ export function collectBackground(
   apply: ApplyContribution,
   catalogue?: ActiveSourceCatalogue,
 ) {
-  const background = sheet.background_id
-    ? catalogue?.background.get(sheet.background_id)
-    : undefined;
+  const background = sheet.background ? catalogue?.background.get(sheet.background.id) : undefined;
   if (background?.tool_proficiency_id) {
     apply(
       {

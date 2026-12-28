@@ -1,4 +1,6 @@
-import type { Benefit } from "../benefit";
+import { contributionWithTargetSchema } from "../character-sheet";
+import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
+import type { Benefit, BenefitContribution } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
 import type { ApplyContribution } from "../sources/collect";
 
@@ -10,19 +12,56 @@ export function applyBenefits(
   benefits: Benefit[],
   source: Extract<ContributionOrigin, { id: string }>,
   apply: ApplyContribution,
+  scope = resolveChoices([], {}, 0),
 ) {
   const activatableBenefits = [];
   for (const benefit of benefits) {
+    const condition = bindFormula(benefit.condition, scope);
     const origin = { ...source, benefit_id: benefit.id };
     if (benefit.activation)
-      activatableBenefits.push({ ...benefit, activation: benefit.activation, origin });
+      activatableBenefits.push({
+        ...benefit,
+        activation: benefit.activation,
+        condition,
+        choices: scope.answers,
+        origin,
+        uses: benefit.uses && {
+          ...benefit.uses,
+          maximum: bindFormula(benefit.uses.maximum, scope),
+        },
+      });
     for (const entry of benefit.contributions) {
-      const condition =
-        benefit.condition && entry.condition
-          ? `(${benefit.condition}) && (${entry.condition})`
-          : (benefit.condition ?? entry.condition);
-      apply({ ...entry, condition }, origin);
+      for (const { definition, selection } of expand(entry, scope)) {
+        const when = bindFormula(definition.condition, scope);
+        const combined = condition && when ? `(${condition}) && (${when})` : (condition ?? when);
+        apply({ ...definition, condition: combined }, { ...origin, ...selection });
+      }
     }
   }
   return activatableBenefits;
+}
+
+//------------------------------------------------------------------------------
+// Expand Choice Targets and Values
+//------------------------------------------------------------------------------
+
+function* expand(entry: BenefitContribution, scope: ChoiceScope) {
+  const ref = "value" in entry ? entry.value : entry.target.split(".")[1];
+  const dynamic = ref?.startsWith("#");
+  const bindings = dynamic ? (scope.bindings.get(ref!) ?? []) : [undefined];
+  for (const binding of bindings) {
+    const resolved = { ...entry };
+    if (binding) {
+      if ("value" in resolved) resolved.value = binding.value;
+      else Object.assign(resolved, { target: entry.target.replace(ref!, binding.value) });
+    }
+    if ("formula" in resolved) resolved.formula = bindFormula(resolved.formula, scope)!;
+    if (resolved.operation === "add") resolved.maximum = bindFormula(resolved.maximum, scope);
+    const result = contributionWithTargetSchema.safeParse(resolved);
+    if (result.success)
+      yield {
+        definition: result.data,
+        selection: binding && { choice_id: binding.choice_id, option_id: binding.option_id },
+      };
+  }
 }
