@@ -14,13 +14,15 @@ export function applyBenefits(
   source: Extract<ContributionOrigin, { id: string }>,
   apply: ApplyContribution,
   scope = resolveChoices([], {}, 0),
+  inherited?: string,
 ) {
   const activatableBenefits = [];
   for (const benefit of benefits) {
     if (!matchesOption(benefit, scope.answers)) continue;
     const extra = bindFormula(benefit.condition, scope);
     const level = benefit.minimum_level;
-    const condition = level ? `@level >= ${level}${extra ? ` && (${extra})` : ""}` : extra;
+    const local = level ? `@level >= ${level}${extra ? ` && (${extra})` : ""}` : extra;
+    const condition = inherited && local ? `(${inherited}) && (${local})` : (inherited ?? local);
     const origin = { ...source, benefit_id: benefit.id };
     if (benefit.activation)
       activatableBenefits.push({
@@ -28,6 +30,7 @@ export function applyBenefits(
         activation: benefit.activation,
         condition,
         choices: scope.answers,
+        id: source.grant_path ? `${source.grant_path}/${benefit.id}` : benefit.id,
         origin,
         uses: benefit.uses && {
           ...benefit.uses,

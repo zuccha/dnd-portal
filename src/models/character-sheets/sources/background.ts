@@ -12,6 +12,12 @@ export function collectBackground(
   catalogue?: ActiveSourceCatalogue,
 ) {
   const background = sheet.background ? catalogue?.background.get(sheet.background.id) : undefined;
+  if (background?.feat_id) {
+    apply(
+      { operation: "grant", target: "feats", value: background.feat_id },
+      { id: background.id, kind: "background" },
+    );
+  }
   if (background?.tool_proficiency_id) {
     apply(
       {

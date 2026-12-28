@@ -73,6 +73,8 @@ export type ContributionOrigin =
   | {
       benefit_id?: string;
       choice_id?: string;
+      grant_path?: string;
+      granted_by?: ContributionOrigin;
       option_id?: string;
       id: string;
       kind: "background" | "custom" | "equipment" | "feat" | "feature" | "option" | "species";

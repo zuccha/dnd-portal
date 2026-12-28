@@ -107,7 +107,7 @@ di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
 
 ## Benefici della specie
 
-`species.benefits` è una lista ordinata di voci `{ type: "benefit", value }`
+`species.benefits` e `feat.benefits` sono liste ordinate di voci `{ type: "benefit", value }`
 e `{ type: "choice", value, contributions }`. Ogni `value` contiene un UUID
 stabile, un nome e una descrizione localizzati. Un beneficio può essere solo
 descrittivo. I contributi di una scelta si applicano solo a risposta completa.
@@ -177,6 +177,20 @@ dettaglio della specie, rimane il testo dopo `|` oppure una stringa vuota.
 Per `alignment` e `size` vale l'ultimo `set` applicabile, con il valore
 dell'enum in `value`. La specie fornisce la propria taglia o quella scelta
 in `species.size` prima di applicare i suoi benefici.
+
+### Talenti concessi
+
+`{ "operation": "grant", "target": "feats", "value": "#versatile" }` concede
+il talento selezionato. Il valore può anche essere un UUID. Una scelta di tipo
+`resource` con `kind: "feat"` può limitare le categorie con
+`filters: { categories: ["origin"] }`.
+
+Ogni concessione espone in `computed.feats` un `path` composto dagli ID della
+fonte, del beneficio o scelta e del talento, separati da slash. I talenti
+successivi estendono il percorso. Le risposte sono in `feat_choices[path]`;
+gli utilizzi in `spent_uses[path + "/" + benefit_id]`. Un talento già presente
+nel ramo corrente interrompe quel ramo con `error: "cycle"`. Un riferimento
+non disponibile produce `error: "missing"`.
 
 ## Competenze
 

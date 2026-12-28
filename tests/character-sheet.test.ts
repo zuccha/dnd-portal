@@ -30,6 +30,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     passive_skills: ["insight", "investigation", "perception"],
     shield_equipped: false,
     species: null,
+    feat_choices: {},
     spent_uses: {},
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);

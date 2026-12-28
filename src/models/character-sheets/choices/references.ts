@@ -11,6 +11,7 @@ import type { Choice } from "./schema";
 export const resourceTargets = {
   "condition_defenses": "creature_condition",
   "damage_defenses": "damage_type",
+  "feats": "feat",
   "proficiencies.armor_ids": "armor",
   "proficiencies.language_ids": "language",
   "proficiencies.tool_ids": "tool",

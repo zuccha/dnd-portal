@@ -3,6 +3,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { creatureAbilitySchema } from "~/models/types/creature-ability";
 import { creatureSkillSchema } from "~/models/types/creature-skill";
+import { useFeatCategoryOptions } from "~/models/types/feat-category";
 import { useResourceKindOptions } from "~/models/types/resource-kind";
 import { spellLevels, parseSpellLevel } from "~/models/types/spell-level";
 import { useSpellSchoolOptions } from "~/models/types/spell-school";
@@ -42,6 +43,7 @@ export default function ChoiceEditor({
   const { t } = useI18nLangContext(labels);
   const kinds = [...useResourceKindOptions()].sort((a, b) => a.label.localeCompare(b.label, lang));
   const options = useChoiceOptions();
+  const categories = useFeatCategoryOptions();
   const schools = useSpellSchoolOptions();
   return (
     <VStack gap={1.5} align="stretch">
@@ -117,6 +119,16 @@ export default function ChoiceEditor({
           onChange={(e) => update({ ...c, count: Number(e.target.value) })}
         />
       </HStack>
+      {c.type === "resource" && c.kind === "feat" && (
+        <Select.Enum
+          multiple
+          size="xs"
+          placeholder={t("categories")}
+          options={categories}
+          value={c.filters?.categories ?? []}
+          onValueChange={(categories) => update({ ...c, filters: { categories } })}
+        />
+      )}
       {c.type === "resource" && c.kind === "spell" && (
         <HStack gap={1}>
           <Select.Enum
@@ -217,6 +229,7 @@ const labels = {
   classes: { en: "Classes", it: "Classi" },
   defaults: { en: "Default selections", it: "Scelte predefinite" },
   levels: { en: "Levels", it: "Livelli" },
+  categories: { en: "Feat categories", it: "Categorie di talenti" },
   schools: { en: "Schools", it: "Scuole" },
   ability: { en: "Ability", it: "Caratteristica" },
   any: { en: "All options", it: "Tutte le opzioni" },

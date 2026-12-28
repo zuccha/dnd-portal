@@ -28,6 +28,12 @@ export const rechargeSchema = z.enum(["short_rest", "long_rest", "dawn", "none"]
 
 export const benefitContributionSchema = z.union([
   contributionWithTargetSchema,
+  z.object({
+    condition: z.string().optional(),
+    operation: z.literal("grant"),
+    target: z.literal("feats"),
+    value: choiceReferenceSchema,
+  }),
   spellTemplateSchema,
   contributionSchema.and(
     z.object({

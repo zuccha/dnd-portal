@@ -2,6 +2,7 @@ import { z } from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkillSchema } from "../../types/creature-skill";
+import { featCategorySchema } from "../../types/feat-category";
 import { resourceKindSchema } from "../../types/resource-kind";
 import { spellLevelSchema } from "../../types/spell-level";
 import { spellSchoolSchema } from "../../types/spell-school";
@@ -62,6 +63,7 @@ export const choiceSchema = z.union([
     default_ids: z.array(z.uuid()).optional(),
     filters: z
       .object({
+        categories: z.array(featCategorySchema).optional(),
         class_ids: z.array(z.uuid()).optional(),
         levels: z.array(spellLevelSchema).optional(),
         schools: z.array(spellSchoolSchema).optional(),

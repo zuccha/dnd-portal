@@ -104,11 +104,25 @@ const traitContributionSchema = z.discriminatedUnion("target", [
 export type TraitContribution = z.infer<typeof traitContributionSchema>;
 
 //------------------------------------------------------------------------------
+// Feat Contribution
+//------------------------------------------------------------------------------
+
+const featContributionSchema = z.object({
+  condition: z.string().optional(),
+  operation: z.literal("grant"),
+  target: z.literal("feats"),
+  value: z.uuid(),
+});
+
+export type FeatContribution = z.infer<typeof featContributionSchema>;
+
+//------------------------------------------------------------------------------
 // Contribution With Target
 //------------------------------------------------------------------------------
 
 export const contributionWithTargetSchema = z.union([
   defenseContributionSchema,
+  featContributionSchema,
   proficiencyContributionSchema,
   spellContributionSchema,
   statisticWithTargetSchema,
@@ -180,6 +194,9 @@ export const characterSheetSchema = z.object({
     .nullable()
     .default(null),
 
+  // Answers keyed by the granting path, not the feat alone
+  feat_choices: z.record(z.string(), answersSchema).default({}),
+
   // Class progression
   levels: z.array(characterSheetLevelSchema).default([]),
 
@@ -196,7 +213,7 @@ export const characterSheetSchema = z.object({
 
   // Benefit usage
   spent_uses: z
-    .record(z.uuid(), z.union([z.number().int().nonnegative(), z.array(z.boolean())]))
+    .record(z.string().min(1), z.union([z.number().int().nonnegative(), z.array(z.boolean())]))
     .default({}),
 
   // Death saves

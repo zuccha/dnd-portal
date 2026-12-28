@@ -18,6 +18,7 @@ const initialValues = {
   "alignment": { operation: "set", target: "alignment", value: "true_neutral" },
   "condition_defenses": { operation: "resistance", target: "condition_defenses", value: "" },
   "damage_defenses": { operation: "resistance", target: "damage_defenses", value: "" },
+  "feats": { operation: "grant", target: "feats", value: "" },
   "proficiencies.armor_ids": { operation: "grant", target: "proficiencies.armor_ids", value: "" },
   "proficiencies.armor_types": {
     operation: "grant",
@@ -63,7 +64,7 @@ function isValueTarget(
 //------------------------------------------------------------------------------
 
 export function operationsFor(target: BenefitContribution["target"]): string[] {
-  if (target === "spells") return ["grant"];
+  if (target === "spells" || target === "feats") return ["grant"];
   if (isValueTarget(target)) {
     switch (initialValues[target].operation) {
       case "set":

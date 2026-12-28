@@ -1,3 +1,6 @@
+import { grantedBenefits, listChoices } from "../benefits/list";
+import { applyBenefits } from "../benefits/resolve";
+import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { collectBackground } from "./background";
@@ -16,6 +19,19 @@ import type { ContributionOrigin } from "../contribution";
 import type { SpellContribution } from "../contributions/spells";
 
 //------------------------------------------------------------------------------
+// Granted Feat
+//------------------------------------------------------------------------------
+
+export type GrantedFeat = {
+  choices: ResolvedChoice[];
+  condition?: string;
+  error?: "cycle" | "missing";
+  id: string;
+  origin: ContributionOrigin;
+  path: string;
+};
+
+//------------------------------------------------------------------------------
 // Apply Contribution
 //------------------------------------------------------------------------------
 
@@ -26,6 +42,9 @@ export type ApplyContribution = (entry: ContributionWithTarget, origin: Contribu
 //------------------------------------------------------------------------------
 
 export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCatalogue) {
+  const feats: GrantedFeat[] = [];
+  const activeFeats = new Set<string>();
+  const featUses: ReturnType<typeof applyBenefits> = [];
   const groups = defaultContributions();
   const spells: (SpellContribution & { origin: ContributionOrigin })[] = [];
   const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
@@ -38,6 +57,37 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       groups[statistics[target].variable]!.push({ ...definition, origin });
     } else if (entry.target === "damage_defenses" || entry.target === "condition_defenses") {
       defenses.push({ ...entry, origin });
+    } else if (entry.target === "feats") {
+      const id = entry.value;
+      const parent = "id" in origin ? (origin.grant_path ?? origin.id) : origin.kind;
+      const benefit = "benefit_id" in origin ? origin.benefit_id : undefined;
+      const path = [parent, benefit, id].filter(Boolean).join("/");
+      const feat = catalogue?.feat.get(id);
+      const grant: GrantedFeat = { choices: [], condition: entry.condition, id, origin, path };
+      feats.push(grant);
+      if (activeFeats.has(id) || !feat) {
+        grant.error = feat ? "cycle" : "missing";
+        return;
+      }
+
+      const scope = resolveChoices(
+        listChoices(feat.benefits),
+        sheet.feat_choices[path] ?? {},
+        sheet.levels.length,
+        catalogue,
+      );
+      grant.choices = scope.answers;
+      activeFeats.add(id);
+      featUses.push(
+        ...applyBenefits(
+          grantedBenefits(feat.benefits, scope.answers),
+          { grant_path: path, granted_by: origin, id, kind: "feat" },
+          apply,
+          scope,
+          entry.condition,
+        ),
+      );
+      activeFeats.delete(id);
     } else if (entry.target === "spells") {
       spells.push({ ...entry, origin });
     } else if (entry.operation === "set") {
@@ -57,5 +107,16 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     apply(entry, { id, kind: "custom" });
   }
 
-  return { ...species, classes, classNotes, defenses, groups, proficiencies, spells, traits };
+  return {
+    ...species,
+    activatableBenefits: [...species.activatableBenefits, ...featUses],
+    classes,
+    classNotes,
+    defenses,
+    feats,
+    groups,
+    proficiencies,
+    spells,
+    traits,
+  };
 }

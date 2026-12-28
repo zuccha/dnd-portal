@@ -19,6 +19,10 @@ export function matchesChoiceFilters(
   catalogue: SheetCatalogue,
 ) {
   const filters = choice.filters;
+  if (choice.kind === "feat" && filters?.categories?.length) {
+    const feat = catalogue.feat.get(id);
+    return !!feat && filters.categories.includes(feat.category);
+  }
   if (!filters || choice.kind !== "spell") return true;
   const spell = catalogue.spell.get(id);
   if (!spell) return false;

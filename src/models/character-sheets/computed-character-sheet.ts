@@ -46,6 +46,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   condition_defenses: Record<string, CharacterDefense>;
   damage_defenses: Record<string, CharacterDefense>;
   defense_contributions: ReturnType<typeof computeDefenses>["defense_contributions"];
+  feats: ReturnType<typeof collectContributions>["feats"];
   height_cm: ComputedStatistic;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
@@ -103,6 +104,7 @@ function buildComputedCharacterSheet(
     classes,
     classNotes,
     defenses,
+    feats,
     proficiencies,
     spells,
     activatableBenefits,
@@ -160,6 +162,7 @@ function buildComputedCharacterSheet(
     classes,
     ...computeDefenses(defenses, values),
     ...computedTraits,
+    feats: evaluateConditions(feats, values).filter((grant) => grant.status === "applied"),
     height_cm: resultFor("height_cm"),
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
