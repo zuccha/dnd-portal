@@ -227,7 +227,7 @@ export default function ActivatableBenefitsBox({
 
 const i18nContext = {
   ...benefitLabels,
-  activatable_benefits: { en: "Activatable Capabilities", it: "Capacità Attivabili" },
+  activatable_benefits: { en: "Benefits", it: "Benefici" },
   action: { en: "Actions", it: "Azioni" },
   bonus_action: { en: "Bonus Actions", it: "Azioni Bonus" },
   empty: { en: "No active capabilities", it: "Nessuna capacità attivabile" },
