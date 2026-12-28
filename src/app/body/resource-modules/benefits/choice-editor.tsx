@@ -9,7 +9,9 @@ import { spellLevels, parseSpellLevel } from "~/models/types/spell-level";
 import { useSpellSchoolOptions } from "~/models/types/spell-school";
 import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
+import Search from "~/ui/search";
 import Select from "~/ui/select";
+import { normalizeString } from "~/utils/string";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import ExplicitOptionsEditor from "./explicit-options-editor";
 import { useChoiceOptions } from "./use-choice-options";
@@ -43,6 +45,11 @@ export default function ChoiceEditor({
   const { t } = useI18nLangContext(labels);
   const kinds = [...useResourceKindOptions()].sort((a, b) => a.label.localeCompare(b.label, lang));
   const options = useChoiceOptions();
+  const available = c.type === "resource" ? options(c, false) : [];
+  const defaults =
+    c.type === "resource" && c.resource_ids.length
+      ? available.filter(({ value }) => c.resource_ids.includes(value))
+      : available;
   const categories = useFeatCategoryOptions();
   const schools = useSpellSchoolOptions();
   return (
@@ -175,34 +182,38 @@ export default function ChoiceEditor({
       )}
       {c.type === "explicit" ? (
         <ExplicitOptionsEditor choice={c} onChange={update} />
+      ) : c.type === "resource" ? (
+        <HStack gap={1}>
+          <ResourceChoices
+            label={t("any")}
+            options={available}
+            value={c.resource_ids}
+            onChange={(resource_ids) => update({ ...c, resource_ids })}
+          />
+          <ResourceChoices
+            label={t("defaults")}
+            options={defaults}
+            value={c.default_ids ?? []}
+            invalid={
+              !!c.default_ids?.length &&
+              (c.default_ids.length !== c.count ||
+                c.default_ids.some((id) => !defaults.some((o) => o.value === id)))
+            }
+            onChange={(default_ids) => update({ ...c, default_ids })}
+          />
+        </HStack>
       ) : (
         <Select.Enum
           multiple
           size="xs"
           placeholder={t("any")}
           options={options(c, false)}
-          value={c.type === "resource" ? c.resource_ids : c.values}
+          value={c.values}
           onValueChange={(values) => {
-            if (c.type === "resource") update({ ...c, resource_ids: values });
-            else if (c.enum === "skill")
+            if (c.enum === "skill")
               update({ ...c, values: creatureSkillSchema.array().parse(values) });
             else update({ ...c, values: creatureAbilitySchema.array().parse(values) });
           }}
-        />
-      )}
-      {c.type === "resource" && (
-        <Select.Enum
-          multiple
-          size="xs"
-          placeholder={t("defaults")}
-          options={options(c)}
-          aria-invalid={
-            !!c.default_ids?.length &&
-            (c.default_ids.length !== c.count ||
-              c.default_ids.some((id) => !options(c).some((o) => o.value === id)))
-          }
-          value={c.default_ids ?? []}
-          onValueChange={(default_ids) => update({ ...c, default_ids })}
         />
       )}
       <Input
@@ -212,6 +223,44 @@ export default function ChoiceEditor({
         onValueChange={(v) => update({ ...c, condition: v || undefined })}
       />
     </VStack>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Resource Choices Props
+//------------------------------------------------------------------------------
+
+type ResourceChoicesProps = {
+  invalid?: boolean;
+  label: string;
+  onChange: (ids: string[]) => void;
+  options: { label: string; value: string }[];
+  value: string[];
+};
+
+//------------------------------------------------------------------------------
+// Resource Choices
+//------------------------------------------------------------------------------
+
+function ResourceChoices({ invalid, label, onChange, options, value }: ResourceChoicesProps) {
+  const { t } = useI18nLangContext(labels);
+  const selected = options.filter((o) => value.includes(o.value)).map((o) => o.label);
+  return (
+    <Search
+      aria-label={label}
+      emptyLabel={t("empty")}
+      flex={1}
+      invalid={invalid}
+      minW={0}
+      multiple
+      onFilter={(item, query) => normalizeString(item.label).includes(normalizeString(query))}
+      onValueChange={onChange}
+      options={options}
+      placeholder={selected.join(", ") || label}
+      size="xs"
+      value={value}
+      withinDialog
+    />
   );
 }
 
@@ -226,6 +275,7 @@ const types = ["explicit", "resource", "ability", "skill"] as const;
 //------------------------------------------------------------------------------
 
 const labels = {
+  empty: { en: "No results", it: "Nessun risultato" },
   classes: { en: "Classes", it: "Classi" },
   defaults: { en: "Default selections", it: "Scelte predefinite" },
   levels: { en: "Levels", it: "Livelli" },

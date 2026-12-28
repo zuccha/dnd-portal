@@ -166,28 +166,36 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
             </HStack>
             {open && (
               <VStack align="stretch" p={2} gap={1.5}>
-                {(entry.type === "benefit" ||
-                  (entry.value.type !== "explicit" && (parents.length > 0 || requirement))) && (
+                {entry.type === "benefit" && (
+                  <Input
+                    aria-label={t("name")}
+                    bgColor="bg.info"
+                    placeholder={t("name")}
+                    size="xs"
+                    aria-invalid={!!error && !Object.values(name).some((text) => text?.trim())}
+                    value={name[lang] ?? ""}
+                    onValueChange={(text) => update({ name: { ...name, [lang]: text } })}
+                  />
+                )}
+                {(entry.type === "benefit" || entry.value.type !== "explicit") && (
                   <HStack gap={1}>
-                    {(parents.length > 0 || requirement) && (
-                      <Select.Enum
-                        size="xs"
-                        minW={0}
-                        aria-label={t("choice")}
-                        aria-invalid={!!requirement && !parent}
-                        value={requirement?.choice_id ?? "none"}
-                        options={[
-                          { label: t("independent"), value: "none" },
-                          ...parents.map((c) => ({ label: label(c), value: c.id })),
-                        ]}
-                        onValueChange={(id) =>
-                          update({
-                            requires_option:
-                              id === "none" ? undefined : { choice_id: id, option_id: "" },
-                          })
-                        }
-                      />
-                    )}
+                    <Select.Enum
+                      size="xs"
+                      minW={0}
+                      aria-label={t("choice")}
+                      aria-invalid={!!requirement && !parent}
+                      value={requirement?.choice_id ?? "none"}
+                      options={[
+                        { label: t("independent"), value: "none" },
+                        ...parents.map((c) => ({ label: label(c), value: c.id })),
+                      ]}
+                      onValueChange={(id) =>
+                        update({
+                          requires_option:
+                            id === "none" ? undefined : { choice_id: id, option_id: "" },
+                        })
+                      }
+                    />
                     {requirement && (
                       <Select.Enum
                         size="xs"
@@ -237,15 +245,6 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                   />
                 ) : (
                   <>
-                    <Input
-                      aria-label={t("name")}
-                      bgColor="bg.info"
-                      placeholder={t("name")}
-                      size="xs"
-                      aria-invalid={!!error && !Object.values(name).some((text) => text?.trim())}
-                      value={name[lang] ?? ""}
-                      onValueChange={(text) => update({ name: { ...name, [lang]: text } })}
-                    />
                     <RichTextTextareaField
                       bgColor="bg.info"
                       label=""
