@@ -37,12 +37,10 @@ export default function ChoicesEditor({ value, onChange }: ChoicesEditorProps) {
               add({
                 count: 1,
                 description: {},
-                fields: [],
                 id: createUuid(),
                 key: "",
                 name: {},
-                options: [],
-                type: "explicit",
+                sources: [{ fields: [], options: [], type: "explicit" }],
               })
             }
           >

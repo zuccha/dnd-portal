@@ -2,7 +2,11 @@ import { HStack, Text, VStack, Input as NumberInput } from "@chakra-ui/react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { validField } from "~/models/character-sheets/choices/resolve";
-import type { Choice, ChoiceField, ChoiceOption } from "~/models/character-sheets/choices/schema";
+import type {
+  ChoiceSource,
+  ChoiceField,
+  ChoiceOption,
+} from "~/models/character-sheets/choices/schema";
 import { useResourceKindOptions } from "~/models/types/resource-kind";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
@@ -20,8 +24,8 @@ import { useChoiceOptions } from "./use-choice-options";
 //------------------------------------------------------------------------------
 
 type ExplicitOptionsEditorProps = {
-  choice: Extract<Choice, { type: "explicit" }>;
-  onChange: (next: Extract<Choice, { type: "explicit" }>) => void;
+  choice: Extract<ChoiceSource, { type: "explicit" }>;
+  onChange: (next: Extract<ChoiceSource, { type: "explicit" }>) => void;
 };
 
 //------------------------------------------------------------------------------

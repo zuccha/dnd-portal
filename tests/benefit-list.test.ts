@@ -40,8 +40,7 @@ test("structured option, level and DSL requirements apply together", () => {
       id,
       key: "lineage",
       name,
-      options: [{ id: option, key: "high", name }],
-      type: "explicit",
+      sources: [{ options: [{ id: option, key: "high", name }], type: "explicit" }],
     }),
   ];
   const benefits = benefitListSchema.parse([

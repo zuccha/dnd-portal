@@ -1,5 +1,6 @@
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import Select from "~/ui/select";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 
@@ -24,7 +25,7 @@ export default function ChoiceOptionSelector({
 }: ChoiceOptionSelectorProps) {
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
-  const parents = choices.filter((c) => c.type === "explicit");
+  const parents = choices.filter((c) => explicitOptions(c).length > 0);
   const parent = parents.find((c) => c.id === requirement?.choice_id);
   const label = (o: Pick<Choice, "name" | "key">) =>
     o.name[lang] || Object.values(o.name).find(Boolean) || o.key;
@@ -49,10 +50,14 @@ export default function ChoiceOptionSelector({
           size="xs"
           minW={0}
           placeholder={t("option")}
-          aria-invalid={!parent?.options.some((o) => o.id === requirement.option_id)}
+          aria-invalid={
+            !parent || !explicitOptions(parent).some((o) => o.id === requirement.option_id)
+          }
           aria-label={t("option")}
           value={requirement.option_id}
-          options={parent?.options.map((o) => ({ label: label(o), value: o.id })) ?? []}
+          options={
+            parent ? explicitOptions(parent).map((o) => ({ label: label(o), value: o.id })) : []
+          }
           onValueChange={(option_id) => onChange({ ...requirement, option_id })}
         />
       )}

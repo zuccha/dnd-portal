@@ -1,8 +1,9 @@
 import { compileFormula } from "../formula";
 import { enumValues, validField } from "./resolve";
 import { choiceSchema } from "./schema";
+import { explicitOptions, sourceReference } from "./sources";
 import type { ResourceKind } from "../../types/resource-kind";
-import type { Choice } from "./schema";
+import type { Choice, ChoiceSource } from "./schema";
 
 //------------------------------------------------------------------------------
 // Resource Targets
@@ -28,15 +29,16 @@ export function choiceReferences(
   kind: ResourceKind | "skill" | "ability",
 ) {
   const refs: string[] = [];
-  for (const c of choices) {
-    const key = `#${c.key}`;
-    if (c.type === "explicit") {
-      for (const f of c.fields)
-        if (f.type === type && (f.type === "resource" ? f.kind : f.enum) === kind)
-          refs.push(`${key}:${f.key}`);
-    } else if (c.type === type && (c.type === "resource" ? c.kind : c.enum) === kind)
-      refs.push(key);
-  }
+  for (const choice of choices)
+    for (const c of choice.sources) {
+      const key = sourceReference(choice, c);
+      if (c.type === "explicit") {
+        for (const f of c.fields)
+          if (f.type === type && (f.type === "resource" ? f.kind : f.enum) === kind)
+            refs.push(`${key}:${f.key}`);
+      } else if (c.type === type && (c.type === "resource" ? c.kind : c.enum) === kind)
+        refs.push(key);
+    }
   return refs;
 }
 
@@ -47,13 +49,15 @@ export function choiceReferences(
 export function choiceVariables(choices: Choice[]) {
   const refs: Record<string, "boolean" | "number"> = {};
   for (const choice of choices) {
-    const key = `#${choice.key}`;
-    if (choice.type === "explicit") {
-      for (const o of choice.options) refs[`${key}.${o.key}`] = "boolean";
-      for (const f of choice.fields)
-        if (f.type === "number" && choice.count === 1) refs[`${key}:${f.key}`] = "number";
-    } else if (choice.type === "enum")
-      for (const v of enumValues(choice)) refs[`${key}.${v}`] = "boolean";
+    for (const source of choice.sources) {
+      const key = sourceReference(choice, source);
+      if (source.type === "explicit") {
+        for (const o of source.options) refs[`${key}.${o.key}`] = "boolean";
+        for (const f of source.fields)
+          if (f.type === "number" && choice.count === 1) refs[`${key}:${f.key}`] = "number";
+      } else if (source.type === "enum")
+        for (const v of enumValues(source)) refs[`${key}.${v}`] = "boolean";
+    }
   }
   return refs;
 }
@@ -72,29 +76,46 @@ export function validChoice(c: Choice, previous: Choice[]) {
   const requirement = c.requires_option;
   if (
     requirement &&
-    (c.type === "explicit" ||
-      !previous.some(
-        (parent) =>
-          parent.type === "explicit" &&
-          parent.id === requirement.choice_id &&
-          parent.options.some((o) => o.id === requirement.option_id),
-      ))
+    !previous.some(
+      (parent) =>
+        parent.id === requirement.choice_id &&
+        explicitOptions(parent).some((o) => o.id === requirement.option_id),
+    )
   )
     return false;
   if (!validChoiceCondition(c.condition, previous)) return false;
-  if (c.type === "enum") return c.count <= new Set(enumValues(c)).size;
+  const options = explicitOptions(c);
+  if (new Set(options.map((o) => o.id)).size !== options.length) return false;
+  const defaults = c.sources.flatMap((s) => (s.type === "resource" ? (s.default_ids ?? []) : []));
+  if (defaults.length && defaults.length !== c.count) return false;
+  const capacity = c.sources.reduce(
+    (n, s) =>
+      n +
+      (s.type === "enum"
+        ? new Set(enumValues(s)).size
+        : s.type === "explicit"
+          ? s.options.length
+          : s.resource_ids.length || Infinity),
+    0,
+  );
+  return c.count <= capacity && c.sources.every(validSource);
+}
+
+//------------------------------------------------------------------------------
+// Validate Choice Source
+//------------------------------------------------------------------------------
+
+function validSource(c: ChoiceSource) {
+  if (c.type === "enum") return true;
   if (c.type === "resource") {
     const defaults = c.default_ids ?? [];
     return (
-      (!c.resource_ids.length || c.count <= new Set(c.resource_ids).size) &&
-      (!defaults.length ||
-        (defaults.length === c.count &&
-          new Set(defaults).size === c.count &&
-          defaults.every((id) => !c.resource_ids.length || c.resource_ids.includes(id))))
+      !defaults.length ||
+      (new Set(defaults).size === defaults.length &&
+        defaults.every((id) => !c.resource_ids.length || c.resource_ids.includes(id)))
     );
   }
   return (
-    c.count <= c.options.length &&
     new Set(c.fields.map((f) => f.key)).size === c.fields.length &&
     new Set(c.options.map((o) => o.key)).size === c.options.length &&
     new Set(c.options.map((o) => o.id)).size === c.options.length &&

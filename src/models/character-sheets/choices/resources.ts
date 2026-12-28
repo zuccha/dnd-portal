@@ -1,6 +1,6 @@
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { ResourceRelations } from "../../catalogue/resource-relations";
-import type { Choice } from "./schema";
+import type { ChoiceSource } from "./schema";
 
 //------------------------------------------------------------------------------
 // Sheet Catalogue
@@ -14,10 +14,11 @@ export type SheetCatalogue = ActiveSourceCatalogue &
 //------------------------------------------------------------------------------
 
 export function matchesChoiceFilters(
-  choice: Extract<Choice, { type: "resource" }>,
+  choice: Extract<ChoiceSource, { type: "resource" }>,
   id: string,
   catalogue: SheetCatalogue,
 ) {
+  if (catalogue[choice.kind]?.get(id)?.is_abstract) return false;
   const filters = choice.filters;
   if (choice.kind === "feat" && filters?.categories?.length) {
     const feat = catalogue.feat.get(id);

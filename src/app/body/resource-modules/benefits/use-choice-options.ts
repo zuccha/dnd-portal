@@ -6,7 +6,7 @@ import {
   useActiveSourceRelations,
 } from "~/models/catalogue/catalogue";
 import { matchesChoiceFilters } from "~/models/character-sheets/choices/resources";
-import type { Choice, ChoiceField } from "~/models/character-sheets/choices/schema";
+import type { ChoiceSource, ChoiceField } from "~/models/character-sheets/choices/schema";
 import { resourceNameI18nContext } from "~/models/resources/resource";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
@@ -22,7 +22,10 @@ export function useChoiceOptions() {
   const abilities = useCreatureAbilityOptions();
   const skills = useCreatureSkillOptions();
   const { lang, t } = useI18nLangContext(resourceNameI18nContext);
-  return (choice: Choice | ChoiceField, restrict = true): { label: string; value: string }[] => {
+  return (
+    choice: ChoiceSource | ChoiceField,
+    restrict = true,
+  ): { label: string; value: string }[] => {
     switch (choice.type) {
       case "explicit":
         return choice.options.map((o) => ({

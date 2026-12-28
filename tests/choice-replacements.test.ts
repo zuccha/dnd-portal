@@ -15,12 +15,10 @@ test("one shared replacement per event, subject to the original choice filters a
   const choices = [first, second].map((id, i) =>
     choiceSchema.parse({
       count: i ? 1 : 2,
-      enum: "ability",
       id,
       key: i ? "second" : "first",
       name: { en: "Test" },
-      type: "enum",
-      values: ["strength", "wisdom", "dexterity"],
+      sources: [{ enum: "ability", type: "enum", values: ["strength", "wisdom", "dexterity"] }],
     }),
   );
   const rule: ReplacementRule = {

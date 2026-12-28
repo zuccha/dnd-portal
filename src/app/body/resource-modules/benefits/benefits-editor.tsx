@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Benefit } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import { createUuid } from "~/utils/uuid";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import BenefitEditor from "./benefit-editor";
@@ -54,10 +55,9 @@ export default function BenefitsEditor({ choices, error, value, onChange }: Bene
         const title = item.name[lang] || Object.values(item.name).find(Boolean) || t("benefit");
         const { activation, contributions, group, uses } = item;
         const parent = choices.find((c) => c.id === group?.choice_id);
-        const option =
-          parent?.type === "explicit"
-            ? parent.options.find((o) => o.id === group?.option_id)
-            : undefined;
+        const option = parent
+          ? explicitOptions(parent).find((o) => o.id === group?.option_id)
+          : undefined;
         const invalid = !!group && !option;
         const summary =
           parent && option

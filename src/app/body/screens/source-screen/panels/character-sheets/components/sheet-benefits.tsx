@@ -5,6 +5,7 @@ import type { Benefit } from "~/models/character-sheets/benefit";
 import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import { groupBenefits } from "~/models/character-sheets/benefits/list";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import type { Palette } from "~/utils/palette";
@@ -56,8 +57,12 @@ export default function SheetBenefits({
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
     const selections = choices.flatMap(({ choice }) => {
-      const value = interpolate(`[[#${choice.key}]]`, choices, "name");
-      return value ? [{ key: choice.key, value }] : [];
+      const keys = choice.sources.map((s) => (s.key ? `${choice.key}/${s.key}` : choice.key));
+      keys.push(`${choice.key}/*`);
+      return keys.flatMap((key) => {
+        const value = interpolate(`[[#${key}]]`, choices, "name");
+        return value ? [{ key, value }] : [];
+      });
     });
     const body = interpolate(localizeResourceText(b.description, context), choices, "name", "*");
     return (
@@ -98,16 +103,20 @@ export default function SheetBenefits({
         entries,
         choices.map((a) => a.choice),
       ).map((entry) => {
-        if (!("type" in entry)) return renderBenefit(entry.id);
+        if (!("sources" in entry)) return renderBenefit(entry.id);
         const resolved = choices.find((answer) => answer.choice.id === entry.id);
         if (!resolved) return null;
         const { choice, status } = resolved;
         if (status === "inactive") return null;
         const title = localizeResourceText(choice.name, context) || choice.key;
-        const selection = interpolate(`[[#${choice.key}]]`, choices, "name");
-        const fields = choice.type === "explicit" ? choice.fields : [];
+        const selection = interpolate(`[[#${choice.key}/*]]`, choices, "name");
+        const fields = choice.sources.flatMap((s) =>
+          s.type === "explicit"
+            ? s.fields.map((f) => ({ ...f, key: `${s.key ? `/${s.key}` : ""}:${f.key}` }))
+            : [],
+        );
         const details = fields.flatMap((field) => {
-          const value = interpolate(`[[#${choice.key}:${field.key}]]`, choices, "name");
+          const value = interpolate(`[[#${choice.key}${field.key}]]`, choices, "name");
           const label = localizeResourceText(field.name, context) || field.key;
           return value ? [`${label}: ${value}`] : [];
         });
@@ -127,7 +136,7 @@ export default function SheetBenefits({
               text={answer}
             />
           </Box>,
-          ...entry.options.flatMap((o) =>
+          ...explicitOptions(entry).flatMap((o) =>
             entries
               .filter((b) => b.group?.choice_id === choice.id && b.group.option_id === o.id)
               .map((b) => renderBenefit(b.id)),

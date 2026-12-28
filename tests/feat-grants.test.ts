@@ -41,12 +41,10 @@ test("a feat cycle stops locally and independent grants retain their choices and
           choices: [
             choiceSchema.parse({
               count: 1,
-              enum: "skill",
               id: choice,
               key: "training",
               name,
-              type: "enum",
-              values: [],
+              sources: [{ enum: "skill", type: "enum", values: [] }],
             }),
           ],
         },
@@ -80,13 +78,12 @@ test("origin feat choices reject general feats", () => {
   const id = crypto.randomUUID();
   const choice = choiceSchema.parse({
     count: 1,
-    filters: { categories: ["origin"] },
     id,
     key: "versatile",
-    kind: "feat",
     name: { en: "Versatile" },
-    resource_ids: [],
-    type: "resource",
+    sources: [
+      { filters: { categories: ["origin"] }, kind: "feat", resource_ids: [], type: "resource" },
+    ],
   });
   const feat = new Map([[id, { category: "general" }]]);
   const resolve = () =>
@@ -95,4 +92,50 @@ test("origin feat choices reject general feats", () => {
   assert.equal(resolve(), "invalid");
   feat.set(id, { category: "origin" });
   assert.equal(resolve(), "complete");
+});
+
+test("mixed choices share a count and bind each selection to its own type", () => {
+  const id = crypto.randomUUID();
+  const choice = choiceSchema.parse({
+    count: 3,
+    id,
+    key: "training",
+    name: { en: "Training" },
+    sources: [
+      { enum: "skill", key: "skill", type: "enum", values: [] },
+      { key: "tool", kind: "tool", resource_ids: [], type: "resource" },
+    ],
+  });
+  const tools = Array.from({ length: 3 }, () => crypto.randomUUID());
+  const category = crypto.randomUUID();
+  const tool = new Map(tools.map((id) => [id, { is_abstract: false }]));
+  tool.set(category, { is_abstract: true });
+  const resolve = (selected: string[]) =>
+    resolveChoices([choice], { [id]: selected }, 1, { tool } as unknown as SheetCatalogue);
+  const skills = ["acrobatics", "stealth", "athletics"];
+  for (let n = 0; n <= 3; n++) {
+    const scope = resolve([
+      ...skills.slice(0, n).map((s) => `skill/${s}`),
+      ...tools.slice(n).map((t) => `tool/${t}`),
+    ]);
+    assert.equal(scope.answers[0]?.status, "complete");
+    assert.deepEqual(
+      scope.bindings.get("#training/skill")?.map((b) => b.value),
+      skills.slice(0, n),
+    );
+    assert.deepEqual(
+      scope.bindings.get("#training/tool")?.map((b) => b.value),
+      tools.slice(n),
+    );
+  }
+  assert.equal(resolve(skills.slice(1).map((s) => `skill/${s}`)).answers[0]?.status, "incomplete");
+  for (const invalid of [category, crypto.randomUUID(), "stealth"]) {
+    const scope = resolve([
+      "skill/stealth",
+      "skill/athletics",
+      invalid === "stealth" ? "skill/stealth" : `tool/${invalid}`,
+    ]);
+    assert.equal(scope.answers[0]?.status, "invalid");
+    assert.deepEqual(scope.bindings.get("#training/skill"), []);
+  }
 });

@@ -1,5 +1,7 @@
+import { resolveSelection } from "./sources";
 import type { ResourceKind } from "../../types/resource-kind";
 import type { ResolvedChoice } from "./resolve";
+import type { ChoiceSource } from "./schema";
 
 //------------------------------------------------------------------------------
 // Choice Text Context
@@ -19,19 +21,21 @@ type ChoiceTextContext = {
 
 export function interpolateChoices(text: string, context?: ChoiceTextContext) {
   return text.replace(
-    /\[\[#([a-zA-Z_]\w*)(?::([a-zA-Z_]\w*))?(?:\|((?:\[\[[^\]]*\]\]|(?!\[\[|\]\])[\s\S])*))?\]\]/g,
-    (_, key: string, field: string | undefined, fallback = "") => {
+    /\[\[#([a-zA-Z_]\w*)(?:\/([a-zA-Z_]\w*|\*))?(?::([a-zA-Z_]\w*))?(?:\|((?:\[\[[^\]]*\]\]|(?!\[\[|\]\])[\s\S])*))?\]\]/g,
+    (_, key: string, sourceKey: string | undefined, field: string | undefined, fallback = "") => {
       if (!context) return fallback;
       const answer = context.answers.find((a) => a.choice.key === key && a.status === "complete");
       if (!answer) return fallback;
-      if (!field && (context.preserveSelection === key || context.preserveSelection === "*"))
-        return `[[#${key}]]`;
-      const labels = answer.selected.map((id) =>
-        formatSelection(answer.choice, id, field, context),
-      );
-      return labels.length && labels.every(Boolean)
-        ? new Intl.ListFormat(context.lang).format(labels as string[])
-        : fallback;
+      const reference = sourceKey ? `${key}/${sourceKey}` : key;
+      const labels = answer.selected.flatMap((selection) => {
+        const entry = resolveSelection(answer.choice, selection);
+        if (!entry || (sourceKey !== "*" && entry.source.key !== sourceKey)) return [];
+        return [formatSelection(entry.source, entry.id, field, context)];
+      });
+      if (!labels.length || !labels.every(Boolean)) return fallback;
+      if (!field && (context.preserveSelection === reference || context.preserveSelection === "*"))
+        return `[[#${reference}]]`;
+      return new Intl.ListFormat(context.lang).format(labels as string[]);
     },
   );
 }
@@ -41,7 +45,7 @@ export function interpolateChoices(text: string, context?: ChoiceTextContext) {
 //------------------------------------------------------------------------------
 
 function formatSelection(
-  choice: ResolvedChoice["choice"],
+  choice: ChoiceSource,
   id: string,
   field: string | undefined,
   context: ChoiceTextContext,

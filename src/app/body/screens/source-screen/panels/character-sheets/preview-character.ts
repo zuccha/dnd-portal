@@ -367,6 +367,16 @@ const human = characterSheetSchema.parse({
     { formula: "178", operation: "set", target: "height_cm" },
     { formula: "76000", operation: "set", target: "weight_g" },
   ],
+  feat_choices: {
+    "61f7e882-b644-4496-bacf-86430617c4d1/df72cf1a-1503-45bc-8af4-2e8629203927/7b306fe5-9daa-435b-8fc6-3338cc28998d":
+      {
+        "7cac855f-c064-4b15-9b4d-efe05ca3b763": [
+          "skill/stealth",
+          "skill/investigation",
+          "tool/015ef36b-1448-49a1-a241-cb575ff82cf0",
+        ],
+      },
+  },
   hit_points: { current: 30, temporary: 0 },
   id: createUuid(),
   levels: brunilde.levels.slice(0, 3),
@@ -375,7 +385,7 @@ const human = characterSheetSchema.parse({
   species: {
     choices: {
       "920eb9bb-b309-4ae1-b9dd-1b2abdfae200": ["survival"],
-      "df72cf1a-1503-45bc-8af4-2e8629203927": ["e83d5292-7535-4f38-9607-6ba76be66c14"],
+      "df72cf1a-1503-45bc-8af4-2e8629203927": ["7b306fe5-9daa-435b-8fc6-3338cc28998d"],
     },
     id: "61f7e882-b644-4496-bacf-86430617c4d1",
     size: "medium",

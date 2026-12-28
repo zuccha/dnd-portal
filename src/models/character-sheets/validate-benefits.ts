@@ -1,6 +1,7 @@
 import { benefitSchema, type BenefitData, type Benefit } from "./benefit";
 import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
+import { explicitOptions } from "./choices/sources";
 import { diceFormulaSchema } from "./contribution";
 import { compileFormula } from "./formula";
 import { allowedStatisticReferences } from "./statistics/definitions";
@@ -49,9 +50,8 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
       requirement &&
       !choices.some(
         (c) =>
-          c.type === "explicit" &&
           c.id === requirement.choice_id &&
-          c.options.some((o) => o.id === requirement.option_id),
+          explicitOptions(c).some((o) => o.id === requirement.option_id),
       )
     )
       return "invalid_benefit";

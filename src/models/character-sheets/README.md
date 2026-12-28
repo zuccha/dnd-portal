@@ -150,6 +150,21 @@ La scheda salva in
 chiavi di abilità/caratteristiche (`enum`). Le chiavi DSL non sono tradotte.
 Le liste di risorse o valori enum vuote consentono tutte le alternative.
 
+Ogni scelta contiene una lista ordinata `sources`. Ciascuna sorgente è di tipo
+`explicit`, `resource` o `enum`. La quantità `count` è condivisa tra tutte le
+sorgenti. Le chiavi delle sorgenti sono univoche e al massimo una può essere
+omessa. Un riferimento senza `/` indica esclusivamente la sorgente senza chiave,
+indipendentemente dall'ordine e dal numero di sorgenti.
+
+- `#ancestry/dragon.red` verifica l'opzione `red` della sorgente `dragon`.
+- `#ancestry/dragon:damage_type` legge il campo dell'opzione selezionata.
+- `#ancestry/dragon:bonus / 2` divide il campo numerico per due.
+- Abile usa `skills.#training/skill.proficiency` e `value: "#training/tool"`.
+  Le risposte hanno il formato `skill/stealth` o `tool/<uuid>`. Per una sorgente
+  senza chiave si salva solo il valore.
+- Nel testo `[[#training/*]]` elenca tutte le selezioni, mentre
+  `[[#training/tool]]` mostra solo gli strumenti.
+
 - `#lineage.drow` è vero se Drow è selezionato, anche in una scelta multipla.
 - `#lineage.high && @level >= 3` combina una scelta con il livello.
 - `#ancestry:damage_type` legge il campo risorsa dell'opzione selezionata:

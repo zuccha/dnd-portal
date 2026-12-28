@@ -40,13 +40,13 @@ export const benefitContributionSchema = z.union([
       target: z.union([
         z.templateLiteral([
           "skills.",
-          z.string().regex(/#[a-zA-Z_]\w*(?::[a-zA-Z_]\w*)?/),
+          z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
           ".",
           z.enum(["modifier", "proficiency", "passive"]),
         ]),
         z.templateLiteral([
           "abilities.",
-          z.string().regex(/#[a-zA-Z_]\w*(?::[a-zA-Z_]\w*)?/),
+          z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
           ".",
           z.enum(["score", "maximum", "modifier", "save", "save_proficiency"]),
         ]),

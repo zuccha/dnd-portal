@@ -30,7 +30,7 @@ export default function SheetDescription({ selections, text, unpadded }: SheetDe
   const patterns = selections?.length
     ? [
         ...selections.map((selection) => ({
-          regex: new RegExp(`(\\[\\[#${selection.key}\\]\\])`),
+          regex: new RegExp(`(\\[\\[#${selection.key.replaceAll("*", "\\*")}\\]\\])`),
           render: () => (
             <Span textDecoration="underline" textDecorationStyle="dashed">
               <RichText patterns={links} text={selection.value} />

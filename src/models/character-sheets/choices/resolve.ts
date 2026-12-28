@@ -4,7 +4,8 @@ import { creatureSkills, creatureSkillSchema } from "../../types/creature-skill"
 import { matchesOption } from "../benefits/list";
 import { compileFormula } from "../formula";
 import { matchesChoiceFilters, type SheetCatalogue } from "./resources";
-import type { Answers, Choice, ChoiceField } from "./schema";
+import { sourceReference, selectionId, resolveSelection } from "./sources";
+import type { Answers, Choice, ChoiceField, ChoiceSource } from "./schema";
 
 //------------------------------------------------------------------------------
 // Resolved Choice
@@ -30,7 +31,7 @@ export type ChoiceScope = {
 // Enum Options
 //------------------------------------------------------------------------------
 
-export function enumValues(choice: Extract<Choice, { type: "enum" }>): readonly string[] {
+export function enumValues(choice: Extract<ChoiceSource, { type: "enum" }>): readonly string[] {
   return choice.values.length
     ? choice.values
     : choice.enum === "skill"
@@ -60,7 +61,7 @@ export function validField(field: ChoiceField, value: unknown) {
 
 export function bindFormula(source: string | undefined, scope: ChoiceScope) {
   if (!source?.includes("#")) return source;
-  return source.replace(/#[a-zA-Z_]\w*(?:[.:][a-zA-Z_]\w*)?/g, (key) => {
+  return source.replace(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?/g, (key) => {
     const value = scope.formulas.get(key);
     return value === undefined ? key : `(${value})`;
   });
@@ -99,80 +100,96 @@ export function resolveChoices(
 ) {
   const scope: ChoiceScope = { answers: [], bindings: new Map(), formulas: new Map() };
   for (const choice of choices) {
-    const key = `#${choice.key}`;
     const selected =
-      answers[choice.id] ?? (choice.type === "resource" ? choice.default_ids : undefined) ?? [];
-    const valid = (id: string) => {
-      switch (choice.type) {
-        case "enum":
-          return enumValues(choice).includes(id);
-        case "resource":
-          return (
-            (!choice.resource_ids.length || choice.resource_ids.includes(id)) &&
-            !!catalogue?.[choice.kind].get(id) &&
-            matchesChoiceFilters(choice, id, catalogue)
-          );
-        case "explicit":
-          return choice.options.some(
-            (o) =>
-              o.id === id &&
-              choice.fields.every((field) => {
-                const value = o.values[field.key];
-                if (!validField(field, value)) return false;
-                return (
-                  field.type !== "resource" ||
-                  !catalogue ||
-                  !!catalogue[field.kind].get(String(value))
-                );
-              }),
-          );
-      }
-    };
+      answers[choice.id] ??
+      choice.sources.flatMap((source) =>
+        source.type === "resource"
+          ? (source.default_ids?.map((id) => selectionId(source, id)) ?? [])
+          : [],
+      );
+    const selections = selected.map((id) => resolveSelection(choice, id));
+    const valid = selections.every(
+      (entry) => entry && validSelection(entry.source, entry.id, catalogue),
+    );
     const status =
       !matchesOption({ group: choice.requires_option }, scope.answers) ||
       !choiceConditionMet(choice.condition, scope, level)
         ? "inactive"
-        : selected.length > choice.count ||
-            new Set(selected).size !== selected.length ||
-            !selected.every(valid)
+        : selected.length > choice.count || new Set(selected).size !== selected.length || !valid
           ? "invalid"
           : selected.length < choice.count
             ? "incomplete"
             : "complete";
     scope.answers.push({ choice, selected, status });
-    const ids = status === "complete" ? selected : [];
-    if (choice.type === "explicit") {
-      const options = choice.options.filter((o) => ids.includes(o.id));
-      for (const option of choice.options)
-        scope.formulas.set(`${key}.${option.key}`, ids.includes(option.id));
-      scope.bindings.set(
-        key,
-        options.map((o) => ({ choice_id: choice.id, option_id: o.id, value: o.key })),
-      );
-      for (const field of choice.fields) {
-        const path = `${key}:${field.key}`;
-        if (field.type === "number") {
-          const value = options[0]?.values[field.key];
-          if (choice.count === 1 && typeof value === "number") scope.formulas.set(path, value);
-        } else
-          scope.bindings.set(
-            path,
-            options.map((o) => ({
-              choice_id: choice.id,
-              option_id: o.id,
-              value: String(o.values[field.key]),
-            })),
-          );
+
+    for (const source of choice.sources) {
+      const ids =
+        status === "complete"
+          ? selections.flatMap((entry) => (entry?.source === source ? [entry.id] : []))
+          : [];
+      const key = sourceReference(choice, source);
+      if (source.type === "explicit") {
+        const options = source.options.filter((o) => ids.includes(o.id));
+        for (const option of source.options)
+          scope.formulas.set(`${key}.${option.key}`, ids.includes(option.id));
+        scope.bindings.set(
+          key,
+          options.map((o) => ({ choice_id: choice.id, option_id: o.id, value: o.key })),
+        );
+        for (const field of source.fields) {
+          const path = `${key}:${field.key}`;
+          if (field.type === "number") {
+            const value = options[0]?.values[field.key];
+            if (choice.count === 1 && typeof value === "number") scope.formulas.set(path, value);
+          } else
+            scope.bindings.set(
+              path,
+              options.map((o) => ({
+                choice_id: choice.id,
+                option_id: o.id,
+                value: String(o.values[field.key]),
+              })),
+            );
+        }
+      } else {
+        if (source.type === "enum")
+          for (const value of enumValues(source))
+            scope.formulas.set(`${key}.${value}`, ids.includes(value));
+        scope.bindings.set(
+          key,
+          ids.map((id) => ({ choice_id: choice.id, option_id: id, value: id })),
+        );
       }
-    } else {
-      if (choice.type === "enum")
-        for (const value of enumValues(choice))
-          scope.formulas.set(`${key}.${value}`, ids.includes(value));
-      scope.bindings.set(
-        key,
-        ids.map((id) => ({ choice_id: choice.id, option_id: id, value: id })),
-      );
     }
   }
   return scope;
+}
+
+//------------------------------------------------------------------------------
+// Validate Selection
+//------------------------------------------------------------------------------
+
+function validSelection(choice: ChoiceSource, id: string, catalogue?: SheetCatalogue) {
+  switch (choice.type) {
+    case "enum":
+      return enumValues(choice).includes(id);
+    case "resource":
+      return (
+        (!choice.resource_ids.length || choice.resource_ids.includes(id)) &&
+        !!catalogue?.[choice.kind].get(id) &&
+        matchesChoiceFilters(choice, id, catalogue)
+      );
+    case "explicit":
+      return choice.options.some(
+        (o) =>
+          o.id === id &&
+          choice.fields.every((field) => {
+            const value = o.values[field.key];
+            if (!validField(field, value)) return false;
+            return (
+              field.type !== "resource" || !catalogue || !!catalogue[field.kind].get(String(value))
+            );
+          }),
+      );
+  }
 }

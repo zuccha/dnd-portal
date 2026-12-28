@@ -4,6 +4,7 @@ import { useActiveSourceCatalogue } from "~/models/catalogue/catalogue";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import { choiceReferences } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { sourceReference } from "~/models/character-sheets/choices/sources";
 import { spellGrantSchema } from "~/models/character-sheets/contributions/spells";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { spellLevels } from "~/models/types/spell-level";
@@ -43,7 +44,7 @@ export default function SpellGrantEditor({ choices, onChange, value }: SpellGran
     ...options({ type: "resource", kind: "spell", key: "", name: {} }),
   ];
   function isCantrip(id: string) {
-    const choice = choices.find((c) => `#${c.key}` === id);
+    const choice = choices.flatMap((c) => c.sources.filter((s) => sourceReference(c, s) === id))[0];
     if (choice?.type === "resource" && choice.filters?.levels?.length === 1)
       return choice.filters.levels[0] === 0;
     return catalogue.spell.get(id)?.level === 0;

@@ -31,10 +31,8 @@ test("a choice can replace a linked default without leaving trailing brackets", 
     count: 1,
     id,
     key: "cantrip",
-    kind: "spell",
     name,
-    resource_ids: [],
-    type: "resource",
+    sources: [{ kind: "spell", resource_ids: [], type: "resource" }],
   });
   const link = `[[spell:${spell}:Light]]`;
   const context = {
@@ -53,12 +51,10 @@ test("a choice can replace a linked default without leaving trailing brackets", 
 test("spell grants keep their casting ability, level gate and shared benefit counter", () => {
   const choice = choiceSchema.parse({
     count: 1,
-    enum: "ability",
     id: crypto.randomUUID(),
     key: "casting",
     name,
-    type: "enum",
-    values: [],
+    sources: [{ enum: "ability", type: "enum", values: [] }],
   });
   const benefit = benefitSchema.parse({
     activation: { type: "special" },
@@ -100,12 +96,10 @@ test("spell grants keep their casting ability, level gate and shared benefit cou
 test("multiple skill selections expand independently with their origin", () => {
   const choice = choiceSchema.parse({
     count: 2,
-    enum: "skill",
     id: crypto.randomUUID(),
     key: "training",
     name,
-    type: "enum",
-    values: [],
+    sources: [{ enum: "skill", type: "enum", values: [] }],
   });
   const benefit = benefitSchema.parse({
     contributions: [
@@ -138,25 +132,27 @@ test("choice references are scoped and invalid answers do not grant effects", ()
     option = crypto.randomUUID();
   const choice = choiceSchema.parse({
     count: 1,
-    fields: [
-      { key: "damage", kind: "damage_type", name, type: "resource" },
-      { key: "bonus", name, type: "number" },
-    ],
     id,
     key: "ancestry",
     name,
-    options: [{ id: option, key: "red", name, values: { bonus: 2, damage } }],
-    type: "explicit",
+    sources: [
+      {
+        fields: [
+          { key: "damage", kind: "damage_type", name, type: "resource" },
+          { key: "bonus", name, type: "number" },
+        ],
+        options: [{ id: option, key: "red", name, values: { bonus: 2, damage } }],
+        type: "explicit",
+      },
+    ],
   });
   const next = choiceSchema.parse({
     condition: "#ancestry.red && @level >= 3",
     count: 1,
-    enum: "ability",
     id: crypto.randomUUID(),
     key: "ability",
     name,
-    type: "enum",
-    values: [],
+    sources: [{ enum: "ability", type: "enum", values: [] }],
   });
   assert.equal(validChoice(next, []), false);
   assert.equal(validChoice(next, [choice]), true);
@@ -206,4 +202,51 @@ test("choice references are scoped and invalid answers do not grant effects", ()
     "1d10 danni del tipo scelto",
   );
   assert.equal(invalid.bindings.get("#ancestry:damage")?.length, 0);
+});
+
+test("named and unnamed sources keep their meaning across reordering", () => {
+  const id = crypto.randomUUID(),
+    option = crypto.randomUUID();
+  const named = {
+    fields: [{ key: "bonus", name, type: "number" }],
+    key: "dragon",
+    options: [{ id: option, key: "red", name, values: { bonus: 4 } }],
+    type: "explicit",
+  };
+  const unnamed = { enum: "skill", type: "enum", values: [] };
+  const base = { count: 1, id, key: "ancestry", name };
+  for (const sources of [
+    [named, unnamed],
+    [unnamed, named],
+  ]) {
+    const choice = choiceSchema.parse({ ...base, sources });
+    const next = choiceSchema.parse({
+      ...base,
+      id: crypto.randomUUID(),
+      key: "next",
+      sources: [unnamed],
+      condition: "#ancestry/dragon.red && #ancestry/dragon:bonus/2 == 2",
+    });
+    assert(validChoice(next, [choice]));
+    const scope = resolveChoices([choice, next], { [id]: [`dragon/${option}`] }, 1);
+    assert.equal(scope.answers[1]?.status, "incomplete");
+    assert.deepEqual(scope.bindings.get("#ancestry"), []);
+    assert.equal(scope.formulas.get("#ancestry/dragon.red"), true);
+    const context = { answers: scope.answers, enumLabel: () => "", lang: "en", resource: () => "" };
+    assert.equal(
+      interpolateChoices(
+        "[[#ancestry|None]] [[#ancestry/dragon]] [[#ancestry/dragon:bonus]]",
+        context,
+      ),
+      "None Example 4",
+    );
+    assert.equal(
+      resolveChoices([choice], { [id]: ["stealth"] }, 1).bindings.get("#ancestry")?.[0]?.value,
+      "stealth",
+    );
+  }
+  assert(!choiceSchema.safeParse({ ...base, sources: [unnamed, unnamed] }).success);
+  assert(!choiceSchema.safeParse({ ...base, sources: [named, named] }).success);
+  const onlyNamed = choiceSchema.parse({ ...base, sources: [named] });
+  assert.equal(resolveChoices([onlyNamed], { [id]: [option] }, 1).answers[0]?.status, "invalid");
 });

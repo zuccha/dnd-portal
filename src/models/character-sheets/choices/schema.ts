@@ -12,7 +12,9 @@ import { spellSchoolSchema } from "../../types/spell-school";
 //------------------------------------------------------------------------------
 
 const key = z.string().regex(/^[a-zA-Z_]\w*$/);
-export const choiceReferenceSchema = z.string().regex(/^#[a-zA-Z_]\w*(?::[a-zA-Z_]\w*)?$/);
+export const choiceReferenceSchema = z
+  .string()
+  .regex(/^#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?$/);
 
 //------------------------------------------------------------------------------
 // Option Fields
@@ -46,20 +48,14 @@ export const optionRequirementSchema = z.object({ choice_id: z.uuid(), option_id
 // Choice Definition
 //------------------------------------------------------------------------------
 
-const base = field.extend({
-  condition: z.string().trim().min(1).optional(),
-  count: z.number().int().positive(),
-  description: i18nStringSchema.default({}),
-  requires_option: optionRequirementSchema.optional(),
-  id: z.uuid(),
-});
-export const choiceSchema = z.union([
-  base.extend({
+const source = z.object({ key: key.optional() });
+export const choiceSourceSchema = z.union([
+  source.extend({
     fields: z.array(choiceFieldSchema).default([]),
     options: z.array(option).min(1),
     type: z.literal("explicit"),
   }),
-  base.extend({
+  source.extend({
     default_ids: z.array(z.uuid()).optional(),
     filters: z
       .object({
@@ -73,17 +69,34 @@ export const choiceSchema = z.union([
     resource_ids: z.array(z.uuid()),
     type: z.literal("resource"),
   }),
-  base.extend({
+  source.extend({
     enum: z.literal("skill"),
     type: z.literal("enum"),
     values: z.array(creatureSkillSchema),
   }),
-  base.extend({
+  source.extend({
     enum: z.literal("ability"),
     type: z.literal("enum"),
     values: z.array(creatureAbilitySchema),
   }),
 ]);
+export type ChoiceSource = z.infer<typeof choiceSourceSchema>;
+
+//------------------------------------------------------------------------------
+// Choice
+//------------------------------------------------------------------------------
+
+export const choiceSchema = field.extend({
+  condition: z.string().trim().min(1).optional(),
+  count: z.number().int().positive(),
+  description: i18nStringSchema.default({}),
+  id: z.uuid(),
+  requires_option: optionRequirementSchema.optional(),
+  sources: z
+    .array(choiceSourceSchema)
+    .min(1)
+    .refine((sources) => new Set(sources.map((s) => s.key)).size === sources.length),
+});
 export type Choice = z.infer<typeof choiceSchema>;
 
 //------------------------------------------------------------------------------
