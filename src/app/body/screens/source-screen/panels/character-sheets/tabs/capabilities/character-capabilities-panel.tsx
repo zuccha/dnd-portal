@@ -97,7 +97,7 @@ export default function CharacterCapabilitiesPanel({
                         {name}
                       </Box>
                     </Accordion.ItemTrigger>
-                    <Box fontSize="xs" color="fg.muted" maxW="40%" overflowWrap="anywhere">
+                    <Box color="fg.muted" maxW="40%" overflowWrap="anywhere">
                       {origin.kind === "species" ||
                       origin.kind === "background" ||
                       origin.kind === "feat" ||
@@ -111,7 +111,7 @@ export default function CharacterCapabilitiesPanel({
                         t(origin.kind)
                       )}
                     </Box>
-                    <Text fontSize="xs" color="fg.muted">
+                    <Text color="fg.muted">
                       {t("level")} {grant.acquired_level ?? "—"}
                     </Text>
                   </HStack>
