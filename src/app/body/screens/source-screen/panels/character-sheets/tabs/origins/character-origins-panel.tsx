@@ -59,7 +59,12 @@ export default function CharacterOriginsPanel({ character, computed }: Character
         />
       </SimpleGrid>
       {character.species && <SpeciesBox origin={character.species} computed={computed} />}
-      {character.background && <BackgroundBox origin={character.background} />}
+      {character.background && (
+        <BackgroundBox
+          origin={character.background}
+          toolVariantId={computed.background_tool_variant_id}
+        />
+      )}
     </VStack>
   );
 }

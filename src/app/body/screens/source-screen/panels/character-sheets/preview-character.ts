@@ -18,6 +18,7 @@ const brunilde = characterSheetSchema.parse({
     ability_increases: { dexterity: 1, strength: 2 },
     equipment_indices: [0],
     id: "0bb031db-8086-439a-9800-ab23ae51caee",
+    tool_variant_id: "79e5e3c2-263d-4d2b-8357-8211c8e9d041",
   },
   base: [
     { formula: "112", operation: "set", target: "age" },
@@ -247,7 +248,11 @@ const woodElf = elfPreview("Silvan", "69a021ad-96ae-4764-9dbd-9ed9278b34c8", 5);
 //------------------------------------------------------------------------------
 
 const torven = characterSheetSchema.parse({
-  background: { ...brunilde.background, ability_increases: { constitution: 1, strength: 2 } },
+  background: {
+    ...brunilde.background,
+    ability_increases: { constitution: 1, strength: 2 },
+    tool_variant_id: "5e021306-8d91-4a8f-b936-f2eb2b089fb3",
+  },
   base: [
     { formula: "46", operation: "set", target: "age" },
     { formula: "224", operation: "set", target: "height_cm" },

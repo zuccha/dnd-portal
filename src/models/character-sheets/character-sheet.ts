@@ -196,6 +196,7 @@ export const characterSheetSchema = z.object({
       choices: answersSchema,
       equipment_indices: z.array(z.number().int().nonnegative().nullable()).default([]),
       id: z.uuid(),
+      tool_variant_id: z.uuid().nullable().default(null),
     })
     .nullable()
     .default(null),

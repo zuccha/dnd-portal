@@ -89,7 +89,7 @@ export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
         return (
           <Box key={choice.id} ps={choice.requires_option ? 4 : 0}>
             <SheetDescription
-              selection={selection ? { key: choice.key, value: selection } : undefined}
+              selections={selection ? [{ key: choice.key, value: selection }] : undefined}
               text={`**${title}.** ${answer}`}
             />
           </Box>

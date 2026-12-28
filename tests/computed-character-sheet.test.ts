@@ -60,6 +60,37 @@ test("background contributions follow the active background and preserve experti
   assert.deepEqual(removed.proficiencies.tools, []);
 });
 
+test("abstract background tools grant only a concrete child of the requested category", () => {
+  const id = crypto.randomUUID();
+  const category = crypto.randomUUID();
+  const selected = crypto.randomUUID();
+  const unrelated = crypto.randomUUID();
+  const catalogue = {
+    background: new Map([
+      [id, { ability_scores: [], skill_proficiencies: [], tool_proficiency_id: category }],
+    ]),
+    tool: new Map([
+      [category, { id: category, is_abstract: true, parent_id: null }],
+      [selected, { id: selected, is_abstract: false, parent_id: category }],
+      [unrelated, { id: unrelated, is_abstract: false, parent_id: null }],
+    ]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const resolve = (tool_variant_id?: string) =>
+    computeCharacterSheet(
+      characterSheetSchema.parse({ ...sheet, background: { id, tool_variant_id } }),
+      catalogue,
+    );
+  for (const choice of [undefined, category, unrelated, crypto.randomUUID()]) {
+    assert.deepEqual(resolve(choice).proficiencies.tools, []);
+  }
+  const result = resolve(selected);
+  assert.equal(result.background_tool_variant_id, selected);
+  assert.deepEqual(
+    result.proficiencies.tools.map((tool) => tool.value),
+    [selected],
+  );
+});
+
 test("an empty sheet starts with neutral ability scores and unarmored AC", () => {
   const result = computeCharacterSheet({ ...sheet, base: [] });
   for (const ability of Object.values(result.abilities)) {

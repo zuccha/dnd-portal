@@ -43,15 +43,17 @@ export function collectBackground(
   if (background.feat_id) {
     apply({ operation: "grant", target: "feats", value: background.feat_id }, origin);
   }
-  if (background.tool_proficiency_id) {
-    apply(
-      {
-        operation: "grant",
-
-        target: "proficiencies.tool_ids",
-        value: background.tool_proficiency_id,
-      },
-      origin,
-    );
+  const toolId = background.tool_proficiency_id;
+  if (!toolId) return;
+  const tool = catalogue?.tool.get(toolId);
+  if (!tool?.is_abstract) {
+    apply({ operation: "grant", target: "proficiencies.tool_ids", value: toolId }, origin);
+    return;
   }
+
+  const selected = sheet.background.tool_variant_id;
+  const variant = selected ? catalogue?.tool.get(selected) : undefined;
+  if (!variant || variant.is_abstract || variant.parent_id !== toolId) return;
+  apply({ operation: "grant", target: "proficiencies.tool_ids", value: variant.id }, origin);
+  return variant.id;
 }

@@ -17,18 +17,23 @@ import SheetDescription from "../../components/sheet-description";
 
 type BackgroundBoxProps = {
   origin: NonNullable<CharacterSheet["background"]>;
+  toolVariantId: string | null;
 };
 
 //------------------------------------------------------------------------------
 // Background Box
 //------------------------------------------------------------------------------
 
-export default function BackgroundBox({ origin }: BackgroundBoxProps) {
+export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxProps) {
   const { t, ti } = useI18nLangContext(i18nContext);
   const background = useBackground(origin.id);
-  const context = useBackgroundLocalizationContext(background ?? defaultBackground);
+  const resolved =
+    background && toolVariantId
+      ? { ...background, tool_proficiency_id: toolVariantId }
+      : background;
+  const context = useBackgroundLocalizationContext(resolved ?? defaultBackground);
   const title = ti("background", localizeResourceText(background?.name, context) || t("missing"));
-  if (!background)
+  if (!background || !resolved)
     return (
       <SheetBox title={title}>
         <SheetDescription text={t("missing")} />
@@ -37,13 +42,23 @@ export default function BackgroundBox({ origin }: BackgroundBoxProps) {
 
   const equipment = background.starting_equipment.map((group, index) => {
     const selected = origin.equipment_indices[index];
-    return selected != null && group[selected] ? [group[selected]] : group;
+    const options = selected != null && group[selected] ? [group[selected]] : group;
+    if (!toolVariantId) return options;
+    return options.map((option) => ({
+      ...option,
+      equipments: option.equipments.map((item) =>
+        item.id === background.tool_proficiency_id ? { ...item, id: toolVariantId } : item,
+      ),
+    }));
   });
-  const localized = localizeBackground({ ...background, starting_equipment: equipment }, context);
+  const localized = localizeBackground({ ...resolved, starting_equipment: equipment }, context);
   const increases = background.ability_scores.flatMap((ability) => {
     const value = origin.ability_increases[ability];
-    return value ? [`${context.translateCreatureAbility(ability)} +${value}`] : [];
+    return value
+      ? [{ key: ability, value: `${context.translateCreatureAbility(ability)} +${value}` }]
+      : [];
   });
+  const selectedScores = increases.map(({ key }) => `[[#${key}]]`).join(", ");
   const description = localizeResourceText(background.description, context);
   const { ability_scores, feat, skill_proficiencies, starting_equipment, tool_proficiency } =
     localized;
@@ -52,14 +67,28 @@ export default function BackgroundBox({ origin }: BackgroundBoxProps) {
     <SheetBox title={title}>
       {description && <SheetDescription text={description} />}
       <SheetDescription
-        text={`**${ability_scores.label}.** ${increases.join(", ") || ability_scores.value || "—"}`}
+        selections={increases}
+        text={`**${ability_scores.label}.** ${selectedScores || ability_scores.value || "—"}`}
       />
       <SheetDescription text={`**${feat.label}.** ${linkedValue("feat", feat)}`} />
       <SheetDescription
         text={`**${skill_proficiencies.label}.** ${skill_proficiencies.value || "—"}`}
       />
       <SheetDescription
-        text={`**${tool_proficiency.label}.** ${linkedValue("tool", tool_proficiency)}`}
+        selections={
+          toolVariantId
+            ? [
+                {
+                  key: "tool",
+                  value: serializeResourceLink(
+                    { id: toolVariantId, kind: "tool" },
+                    tool_proficiency.link_text,
+                  ),
+                },
+              ]
+            : undefined
+        }
+        text={`**${tool_proficiency.label}.** ${linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined)}`}
       />
       {starting_equipment && (
         <SheetDescription text={`**${t("equipment")}.** ${starting_equipment}.`} />
@@ -75,9 +104,10 @@ export default function BackgroundBox({ origin }: BackgroundBoxProps) {
 function linkedValue(
   kind: "feat" | "tool",
   field: { id: string | null; link_text: string; notes: string },
+  selection?: string,
 ) {
   if (!field.id) return field.notes || "—";
-  const link = serializeResourceLink({ id: field.id, kind }, field.link_text);
+  const link = selection ?? serializeResourceLink({ id: field.id, kind }, field.link_text);
   return field.notes ? `${link} (${field.notes})` : link;
 }
 

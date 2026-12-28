@@ -15,7 +15,7 @@ import { createRichTextTableBlockPattern } from "~/ui/rich-text-table-block-patt
 //------------------------------------------------------------------------------
 
 type SheetDescriptionProps = {
-  selection?: { key: string; value: string };
+  selections?: { key: string; value: string }[];
   text: string;
 };
 
@@ -23,19 +23,19 @@ type SheetDescriptionProps = {
 // Sheet Description
 //------------------------------------------------------------------------------
 
-export default function SheetDescription({ selection, text }: SheetDescriptionProps) {
+export default function SheetDescription({ selections, text }: SheetDescriptionProps) {
   const references = useActiveSourceReferenceResources();
   const links = useResourceLinkPatterns(references);
-  const patterns = selection
+  const patterns = selections?.length
     ? [
-        {
+        ...selections.map((selection) => ({
           regex: new RegExp(`(\\[\\[#${selection.key}\\]\\])`),
           render: () => (
             <Span textDecoration="underline" textDecorationStyle="dashed">
               <RichText patterns={links} text={selection.value} />
             </Span>
           ),
-        },
+        })),
         ...links,
       ]
     : links;

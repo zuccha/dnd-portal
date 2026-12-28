@@ -40,6 +40,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  background_tool_variant_id: string | null;
   carrying_capacity: { size: CreatureSize | null; size_modifier: ComputedStatistic };
   choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
@@ -101,6 +102,7 @@ function buildComputedCharacterSheet(
   {
     choices,
     speciesBenefits,
+    backgroundToolVariant,
     classes,
     classNotes,
     defenses,
@@ -151,6 +153,7 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    background_tool_variant_id: backgroundToolVariant ?? null,
     carrying_capacity: {
       size:
         sizeIndex === null
