@@ -64,17 +64,26 @@ export default function BenefitUses({
       ))}
     </HStack>
   ) : (
-    <HStack align="center" gap={0} justify="center" lineHeight="normal">
+    <HStack align="center" gap={0} justify="center">
       <SheetNumberInput
+        color={palette[700]}
+        fontWeight="medium"
         label={ti("spent", label)}
         max={maximum}
         onValueChange={(value) => spend(Math.min(value, maximum))}
         size="sm"
         value={used}
       />
-      <Text color="fg.muted" fontSize="sm" h={4} lineHeight="normal" alignContent="center">
-        /{maximum}
+      <Text color="fg.muted" fontSize="sm" h={4} alignContent="center">
+        /
       </Text>
+      <SheetNumberInput
+        color="fg.muted"
+        label={ti("maximum", label)}
+        disabled
+        size="sm"
+        value={maximum}
+      />
     </HStack>
   );
 }
@@ -85,6 +94,7 @@ export default function BenefitUses({
 
 const labels = {
   invalid: { en: "Invalid limit", it: "Limite non valido" },
+  maximum: { en: "<1>: maximum uses", it: "<1>: utilizzi massimi" },
   spent: { en: "<1>: spent uses", it: "<1>: utilizzi spesi" },
   unlimited: { en: "At will", it: "A volontà" },
   use: { en: "<1>: use <2> spent", it: "<1>: utilizzo <2> speso" },

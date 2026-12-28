@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 
 type SheetNumberInputProps = {
   color?: InputProps["color"];
+  disabled?: boolean;
+  fontWeight?: InputProps["fontWeight"];
   label: string;
   max?: number;
-  onValueChange: (value: number) => void;
+  onValueChange?: (value: number) => void;
   size?: "sm" | "lg";
   value: number;
 };
@@ -20,9 +22,11 @@ type SheetNumberInputProps = {
 
 export default function SheetNumberInput({
   color,
+  disabled,
+  fontWeight,
   label,
   max,
-  onValueChange,
+  onValueChange = () => {},
   size = "lg",
   value,
 }: SheetNumberInputProps) {
@@ -52,8 +56,9 @@ export default function SheetNumberInput({
       aria-label={label}
       caretColor="fg"
       color={color ?? "fg"}
+      disabled={disabled}
       fontSize={size === "sm" ? "sm" : "4xl"}
-      fontWeight={size === "sm" ? "normal" : "semibold"}
+      fontWeight={fontWeight ?? (size === "sm" ? "normal" : "semibold")}
       h={size === "sm" ? 4 : 10}
       inputMode="numeric"
       lineHeight={1}
