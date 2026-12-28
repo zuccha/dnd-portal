@@ -6,6 +6,9 @@ import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment";
+import SheetBox from "../../components/sheet-box";
+import SheetDescription from "../../components/sheet-description";
+import AbilityScoresBox from "./ability-scores-box";
 import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
 import SpeciesBox from "./species-box";
@@ -65,9 +68,21 @@ export default function CharacterOriginsPanel({ character, computed }: Character
           toolVariantId={computed.background_tool_variant_id}
         />
       )}
+      <AbilityScoresBox abilities={computed.abilities} />
+      {personalFields.map((field) => (
+        <SheetBox key={field} title={t(field)}>
+          <SheetDescription text={character[field].trim() ? character[field] : "—"} />
+        </SheetBox>
+      ))}
     </VStack>
   );
 }
+
+//------------------------------------------------------------------------------
+// Personal Fields
+//------------------------------------------------------------------------------
+
+const personalFields = ["appearance", "personality", "history", "bonds"] as const;
 
 //------------------------------------------------------------------------------
 // Translations
@@ -76,7 +91,11 @@ export default function CharacterOriginsPanel({ character, computed }: Character
 const i18nContext = {
   "age": { en: "Age", it: "Età" },
   "alignment": { en: "Alignment", it: "Allineamento" },
+  "appearance": { en: "Appearance", it: "Aspetto" },
+  "bonds": { en: "Bonds", it: "Legami" },
   "height": { en: "Height", it: "Altezza" },
+  "history": { en: "Backstory", it: "Storia" },
+  "personality": { en: "Personality", it: "Personalità" },
   "weight": { en: "Weight", it: "Peso" },
   "years/*": { en: "<1> years", it: "<1> anni" },
   "years/1": { en: "<1> year", it: "<1> anno" },

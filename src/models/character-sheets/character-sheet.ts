@@ -185,6 +185,11 @@ export const characterSheetSchema = z.object({
   name: z.string().trim().min(1),
 
   // Origins
+  appearance: z.string().default(""),
+  bonds: z.string().default(""),
+  history: z.string().default(""),
+  personality: z.string().default(""),
+
   background: z
     .object({
       ability_increases: z
