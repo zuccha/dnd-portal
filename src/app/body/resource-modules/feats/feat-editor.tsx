@@ -1,5 +1,5 @@
 import { HStack } from "@chakra-ui/react";
-import { useMemo } from "react";
+import { useCallback } from "react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Feat } from "~/models/resources/feats/feat";
@@ -12,6 +12,7 @@ import {
 import { useFeatCategoryOptions } from "~/models/types/feat-category";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
+import ChoicesEditor from "../benefits/choices-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createInputField,
@@ -100,18 +101,20 @@ export function createFeatEditor(form: Form<FeatFormData>) {
   // Benefits
   //----------------------------------------------------------------------------
 
-  const useBenefits = form.createUseField("benefits", validateBenefitList);
+  const useChoices = form.createUseField("choices");
 
   //----------------------------------------------------------------------------
   // Feat Editor
   //----------------------------------------------------------------------------
 
   return function FeatEditor({ resource }: FeatEditorProps) {
-    const initialBenefits = useMemo(
-      () => ({ benefits: resource.benefits, choices: resource.choices }),
-      [resource.benefits, resource.choices],
+    const choices = useChoices(resource.choices);
+    const validate = useCallback(
+      (benefits: typeof resource.benefits) =>
+        validateBenefitList({ benefits, choices: choices.value }),
+      [choices.value],
     );
-    const benefits = useBenefits(initialBenefits);
+    const benefits = form.useField("benefits", resource.benefits, validate);
     const { lang } = useResourceEditorLang();
 
     return (
@@ -126,7 +129,9 @@ export function createFeatEditor(form: Form<FeatFormData>) {
           <PrerequisiteField defaultValue={resource.prerequisite[lang] ?? ""} />
         </HStack>
         <ResourceEditor.Description resource={resource} />
+        <ChoicesEditor value={choices.value} onChange={choices.onValueChange} />
         <BenefitsEditor
+          choices={choices.value}
           error={benefits.error}
           onChange={benefits.onValueChange}
           value={benefits.value}

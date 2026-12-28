@@ -1,5 +1,5 @@
 import { HStack } from "@chakra-ui/react";
-import { useMemo } from "react";
+import { useCallback } from "react";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Species } from "~/models/resources/species/species";
 import type { SpeciesFormData } from "~/models/resources/species/species-form";
@@ -7,6 +7,7 @@ import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
+import ChoicesEditor from "../benefits/choices-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createDistanceInputField,
@@ -34,7 +35,7 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   // Benefits
   //----------------------------------------------------------------------------
 
-  const useBenefits = form.createUseField("benefits", validateBenefitList);
+  const useChoices = form.createUseField("choices");
 
   //----------------------------------------------------------------------------
   // Sizes
@@ -76,11 +77,13 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   return function SpeciesEditor({ resource }: SpeciesEditorProps) {
-    const initialBenefits = useMemo(
-      () => ({ benefits: resource.benefits, choices: resource.choices }),
-      [resource.benefits, resource.choices],
+    const choices = useChoices(resource.choices);
+    const validate = useCallback(
+      (benefits: typeof resource.benefits) =>
+        validateBenefitList({ benefits, choices: choices.value }),
+      [choices.value],
     );
-    const benefits = useBenefits(initialBenefits);
+    const benefits = form.useField("benefits", resource.benefits, validate);
     return (
       <ResourceEditor resource={resource}>
         <HStack align="flex-start" gap={4}>
@@ -89,7 +92,9 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
           <SpeedField defaultValue={resource.speed} />
         </HStack>
         <ResourceEditor.Description resource={resource} />
+        <ChoicesEditor value={choices.value} onChange={choices.onValueChange} />
         <BenefitsEditor
+          choices={choices.value}
           error={benefits.error}
           onChange={benefits.onValueChange}
           value={benefits.value}

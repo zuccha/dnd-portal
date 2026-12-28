@@ -1,6 +1,6 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
-import { benefitDataSchema } from "../../character-sheets/benefit";
+import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
 import { characterLevelSchema } from "../../types/character-level";
 import { featCategorySchema } from "../../types/feat-category";
 import {
@@ -17,7 +17,8 @@ import type { Feat } from "./feat";
 //------------------------------------------------------------------------------
 
 export const featFormDataSchema = resourceFormDataSchema.extend({
-  benefits: benefitDataSchema,
+  benefits: benefitListSchema,
+  choices: choiceListSchema,
   category: featCategorySchema.default("general"),
   is_repeatable: z.boolean().default(false),
   minimum_level: characterLevelSchema.default(0),
@@ -36,7 +37,8 @@ export function featFormDataToResource(
 ): ResourceFormOutput<Feat> {
   const resource = createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
-    ...data.benefits,
+    benefits: data.benefits,
+    choices: data.choices,
     category: data.category,
     is_repeatable: data.is_repeatable,
     minimum_level: data.minimum_level,

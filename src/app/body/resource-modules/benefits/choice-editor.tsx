@@ -13,6 +13,7 @@ import Search from "~/ui/search";
 import Select from "~/ui/select";
 import { normalizeString } from "~/utils/string";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import ChoiceOptionSelector from "./choice-option-selector";
 import ExplicitOptionsEditor from "./explicit-options-editor";
 import { useChoiceOptions } from "./use-choice-options";
 
@@ -20,7 +21,12 @@ import { useChoiceOptions } from "./use-choice-options";
 // Choice Editor Props
 //------------------------------------------------------------------------------
 
-type ChoiceEditorProps = { choices: Choice[]; value: Choice; onChange: (next: Choice) => void };
+type ChoiceEditorProps = {
+  choices: Choice[];
+  index: number;
+  value: Choice;
+  onChange: (next: Choice) => void;
+};
 
 //------------------------------------------------------------------------------
 // Choice Editor
@@ -28,6 +34,7 @@ type ChoiceEditorProps = { choices: Choice[]; value: Choice; onChange: (next: Ch
 
 export default function ChoiceEditor({
   choices: value,
+  index,
   value: c,
   onChange: update,
 }: ChoiceEditorProps) {
@@ -73,6 +80,15 @@ export default function ChoiceEditor({
           onValueChange={(key) => update({ ...c, key })}
         />
       </HStack>
+      {c.type !== "explicit" && (
+        <HStack gap={1}>
+          <ChoiceOptionSelector
+            choices={value.slice(0, index)}
+            value={c.requires_option}
+            onChange={(requires_option) => update({ ...c, requires_option })}
+          />
+        </HStack>
+      )}
       <RichTextTextareaField
         label={null}
         aria-label={t("description")}

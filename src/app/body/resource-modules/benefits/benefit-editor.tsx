@@ -1,0 +1,123 @@
+import { Input as NumberInput, HStack } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { Benefit } from "~/models/character-sheets/benefit";
+import type { Choice } from "~/models/character-sheets/choices/schema";
+import { isValidFormula } from "~/models/character-sheets/validate-benefits";
+import Input from "~/ui/input";
+import RichTextTextareaField from "~/ui/rich-text-textarea-field";
+import { useResourceEditorLang } from "../resource-editor-language-context";
+import BenefitUsageEditor from "./benefit-usage-editor";
+import ChoiceOptionSelector from "./choice-option-selector";
+import ContributionsEditor from "./contributions-editor";
+import DescriptionVariantsEditor from "./description-variants-editor";
+
+//------------------------------------------------------------------------------
+// Benefit Editor Props
+//------------------------------------------------------------------------------
+
+type BenefitEditorProps = {
+  choices: Choice[];
+  error?: string;
+  onChange: (value: Benefit) => void;
+  value: Benefit;
+};
+
+//------------------------------------------------------------------------------
+// Benefit Editor
+//------------------------------------------------------------------------------
+
+export default function BenefitEditor({ choices, error, onChange, value }: BenefitEditorProps) {
+  const { activation, condition, description, name, uses } = value;
+  const { lang } = useResourceEditorLang();
+  const { t } = useI18nLangContext(i18nContext);
+  function update(patch: Partial<Benefit>) {
+    onChange({ ...value, ...patch });
+  }
+  return (
+    <>
+      <Input
+        aria-label={t("name")}
+        bgColor="bg.info"
+        placeholder={t("name")}
+        size="xs"
+        aria-invalid={!!error && !Object.values(name).some((text) => text?.trim())}
+        value={name[lang] ?? ""}
+        onValueChange={(text) => update({ name: { ...name, [lang]: text } })}
+      />
+      <HStack gap={1}>
+        <ChoiceOptionSelector
+          choices={choices}
+          value={value.group}
+          onChange={(group) => update({ group })}
+        />
+        <NumberInput
+          type="number"
+          size="xs"
+          flexShrink={0}
+          w={32}
+          min={1}
+          placeholder={t("level")}
+          aria-label={t("level")}
+          value={value.minimum_level ?? ""}
+          aria-invalid={
+            value.minimum_level !== undefined &&
+            (!Number.isInteger(value.minimum_level) || value.minimum_level < 1)
+          }
+          onChange={(e) =>
+            update({
+              minimum_level: e.target.value === "" ? undefined : Number(e.target.value),
+            })
+          }
+        />
+      </HStack>
+      <RichTextTextareaField
+        bgColor="bg.info"
+        label=""
+        placeholder={t("placeholder")}
+        rows={4}
+        size="xs"
+        value={description[lang] ?? ""}
+        onValueChange={(text) => update({ description: { ...description, [lang]: text } })}
+      />
+
+      <BenefitUsageEditor
+        choices={choices}
+        activation={activation}
+        uses={uses}
+        onChange={(patch) => update(patch)}
+      />
+      <Input
+        aria-label={t("condition")}
+        aria-invalid={!isValidFormula(condition, "boolean", choices)}
+        placeholder={t("condition")}
+        size="xs"
+        value={condition ?? ""}
+        onValueChange={(text) => update({ condition: text || undefined })}
+      />
+      <DescriptionVariantsEditor
+        choices={choices}
+        value={value.description_variants ?? []}
+        onChange={(description_variants) => update({ description_variants })}
+      />
+      <ContributionsEditor
+        choices={choices}
+        value={value.contributions}
+        onChange={(contributions) => update({ contributions })}
+      />
+    </>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  level: { en: "Minimum level", it: "Livello minimo" },
+  condition: { en: "Benefit condition (optional)", it: "Condizione del beneficio (facoltativa)" },
+  name: { en: "Benefit name", it: "Nome del beneficio" },
+  placeholder: {
+    en: "Describe the benefit and when it applies",
+    it: "Descrivi il beneficio e quando si applica",
+  },
+};

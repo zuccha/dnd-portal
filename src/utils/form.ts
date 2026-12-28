@@ -166,8 +166,8 @@ export function createForm<Fields extends Record<string, unknown>>(
     }, [defaultValue, name, onValueChange]);
 
     useLayoutEffect(() => {
-      setError(validate(defaultValue));
-    }, [defaultValue, setError, validate]);
+      setError(validate(getValue(name, defaultValue) as Fields[Name]));
+    }, [defaultValue, name, setError, validate]);
 
     useLayoutEffect(() => {
       return subscribeReset(() => {
