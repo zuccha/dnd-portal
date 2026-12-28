@@ -14,7 +14,6 @@ export const spellGrantSchema = z.object({
   cast_with_slots: z.boolean().optional(),
   cast_without_slots: z.boolean().optional(),
   cast_without_slots_level: z.number().int().min(1).max(9).optional(),
-  class_id: z.uuid().optional(),
   preparation: z.enum(["available", "spellbook", "always_prepared"]).optional(),
   spell_id: z.uuid(),
 });
@@ -54,7 +53,7 @@ export function computeSpells(
   return evaluateConditions(entries, values)
     .filter((entry) => entry.status === "applied")
     .map(({ origin, value }) => {
-      const { ability, class_id, spell_id } = value;
+      const { ability, spell_id } = value;
       const spell = catalogue?.spell.get(spell_id);
       const cantrip = spell?.level === 0;
       return {
@@ -65,7 +64,6 @@ export function computeSpells(
           !cantrip && value.cast_without_slots
             ? (value.cast_without_slots_level ?? spell?.level)
             : undefined,
-        class_id,
         origin,
         preparation: cantrip ? undefined : (value.preparation ?? "always_prepared"),
         spell_id,

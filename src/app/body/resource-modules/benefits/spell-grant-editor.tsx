@@ -42,7 +42,6 @@ export default function SpellGrantEditor({ choices, onChange, value }: SpellGran
     ...choiceReferences(choices, "resource", "spell").map(reference),
     ...options({ type: "resource", kind: "spell", key: "", name: {} }),
   ];
-  const classes = options({ type: "resource", kind: "character_class", key: "", name: {} });
   function isCantrip(id: string) {
     const choice = choices.find((c) => `#${c.key}` === id);
     if (choice?.type === "resource" && choice.filters?.levels?.length === 1)
@@ -59,9 +58,7 @@ export default function SpellGrantEditor({ choices, onChange, value }: SpellGran
           value={value.spell_id}
           onChange={(spell_id) =>
             onChange(
-              isCantrip(spell_id)
-                ? { ability: value.ability, class_id: value.class_id, spell_id }
-                : { ...value, spell_id },
+              isCantrip(spell_id) ? { ability: value.ability, spell_id } : { ...value, spell_id },
             )
           }
         />
@@ -73,14 +70,6 @@ export default function SpellGrantEditor({ choices, onChange, value }: SpellGran
           value={value.ability}
           aria-invalid={!abilities.some((o) => o.value === value.ability)}
           onValueChange={(ability) => onChange({ ...value, ability })}
-        />
-        <Select.Enum
-          size="xs"
-          minW={0}
-          aria-label={t("class")}
-          options={[{ label: t("none"), value: "none" }, ...classes]}
-          value={value.class_id ?? "none"}
-          onValueChange={(id) => onChange({ ...value, class_id: id === "none" ? undefined : id })}
         />
         {!cantrip && (
           <Select.Enum
@@ -153,9 +142,7 @@ const labels = {
   always_prepared: { en: "Always prepared", it: "Sempre preparato" },
   available: { en: "Available", it: "Disponibile" },
   base: { en: "Base level", it: "Livello base" },
-  class: { en: "Class", it: "Classe" },
   level: { en: "Free casting level", it: "Livello senza slot" },
-  none: { en: "No class", it: "Nessuna classe" },
   preparation: { en: "Preparation", it: "Preparazione" },
   spell: { en: "Spell", it: "Incantesimo" },
   spellbook: { en: "Spellbook", it: "Grimorio" },
