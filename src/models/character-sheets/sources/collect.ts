@@ -4,7 +4,6 @@ import { collectBackground } from "./background";
 import { collectEquipment } from "./equipment";
 import { collectLevels } from "./levels";
 import { collectSpecies } from "./species";
-import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type {
   CharacterSheet,
   ContributionWithTarget,
@@ -12,7 +11,9 @@ import type {
   ProficiencyContribution,
   TraitContribution,
 } from "../character-sheet";
+import type { SheetCatalogue } from "../choices/resources";
 import type { ContributionOrigin } from "../contribution";
+import type { SpellContribution } from "../contributions/spells";
 
 //------------------------------------------------------------------------------
 // Apply Contribution
@@ -24,8 +25,9 @@ export type ApplyContribution = (entry: ContributionWithTarget, origin: Contribu
 // Collect Contributions
 //------------------------------------------------------------------------------
 
-export function collectContributions(sheet: CharacterSheet, catalogue?: ActiveSourceCatalogue) {
+export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCatalogue) {
   const groups = defaultContributions();
+  const spells: (SpellContribution & { origin: ContributionOrigin })[] = [];
   const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
   const proficiencies: (ProficiencyContribution & { origin: ContributionOrigin })[] = [];
   const traits: (TraitContribution & { origin: ContributionOrigin })[] = [];
@@ -36,6 +38,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: ActiveSo
       groups[statistics[target].variable]!.push({ ...definition, origin });
     } else if (entry.target === "damage_defenses" || entry.target === "condition_defenses") {
       defenses.push({ ...entry, origin });
+    } else if (entry.target === "spells") {
+      spells.push({ ...entry, origin });
     } else if (entry.operation === "set") {
       traits.push({ ...entry, origin });
     } else {
@@ -53,5 +57,5 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: ActiveSo
     apply(entry, { id, kind: "custom" });
   }
 
-  return { ...species, classes, classNotes, defenses, groups, proficiencies, traits };
+  return { ...species, classes, classNotes, defenses, groups, proficiencies, spells, traits };
 }

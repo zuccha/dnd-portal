@@ -146,7 +146,6 @@ const elara = characterSheetSchema.parse({
     { formula: "16", operation: "set", target: "abilities.intelligence.score" },
     { formula: "12", operation: "set", target: "abilities.wisdom.score" },
     { formula: "10", operation: "set", target: "abilities.charisma.score" },
-    { formula: "1800", operation: "set", target: "senses.darkvision" },
     { formula: "1", operation: "alternative", target: "abilities.dexterity.save_proficiency" },
     { formula: "1", operation: "alternative", target: "abilities.intelligence.save_proficiency" },
     { formula: "1", operation: "alternative", target: "skills.acrobatics.proficiency" },
@@ -195,8 +194,48 @@ const elara = characterSheetSchema.parse({
   ],
   name: "Elara Vesper",
   source_id: brunilde.source_id,
-  species: { id: "4325758b-0079-48e8-bf8c-a71a141fd6fb" },
+  species: {
+    choices: {
+      "04332e30-7a56-4b9f-b442-3bb168b1562b": ["ff5b4ddc-37d3-4571-8e3f-76cd123e3bb5"],
+      "01a6dc18-e8c2-47e0-bd47-6617f6c79f1a": ["intelligence"],
+      "cdc677da-3b18-4743-8592-b737214a904f": ["insight"],
+    },
+    id: "4325758b-0079-48e8-bf8c-a71a141fd6fb",
+  },
 });
+
+//------------------------------------------------------------------------------
+// Elf Lineage Previews
+//------------------------------------------------------------------------------
+
+function elfPreview(name: string, lineage: string, level: number) {
+  return characterSheetSchema.parse({
+    ...elara,
+    hit_points: { current: 3 + 7 * level, temporary: 0 },
+    id: createUuid(),
+    levels: elara.levels.slice(0, level),
+    name,
+    species: {
+      ...elara.species,
+      choices: {
+        ...elara.species?.choices,
+        "04332e30-7a56-4b9f-b442-3bb168b1562b": [lineage],
+      },
+    },
+  });
+}
+
+//------------------------------------------------------------------------------
+// Drow
+//------------------------------------------------------------------------------
+
+const drow = elfPreview("Neris", "a9c2e8a0-8acc-421f-bc20-5240723554ff", 3);
+
+//------------------------------------------------------------------------------
+// Wood Elf
+//------------------------------------------------------------------------------
+
+const woodElf = elfPreview("Silvan", "69a021ad-96ae-4764-9dbd-9ed9278b34c8", 5);
 
 //------------------------------------------------------------------------------
 // Barbarian 20
@@ -297,13 +336,20 @@ const dragonborn = characterSheetSchema.parse({
 // Preview Characters
 //------------------------------------------------------------------------------
 
-export const previewCharacters = { brunilde, dragonborn, elara, torven };
+export const previewCharacters = { brunilde, dragonborn, drow, elara, torven, woodElf };
 
 //------------------------------------------------------------------------------
 // Preview Character Selection
 //------------------------------------------------------------------------------
 
-export const previewKeySchema = z.enum(["brunilde", "dragonborn", "elara", "torven"]);
+export const previewKeySchema = z.enum([
+  "brunilde",
+  "dragonborn",
+  "drow",
+  "elara",
+  "torven",
+  "woodElf",
+]);
 export type PreviewKey = z.infer<typeof previewKeySchema>;
 
 //------------------------------------------------------------------------------
@@ -319,6 +365,17 @@ export const { use: useSelectedPreview } = createLocalStore<PreviewKey>(
 //------------------------------------------------------------------------------
 // Preview Character Stores
 //------------------------------------------------------------------------------
+
+const { use: useDrow } = createLocalStore(
+  "character-sheets.preview.drow",
+  drow,
+  characterSheetSchema.parse,
+);
+const { use: useWoodElf } = createLocalStore(
+  "character-sheets.preview.wood-elf",
+  woodElf,
+  characterSheetSchema.parse,
+);
 
 const { use: useDragonborn } = createLocalStore(
   "character-sheets.preview.dragonborn",
@@ -358,8 +415,10 @@ export function usePreviewCharacter(key: PreviewKey) {
   const sheets = {
     brunilde: useBrunilde(),
     dragonborn: useDragonborn(),
+    drow: useDrow(),
     elara: useElara(),
     torven: useTorven(),
+    woodElf: useWoodElf(),
   };
   return sheets[key];
 }

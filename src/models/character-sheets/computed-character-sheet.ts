@@ -3,12 +3,13 @@ import { computeActivatableBenefits } from "./benefits/usage";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeDefenses } from "./contributions/defenses";
 import { computeProficiencies } from "./contributions/proficiencies";
+import { computeSpells } from "./contributions/spells";
 import { computeTraits } from "./contributions/traits";
 import { collectContributions } from "./sources/collect";
 import { resolveStatistics } from "./statistics/resolve";
-import type { ActiveSourceCatalogue } from "../catalogue/catalogue";
 import type { CreatureAbility } from "../types/creature-ability";
 import type { CharacterSheet, CharacterDefense } from "./character-sheet";
+import type { SheetCatalogue } from "./choices/resources";
 import type { ComputedStatistic } from "./contribution";
 import type { ComputedCharacterClass } from "./sources/levels";
 
@@ -48,6 +49,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   initiative: ComputedStatistic;
   level: number;
   proficiencies: ReturnType<typeof computeProficiencies>;
+  spells: ReturnType<typeof computeSpells>;
   proficiency_bonus: ComputedStatistic;
   senses: {
     blindsight: ComputedStatistic;
@@ -80,7 +82,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
 
 export function computeCharacterSheet(
   sheet: CharacterSheet,
-  catalogue?: ActiveSourceCatalogue,
+  catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   const contributions = collectContributions(sheet, catalogue);
   const resolved = resolveStatistics(contributions.groups, sheet.levels.length);
@@ -100,11 +102,12 @@ function buildComputedCharacterSheet(
     classNotes,
     defenses,
     proficiencies,
+    spells,
     activatableBenefits,
     traits,
   }: ReturnType<typeof collectContributions>,
   { resultFor, values }: ReturnType<typeof resolveStatistics>,
-  catalogue?: ActiveSourceCatalogue,
+  catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   function ability(name: CreatureAbility) {
     return {
@@ -157,6 +160,7 @@ function buildComputedCharacterSheet(
     },
     skills,
     species_benefits: visibleBenefits(speciesBenefits, values),
+    spells: computeSpells(spells, values, catalogue),
     speed: {
       burrow: resultFor("speed.burrow"),
       climb: resultFor("speed.climb"),
@@ -176,19 +180,11 @@ function visibleBenefits(
   entries: ReturnType<typeof collectContributions>["speciesBenefits"],
   values: Record<string, number>,
 ) {
-  const evaluated = evaluateConditions(entries, values);
-  type VisibleBenefit = (typeof evaluated)[number] & { unlock_level: number | null };
-
-  return evaluated.flatMap<VisibleBenefit>((entry) => {
-    if (entry.status === "applied") return [{ ...entry, unlock_level: null }];
-    if (entry.status === "error" || !entry.condition?.includes("@level")) return [];
-    for (let level = (values["@level"] ?? 0) + 1; level <= 20; level++) {
-      if (
-        evaluateConditions([{ condition: entry.condition }], { ...values, "@level": level })[0]
-          ?.status === "applied"
-      )
-        return [{ ...entry, unlock_level: level }];
-    }
-    return [];
-  });
+  const level = values["@level"] ?? 0;
+  return evaluateConditions(entries, values)
+    .filter((entry) => entry.status === "applied")
+    .map((entry) => ({
+      ...entry,
+      unlock_level: entry.minimum_level && entry.minimum_level > level ? entry.minimum_level : null,
+    }));
 }

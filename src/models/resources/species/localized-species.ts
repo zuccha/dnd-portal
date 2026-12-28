@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import z from "zod";
 import { useFormatCmWithUnit } from "~/measures/distance";
+import { optionEntries } from "../../character-sheets/benefits/list";
 import { interpolateChoices } from "../../character-sheets/choices/text";
 import { useTranslateCreatureSize } from "../../types/creature-size";
 import { useTranslateCreatureType } from "../../types/creature-type";
@@ -15,6 +16,7 @@ import {
 } from "../localized-resource";
 import { type Species, speciesSchema } from "./species";
 import type { RelatedResourceEntries } from "../../catalogue/resource-relations";
+import type { Benefit } from "../../character-sheets/benefit";
 
 //------------------------------------------------------------------------------
 // Localized Species
@@ -79,29 +81,47 @@ export function localizeSpecies(
   const type = context.translateCreatureType(species.type);
   const speed = context.formatCm(species.speed);
   const localized = localizeResource(species, context);
-  const choices = species.choices.map((choice) => {
+  function formatBenefit(benefit: Benefit) {
+    const name = localizeResourceText(benefit.name, context);
+    const level = benefit.minimum_level;
+    const title = level && level > 1 ? `${name} (${context.ti("level", String(level))})` : name;
+    return [title && `**${title}.**`, localizeResourceText(benefit.description, context)]
+      .filter(Boolean)
+      .join(" ");
+  }
+  const entries = species.benefits.flatMap((entry) => {
+    if (entry.value.requires_option) return [];
+    if (entry.type === "benefit") return [formatBenefit(entry.value)];
+    const choice = entry.value;
     const name = localizeResourceText(choice.name, context);
     const description = localizeResourceText(choice.description, context);
-    const options =
-      choice.type === "explicit" && !description.includes(":::table")
-        ? choice.options
-            .map((o) => localizeResourceText(o.name, context))
-            .filter(Boolean)
-            .join("; ")
-        : "";
-    return [name && `**${name}.**`, description, options].filter(Boolean).join(" ");
-  });
-  const benefits = species.benefits.map((benefit) => {
-    const name = localizeResourceText(benefit.name, context);
-    const description = localizeResourceText(benefit.description, context);
-    return [name && `**${name}.**`, description].filter(Boolean).join(" ");
+    const heading = [name && `**${name}.**`, description].filter(Boolean).join(" ");
+    if (choice.type !== "explicit") return [heading];
+    const groups = choice.options.map((o) => ({
+      benefits: optionEntries(species.benefits, choice.id, o.id),
+      name: localizeResourceText(o.name, context) || o.key,
+    }));
+    if (!groups.some((g) => g.benefits.length))
+      return [
+        description.includes(":::table")
+          ? heading
+          : `${heading} ${groups.map((g) => g.name).join("; ")}`,
+      ];
+    return [
+      heading,
+      ...groups.flatMap((g) => [
+        `• **${g.name}.**`,
+        ...g.benefits.map(
+          (b) =>
+            `•• ${b.type === "benefit" ? formatBenefit(b.value) : `**${localizeResourceText(b.value.name, context)}.** ${localizeResourceText(b.value.description, context)}`}`,
+        ),
+      ]),
+    ];
   });
 
   return {
     ...localized,
-    description: interpolateChoices(
-      formatDescription(localized.description, ...choices, ...benefits),
-    ),
+    description: interpolateChoices(formatDescription(localized.description, ...entries)),
     descriptor: context.ti("descriptor", sizes, type),
 
     sizes: { label: context.t("sizes"), value: sizes },
@@ -115,6 +135,7 @@ export function localizeSpecies(
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  level: { en: "Level <1>", it: "Livello <1>" },
   descriptor: {
     en: "<1> <2>", // 1 = sizes, 2 = type
     it: "<2> <1>", // 1 = sizes, 2 = type

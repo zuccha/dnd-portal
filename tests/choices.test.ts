@@ -2,11 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { benefitSchema } from "../src/models/character-sheets/benefit.ts";
 import { applyBenefits } from "../src/models/character-sheets/benefits/resolve.ts";
+import { computeActivatableBenefits } from "../src/models/character-sheets/benefits/usage.ts";
 import { validChoice } from "../src/models/character-sheets/choices/references.ts";
 import { resolveChoices } from "../src/models/character-sheets/choices/resolve.ts";
 import { choiceSchema } from "../src/models/character-sheets/choices/schema.ts";
 import { interpolateChoices } from "../src/models/character-sheets/choices/text.ts";
+import {
+  computeSpells,
+  type SpellContribution,
+} from "../src/models/character-sheets/contributions/spells.ts";
 import { validateBenefits } from "../src/models/character-sheets/validate-benefits.ts";
+import type { ContributionOrigin } from "../src/models/character-sheets/contribution.ts";
 
 //------------------------------------------------------------------------------
 // Test Origins
@@ -14,6 +20,82 @@ import { validateBenefits } from "../src/models/character-sheets/validate-benefi
 
 const source = { id: crypto.randomUUID(), kind: "species" } as const;
 const name = { en: "Example" };
+
+test("a choice can replace a linked default without leaving trailing brackets", () => {
+  const fallback = `[[spell:${crypto.randomUUID()}:Prestidigitation]]`;
+  const text = `You know [[#cantrip|${fallback}]].`;
+  assert.equal(interpolateChoices(text), `You know ${fallback}.`);
+  const id = crypto.randomUUID();
+  const spell = crypto.randomUUID();
+  const choice = choiceSchema.parse({
+    count: 1,
+    id,
+    key: "cantrip",
+    kind: "spell",
+    name,
+    resource_ids: [],
+    type: "resource",
+  });
+  const link = `[[spell:${spell}:Light]]`;
+  const context = {
+    answers: [{ choice, selected: [spell], status: "complete" as const }],
+    enumLabel: () => undefined,
+    lang: "en",
+    resource: () => link,
+  };
+  assert.equal(interpolateChoices(text, context), `You know ${link}.`);
+  assert.equal(
+    interpolateChoices(text, { ...context, preserveSelection: "cantrip" }),
+    "You know [[#cantrip]].",
+  );
+});
+
+test("spell grants keep their casting ability, level gate and shared benefit counter", () => {
+  const choice = choiceSchema.parse({
+    count: 1,
+    enum: "ability",
+    id: crypto.randomUUID(),
+    key: "casting",
+    name,
+    type: "enum",
+    values: [],
+  });
+  const benefit = benefitSchema.parse({
+    activation: { type: "special" },
+    condition: "@level >= 3",
+    contributions: [crypto.randomUUID(), crypto.randomUUID()].map((spell_id) => ({
+      operation: "grant",
+      target: "spells",
+      value: { ability: "#casting", cast_without_slots: true, spell_id },
+    })),
+    id: crypto.randomUUID(),
+    name,
+    uses: { maximum: "1", recharge: "long_rest" },
+  });
+  assert.equal(validateBenefits([benefit], []), "invalid_benefit");
+  assert.equal(validateBenefits([benefit], [choice]), undefined);
+  const grants: (SpellContribution & { origin: ContributionOrigin })[] = [];
+  const active = applyBenefits(
+    [benefit],
+    source,
+    (entry, origin) => {
+      if (entry.target === "spells") grants.push({ ...entry, origin });
+    },
+    resolveChoices([choice], { [choice.id]: ["constitution"] }, 3),
+  );
+  assert.equal(computeSpells(grants, { "@level": 2 }).length, 0);
+  const spells = computeSpells(grants, { "@level": 3 });
+  assert.equal(spells.length, 2);
+  const counters = computeActivatableBenefits(active, { "@level": 3 }, { [benefit.id]: 1 });
+  assert.equal(counters.length, 1);
+  assert.equal(counters[0]?.spent, 1);
+  for (const spell of spells) {
+    assert.equal(spell.ability, "constitution");
+    assert.equal(spell.cast_with_slots, true);
+    assert.equal(spell.cast_without_slots, true);
+    assert.ok("benefit_id" in spell.origin && spell.origin.benefit_id === counters[0]?.id);
+  }
+});
 
 test("multiple skill selections expand independently with their origin", () => {
   const choice = choiceSchema.parse({
@@ -96,7 +178,7 @@ test("choice references are scoped and invalid answers do not grant effects", ()
     [benefit],
     source,
     (entry) => {
-      if ("value" in entry) values.push(entry.value);
+      if ("value" in entry && typeof entry.value === "string") values.push(entry.value);
       else if ("formula" in entry) values.push(entry.formula);
     },
     scope,

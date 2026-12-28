@@ -92,14 +92,18 @@ export default function ExplicitOptionsEditor({ choice, onChange }: ExplicitOpti
           }
         />
       </HStack>
-      {fields.length > 0 && (
-        <VStack align="stretch" gap={3}>
+      {fields.length === 0 ? (
+        <Text color="fg.muted" fontSize="xs">
+          {t("empty_fields")}
+        </Text>
+      ) : (
+        <VStack align="stretch" gap={1.5}>
           {fields.map((f, i) => {
             const { key, name } = f;
             const { dragHandleProps, dropPosition, itemProps } = sortableField(String(i), i);
             return (
               <HStack key={i} align="start" gap={1} position="relative" {...itemProps}>
-                {dropPosition && <SortableListDropIndicator gap={3} position={dropPosition} />}
+                {dropPosition && <SortableListDropIndicator gap={1.5} position={dropPosition} />}
                 <SortableListHandle h={8} w={8} label={t("move_field")} {...dragHandleProps} />
                 <VStack flex={1} minW={0} gap={1} align="stretch">
                   <HStack gap={1}>
@@ -172,13 +176,17 @@ export default function ExplicitOptionsEditor({ choice, onChange }: ExplicitOpti
           }
         />
       </HStack>
-      {options.length > 0 && (
-        <VStack align="stretch" gap={3}>
+      {options.length === 0 ? (
+        <Text color="fg.muted" fontSize="xs">
+          {t("empty_options")}
+        </Text>
+      ) : (
+        <VStack align="stretch" gap={1.5}>
           {options.map((o, i) => {
             const { dragHandleProps, dropPosition, itemProps } = sortable(o.id, i);
             return (
               <HStack key={o.id} position="relative" align="start" gap={1} {...itemProps}>
-                {dropPosition && <SortableListDropIndicator position={dropPosition} gap={3} />}
+                {dropPosition && <SortableListDropIndicator position={dropPosition} gap={1.5} />}
                 <SortableListHandle h={8} w={8} label={t("move")} {...dragHandleProps} />
                 <VStack flex={1} minW={0} align="stretch" gap={1}>
                   <HStack gap={1}>
@@ -273,6 +281,8 @@ const labels = {
   add_field: { en: "Add field", it: "Aggiungi campo" },
   add_option: { en: "Add option", it: "Aggiungi opzione" },
   field: { en: "Field name", it: "Nome del campo" },
+  empty_fields: { en: "No fields defined.", it: "Nessun campo definito." },
+  empty_options: { en: "No options defined.", it: "Nessuna opzione definita." },
   fields: { en: "Fields", it: "Campi" },
   key: { en: "Key", it: "Chiave" },
   move: { en: "Reorder option", it: "Riordina opzione" },

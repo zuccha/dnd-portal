@@ -25,6 +25,7 @@ test("every editor operation produces a valid contribution after resource select
   for (const target of contributionTargets) {
     const draft = withTarget({ formula: "1", operation: "add", target: "armor_class" }, target);
     assert.equal(draft.target, target);
+    if (draft.target === "spells") draft.value.spell_id = crypto.randomUUID();
     const entry =
       "value" in draft && !draft.value
         ? contributionWithTargetSchema.parse({ ...draft, value: crypto.randomUUID() })

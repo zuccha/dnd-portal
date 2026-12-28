@@ -1,4 +1,4 @@
-import { Box, VStack } from "@chakra-ui/react";
+import { Box, Span, VStack } from "@chakra-ui/react";
 import { useResourceLinkPatterns } from "~/app/body/resource-modules/resource-link-pattern";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
 import RichText from "~/ui/rich-text";
@@ -14,15 +14,31 @@ import { createRichTextTableBlockPattern } from "~/ui/rich-text-table-block-patt
 // Sheet Description Props
 //------------------------------------------------------------------------------
 
-type SheetDescriptionProps = { text: string };
+type SheetDescriptionProps = {
+  selection?: { key: string; value: string };
+  text: string;
+};
 
 //------------------------------------------------------------------------------
 // Sheet Description
 //------------------------------------------------------------------------------
 
-export default function SheetDescription({ text }: SheetDescriptionProps) {
+export default function SheetDescription({ selection, text }: SheetDescriptionProps) {
   const references = useActiveSourceReferenceResources();
-  const patterns = useResourceLinkPatterns(references);
+  const links = useResourceLinkPatterns(references);
+  const patterns = selection
+    ? [
+        {
+          regex: new RegExp(`(\\[\\[#${selection.key}\\]\\])`),
+          render: () => (
+            <Span textDecoration="underline" textDecorationStyle="dashed">
+              <RichText patterns={links} text={selection.value} />
+            </Span>
+          ),
+        },
+        ...links,
+      ]
+    : links;
   const blocks = renderRichTextBlocks(text, [
     richTextPageBreakBlockPattern,
     createRichTextActionBlockPattern(patterns),

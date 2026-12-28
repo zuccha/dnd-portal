@@ -8,6 +8,7 @@ import type { ResolvedChoice } from "./resolve";
 type ChoiceTextContext = {
   answers: ResolvedChoice[];
   lang: string;
+  preserveSelection?: string;
   resource: (kind: ResourceKind, id: string) => string | undefined;
   enumLabel: (type: "skill" | "ability", value: string) => string | undefined;
 };
@@ -18,11 +19,12 @@ type ChoiceTextContext = {
 
 export function interpolateChoices(text: string, context?: ChoiceTextContext) {
   return text.replace(
-    /\[\[#([a-zA-Z_]\w*)(?::([a-zA-Z_]\w*))?(?:\|((?:(?!\]\])[\s\S])*))?\]\]/g,
+    /\[\[#([a-zA-Z_]\w*)(?::([a-zA-Z_]\w*))?(?:\|((?:\[\[[^\]]*\]\]|(?!\[\[|\]\])[\s\S])*))?\]\]/g,
     (_, key: string, field: string | undefined, fallback = "") => {
       if (!context) return fallback;
       const answer = context.answers.find((a) => a.choice.key === key && a.status === "complete");
       if (!answer) return fallback;
+      if (!field && context.preserveSelection === key) return `[[#${key}]]`;
       const labels = answer.selected.map((id) =>
         formatSelection(answer.choice, id, field, context),
       );

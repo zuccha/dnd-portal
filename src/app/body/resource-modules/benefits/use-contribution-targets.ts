@@ -34,6 +34,7 @@ const paths = {
   "proficiencies.weapon_types": ["proficiencies", "weapon_category"],
   "proficiency_bonus": ["proficiency_bonus", "score"],
   "size": ["personal", "size"],
+  "spells": ["spell", "grant"],
   "weight_g": ["personal", "weight_g"],
 } satisfies Record<
   Exclude<Target, `${"abilities" | "skills" | "speed" | "senses"}.${string}`>,
@@ -139,6 +140,7 @@ const i18nContext = {
   darkvision: { en: "Darkvision", it: "Scurovisione" },
   defenses: { en: "Defense", it: "Difesa" },
   fly: { en: "Fly", it: "Volo" },
+  grant: { en: "Grant", it: "Conferisci" },
   height_cm: { en: "Height (cm)", it: "Altezza (cm)" },
   hit_points: { en: "Hit Points", it: "Punti Ferita" },
   initiative: { en: "Initiative", it: "Iniziativa" },
@@ -156,6 +158,7 @@ const i18nContext = {
   size: { en: "Size", it: "Taglia" },
   skills: { en: "Skill", it: "Abilità" },
   speed: { en: "Speed", it: "Velocità" },
+  spell: { en: "Spell", it: "Incantesimo" },
   swim: { en: "Swim", it: "Nuoto" },
   tool_specific: { en: "Tool (Specific)", it: "Strumento (Specifico)" },
   tremorsense: { en: "Tremorsense", it: "Percezione Tellurica" },

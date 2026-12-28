@@ -1,6 +1,6 @@
 import { Box, VStack } from "@chakra-ui/react";
 import { useMemo } from "react";
-import { useActiveSourceCatalogue } from "~/models/catalogue/catalogue";
+import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
@@ -19,9 +19,11 @@ export default function CharacterSheetsRoute() {
   const [selected, setSelected] = useSelectedPreview();
   const [character, setCharacter] = usePreviewCharacter(selected);
   const catalogue = useActiveSourceCatalogue();
+  const spellLists = useActiveSourceRelations("character_classes_and_spells");
   const computed = useMemo(
-    () => computeCharacterSheet(character, catalogue),
-    [character, catalogue],
+    () =>
+      computeCharacterSheet(character, { ...catalogue, character_classes_and_spells: spellLists }),
+    [character, catalogue, spellLists],
   );
 
   return (

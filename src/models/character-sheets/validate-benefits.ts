@@ -1,4 +1,6 @@
-import { benefitSchema, type Benefit } from "./benefit";
+import { benefitSchema, type BenefitEntry, type Benefit } from "./benefit";
+import { listChoices } from "./benefits/list";
+import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
 import { diceFormulaSchema } from "./contribution";
 import { compileFormula } from "./formula";
@@ -43,6 +45,17 @@ export function hasValidFormula(entry: BenefitContribution, choices: Choice[] = 
 
 export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
   for (const benefit of benefits) {
+    const requirement = benefit.requires_option;
+    if (
+      requirement &&
+      !choices.some(
+        (c) =>
+          c.type === "explicit" &&
+          c.id === requirement.choice_id &&
+          c.options.some((o) => o.id === requirement.option_id),
+      )
+    )
+      return "invalid_benefit";
     if (
       !benefitSchema.safeParse(benefit).success ||
       !Object.values(benefit.name).some((name) => name?.trim()) ||
@@ -57,7 +70,23 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
         !choiceReferences(choices, "enum", group === "skills" ? "skill" : "ability").includes(key)
       )
         return "invalid_benefit";
-      if ("value" in entry && entry.value.startsWith("#")) {
+      if (entry.target === "spells") {
+        const { ability, spell_id } = entry.value;
+        if (
+          ability.startsWith("#") &&
+          !choiceReferences(
+            choices.filter((c) => c.count === 1),
+            "enum",
+            "ability",
+          ).includes(ability)
+        )
+          return "invalid_benefit";
+        if (
+          spell_id.startsWith("#") &&
+          !choiceReferences(choices, "resource", "spell").includes(spell_id)
+        )
+          return "invalid_benefit";
+      } else if ("value" in entry && entry.value.startsWith("#")) {
         const kind = resourceTargets[entry.target as keyof typeof resourceTargets];
         if (!kind || !choiceReferences(choices, "resource", kind).includes(entry.value))
           return "invalid_benefit";
@@ -69,4 +98,23 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
     }
   }
   return undefined;
+}
+
+//------------------------------------------------------------------------------
+// Validate Benefit List
+//------------------------------------------------------------------------------
+
+export function validateBenefitList(entries: BenefitEntry[]) {
+  const choices = listChoices(entries);
+  if (
+    new Set(entries.map((e) => e.value.id)).size !== entries.length ||
+    !choices.every((c, i) => validChoice(c, choices.slice(0, i)))
+  )
+    return "invalid_choice";
+  return validateBenefits(
+    entries.map((e) =>
+      e.type === "benefit" ? e.value : { ...e.value, contributions: e.contributions },
+    ),
+    choices,
+  );
 }

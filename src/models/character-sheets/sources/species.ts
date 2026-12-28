@@ -1,7 +1,8 @@
+import { grantedBenefits, listChoices, matchesOption } from "../benefits/list";
 import { applyBenefits } from "../benefits/resolve";
 import { bindFormula, resolveChoices } from "../choices/resolve";
-import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { CharacterSheet } from "../character-sheet";
+import type { SheetCatalogue } from "../choices/resources";
 import type { ApplyContribution } from "./collect";
 
 //------------------------------------------------------------------------------
@@ -11,7 +12,7 @@ import type { ApplyContribution } from "./collect";
 export function collectSpecies(
   sheet: CharacterSheet,
   apply: ApplyContribution,
-  catalogue?: ActiveSourceCatalogue,
+  catalogue?: SheetCatalogue,
 ) {
   const id = sheet.species?.id;
   const species = id ? catalogue?.species.get(id) : undefined;
@@ -28,19 +29,30 @@ export function collectSpecies(
   const origin = { id: species.id, kind: "species" } as const;
   apply({ formula: String(species.speed), operation: "set", target: "speed.walk" }, origin);
   const scope = resolveChoices(
-    species.choices ?? [],
+    listChoices(species.benefits),
     sheet.species?.choices ?? {},
     sheet.levels.length,
     catalogue,
   );
   return {
-    activatableBenefits: applyBenefits(species.benefits, origin, apply, scope),
+    activatableBenefits: applyBenefits(
+      grantedBenefits(species.benefits, scope.answers),
+      origin,
+      apply,
+      scope,
+    ),
     choices: scope.answers,
-    speciesBenefits: species.benefits.map((b) => ({
-      condition: bindFormula(b.condition, scope),
-      description: b.description,
-      id: b.id,
-      name: b.name,
-    })),
+    speciesBenefits: species.benefits
+      .flatMap((entry) =>
+        entry.type === "benefit" && matchesOption(entry.value, scope.answers) ? [entry.value] : [],
+      )
+      .map((b) => ({
+        minimum_level: b.minimum_level,
+        requires_option: b.requires_option,
+        condition: bindFormula(b.condition, scope),
+        description: b.description,
+        id: b.id,
+        name: b.name,
+      })),
   };
 }

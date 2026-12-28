@@ -1,5 +1,5 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
-import { CircleIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
@@ -13,6 +13,7 @@ import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import Select from "~/ui/select";
 import ContributionValueSelect from "./contribution-value-select";
+import SpellGrantEditor from "./spell-grant-editor";
 import { useContributionTargets } from "./use-contribution-targets";
 
 //------------------------------------------------------------------------------
@@ -48,11 +49,8 @@ export default function ContributionEditor({
     if (next !== target) onChange(withTarget(value, next));
   }
   return (
-    <HStack align="flex-start" gap={1}>
-      <HStack h={8} justify="center" flexShrink={0} color="fg.muted" w={8}>
-        <CircleIcon size={6} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-      </HStack>
-      <VStack align="stretch" flex="1" gap={1} minW={0}>
+    <HStack align="flex-start" gap={1} flex={1} minW={0}>
+      <VStack align="stretch" flex="1" gap={1.5} minW={0}>
         <HStack gap={1}>
           <Select.Enum
             minW={0}
@@ -81,29 +79,37 @@ export default function ContributionEditor({
             />
           )}
         </HStack>
-        <Grid templateColumns="repeat(2,minmax(0,1fr))" gap={1}>
-          <Select.Enum
-            size="xs"
-            minW={0}
-            options={operations.map((op) => ({ label: t(op), value: op }))}
-            aria-label={t("operation")}
-            value={operation}
-            onValueChange={(next) => onChange(withOperation(value, next))}
+        {value.target === "spells" ? (
+          <SpellGrantEditor
+            choices={choices}
+            value={value.value}
+            onChange={(next) => onChange({ ...value, value: next })}
           />
-          {"value" in value && (
-            <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
-          )}
-          {"formula" in value && (
-            <Input
+        ) : (
+          <Grid templateColumns="repeat(2,minmax(0,1fr))" gap={1}>
+            <Select.Enum
               size="xs"
-              aria-label={t("formula")}
-              aria-invalid={!hasValidFormula(value, choices)}
-              placeholder={t("formula")}
-              value={value.formula}
-              onValueChange={(formula) => onChange({ ...value, formula })}
+              minW={0}
+              options={operations.map((op) => ({ label: t(op), value: op }))}
+              aria-label={t("operation")}
+              value={operation}
+              onValueChange={(next) => onChange(withOperation(value, next))}
             />
-          )}
-        </Grid>
+            {"value" in value && (
+              <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
+            )}
+            {"formula" in value && (
+              <Input
+                size="xs"
+                aria-label={t("formula")}
+                aria-invalid={!hasValidFormula(value, choices)}
+                placeholder={t("formula")}
+                value={value.formula}
+                onValueChange={(formula) => onChange({ ...value, formula })}
+              />
+            )}
+          </Grid>
+        )}
         <HStack gap={1}>
           <Input
             size="xs"

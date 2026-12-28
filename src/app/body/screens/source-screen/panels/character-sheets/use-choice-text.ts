@@ -16,12 +16,14 @@ export function useChoiceText(lang: string) {
     text: string,
     answers: ResolvedChoice[],
     name: "name" | "display_name" = "display_name",
+    preserveSelection?: string,
   ) =>
     interpolateChoices(text, {
       answers,
       enumLabel: (type, value) =>
         (type === "skill" ? skills : abilities).find((o) => o.value === value)?.label,
       lang,
+      preserveSelection,
       resource: (kind, id) => {
         const resource = catalogue[kind].get(id);
         const label = resource?.[name]?.[lang] || resource?.name[lang];

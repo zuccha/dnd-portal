@@ -6,6 +6,7 @@ import { creatureSkillSchema } from "../types/creature-skill";
 import { weaponTypeSchema } from "../types/weapon-type";
 import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
+import { spellContributionSchema } from "./contributions/spells";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
@@ -109,6 +110,7 @@ export type TraitContribution = z.infer<typeof traitContributionSchema>;
 export const contributionWithTargetSchema = z.union([
   defenseContributionSchema,
   proficiencyContributionSchema,
+  spellContributionSchema,
   statisticWithTargetSchema,
   traitContributionSchema,
 ]);

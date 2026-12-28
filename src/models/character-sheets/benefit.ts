@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
 import { contributionWithTargetSchema } from "./character-sheet";
-import { choiceReferenceSchema } from "./choices/schema";
+import { choiceReferenceSchema, choiceSchema, optionRequirementSchema } from "./choices/schema";
 import { contributionSchema } from "./contribution";
+import { spellTemplateSchema } from "./contributions/spells";
 
 //------------------------------------------------------------------------------
 // Benefit Activation
@@ -27,6 +28,7 @@ export const rechargeSchema = z.enum(["short_rest", "long_rest", "dawn", "none"]
 
 export const benefitContributionSchema = z.union([
   contributionWithTargetSchema,
+  spellTemplateSchema,
   contributionSchema.and(
     z.object({
       target: z.union([
@@ -75,7 +77,9 @@ export const benefitSchema = z
     contributions: z.array(benefitContributionSchema).default([]),
     description: i18nStringSchema.default({}),
     id: z.uuid(),
+    minimum_level: z.number().int().positive().optional(),
     name: i18nStringSchema,
+    requires_option: optionRequirementSchema.optional(),
     uses: z
       .object({ maximum: z.string().trim().min(1).optional(), recharge: rechargeSchema })
       .optional(),
@@ -91,3 +95,22 @@ export type Benefit = z.infer<typeof benefitSchema>;
 // Benefit Contribution
 //------------------------------------------------------------------------------
 export type BenefitContribution = Benefit["contributions"][number];
+
+//------------------------------------------------------------------------------
+// Benefit List
+//------------------------------------------------------------------------------
+
+export const benefitListSchema = z
+  .array(
+    z.discriminatedUnion("type", [
+      z.object({ type: z.literal("benefit"), value: benefitSchema }),
+      z.object({
+        contributions: z.array(benefitContributionSchema).default([]),
+        type: z.literal("choice"),
+        value: choiceSchema,
+      }),
+    ]),
+  )
+  .default([]);
+
+export type BenefitEntry = z.infer<typeof benefitListSchema>[number];

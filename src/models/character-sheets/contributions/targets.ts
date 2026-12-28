@@ -44,6 +44,7 @@ const initialValues = {
 //------------------------------------------------------------------------------
 
 export const contributionTargets = [
+  "spells" as const,
   ...characterStatisticSchema.options,
   ...(Object.keys(initialValues) as ValueContribution["target"][]),
 ];
@@ -62,6 +63,7 @@ function isValueTarget(
 //------------------------------------------------------------------------------
 
 export function operationsFor(target: BenefitContribution["target"]): string[] {
+  if (target === "spells") return ["grant"];
   if (isValueTarget(target)) {
     switch (initialValues[target].operation) {
       case "set":
@@ -97,6 +99,13 @@ export function withTarget(
 ): BenefitContribution {
   const { condition } = entry;
   if (target === entry.target) return entry;
+  if (target === "spells")
+    return {
+      condition,
+      operation: "grant",
+      target,
+      value: { ability: "intelligence", spell_id: "" },
+    };
   if (isValueTarget(target)) return { ...initialValues[target], condition };
   if (!("value" in entry) && operationsFor(target).includes(entry.operation))
     return benefitContributionSchema.parse({ ...entry, target });
@@ -108,7 +117,7 @@ export function withTarget(
 //------------------------------------------------------------------------------
 
 export function withOperation(entry: BenefitContribution, operation: string): BenefitContribution {
-  if (entry.operation === operation) return entry;
+  if (entry.operation === operation || entry.target === "spells") return entry;
   if ("value" in entry) {
     if (entry.operation === "set") return entry;
     if (entry.target === "condition_defenses" || entry.target === "damage_defenses")

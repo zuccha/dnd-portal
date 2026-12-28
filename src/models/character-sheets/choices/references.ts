@@ -68,6 +68,18 @@ export function validChoice(c: Choice, previous: Choice[]) {
     !Object.values(c.name).some((n) => n?.trim())
   )
     return false;
+  const requirement = c.requires_option;
+  if (
+    requirement &&
+    (c.type === "explicit" ||
+      !previous.some(
+        (parent) =>
+          parent.type === "explicit" &&
+          parent.id === requirement.choice_id &&
+          parent.options.some((o) => o.id === requirement.option_id),
+      ))
+  )
+    return false;
   if (c.condition) {
     try {
       if (
@@ -80,8 +92,16 @@ export function validChoice(c: Choice, previous: Choice[]) {
     }
   }
   if (c.type === "enum") return c.count <= new Set(enumValues(c)).size;
-  if (c.type === "resource")
-    return !c.resource_ids.length || c.count <= new Set(c.resource_ids).size;
+  if (c.type === "resource") {
+    const defaults = c.default_ids ?? [];
+    return (
+      (!c.resource_ids.length || c.count <= new Set(c.resource_ids).size) &&
+      (!defaults.length ||
+        (defaults.length === c.count &&
+          new Set(defaults).size === c.count &&
+          defaults.every((id) => !c.resource_ids.length || c.resource_ids.includes(id))))
+    );
+  }
   return (
     c.count <= c.options.length &&
     new Set(c.fields.map((f) => f.key)).size === c.fields.length &&

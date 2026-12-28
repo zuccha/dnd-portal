@@ -1,6 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
+import { orderedEntries } from "~/models/character-sheets/benefits/list";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
@@ -35,6 +36,24 @@ export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
     computed.choices,
   );
 
+  const entries = species?.benefits ?? [];
+  function renderBenefit(id: string) {
+    const b = computed.species_benefits.find((item) => item.id === id);
+    if (!b) return null;
+    const name = localizeResourceText(b.name, context);
+    const title =
+      b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
+    const body = interpolate(localizeResourceText(b.description, context), computed.choices);
+    return (
+      <Box
+        key={b.id}
+        ps={b.requires_option ? 4 : 0}
+        opacity={b.unlock_level === null ? undefined : 0.6}
+      >
+        <SheetDescription text={`${title ? `**${title}.** ` : ""}${body}`} />
+      </Box>
+    );
+  }
   return (
     <SheetBox title={ti("species", localizeResourceText(species?.name, context) || t("missing"))}>
       {description && <SheetDescription text={description} />}
@@ -43,7 +62,11 @@ export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
           text={`**${t("size")}.** ${sizes.find((o) => o.value === origin.size)?.label ?? "—"}`}
         />
       )}
-      {computed.choices.map(({ choice, status }) => {
+      {orderedEntries(entries).map((entry) => {
+        if (entry.type === "benefit") return renderBenefit(entry.value.id);
+        const resolved = computed.choices.find((answer) => answer.choice.id === entry.value.id);
+        if (!resolved) return null;
+        const { choice, status } = resolved;
         if (status === "inactive") return null;
         const title = localizeResourceText(choice.name, context) || choice.key;
         const selection = interpolate(`[[#${choice.key}]]`, computed.choices, "name");
@@ -54,19 +77,21 @@ export default function SpeciesBox({ computed, origin }: SpeciesBoxProps) {
           return value ? [`${label}: ${value}`] : [];
         });
         const suffix = details.length ? ` (${details.join("; ")})` : "";
-        const answer = selection
-          ? `${selection}${suffix}.`
-          : interpolate(localizeResourceText(choice.description, context), computed.choices);
-        return <SheetDescription key={choice.id} text={`**${title}.** ${answer}`} />;
-      })}
-      {computed.species_benefits.map((b) => {
-        const name = localizeResourceText(b.name, context);
-        const title =
-          b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
-        const body = interpolate(localizeResourceText(b.description, context), computed.choices);
+        const description = localizeResourceText(choice.description, context);
+        const marker = `[[#${choice.key}]]`;
+        const body = interpolate(
+          description,
+          computed.choices,
+          "name",
+          selection ? choice.key : undefined,
+        );
+        const answer = selection && !body.includes(marker) ? `${marker}${suffix}.` : body;
         return (
-          <Box key={b.id} opacity={b.unlock_level === null ? undefined : 0.6}>
-            <SheetDescription text={`${title ? `**${title}.** ` : ""}${body}`} />
+          <Box key={choice.id} ps={choice.requires_option ? 4 : 0}>
+            <SheetDescription
+              selection={selection ? { key: choice.key, value: selection } : undefined}
+              text={`**${title}.** ${answer}`}
+            />
           </Box>
         );
       })}

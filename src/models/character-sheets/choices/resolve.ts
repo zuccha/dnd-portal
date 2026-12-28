@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { creatureAbilities, creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkills, creatureSkillSchema } from "../../types/creature-skill";
+import { matchesOption } from "../benefits/list";
 import { compileFormula } from "../formula";
-import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
+import { matchesChoiceFilters, type SheetCatalogue } from "./resources";
 import type { Answers, Choice, ChoiceField } from "./schema";
 
 //------------------------------------------------------------------------------
@@ -90,12 +91,13 @@ export function resolveChoices(
   choices: Choice[],
   answers: Answers,
   level: number,
-  catalogue?: ActiveSourceCatalogue,
+  catalogue?: SheetCatalogue,
 ) {
   const scope: ChoiceScope = { answers: [], bindings: new Map(), formulas: new Map() };
   for (const choice of choices) {
     const key = `#${choice.key}`;
-    const selected = answers[choice.id] ?? [];
+    const selected =
+      answers[choice.id] ?? (choice.type === "resource" ? choice.default_ids : undefined) ?? [];
     const valid = (id: string) => {
       switch (choice.type) {
         case "enum":
@@ -103,7 +105,8 @@ export function resolveChoices(
         case "resource":
           return (
             (!choice.resource_ids.length || choice.resource_ids.includes(id)) &&
-            !!catalogue?.[choice.kind].get(id)
+            !!catalogue?.[choice.kind].get(id) &&
+            matchesChoiceFilters(choice, id, catalogue)
           );
         case "explicit":
           return choice.options.some(
@@ -121,15 +124,16 @@ export function resolveChoices(
           );
       }
     };
-    const status = !available(choice.condition, scope, level)
-      ? "inactive"
-      : selected.length > choice.count ||
-          new Set(selected).size !== selected.length ||
-          !selected.every(valid)
-        ? "invalid"
-        : selected.length < choice.count
-          ? "incomplete"
-          : "complete";
+    const status =
+      !matchesOption(choice, scope.answers) || !available(choice.condition, scope, level)
+        ? "inactive"
+        : selected.length > choice.count ||
+            new Set(selected).size !== selected.length ||
+            !selected.every(valid)
+          ? "invalid"
+          : selected.length < choice.count
+            ? "incomplete"
+            : "complete";
     scope.answers.push({ choice, selected, status });
     const ids = status === "complete" ? selected : [];
     if (choice.type === "explicit") {

@@ -1,5 +1,6 @@
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
+import { matchesOption } from "./list";
 import type { Benefit, BenefitContribution } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
 import type { ApplyContribution } from "../sources/collect";
@@ -16,7 +17,10 @@ export function applyBenefits(
 ) {
   const activatableBenefits = [];
   for (const benefit of benefits) {
-    const condition = bindFormula(benefit.condition, scope);
+    if (!matchesOption(benefit, scope.answers)) continue;
+    const extra = bindFormula(benefit.condition, scope);
+    const level = benefit.minimum_level;
+    const condition = level ? `@level >= ${level}${extra ? ` && (${extra})` : ""}` : extra;
     const origin = { ...source, benefit_id: benefit.id };
     if (benefit.activation)
       activatableBenefits.push({
@@ -46,6 +50,24 @@ export function applyBenefits(
 //------------------------------------------------------------------------------
 
 function* expand(entry: BenefitContribution, scope: ChoiceScope) {
+  if (entry.target === "spells") {
+    const { ability, spell_id } = entry.value;
+    const stat = ability.startsWith("#") ? scope.bindings.get(ability)?.[0]?.value : ability;
+    const spells = spell_id.startsWith("#") ? (scope.bindings.get(spell_id) ?? []) : [undefined];
+    for (const binding of spells) {
+      const result = contributionWithTargetSchema.safeParse({
+        ...entry,
+        value: { ...entry.value, ability: stat, spell_id: binding?.value ?? spell_id },
+      });
+      const source = binding ?? scope.bindings.get(ability)?.[0];
+      if (result.success)
+        yield {
+          definition: result.data,
+          selection: source && { choice_id: source.choice_id, option_id: source.option_id },
+        };
+    }
+    return;
+  }
   const ref = "value" in entry ? entry.value : entry.target.split(".")[1];
   const dynamic = ref?.startsWith("#");
   const bindings = dynamic ? (scope.bindings.get(ref!) ?? []) : [undefined];

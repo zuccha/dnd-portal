@@ -1,0 +1,34 @@
+import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
+import type { ResourceRelations } from "../../catalogue/resource-relations";
+import type { Choice } from "./schema";
+
+//------------------------------------------------------------------------------
+// Sheet Catalogue
+//------------------------------------------------------------------------------
+
+export type SheetCatalogue = ActiveSourceCatalogue &
+  Partial<Pick<ResourceRelations, "character_classes_and_spells">>;
+
+//------------------------------------------------------------------------------
+// Resource Eligibility
+//------------------------------------------------------------------------------
+
+export function matchesChoiceFilters(
+  choice: Extract<Choice, { type: "resource" }>,
+  id: string,
+  catalogue: SheetCatalogue,
+) {
+  const filters = choice.filters;
+  if (!filters || choice.kind !== "spell") return true;
+  const spell = catalogue.spell.get(id);
+  if (!spell) return false;
+  if (filters.levels?.length && !filters.levels.includes(spell.level)) return false;
+  if (filters.schools?.length && !filters.schools.includes(spell.school)) return false;
+  const classes = filters.class_ids;
+  return (
+    !classes?.length ||
+    !!catalogue.character_classes_and_spells?.some(
+      (row) => row.resource_2_id === id && classes.includes(row.resource_1_id),
+    )
+  );
+}

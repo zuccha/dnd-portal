@@ -3,6 +3,8 @@ import { i18nStringSchema } from "~/i18n/i18n-string";
 import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { resourceKindSchema } from "../../types/resource-kind";
+import { spellLevelSchema } from "../../types/spell-level";
+import { spellSchoolSchema } from "../../types/spell-school";
 
 //------------------------------------------------------------------------------
 // Choice Keys
@@ -37,10 +39,17 @@ export type ChoiceOption = z.infer<typeof option>;
 // Choice
 //------------------------------------------------------------------------------
 
+export const optionRequirementSchema = z.object({ choice_id: z.uuid(), option_id: z.uuid() });
+
+//------------------------------------------------------------------------------
+// Choice Definition
+//------------------------------------------------------------------------------
+
 const base = field.extend({
   condition: z.string().trim().min(1).optional(),
   count: z.number().int().positive(),
   description: i18nStringSchema.default({}),
+  requires_option: optionRequirementSchema.optional(),
   id: z.uuid(),
 });
 export const choiceSchema = z.union([
@@ -50,6 +59,14 @@ export const choiceSchema = z.union([
     type: z.literal("explicit"),
   }),
   base.extend({
+    default_ids: z.array(z.uuid()).optional(),
+    filters: z
+      .object({
+        class_ids: z.array(z.uuid()).optional(),
+        levels: z.array(spellLevelSchema).optional(),
+        schools: z.array(spellSchoolSchema).optional(),
+      })
+      .optional(),
     kind: resourceKindSchema,
     resource_ids: z.array(z.uuid()),
     type: z.literal("resource"),

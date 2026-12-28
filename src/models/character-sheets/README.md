@@ -107,9 +107,19 @@ di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
 
 ## Benefici della specie
 
-Ogni elemento di `species.benefits` ha un UUID stabile, un nome e una descrizione
-localizzati e una lista ordinata di contributi. Il nome e il testo compaiono
-dopo la descrizione della specie. Un beneficio può essere solo descrittivo.
+`species.benefits` è una lista ordinata di voci `{ type: "benefit", value }`
+e `{ type: "choice", value, contributions }`. Ogni `value` contiene un UUID
+stabile, un nome e una descrizione localizzati. Un beneficio può essere solo
+descrittivo. I contributi di una scelta si applicano solo a risposta completa.
+
+Un beneficio può specificare `requires_option: { choice_id, option_id }`
+con gli UUID della scelta personalizzata e dell'opzione. Nella descrizione
+compare sotto l'opzione, nell'ordine della lista. Anche una scelta di risorsa
+o enum può dipendere in questo modo da una scelta personalizzata precedente.
+
+`minimum_level` indica il livello minimo del personaggio. Solo questo campo
+genera un'anteprima attenuata nella scheda. Se l'opzione non è selezionata
+o la `condition` aggiuntiva non è soddisfatta, la voce rimane nascosta.
 
 Per esempio, Robustezza Nanica aggiunge un PF per livello del personaggio:
 
@@ -130,7 +140,7 @@ Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 
 ## Scelte
 
-La specie dichiara `choices` separatamente da `benefits`. La scheda salva in
+La scheda salva in
 `species.choices` un record indicizzato per UUID della scelta. Ogni risposta
 è un array di UUID di opzioni (`explicit`), UUID di risorse (`resource`) o
 chiavi di abilità/caratteristiche (`enum`). Le chiavi DSL non sono tradotte.
