@@ -131,6 +131,18 @@ const i18nContext = {
     en: "JSON downloads requested: <1>.",
     it: "Download JSON richiesti: <1>.",
   },
+  "import.batch.duplicates": {
+    en: "Conflicting files (skipped)",
+    it: "File con lo stesso ID fonte (ignorati)",
+  },
+  "import.batch.invalid": { en: "Invalid files (skipped)", it: "File non validi (ignorati)" },
+  "import.batch.missing": { en: "Missing dependencies", it: "Dipendenze mancanti" },
+  "import.batch.overwrite": { en: "Sources to overwrite", it: "Fonti che verranno sovrascritte" },
+  "import.count": { en: "Sources to import: <1>", it: "Fonti da importare: <1>" },
+  "import.summary": {
+    en: "Imported: <1>. Skipped or failed: <2>.",
+    it: "Fonti importate: <1>. File ignorati o non importati: <2>.",
+  },
   "import": {
     en: "Import",
     it: "Importa",

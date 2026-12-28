@@ -52,6 +52,7 @@ import SectionHeading from "~/ui/section-heading";
 import Select from "~/ui/select";
 import { toaster } from "~/ui/toaster";
 import { downloadFile } from "~/utils/download";
+import { prepareSourceBatch, type SourceBatch } from "./source-batch-import";
 import SourceCreateDialog from "./source-create-dialog";
 import SourceDependenciesDialog, {
   SourceDependenciesDialogContent,
@@ -134,6 +135,7 @@ export default function SourcesPanel() {
   const [canRegisterSources, setCanRegisterSources] = useState(false);
   const [busySourceId, setBusySourceId] = useState<string>();
   const [dependencyPrompt, setDependencyPrompt] = useState<SourceDependencyPrompt>();
+  const [batch, setBatch] = useState<SourceBatch>();
   const [importing, setImporting] = useState(false);
   const [importPrompt, setImportPrompt] = useState<SourceImportPrompt>();
   const [removalPrompt, setRemovalPrompt] = useState<SourceRemovalPrompt>();
@@ -254,10 +256,12 @@ export default function SourcesPanel() {
   //----------------------------------------------------------------------------
 
   const persistSourceBundles = async ({
+    activate = true,
     localBundle,
     navigateAfter = false,
     registryBundles = [],
   }: {
+    activate?: boolean;
     localBundle?: SourceBundle;
     navigateAfter?: boolean;
     registryBundles?: SourceBundle[];
@@ -284,7 +288,7 @@ export default function SourcesPanel() {
       ...registryBundles.map((bundle) => saveBundle(bundle, "registry")),
     ]);
     for (const bundle of savedBundles) {
-      catalogue.importSourceBundle(bundle);
+      catalogue.importSourceBundle(bundle, { activate });
       await catalogue.refreshSourceState(bundle.source.id);
     }
     if (navigateAfter && savedBundles[0]) navigate(sourceSettingsRoute(savedBundles[0].source.id));
@@ -318,6 +322,54 @@ export default function SourcesPanel() {
 
     await persistSourceBundles({ localBundle: bundle, navigateAfter });
     return true;
+  };
+
+  //----------------------------------------------------------------------------
+  // Import Multiple Sources
+  //----------------------------------------------------------------------------
+
+  const completeBatch = async (plan: SourceBatch) => {
+    setImporting(true);
+    let imported = 0;
+    const failed: string[] = [];
+    try {
+      for (const localBundle of plan.bundles) {
+        try {
+          await persistSourceBundles({ activate: false, localBundle });
+          imported++;
+        } catch (error) {
+          console.error(error);
+          failed.push(localBundle.source.code);
+        }
+      }
+      const errors = plan.skipped + failed.length;
+      const summary = ti("import.summary", String(imported), String(errors));
+      toaster.create({
+        description: failed.length ? `${summary} ${failed.join(", ")}` : summary,
+        type: errors ? "warning" : "success",
+      });
+    } finally {
+      setImporting(false);
+      setBatch(undefined);
+    }
+  };
+
+  const importFiles = async (input: HTMLInputElement) => {
+    const files = Array.from(input.files ?? []);
+    if (files.length <= 1) return importSource(files[0]);
+    input.value = "";
+    setError(undefined);
+    setImporting(true);
+    try {
+      const plan = await prepareSourceBatch(files, new Set(localSourcesById.keys()));
+      if (plan.skipped || plan.missing.length || plan.overwrite.length) setBatch(plan);
+      else await completeBatch(plan);
+    } catch (error) {
+      console.error(error);
+      setError(t("error.import"));
+    } finally {
+      setImporting(false);
+    }
   };
 
   //----------------------------------------------------------------------------
@@ -723,7 +775,7 @@ export default function SourcesPanel() {
               {t("create")}
             </Button>
 
-            <Button onClick={() => inputRef.current?.click()} size="sm">
+            <Button disabled={importing} onClick={() => inputRef.current?.click()} size="sm">
               {t("import")}
             </Button>
 
@@ -761,7 +813,8 @@ export default function SourcesPanel() {
         <Input
           accept="application/json,.json"
           display="none"
-          onChange={(event) => importSource(event.target.files?.[0])}
+          multiple
+          onChange={(event) => importFiles(event.currentTarget)}
           ref={inputRef}
           type="file"
         />
@@ -872,6 +925,16 @@ export default function SourcesPanel() {
         onOpenChange={setCreateOpen}
         open={createOpen}
       />
+
+      {batch && (
+        <SourceImportDialog
+          batch={batch}
+          busy={importing}
+          onCancel={() => setBatch(undefined)}
+          onConfirm={() => completeBatch(batch)}
+          open
+        />
+      )}
 
       <SourceImportDialog
         busy={importing}
