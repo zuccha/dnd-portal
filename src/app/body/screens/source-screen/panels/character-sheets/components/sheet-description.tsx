@@ -15,6 +15,7 @@ import { createRichTextTableBlockPattern } from "~/ui/rich-text-table-block-patt
 //------------------------------------------------------------------------------
 
 type SheetDescriptionProps = {
+  unpadded?: boolean;
   selections?: { key: string; value: string }[];
   text: string;
 };
@@ -23,7 +24,7 @@ type SheetDescriptionProps = {
 // Sheet Description
 //------------------------------------------------------------------------------
 
-export default function SheetDescription({ selections, text }: SheetDescriptionProps) {
+export default function SheetDescription({ selections, text, unpadded }: SheetDescriptionProps) {
   const references = useActiveSourceReferenceResources();
   const links = useResourceLinkPatterns(references);
   const patterns = selections?.length
@@ -50,7 +51,14 @@ export default function SheetDescription({ selections, text }: SheetDescriptionP
   ]);
 
   return (
-    <VStack align="stretch" fontSize="sm" gap={1} lineHeight="short" p={3} overflowX="auto">
+    <VStack
+      align="stretch"
+      fontSize="sm"
+      gap={1}
+      lineHeight="short"
+      p={unpadded ? 0 : 3}
+      overflowX="auto"
+    >
       {splitRichTextBlocksIntoParagraphs(blocks).map((block, index) =>
         block.type === "text" ? (
           <RichText key={index} text={block.value} patterns={patterns} />

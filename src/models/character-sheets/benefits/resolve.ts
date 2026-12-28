@@ -1,7 +1,7 @@
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
 import { matchesOption } from "./list";
-import type { Benefit, BenefitContribution } from "../benefit";
+import type { Benefit, BenefitContribution, BenefitEntry } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
 import type { ApplyContribution } from "../sources/collect";
 
@@ -41,7 +41,11 @@ export function applyBenefits(
       for (const { definition, selection } of expand(entry, scope)) {
         const when = bindFormula(definition.condition, scope);
         const combined = condition && when ? `(${condition}) && (${when})` : (condition ?? when);
-        apply({ ...definition, condition: combined }, { ...origin, ...selection });
+        apply(
+          { ...definition, condition: combined },
+          { ...origin, ...selection },
+          level ?? undefined,
+        );
       }
     }
   }
@@ -89,4 +93,23 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
         selection: binding && { choice_id: binding.choice_id, option_id: binding.option_id },
       };
   }
+}
+
+//------------------------------------------------------------------------------
+// Describe Resolved Benefits
+//------------------------------------------------------------------------------
+
+export function resolvedBenefits(entries: BenefitEntry[], scope: ChoiceScope) {
+  return entries
+    .flatMap((entry) =>
+      entry.type === "benefit" && matchesOption(entry.value, scope.answers) ? [entry.value] : [],
+    )
+    .map((b) => ({
+      minimum_level: b.minimum_level,
+      requires_option: b.requires_option,
+      condition: bindFormula(b.condition, scope),
+      description: b.description,
+      id: b.id,
+      name: b.name,
+    }));
 }

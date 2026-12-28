@@ -7,6 +7,7 @@ import CharacterHeader from "./character-header";
 import CharacterTabs from "./character-tabs";
 import { usePreviewCharacter, useSelectedPreview } from "./preview-character";
 import PreviewControls from "./preview-controls";
+import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabilities-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
 
@@ -34,6 +35,13 @@ export default function CharacterSheetsRoute() {
         <CharacterTabs
           palette={palette}
           panels={{
+            capabilities: (
+              <CharacterCapabilitiesPanel
+                palette={palette}
+                catalogue={catalogue}
+                feats={computed.feats}
+              />
+            ),
             origins: <CharacterOriginsPanel character={character} computed={computed} />,
             sheet: (
               <CharacterSheetPanel

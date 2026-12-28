@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 // Sheet Box Props
 //------------------------------------------------------------------------------
 
-type SheetBoxProps = StackProps & {
+type SheetBoxProps = Omit<StackProps, "title"> & {
   headerStart?: ReactNode;
   headerEnd?: ReactNode;
   reset?: { label: string; onClick: () => void };
-  title: string;
+  title: ReactNode;
 };
 
 //------------------------------------------------------------------------------

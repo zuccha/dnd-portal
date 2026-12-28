@@ -10,6 +10,7 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
+import SheetResourceName from "../../components/sheet-resource-name";
 
 //------------------------------------------------------------------------------
 // Background Box Props
@@ -25,14 +26,18 @@ type BackgroundBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxProps) {
-  const { t, ti } = useI18nLangContext(i18nContext);
+  const { t } = useI18nLangContext(i18nContext);
   const background = useBackground(origin.id);
   const resolved =
     background && toolVariantId
       ? { ...background, tool_proficiency_id: toolVariantId }
       : background;
   const context = useBackgroundLocalizationContext(resolved ?? defaultBackground);
-  const title = ti("background", localizeResourceText(background?.name, context) || t("missing"));
+  const title = (
+    <>
+      {t("background")}: {background ? <SheetResourceName resource={background} /> : t("missing")}
+    </>
+  );
   if (!background || !resolved)
     return (
       <SheetBox title={title}>
@@ -68,12 +73,10 @@ export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxPr
       {description && <SheetDescription text={description} />}
       <SheetDescription
         selections={increases}
-        text={`**${ability_scores.label}.** ${selectedScores || ability_scores.value || "—"}`}
+        text={formatField(ability_scores.label, selectedScores || ability_scores.value)}
       />
-      <SheetDescription text={`**${feat.label}.** ${linkedValue("feat", feat)}`} />
-      <SheetDescription
-        text={`**${skill_proficiencies.label}.** ${skill_proficiencies.value || "—"}`}
-      />
+      <SheetDescription text={formatField(feat.label, linkedValue("feat", feat))} />
+      <SheetDescription text={formatField(skill_proficiencies.label, skill_proficiencies.value)} />
       <SheetDescription
         selections={
           toolVariantId
@@ -88,13 +91,26 @@ export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxPr
               ]
             : undefined
         }
-        text={`**${tool_proficiency.label}.** ${linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined)}`}
+        text={formatField(
+          tool_proficiency.label,
+          linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined),
+        )}
       />
       {starting_equipment && (
-        <SheetDescription text={`**${t("equipment")}.** ${starting_equipment}.`} />
+        <SheetDescription text={formatField(t("equipment"), starting_equipment)} />
       )}
     </SheetBox>
   );
+}
+
+//------------------------------------------------------------------------------
+// Format Background Field
+//------------------------------------------------------------------------------
+
+function formatField(label: string, value: string) {
+  const text = value.trim() || "—";
+  const suffix = text === "—" || /[.!?…]$/.test(text) ? "" : ".";
+  return `**${label}.** ${text}${suffix}`;
 }
 
 //------------------------------------------------------------------------------
@@ -106,7 +122,7 @@ function linkedValue(
   field: { id: string | null; link_text: string; notes: string },
   selection?: string,
 ) {
-  if (!field.id) return field.notes || "—";
+  if (!field.id) return field.notes;
   const link = selection ?? serializeResourceLink({ id: field.id, kind }, field.link_text);
   return field.notes ? `${link} (${field.notes})` : link;
 }
@@ -122,7 +138,7 @@ const { useResource: useBackground } = backgroundStore;
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  background: { en: "Background: <1>", it: "Background: <1>" },
+  background: { en: "Background", it: "Background" },
   equipment: { en: "Starting equipment", it: "Equipaggiamento iniziale" },
   missing: { en: "Unavailable", it: "Non disponibile" },
 };

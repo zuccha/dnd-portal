@@ -47,7 +47,9 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   condition_defenses: Record<string, CharacterDefense>;
   damage_defenses: Record<string, CharacterDefense>;
   defense_contributions: ReturnType<typeof computeDefenses>["defense_contributions"];
-  feats: ReturnType<typeof collectContributions>["feats"];
+  feats: (Omit<ReturnType<typeof collectContributions>["feats"][number], "benefits"> & {
+    benefits: ReturnType<typeof visibleBenefits>;
+  })[];
   height_cm: ComputedStatistic;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
@@ -165,7 +167,9 @@ function buildComputedCharacterSheet(
     classes,
     ...computeDefenses(defenses, values),
     ...computedTraits,
-    feats: evaluateConditions(feats, values).filter((grant) => grant.status === "applied"),
+    feats: evaluateConditions(feats, values)
+      .filter((grant) => grant.status === "applied")
+      .map((grant) => ({ ...grant, benefits: visibleBenefits(grant.benefits, values) })),
     height_cm: resultFor("height_cm"),
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
@@ -195,7 +199,7 @@ function buildComputedCharacterSheet(
 }
 
 //------------------------------------------------------------------------------
-// Current and Future Species Benefits
+// Current and Future Benefits
 //------------------------------------------------------------------------------
 
 function visibleBenefits(

@@ -1,5 +1,5 @@
 import { grantedBenefits, listChoices } from "../benefits/list";
-import { applyBenefits } from "../benefits/resolve";
+import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
@@ -23,6 +23,8 @@ import type { SpellContribution } from "../contributions/spells";
 //------------------------------------------------------------------------------
 
 export type GrantedFeat = {
+  acquired_level: number | null;
+  benefits: ReturnType<typeof resolvedBenefits>;
   choices: ResolvedChoice[];
   condition?: string;
   error?: "cycle" | "missing";
@@ -35,7 +37,11 @@ export type GrantedFeat = {
 // Apply Contribution
 //------------------------------------------------------------------------------
 
-export type ApplyContribution = (entry: ContributionWithTarget, origin: ContributionOrigin) => void;
+export type ApplyContribution = (
+  entry: ContributionWithTarget,
+  origin: ContributionOrigin,
+  minimumLevel?: number,
+) => void;
 
 //------------------------------------------------------------------------------
 // Collect Contributions
@@ -51,7 +57,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const proficiencies: (ProficiencyContribution & { origin: ContributionOrigin })[] = [];
   const traits: (TraitContribution & { origin: ContributionOrigin })[] = [];
 
-  function apply(entry: ContributionWithTarget, origin: ContributionOrigin) {
+  function apply(entry: ContributionWithTarget, origin: ContributionOrigin, minimumLevel = 1) {
     if (!("value" in entry)) {
       const { target, ...definition } = entry;
       groups[statistics[target].variable]!.push({ ...definition, origin });
@@ -63,7 +69,16 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       const benefit = "benefit_id" in origin ? origin.benefit_id : undefined;
       const path = [parent, benefit, id].filter(Boolean).join("/");
       const feat = catalogue?.feat.get(id);
-      const grant: GrantedFeat = { choices: [], condition: entry.condition, id, origin, path };
+      const level = acquisitionLevel(origin);
+      const grant: GrantedFeat = {
+        acquired_level: level === null ? null : Math.max(level, minimumLevel),
+        benefits: [],
+        choices: [],
+        condition: entry.condition,
+        id,
+        origin,
+        path,
+      };
       feats.push(grant);
       if (activeFeats.has(id) || !feat) {
         grant.error = feat ? "cycle" : "missing";
@@ -76,13 +91,15 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
         sheet.levels.length,
         catalogue,
       );
+      grant.benefits = resolvedBenefits(feat.benefits, scope);
       grant.choices = scope.answers;
       activeFeats.add(id);
       featUses.push(
         ...applyBenefits(
           grantedBenefits(feat.benefits, scope.answers),
           { grant_path: path, granted_by: origin, id, kind: "feat" },
-          apply,
+          (definition, source, unlock) =>
+            apply(definition, source, Math.max(minimumLevel, unlock ?? 1)),
           scope,
           entry.condition,
         ),
@@ -120,4 +137,14 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     spells,
     traits,
   };
+}
+
+//------------------------------------------------------------------------------
+// Feat Acquisition Level
+//------------------------------------------------------------------------------
+
+function acquisitionLevel(origin: ContributionOrigin): number | null {
+  if (origin.kind === "level") return origin.level;
+  if ("granted_by" in origin && origin.granted_by) return acquisitionLevel(origin.granted_by);
+  return origin.kind === "background" || origin.kind === "species" ? 1 : null;
 }

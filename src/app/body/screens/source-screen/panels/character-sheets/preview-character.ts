@@ -235,7 +235,14 @@ function elfPreview(name: string, lineage: string, level: number) {
 // Drow
 //------------------------------------------------------------------------------
 
-const drow = elfPreview("Neris", "a9c2e8a0-8acc-421f-bc20-5240723554ff", 3);
+const drow = characterSheetSchema.parse({
+  ...elfPreview("Neris", "a9c2e8a0-8acc-421f-bc20-5240723554ff", 3),
+  background: {
+    ability_increases: { dexterity: 2, intelligence: 1 },
+    equipment_indices: [0],
+    id: "f3e1ded8-af4a-43fd-899c-57c5720ec996",
+  },
+});
 
 //------------------------------------------------------------------------------
 // Wood Elf

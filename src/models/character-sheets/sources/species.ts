@@ -1,6 +1,6 @@
-import { grantedBenefits, listChoices, matchesOption } from "../benefits/list";
-import { applyBenefits } from "../benefits/resolve";
-import { bindFormula, resolveChoices } from "../choices/resolve";
+import { grantedBenefits, listChoices } from "../benefits/list";
+import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
+import { resolveChoices } from "../choices/resolve";
 import type { CharacterSheet } from "../character-sheet";
 import type { SheetCatalogue } from "../choices/resources";
 import type { ApplyContribution } from "./collect";
@@ -42,17 +42,6 @@ export function collectSpecies(
       scope,
     ),
     choices: scope.answers,
-    speciesBenefits: species.benefits
-      .flatMap((entry) =>
-        entry.type === "benefit" && matchesOption(entry.value, scope.answers) ? [entry.value] : [],
-      )
-      .map((b) => ({
-        minimum_level: b.minimum_level,
-        requires_option: b.requires_option,
-        condition: bindFormula(b.condition, scope),
-        description: b.description,
-        id: b.id,
-        name: b.name,
-      })),
+    speciesBenefits: resolvedBenefits(species.benefits, scope),
   };
 }
