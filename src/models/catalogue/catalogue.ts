@@ -7,6 +7,7 @@ import { createMemoryStoreSet } from "../../store/set/memory-store-set";
 import { areSameArray } from "../../utils/array";
 import { objectKeys } from "../../utils/object";
 import { nilUuid } from "../../utils/uuid";
+import { indexVariants, type VariantIndex } from "../resources/resource-variants";
 import {
   emptyResourceRelations,
   type RelationGroup,
@@ -357,6 +358,22 @@ export function createCatalogue(id: string) {
   const useActiveSourceReferenceResourceIdsByKind = activeSourceReferenceResourceIdsByKind.useValue;
 
   //------------------------------------------------------------------------------
+  // Active Resource Variants
+  //------------------------------------------------------------------------------
+
+  const variantsByKind = createMemoryStoreSet<ResourceKind, VariantIndex>(`${id}/variants`);
+  const emptyVariants: VariantIndex = {};
+  const useVariants = variantsByKind.useValue;
+
+  function useVariantIndex(kind: ResourceKind) {
+    return useVariants(kind, emptyVariants);
+  }
+
+  function getVariantIds(kind: ResourceKind, parentId: string) {
+    return variantsByKind.get(kind, emptyVariants)[parentId] ?? emptyIds;
+  }
+
+  //------------------------------------------------------------------------------
   // Resolved Resource Ids By Kind
   //------------------------------------------------------------------------------
 
@@ -449,6 +466,7 @@ export function createCatalogue(id: string) {
           for (const resource of resources.values()) resolvedResources.set(resource.id, resource);
         }
 
+      variantsByKind.set(kind, emptyVariants, indexVariants(resolvedResources.values()));
       const resolvedResourceIds = [...resolvedResources.keys()];
       const nextResourceIdSet = new Set(resolvedResourceIds);
 
@@ -487,6 +505,15 @@ export function createCatalogue(id: string) {
 
     if (resolvedResource) resourceStore.set(resourceId, resolvedResource);
     else resourceStore.clear(resourceId);
+
+    if ((currentResource?.parent_id ?? null) !== (resolvedResource?.parent_id ?? null)) {
+      const ids = getResourceIdsByKind(
+        kind,
+        sourceOrder.map((source) => source.source_id),
+      );
+      const resources = ids.flatMap((id) => resourceStore.get(id) ?? []);
+      variantsByKind.set(kind, emptyVariants, indexVariants(resources));
+    }
   }
 
   //------------------------------------------------------------------------------
@@ -1099,7 +1126,9 @@ export function createCatalogue(id: string) {
         }
 
         refreshResources();
-        return resourcesByIdByKind[kind].subscribeAny(refreshResources);
+        return resourceIds.length
+          ? resourcesByIdByKind[kind].subscribeAny(refreshResources)
+          : undefined;
       }, [resourceIds]);
 
       return resources;
@@ -1244,6 +1273,7 @@ export function createCatalogue(id: string) {
   return {
     createResourceStore,
     detachSource,
+    getVariantIds,
     getActiveSource,
     getActiveSourceId: activeSourceId.get,
     getActiveSourceRelations,
@@ -1267,6 +1297,7 @@ export function createCatalogue(id: string) {
     useActiveSourceId: activeSourceId.useValue,
     useActiveSourceRelations,
     useActiveSourceRelationGroups,
+    useVariantIndex,
     useActiveSourceReferenceResources,
     useRelations,
     useSource,
@@ -1289,6 +1320,7 @@ const {
   useSources,
   useActiveSourceRelations,
   useActiveSourceRelationGroups,
+  useVariantIndex,
   useActiveSourceReferenceResources,
   useRelations,
   ...catalogue
@@ -1305,6 +1337,7 @@ export {
   useSources,
   useActiveSourceRelations,
   useActiveSourceRelationGroups,
+  useVariantIndex,
   useActiveSourceReferenceResources,
   useRelations,
 };

@@ -37,6 +37,7 @@ import { pcSchema } from "../resources/pcs/pc";
 import { placeSchema } from "../resources/places/place";
 import { planeSchema } from "../resources/planes/plane";
 import { relicSchema } from "../resources/relics/relic";
+import { validVariantParents } from "../resources/resource-variants";
 import { serviceSchema } from "../resources/services/service";
 import { speciesSchema } from "../resources/species/species";
 import { spellSchema } from "../resources/spells/spell";
@@ -56,51 +57,55 @@ import type { ResourceKind } from "../types/resource-kind";
 // Source Bundle Resources
 //------------------------------------------------------------------------------
 
-export const sourceBundleResourcesSchema = z.object({
-  action_options: actionOptionSchema.array().default([]),
-  actions: actionSchema.array().default([]),
-  armor_modifiers: armorModifierSchema.array().default([]),
-  armors: armorSchema.array().default([]),
-  attitudes: attitudeSchema.array().default([]),
-  backgrounds: backgroundSchema.array().default([]),
-  calendars: calendarSchema.array().default([]),
-  campaign_sessions: campaignSessionSchema.array().default([]),
-  character_classes: characterClassSchema.array().default([]),
-  character_options: characterOptionSchema.array().default([]),
-  character_option_types: characterOptionTypeSchema.array().default([]),
-  character_subclasses: characterSubclassSchema.array().default([]),
-  chronicle_entries: chronicleEntrySchema.array().default([]),
-  creature_tags: creatureTagSchema.array().default([]),
-  creatures: creatureSchema.array().default([]),
-  creature_conditions: creatureConditionSchema.array().default([]),
-  creature_families: creatureFamilySchema.array().default([]),
-  damage_types: damageTypeSchema.array().default([]),
-  deities: deitySchema.array().default([]),
-  deity_domains: deityDomainSchema.array().default([]),
-  eras: eraSchema.array().default([]),
-  factions: factionSchema.array().default([]),
-  feats: featSchema.array().default([]),
-  features: featureSchema.array().default([]),
-  hazards: hazardSchema.array().default([]),
-  item_modifiers: itemModifierSchema.array().default([]),
-  items: itemSchema.array().default([]),
-  languages: languageSchema.array().default([]),
-  mounts: mountSchema.array().default([]),
-  npcs: npcSchema.array().default([]),
-  pcs: pcSchema.array().default([]),
-  places: placeSchema.array().default([]),
-  planes: planeSchema.array().default([]),
-  relics: relicSchema.array().default([]),
-  services: serviceSchema.array().default([]),
-  species: speciesSchema.array().default([]),
-  spells: spellSchema.array().default([]),
-  tool_modifiers: toolModifierSchema.array().default([]),
-  tools: toolSchema.array().default([]),
-  vehicles: vehicleSchema.array().default([]),
-  weapon_masteries: weaponMasterySchema.array().default([]),
-  weapon_modifiers: weaponModifierSchema.array().default([]),
-  weapons: weaponSchema.array().default([]),
-});
+export const sourceBundleResourcesSchema = z
+  .object({
+    action_options: actionOptionSchema.array().default([]),
+    actions: actionSchema.array().default([]),
+    armor_modifiers: armorModifierSchema.array().default([]),
+    armors: armorSchema.array().default([]),
+    attitudes: attitudeSchema.array().default([]),
+    backgrounds: backgroundSchema.array().default([]),
+    calendars: calendarSchema.array().default([]),
+    campaign_sessions: campaignSessionSchema.array().default([]),
+    character_classes: characterClassSchema.array().default([]),
+    character_options: characterOptionSchema.array().default([]),
+    character_option_types: characterOptionTypeSchema.array().default([]),
+    character_subclasses: characterSubclassSchema.array().default([]),
+    chronicle_entries: chronicleEntrySchema.array().default([]),
+    creature_tags: creatureTagSchema.array().default([]),
+    creatures: creatureSchema.array().default([]),
+    creature_conditions: creatureConditionSchema.array().default([]),
+    creature_families: creatureFamilySchema.array().default([]),
+    damage_types: damageTypeSchema.array().default([]),
+    deities: deitySchema.array().default([]),
+    deity_domains: deityDomainSchema.array().default([]),
+    eras: eraSchema.array().default([]),
+    factions: factionSchema.array().default([]),
+    feats: featSchema.array().default([]),
+    features: featureSchema.array().default([]),
+    hazards: hazardSchema.array().default([]),
+    item_modifiers: itemModifierSchema.array().default([]),
+    items: itemSchema.array().default([]),
+    languages: languageSchema.array().default([]),
+    mounts: mountSchema.array().default([]),
+    npcs: npcSchema.array().default([]),
+    pcs: pcSchema.array().default([]),
+    places: placeSchema.array().default([]),
+    planes: planeSchema.array().default([]),
+    relics: relicSchema.array().default([]),
+    services: serviceSchema.array().default([]),
+    species: speciesSchema.array().default([]),
+    spells: spellSchema.array().default([]),
+    tool_modifiers: toolModifierSchema.array().default([]),
+    tools: toolSchema.array().default([]),
+    vehicles: vehicleSchema.array().default([]),
+    weapon_masteries: weaponMasterySchema.array().default([]),
+    weapon_modifiers: weaponModifierSchema.array().default([]),
+    weapons: weaponSchema.array().default([]),
+  })
+  .refine((resources) => validVariantParents((Object.values(resources) as Resource[][]).flat()), {
+    message: "Invalid resource parent: mismatched kind or cyclic reference",
+  });
 
 //------------------------------------------------------------------------------
 // Source Bundle Version

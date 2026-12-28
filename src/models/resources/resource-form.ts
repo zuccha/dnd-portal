@@ -63,8 +63,10 @@ export const resourceFormDataSchema = z.object({
   description: z.string().default(""),
   display_name: z.string().default(""),
   image_urls: z.array(z.string()).default([]),
+  is_abstract: z.boolean().default(false),
   name: z.string().default(""),
   page: z.number().default(0),
+  parent_id: z.uuid().nullable().default(null),
   visibility: resourceVisibilitySchema.default("public"),
 });
 
@@ -75,7 +77,17 @@ export type ResourceFormData = z.infer<typeof resourceFormDataSchema>;
 //------------------------------------------------------------------------------
 
 export type ResourceFormDataPatch = Partial<
-  Pick<Resource, "description" | "display_name" | "image_urls" | "name" | "page" | "visibility">
+  Pick<
+    Resource,
+    | "description"
+    | "display_name"
+    | "image_urls"
+    | "is_abstract"
+    | "name"
+    | "page"
+    | "parent_id"
+    | "visibility"
+  >
 >;
 
 //------------------------------------------------------------------------------
@@ -111,11 +123,13 @@ export function resourceFormDataToResource(
     description: createResourceFormDataI18nValue(data.description, lang),
     display_name: createResourceFormDataI18nValue(data.display_name, lang),
     image_urls: data.image_urls?.map((url) => url.trim()).filter(Boolean),
+    is_abstract: data.is_abstract,
     name: createResourceFormDataI18nValue(data.name, lang),
     page:
       data.page === undefined
         ? undefined
         : createResourceFormDataI18nValue(data.page || null, lang),
+    parent_id: data.parent_id,
     visibility: data.visibility,
   });
 }

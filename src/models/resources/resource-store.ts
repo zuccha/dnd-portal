@@ -4,6 +4,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { type I18nString, translate } from "~/i18n/i18n-string";
 import catalogue, {
   useActiveSourceRelationGroups,
+  useVariantIndex,
   useActiveSourceRelations,
 } from "~/models/catalogue/catalogue";
 import {
@@ -23,11 +24,13 @@ import {
 import { resourceRelationDraftContext } from "~/models/catalogue/resource-relations-draft-context";
 import type { SourceBundle } from "~/models/catalogue/source-bundle";
 import {
+  canAccessPrivateResources,
   removeSourceBundleResources,
   upsertSourceBundleResource,
   updateSourceBundleRelations,
 } from "~/models/catalogue/source-bundle";
 import { updateSourceBundle } from "~/models/catalogue/source-bundle-indexed-db";
+import { heading } from "~/ui/rich-text-page";
 import { compareObjects } from "~/utils/object";
 import { normalizeString } from "~/utils/string";
 import { createUuid } from "~/utils/uuid";
@@ -45,6 +48,7 @@ import {
   matchesInclusion,
   matchesName,
 } from "./resource-filtering";
+import { serializeResourceLink } from "./resource-link";
 import { mergeResourcePatch } from "./resource-patch";
 import { createResourceSelectionStore } from "./resource-selection-store";
 import { useResourcesSourcesFilter } from "./resources-sources-filter";
@@ -52,6 +56,15 @@ import type { ResourceKind } from "../types/resource-kind";
 import type { LocalizedResource } from "./localized-resource";
 import type { ResourceFilters } from "./resource-filters";
 import type { ZodType } from "zod";
+
+//------------------------------------------------------------------------------
+// Variant Labels
+//------------------------------------------------------------------------------
+
+const variantLabels = {
+  ...resourceNameI18nContext,
+  variants: { en: "Variants", it: "Varianti" },
+};
 
 //------------------------------------------------------------------------------
 // Resource Store
@@ -115,8 +128,8 @@ export function createResourceStore<
     compareResources: compareStoreResources = compareResources,
     orderOptions,
     translationFields,
-    localizeResource,
-    useLocalizationContext: createLocalizationContext,
+    localizeResource: localizeBase,
+    useLocalizationContext: useBaseContext,
   } = options;
   const defaultOrder = `${defaultFilters.order_by}.${defaultFilters.order_dir}`;
   const hasRelatedResourcesInLocalization =
@@ -582,13 +595,52 @@ export function createResourceStore<
   // Use Localization Context
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  function useLocalizationContextWithoutRelatedResources(resource: R): C {
-    return createLocalizationContext(resource, {} as RelatedResourceEntries<R["kind"]>);
+  const emptyVariantIds: string[] = [];
+
+  function useLocalizationContext(resource: R, related: RelatedResourceEntries<R["kind"]>) {
+    const context = useBaseContext(resource, related);
+    const index = useVariantIndex(kind);
+    const variants = useResources(index[resource.id] ?? emptyVariantIds);
+    const { lang, t } = useI18nLangContext(variantLabels);
+    return useMemo(
+      () => ({ ...context, variantLang: lang, variantText: t, variants }),
+      [context, lang, t, variants],
+    );
   }
 
-  function useLocalizationContextWithRelatedResources(resource: R): C {
+  function localizeResource(resource: R, context: ReturnType<typeof useLocalizationContext>): L {
+    const { variantLang: lang, variantText: t, variants } = context;
+    const localized = localizeBase(resource, context);
+    if (!variants.length) return localized;
+    const links = variants
+      .filter((child) => {
+        if (
+          child.parent_id !== resource.id ||
+          localized.description.includes(`[[${kind}:${child.id}`)
+        )
+          return false;
+        if (child.visibility !== "private") return true;
+        const source = catalogue.getSource(child.source_id);
+        return !source?.registry || canAccessPrivateResources(source);
+      })
+      .map((child) => ({ child, name: translate(child.name, lang) || t("name.missing") }))
+      .sort((a, b) => a.name.localeCompare(b.name, lang))
+      .map(({ child, name }) => serializeResourceLink(child, name));
+    if (!links.length) return localized;
+    const list = links.length > 4 ? links.join(", ") : links.map((link) => `• ${link}`).join("\n");
+    const description = [localized.description, heading(t("variants")), list]
+      .filter(Boolean)
+      .join("\n");
+    return { ...localized, description };
+  }
+
+  function useLocalizationContextWithoutRelatedResources(resource: R) {
+    return useLocalizationContext(resource, {} as RelatedResourceEntries<R["kind"]>);
+  }
+
+  function useLocalizationContextWithRelatedResources(resource: R) {
     const relatedResources = useRelatedResourcesForLocalization(resource);
-    return createLocalizationContext(resource, relatedResources);
+    return useLocalizationContext(resource, relatedResources);
   }
 
   const useStoreLocalizationContext = hasRelatedResourcesInLocalization
@@ -648,7 +700,7 @@ export function createResourceStore<
     const resource = useResource(resourceId);
     const endpoint = resource ?? defaultResource;
     const relatedResources = useRelatedResourcesForLocalization(endpoint);
-    const context = createLocalizationContext(endpoint, relatedResources);
+    const context = useLocalizationContext(endpoint, relatedResources);
 
     return useMemo(
       () => (resource ? localizeResource(resource, context) : undefined),
