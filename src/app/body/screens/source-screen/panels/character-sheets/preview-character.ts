@@ -299,7 +299,12 @@ const torven = characterSheetSchema.parse({
   })),
   name: "Torven Spezzamonti",
   source_id: brunilde.source_id,
-  species: { id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f" },
+  species: {
+    choices: {
+      "485f6147-1985-4e03-8f4a-be243be9f487": ["b3682705-4299-4b43-9ffa-da5c8b698543"],
+    },
+    id: "09d71d37-6fc9-4b5d-a405-9bcd0422659f",
+  },
 });
 
 //------------------------------------------------------------------------------

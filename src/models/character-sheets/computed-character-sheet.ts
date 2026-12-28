@@ -1,3 +1,4 @@
+import { creatureSizes, type CreatureSize } from "../types/creature-size";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { computeActivatableBenefits } from "./benefits/usage";
 import { evaluateConditions } from "./contributions/conditions";
@@ -39,6 +40,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  carrying_capacity: { size: CreatureSize | null; size_modifier: ComputedStatistic };
   choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
   condition_defenses: Record<string, CharacterDefense>;
@@ -128,6 +130,13 @@ function buildComputedCharacterSheet(
     };
   }
 
+  const computedTraits = computeTraits(traits, values);
+  const sizeModifier = resultFor("carrying_capacity.size_modifier");
+  const sizeIndex =
+    computedTraits.size === null
+      ? null
+      : creatureSizes.indexOf(computedTraits.size) + Math.trunc(sizeModifier.value ?? 0);
+
   return {
     abilities: {
       charisma: ability("charisma"),
@@ -140,10 +149,17 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    carrying_capacity: {
+      size:
+        sizeIndex === null
+          ? null
+          : creatureSizes[Math.max(0, Math.min(sizeIndex, creatureSizes.length - 1))]!,
+      size_modifier: sizeModifier,
+    },
     choices,
     classes,
     ...computeDefenses(defenses, values),
-    ...computeTraits(traits, values),
+    ...computedTraits,
     height_cm: resultFor("height_cm"),
     hit_points: {
       maximum: resultFor("hit_points.maximum"),

@@ -66,6 +66,7 @@ const definitions = {
   }),
   "age": { variable: "@age" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+  "carrying_capacity.size_modifier": { default: "0", variable: "@carrying_size_mod" },
   "height_cm": { variable: "@height_cm" },
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "initiative": { default: "@dex_mod", roll: true, variable: "@initiative" },
