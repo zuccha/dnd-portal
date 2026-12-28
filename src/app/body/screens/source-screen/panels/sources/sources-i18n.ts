@@ -111,6 +111,14 @@ const i18nContext = {
     en: "Export",
     it: "Esporta",
   },
+  "export.all": {
+    en: "Export",
+    it: "Esporta",
+  },
+  "export.all_description": {
+    en: "Installed sources matching the version filter: <1>. Each downloads as a separate JSON file. Your browser may ask you to allow multiple downloads.",
+    it: "Fonti installate incluse nel filtro di versione: <1>. Ogni fonte verrà scaricata come file JSON separato. Il browser potrebbe chiederti di consentire i download multipli.",
+  },
   "export.description": {
     en: "Export <1> as a JSON source bundle.",
     it: "Esporta <1> come fonte JSON.",
@@ -118,6 +126,10 @@ const i18nContext = {
   "export.include_private": {
     en: "Include private resources",
     it: "Includi risorse private",
+  },
+  "export.requested": {
+    en: "JSON downloads requested: <1>.",
+    it: "Download JSON richiesti: <1>.",
   },
   "import": {
     en: "Import",

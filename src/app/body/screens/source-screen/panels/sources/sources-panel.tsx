@@ -126,7 +126,7 @@ export default function SourcesPanel() {
   const [error, setError] = useState<string>();
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [exportSource, setExportSource] = useState<Source>();
+  const [exportSource, setExportSource] = useState<Source | "all">();
   const [includePrivate, setIncludePrivate] = useState(true);
   const [registrySources, setRegistrySources] = useState<Source[]>([]);
   const [registryLoading, setRegistryLoading] = useState(true);
@@ -636,7 +636,7 @@ export default function SourcesPanel() {
   // Open Export Dialog
   //----------------------------------------------------------------------------
 
-  const openExportDialog = (source: Source) => {
+  const openExportDialog = (source: Source | "all") => {
     setError(undefined);
     setExportSource(source);
     setIncludePrivate(true);
@@ -659,22 +659,24 @@ export default function SourcesPanel() {
   };
 
   //----------------------------------------------------------------------------
-  // Export Selected Source
+  // Export Selected Sources
   //----------------------------------------------------------------------------
 
-  const exportSelectedSource = async () => {
+  const exportSelectedSources = () => {
     if (!exportSource) return;
 
     setError(undefined);
 
     try {
-      const bundle = catalogue.getSourceBundle(exportSource.id, {
-        includePrivate,
-      });
-      if (!bundle) throw new Error(`Source not found: ${exportSource.id}`);
-
-      const json = JSON.stringify(bundle, null, 2);
-      downloadFile(json, `${exportSource.code}.json`, "json");
+      const selected = exportSource === "all" ? visibleSources : [exportSource];
+      for (const source of selected) {
+        const bundle = catalogue.getSourceBundle(source.id, { includePrivate });
+        if (!bundle) throw new Error(`Source not found: ${source.id}`);
+        downloadFile(JSON.stringify(bundle, null, 2), `${source.code}.json`, "json");
+      }
+      if (exportSource === "all") {
+        toaster.success({ description: ti("export.requested", String(selected.length)) });
+      }
       closeExportDialog();
     } catch (e) {
       console.error(e);
@@ -723,6 +725,15 @@ export default function SourcesPanel() {
 
             <Button onClick={() => inputRef.current?.click()} size="sm">
               {t("import")}
+            </Button>
+
+            <Button
+              disabled={!visibleSources.length}
+              onClick={() => openExportDialog("all")}
+              size="sm"
+              variant="outline"
+            >
+              {t("export.all")}
             </Button>
           </HStack>
         </HStack>
@@ -958,13 +969,15 @@ export default function SourcesPanel() {
           <Dialog.Positioner>
             <Dialog.Content>
               <Dialog.Header>
-                <Dialog.Title>{t("export")}</Dialog.Title>
+                <Dialog.Title>{t(exportSource === "all" ? "export.all" : "export")}</Dialog.Title>
               </Dialog.Header>
 
               <Dialog.Body>
                 <VStack align="flex-start" gap={4}>
                   <Text color="fg.muted" fontSize="sm">
-                    {exportSource ? ti("export.description", exportSource.code) : ""}
+                    {exportSource === "all"
+                      ? ti("export.all_description", String(visibleSources.length))
+                      : exportSource && ti("export.description", exportSource.code)}
                   </Text>
 
                   <Checkbox
@@ -980,7 +993,7 @@ export default function SourcesPanel() {
                   <Button variant="outline">{t("cancel")}</Button>
                 </Dialog.ActionTrigger>
 
-                <Button onClick={exportSelectedSource}>{t("export")}</Button>
+                <Button onClick={exportSelectedSources}>{t("export")}</Button>
               </Dialog.Footer>
 
               <Dialog.CloseTrigger asChild>
