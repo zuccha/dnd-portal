@@ -80,7 +80,12 @@ export function localizeSpecies(
 
   return {
     ...localized,
-    description: describeBenefits(localized.description, species.benefits, context),
+    description: describeBenefits(
+      localized.description,
+      species.benefits,
+      species.choices,
+      context,
+    ),
     descriptor: context.ti("descriptor", sizes, type),
 
     sizes: { label: context.t("sizes"), value: sizes },

@@ -1,4 +1,5 @@
 import { HStack } from "@chakra-ui/react";
+import { useMemo } from "react";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Species } from "~/models/resources/species/species";
 import type { SpeciesFormData } from "~/models/resources/species/species-form";
@@ -75,7 +76,11 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
   //----------------------------------------------------------------------------
 
   return function SpeciesEditor({ resource }: SpeciesEditorProps) {
-    const benefits = useBenefits(resource.benefits);
+    const initialBenefits = useMemo(
+      () => ({ benefits: resource.benefits, choices: resource.choices }),
+      [resource.benefits, resource.choices],
+    );
+    const benefits = useBenefits(initialBenefits);
     return (
       <ResourceEditor resource={resource}>
         <HStack align="flex-start" gap={4}>

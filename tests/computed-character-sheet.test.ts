@@ -33,7 +33,7 @@ test("background contributions follow the active background and preserve experti
         },
       ],
     ]),
-    feat: new Map([[feat, { benefits: [] }]]),
+    feat: new Map([[feat, { benefits: [], choices: [] }]]),
     tool: new Map(),
   } as unknown as Parameters<typeof computeCharacterSheet>[1];
   const character = characterSheetSchema.parse({

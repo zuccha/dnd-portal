@@ -2,8 +2,7 @@ import { Box, Button, Input as NumberInput, HStack, Text, VStack, Span } from "@
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { Benefit, BenefitEntry } from "~/models/character-sheets/benefit";
-import { listChoices } from "~/models/character-sheets/benefits/list";
+import type { Benefit, BenefitData } from "~/models/character-sheets/benefit";
 import { validChoice } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
@@ -26,20 +25,56 @@ import ContributionList from "./contribution-list";
 
 type BenefitsEditorProps = {
   error?: string;
-  onChange: (benefits: BenefitEntry[]) => void;
-  value: BenefitEntry[];
+  onChange: (benefits: BenefitData) => void;
+  value: BenefitData;
 };
 
 //------------------------------------------------------------------------------
 // Benefits Editor
 //------------------------------------------------------------------------------
 
-export default function BenefitsEditor({ error, onChange, value }: BenefitsEditorProps) {
+export default function BenefitsEditor(props: BenefitsEditorProps) {
+  return (
+    <VStack align="stretch" gap={3}>
+      <EntryList {...props} type="choice" />
+      <EntryList {...props} type="benefit" />
+    </VStack>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Editor Entry
+//------------------------------------------------------------------------------
+
+type BenefitEntry = { type: "choice"; value: Choice } | { type: "benefit"; value: Benefit };
+
+//------------------------------------------------------------------------------
+// Entry List
+//------------------------------------------------------------------------------
+
+function EntryList({
+  error,
+  onChange: save,
+  value: data,
+  type,
+}: BenefitsEditorProps & { type: BenefitEntry["type"] }) {
+  const choices = data.choices;
+  const value: BenefitEntry[] =
+    type === "choice"
+      ? choices.map((value) => ({ type, value }))
+      : data.benefits.map((value) => ({ type, value }));
+  function onChange(items: BenefitEntry[]) {
+    save(
+      type === "choice"
+        ? { ...data, choices: items.flatMap((e) => (e.type === "choice" ? [e.value] : [])) }
+        : { ...data, benefits: items.flatMap((e) => (e.type === "benefit" ? [e.value] : [])) },
+    );
+  }
+
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
   const [active, setActive] = useState<string>();
 
-  const choices = listChoices(value);
   const getSortableItemProps = useSortableList(
     value.map((e) => e.value),
     (id, toIndex) => {
@@ -59,7 +94,6 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
     const entry: BenefitEntry =
       type === "choice"
         ? {
-            contributions: [],
             type,
             value: { ...common, count: 1, fields: [], key: "", options: [], type: "explicit" },
           }
@@ -74,16 +108,12 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
     <VStack align="stretch" gap={1}>
       <HStack justify="space-between">
         <Text fontSize="sm" fontWeight="medium">
-          {t("benefits")}
+          {t(type === "choice" ? "choices" : "benefits")}
         </Text>
         <HStack gap={1} h={0}>
-          <Button size="2xs" variant="ghost" onClick={() => add("choice")}>
+          <Button size="2xs" variant="ghost" onClick={() => add(type)}>
             <PlusIcon />
-            {t("choice")}
-          </Button>
-          <Button size="2xs" variant="ghost" onClick={() => add("benefit")}>
-            <PlusIcon />
-            {t("benefit")}
+            {t(type)}
           </Button>
         </HStack>
       </HStack>
@@ -91,29 +121,24 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
         const { id, name, description, condition } = entry.value;
         const benefit = entry.type === "benefit" ? entry.value : undefined;
         const { activation, uses } = benefit ?? {};
-        const requirement = entry.value.requires_option;
-        const parents = (
-          entry.type === "choice" ? listChoices(value.slice(0, index)) : choices
-        ).filter((c) => c.type === "explicit");
+        const requirement =
+          entry.type === "choice" ? entry.value.requires_option : entry.value.group;
+        const parents = (entry.type === "choice" ? choices.slice(0, index) : choices).filter(
+          (c) => c.type === "explicit",
+        );
         const parent = parents.find((c) => c.id === requirement?.choice_id);
-        const contributions =
-          entry.type === "choice" ? entry.contributions : entry.value.contributions;
+        const contributions = benefit?.contributions ?? [];
         function update(patch: Partial<Benefit>) {
           if (entry.type === "benefit")
             replace(index, { ...entry, value: { ...entry.value, ...patch } });
-          else if ("requires_option" in patch)
-            replace(index, {
-              ...entry,
-              value: { ...entry.value, requires_option: patch.requires_option },
-            });
-          else if (patch.contributions)
-            replace(index, { ...entry, contributions: patch.contributions });
+          else if ("group" in patch)
+            replace(index, { ...entry, value: { ...entry.value, requires_option: patch.group } });
         }
         const label = (o: Pick<Choice, "name" | "key">) =>
           o.name[lang] || Object.values(o.name).find(Boolean) || o.key;
         const invalid =
           entry.type === "choice"
-            ? !validChoice(entry.value, listChoices(value.slice(0, index)))
+            ? !validChoice(entry.value, choices.slice(0, index))
             : !!requirement && !parent?.options.some((o) => o.id === requirement.option_id);
         const { dragHandleProps, dropPosition, itemProps } = getSortableItemProps(id, index);
         const open = id === active;
@@ -191,8 +216,7 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                       ]}
                       onValueChange={(id) =>
                         update({
-                          requires_option:
-                            id === "none" ? undefined : { choice_id: id, option_id: "" },
+                          group: id === "none" ? undefined : { choice_id: id, option_id: "" },
                         })
                       }
                     />
@@ -208,7 +232,7 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                           parent?.options.map((o) => ({ label: label(o), value: o.id })) ?? []
                         }
                         onValueChange={(option_id) =>
-                          update({ requires_option: { ...requirement, option_id } })
+                          update({ group: { ...requirement, option_id } })
                         }
                       />
                     )}
@@ -273,30 +297,106 @@ export default function BenefitsEditor({ error, onChange, value }: BenefitsEdito
                     />
                   </>
                 )}
-                <HStack justify="space-between" minH={6}>
-                  <Text fontSize="xs" fontWeight="semibold" lineHeight="short">
-                    {t("effects")}
-                  </Text>
-                  <IconButton
-                    Icon={PlusIcon}
-                    label={t("add_effect")}
-                    size="xs"
-                    variant="ghost"
-                    onClick={() =>
-                      update({
-                        contributions: [
-                          ...contributions,
-                          { formula: "0", operation: "add", target: "armor_class" },
-                        ],
-                      })
-                    }
-                  />
-                </HStack>
-                <ContributionList
-                  choices={choices}
-                  value={contributions}
-                  onChange={(contributions) => update({ contributions })}
-                />
+                {benefit && (
+                  <>
+                    <HStack justify="space-between" minH={6}>
+                      <Text fontSize="xs" fontWeight="semibold" lineHeight="short">
+                        {t("variants")}
+                      </Text>
+                      <IconButton
+                        Icon={PlusIcon}
+                        label={t("variants")}
+                        size="xs"
+                        variant="ghost"
+                        onClick={() =>
+                          update({
+                            description_variants: [
+                              ...(benefit.description_variants ?? []),
+                              { condition: "", description: {} },
+                            ],
+                          })
+                        }
+                      />
+                    </HStack>
+                    <VStack align="stretch" gap={1.5} mt={-1.5}>
+                      {!benefit.description_variants?.length && (
+                        <Text color="fg.muted" fontSize="xs">
+                          {t("empty_variants")}
+                        </Text>
+                      )}
+                      {benefit.description_variants?.map((variant, i, variants) => {
+                        const edit = (patch: Partial<typeof variant>) =>
+                          update({
+                            description_variants: variants.map((v, j) =>
+                              i === j ? { ...v, ...patch } : v,
+                            ),
+                          });
+                        return (
+                          <VStack key={i} align="stretch">
+                            <HStack>
+                              <Input
+                                size="xs"
+                                placeholder={t("required")}
+                                aria-invalid={
+                                  !variant.condition ||
+                                  !isValidFormula(variant.condition, "boolean", choices)
+                                }
+                                value={variant.condition}
+                                onValueChange={(condition) => edit({ condition })}
+                              />
+                              <IconButton
+                                Icon={XIcon}
+                                label={t("remove")}
+                                size="xs"
+                                variant="ghost"
+                                onClick={() =>
+                                  update({
+                                    description_variants: variants.filter((_, j) => j !== i),
+                                  })
+                                }
+                              />
+                            </HStack>
+                            <RichTextTextareaField
+                              bgColor="bg.info"
+                              label=""
+                              placeholder={t("placeholder")}
+                              rows={3}
+                              size="xs"
+                              value={variant.description[lang] ?? ""}
+                              onValueChange={(text) =>
+                                edit({ description: { ...variant.description, [lang]: text } })
+                              }
+                            />
+                          </VStack>
+                        );
+                      })}
+                    </VStack>
+                    <HStack justify="space-between" minH={6}>
+                      <Text fontSize="xs" fontWeight="semibold" lineHeight="short">
+                        {t("effects")}
+                      </Text>
+                      <IconButton
+                        Icon={PlusIcon}
+                        label={t("add_effect")}
+                        size="xs"
+                        variant="ghost"
+                        onClick={() =>
+                          update({
+                            contributions: [
+                              ...contributions,
+                              { formula: "0", operation: "add", target: "armor_class" },
+                            ],
+                          })
+                        }
+                      />
+                    </HStack>
+                    <ContributionList
+                      choices={choices}
+                      value={contributions}
+                      onChange={(contributions) => update({ contributions })}
+                    />
+                  </>
+                )}
               </VStack>
             )}
           </Box>
@@ -317,7 +417,14 @@ const i18nContext = {
   level: { en: "Minimum level", it: "Livello minimo" },
   option: { en: "Option", it: "Opzione" },
   add_effect: { en: "Add contribution", it: "Aggiungi contributo" },
-  benefits: { en: "Choices and benefits", it: "Scelte e benefici" },
+  benefits: { en: "Benefits", it: "Benefici" },
+  choices: { en: "Choices", it: "Scelte" },
+  variants: { en: "Description variants", it: "Varianti della descrizione" },
+  empty_variants: {
+    en: "No description variants defined.",
+    it: "Nessuna variante della descrizione definita.",
+  },
+  required: { en: "Condition", it: "Condizione" },
   condition: { en: "Benefit condition (optional)", it: "Condizione del beneficio (facoltativa)" },
   description: { en: "Description", it: "Descrizione" },
   drag: { en: "Reorder entry", it: "Riordina voce" },

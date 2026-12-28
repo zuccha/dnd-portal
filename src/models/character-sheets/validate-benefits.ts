@@ -1,5 +1,4 @@
-import { benefitSchema, type BenefitEntry, type Benefit } from "./benefit";
-import { listChoices } from "./benefits/list";
+import { benefitSchema, type BenefitData, type Benefit } from "./benefit";
 import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
 import { diceFormulaSchema } from "./contribution";
@@ -45,7 +44,7 @@ export function hasValidFormula(entry: BenefitContribution, choices: Choice[] = 
 
 export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
   for (const benefit of benefits) {
-    const requirement = benefit.requires_option;
+    const requirement = benefit.group;
     if (
       requirement &&
       !choices.some(
@@ -57,6 +56,11 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
     )
       return "invalid_benefit";
     if (
+      benefit.description_variants?.some(
+        (v) =>
+          !isValidFormula(v.condition, "boolean", choices) ||
+          !Object.values(v.description).some((t) => t?.trim()),
+      ) ||
       !benefitSchema.safeParse(benefit).success ||
       !Object.values(benefit.name).some((name) => name?.trim()) ||
       !isValidFormula(benefit.uses?.maximum, "number", choices) ||
@@ -104,17 +108,11 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
 // Validate Benefit List
 //------------------------------------------------------------------------------
 
-export function validateBenefitList(entries: BenefitEntry[]) {
-  const choices = listChoices(entries);
+export function validateBenefitList({ benefits, choices }: BenefitData) {
   if (
-    new Set(entries.map((e) => e.value.id)).size !== entries.length ||
+    [choices, benefits].some((list) => new Set(list.map((e) => e.id)).size !== list.length) ||
     !choices.every((c, i) => validChoice(c, choices.slice(0, i)))
   )
     return "invalid_choice";
-  return validateBenefits(
-    entries.map((e) =>
-      e.type === "benefit" ? e.value : { ...e.value, contributions: e.contributions },
-    ),
-    choices,
-  );
+  return validateBenefits(benefits, choices);
 }

@@ -85,7 +85,10 @@ export const benefitSchema = z
     id: z.uuid(),
     minimum_level: z.number().int().positive().optional(),
     name: i18nStringSchema,
-    requires_option: optionRequirementSchema.optional(),
+    description_variants: z
+      .array(z.object({ condition: z.string().trim().min(1), description: i18nStringSchema }))
+      .optional(),
+    group: optionRequirementSchema.optional(),
     uses: z
       .object({ maximum: z.string().trim().min(1).optional(), recharge: rechargeSchema })
       .optional(),
@@ -106,17 +109,20 @@ export type BenefitContribution = Benefit["contributions"][number];
 // Benefit List
 //------------------------------------------------------------------------------
 
-export const benefitListSchema = z
-  .array(
-    z.discriminatedUnion("type", [
-      z.object({ type: z.literal("benefit"), value: benefitSchema }),
-      z.object({
-        contributions: z.array(benefitContributionSchema).default([]),
-        type: z.literal("choice"),
-        value: choiceSchema,
-      }),
-    ]),
-  )
-  .default([]);
+export const benefitListSchema = z.array(benefitSchema).default([]);
 
-export type BenefitEntry = z.infer<typeof benefitListSchema>[number];
+//------------------------------------------------------------------------------
+// Choice List
+//------------------------------------------------------------------------------
+
+export const choiceListSchema = z.array(choiceSchema).default([]);
+
+//------------------------------------------------------------------------------
+// Benefit Editor Data
+//------------------------------------------------------------------------------
+
+export const benefitDataSchema = z.object({
+  benefits: benefitListSchema,
+  choices: choiceListSchema,
+});
+export type BenefitData = z.infer<typeof benefitDataSchema>;

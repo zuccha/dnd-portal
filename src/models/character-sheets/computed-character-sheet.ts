@@ -1,5 +1,6 @@
 import { creatureSizes, type CreatureSize } from "../types/creature-size";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
+import { resolveBenefitDescription } from "./benefits/resolve";
 import { computeActivatableBenefits } from "./benefits/usage";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeDefenses } from "./contributions/defenses";
@@ -211,6 +212,7 @@ function visibleBenefits(
     .filter((entry) => entry.status === "applied")
     .map((entry) => ({
       ...entry,
+      description: resolveBenefitDescription(entry, values),
       unlock_level: entry.minimum_level && entry.minimum_level > level ? entry.minimum_level : null,
     }));
 }

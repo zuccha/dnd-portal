@@ -1,5 +1,5 @@
 import z from "zod";
-import { benefitListSchema } from "../../character-sheets/benefit";
+import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureTypeSchema } from "../../types/creature-type";
 import {
@@ -15,6 +15,7 @@ import {
 
 export const speciesSchema = resourceSchema.extend({
   benefits: benefitListSchema,
+  choices: choiceListSchema,
   kind: z.literal("species"),
   sizes: z.array(creatureSizeSchema).min(1),
   speed: z.number(),
@@ -30,6 +31,7 @@ export type Species = z.infer<typeof speciesSchema>;
 export const defaultSpecies: Species = {
   ...defaultResource,
   benefits: [],
+  choices: [],
   kind: "species",
   sizes: ["medium"],
   speed: 900,

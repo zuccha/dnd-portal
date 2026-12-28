@@ -1,4 +1,3 @@
-import { grantedBenefits, listChoices } from "../benefits/list";
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { statistics } from "../statistics/definitions";
@@ -86,7 +85,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       }
 
       const scope = resolveChoices(
-        listChoices(feat.benefits),
+        feat.choices,
         sheet.feat_choices[path] ?? {},
         sheet.levels.length,
         catalogue,
@@ -96,7 +95,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       activeFeats.add(id);
       featUses.push(
         ...applyBenefits(
-          grantedBenefits(feat.benefits, scope.answers),
+          feat.benefits,
           { grant_path: path, granted_by: origin, id, kind: "feat" },
           (definition, source, unlock) =>
             apply(definition, source, Math.max(minimumLevel, unlock ?? 1)),

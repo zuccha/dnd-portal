@@ -1,4 +1,5 @@
 import { HStack } from "@chakra-ui/react";
+import { useMemo } from "react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
 import { validateBenefitList } from "~/models/character-sheets/validate-benefits";
 import type { Feat } from "~/models/resources/feats/feat";
@@ -106,7 +107,11 @@ export function createFeatEditor(form: Form<FeatFormData>) {
   //----------------------------------------------------------------------------
 
   return function FeatEditor({ resource }: FeatEditorProps) {
-    const benefits = useBenefits(resource.benefits);
+    const initialBenefits = useMemo(
+      () => ({ benefits: resource.benefits, choices: resource.choices }),
+      [resource.benefits, resource.choices],
+    );
+    const benefits = useBenefits(initialBenefits);
     const { lang } = useResourceEditorLang();
 
     return (

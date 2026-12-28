@@ -107,15 +107,19 @@ di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
 
 ## Benefici della specie
 
-`species.benefits` e `feat.benefits` sono liste ordinate di voci `{ type: "benefit", value }`
-e `{ type: "choice", value, contributions }`. Ogni `value` contiene un UUID
-stabile, un nome e una descrizione localizzati. Un beneficio può essere solo
-descrittivo. I contributi di una scelta si applicano solo a risposta completa.
+Specie e talenti dichiarano due liste ordinate indipendenti: `choices` per le
+domande e `benefits` per gli effetti e il testo della risorsa. Solo i benefici
+contengono contributi. Una scelta può alimentare più benefici.
 
-Un beneficio può specificare `requires_option: { choice_id, option_id }`
-con gli UUID della scelta personalizzata e dell'opzione. Nella descrizione
-compare sotto l'opzione, nell'ordine della lista. Anche una scelta di risorsa
-o enum può dipendere in questo modo da una scelta personalizzata precedente.
+Una scelta dipendente usa `requires_option: { choice_id, option_id }`. Un beneficio
+usa `group: { choice_id, option_id }` per apparire sotto una specifica opzione
+e applicarsi solo quando è selezionata. Il gruppo compare alla prima occorrenza.
+
+Il catalogo mostra la descrizione generica. Nella scheda, `description_variants`
+è una lista ordinata di coppie `{ condition, description }`: vince la prima
+condizione soddisfatta con tutte le risposte richieste dal testo disponibili.
+Per esempio, `#increase.single` può attivare il testo con `[[#single]]`.
+In assenza di varianti applicabili rimane la descrizione generica.
 
 `minimum_level` indica il livello minimo del personaggio. Solo questo campo
 genera un'anteprima attenuata nella scheda. Se l'opzione non è selezionata

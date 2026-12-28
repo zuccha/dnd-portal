@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { migrateSourceBundleVersion20 } from "../src/models/catalogue/source-bundle-migrations/migrate-source-bundle-version-20.ts";
 import { benefitListSchema } from "../src/models/character-sheets/benefit.ts";
-import { listChoices, orderedEntries } from "../src/models/character-sheets/benefits/list.ts";
+import { groupBenefits } from "../src/models/character-sheets/benefits/list.ts";
 import { applyBenefits } from "../src/models/character-sheets/benefits/resolve.ts";
 import { resolveChoices } from "../src/models/character-sheets/choices/resolve.ts";
+import { choiceSchema } from "../src/models/character-sheets/choices/schema.ts";
 import { evaluateConditions } from "../src/models/character-sheets/contributions/conditions.ts";
 import { validateBenefitList } from "../src/models/character-sheets/validate-benefits.ts";
 
@@ -33,38 +34,32 @@ test("structured option, level and DSL requirements apply together", () => {
   const id = crypto.randomUUID(),
     option = crypto.randomUUID(),
     name = { en: "Example" };
-  const entries = benefitListSchema.parse([
+  const choices = [
+    choiceSchema.parse({
+      count: 1,
+      id,
+      key: "lineage",
+      name,
+      options: [{ id: option, key: "high", name }],
+      type: "explicit",
+    }),
+  ];
+  const benefits = benefitListSchema.parse([
+    { id: crypto.randomUUID(), name },
     {
-      type: "choice",
-      value: {
-        count: 1,
-        id,
-        key: "lineage",
-        name,
-        options: [{ id: option, key: "high", name }],
-        type: "explicit",
-      },
-    },
-    { type: "benefit", value: { id: crypto.randomUUID(), name } },
-    {
-      type: "benefit",
-      value: {
-        activation: { type: "special" },
-        condition: "@level != 4",
-        id: crypto.randomUUID(),
-        minimum_level: 3,
-        name,
-        requires_option: { choice_id: id, option_id: option },
-      },
+      activation: { type: "special" },
+      condition: "@level != 4",
+      id: crypto.randomUUID(),
+      minimum_level: 3,
+      name,
+      group: { choice_id: id, option_id: option },
     },
   ]);
-  assert.equal(validateBenefitList(entries), undefined);
-  assert.deepEqual(orderedEntries(entries), [entries[0], entries[2], entries[1]]);
-  const last = entries[2]!;
-  assert.ok(last.type === "benefit");
-  const benefit = last.value;
+  assert.equal(validateBenefitList({ benefits, choices }), undefined);
+  assert.deepEqual(groupBenefits(benefits, choices), [benefits[0], choices[0]]);
+  const benefit = benefits[1]!;
   function active(selected: string[], level: number) {
-    const scope = resolveChoices(listChoices(entries), { [id]: selected }, level);
+    const scope = resolveChoices(choices, { [id]: selected }, level);
     const uses = applyBenefits([benefit], { id, kind: "species" }, () => {}, scope);
     return evaluateConditions(uses, { "@level": level })[0]?.status;
   }
@@ -72,5 +67,5 @@ test("structured option, level and DSL requirements apply together", () => {
   assert.equal(active([option], 2), "condition_not_met");
   assert.equal(active([option], 3), "applied");
   assert.equal(active([option], 4), "condition_not_met");
-  assert.equal(validateBenefitList([last]), "invalid_benefit");
+  assert.equal(validateBenefitList({ benefits, choices: [] }), "invalid_benefit");
 });

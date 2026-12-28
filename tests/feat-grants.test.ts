@@ -16,18 +16,15 @@ test("a feat cycle stops locally and independent grants retain their choices and
   const name = { en: "Example" };
   const grant = (value: string) => ({ operation: "grant", target: "feats", value });
   const benefit = (value: string) => ({
-    type: "benefit",
-    value: {
-      activation: { type: "special" },
-      contributions: [grant(value), { formula: "1", operation: "add", target: "initiative" }],
-      id: crypto.randomUUID(),
-      name,
-      uses: { maximum: "1", recharge: "long_rest" },
-    },
+    activation: { type: "special" },
+    contributions: [grant(value), { formula: "1", operation: "add", target: "initiative" }],
+    id: crypto.randomUUID(),
+    name,
+    uses: { maximum: "1", recharge: "long_rest" },
   });
   const catalogue = {
     feat: new Map([
-      [a, { benefits: benefitListSchema.parse([benefit(b)]) }],
+      [a, { choices: [], benefits: benefitListSchema.parse([benefit(b)]) }],
       [
         b,
         {
@@ -37,18 +34,21 @@ test("a feat cycle stops locally and independent grants retain their choices and
               contributions: [
                 { formula: "1", operation: "alternative", target: "skills.#training.proficiency" },
               ],
-              type: "choice",
-              value: {
-                count: 1,
-                enum: "skill",
-                id: choice,
-                key: "training",
-                name,
-                type: "enum",
-                values: [],
-              },
+              id: crypto.randomUUID(),
+              name,
             },
           ]),
+          choices: [
+            choiceSchema.parse({
+              count: 1,
+              enum: "skill",
+              id: choice,
+              key: "training",
+              name,
+              type: "enum",
+              values: [],
+            }),
+          ],
         },
       ],
     ]),

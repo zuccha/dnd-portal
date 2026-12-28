@@ -59,7 +59,7 @@ export function localizeFeat(feat: Feat, context: FeatLocalizationContext): Loca
   const localized = localizeResource(feat, context);
   return {
     ...localized,
-    description: describeBenefits(localized.description, feat.benefits, context),
+    description: describeBenefits(localized.description, feat.benefits, feat.choices, context),
     descriptor: context.ti("descriptor", category),
 
     category,

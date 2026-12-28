@@ -24,7 +24,8 @@ export function interpolateChoices(text: string, context?: ChoiceTextContext) {
       if (!context) return fallback;
       const answer = context.answers.find((a) => a.choice.key === key && a.status === "complete");
       if (!answer) return fallback;
-      if (!field && context.preserveSelection === key) return `[[#${key}]]`;
+      if (!field && (context.preserveSelection === key || context.preserveSelection === "*"))
+        return `[[#${key}]]`;
       const labels = answer.selected.map((id) =>
         formatSelection(answer.choice, id, field, context),
       );

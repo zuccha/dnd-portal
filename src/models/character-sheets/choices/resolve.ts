@@ -125,7 +125,8 @@ export function resolveChoices(
       }
     };
     const status =
-      !matchesOption(choice, scope.answers) || !available(choice.condition, scope, level)
+      !matchesOption({ group: choice.requires_option }, scope.answers) ||
+      !available(choice.condition, scope, level)
         ? "inactive"
         : selected.length > choice.count ||
             new Set(selected).size !== selected.length ||

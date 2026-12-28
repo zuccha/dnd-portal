@@ -1,7 +1,8 @@
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
+import { evaluateConditions } from "../contributions/conditions";
 import { matchesOption } from "./list";
-import type { Benefit, BenefitContribution, BenefitEntry } from "../benefit";
+import type { Benefit, BenefitContribution } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
 import type { ApplyContribution } from "../sources/collect";
 
@@ -30,6 +31,7 @@ export function applyBenefits(
         activation: benefit.activation,
         condition,
         choices: scope.answers,
+        description_variants: bindVariants(benefit, scope),
         id: source.grant_path ? `${source.grant_path}/${benefit.id}` : benefit.id,
         origin,
         uses: benefit.uses && {
@@ -99,17 +101,47 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
 // Describe Resolved Benefits
 //------------------------------------------------------------------------------
 
-export function resolvedBenefits(entries: BenefitEntry[], scope: ChoiceScope) {
+export function resolvedBenefits(entries: Benefit[], scope: ChoiceScope) {
   return entries
-    .flatMap((entry) =>
-      entry.type === "benefit" && matchesOption(entry.value, scope.answers) ? [entry.value] : [],
-    )
+    .filter((b) => matchesOption(b, scope.answers))
     .map((b) => ({
       minimum_level: b.minimum_level,
-      requires_option: b.requires_option,
+      group: b.group,
+      description_variants: bindVariants(b, scope),
       condition: bindFormula(b.condition, scope),
       description: b.description,
       id: b.id,
       name: b.name,
     }));
+}
+
+//------------------------------------------------------------------------------
+// Bind Description Variants
+//------------------------------------------------------------------------------
+
+function bindVariants(benefit: Benefit, scope: ChoiceScope) {
+  return benefit.description_variants
+    ?.filter((variant) =>
+      Object.values(variant.description).every((text) => {
+        const references = (text ?? "").matchAll(/\[\[#(\w+)/g);
+        return Array.from(references).every(([, key]) =>
+          scope.answers.some((answer) => answer.choice.key === key && answer.status === "complete"),
+        );
+      }),
+    )
+    .map((variant) => ({ ...variant, condition: bindFormula(variant.condition, scope)! }));
+}
+
+//------------------------------------------------------------------------------
+// Resolve Benefit Description
+//------------------------------------------------------------------------------
+
+export function resolveBenefitDescription(
+  entry: Pick<Benefit, "description" | "description_variants">,
+  values: Record<string, number>,
+) {
+  return (
+    evaluateConditions(entry.description_variants ?? [], values).find((v) => v.status === "applied")
+      ?.description ?? entry.description
+  );
 }

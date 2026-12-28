@@ -1,9 +1,9 @@
 import { Box, HStack, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
-import type { BenefitEntry } from "~/models/character-sheets/benefit";
+import type { Benefit } from "~/models/character-sheets/benefit";
 import { benefitLabels } from "~/models/character-sheets/benefits/labels";
-import { orderedEntries } from "~/models/character-sheets/benefits/list";
+import { groupBenefits } from "~/models/character-sheets/benefits/list";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
@@ -19,7 +19,7 @@ import SheetDescription from "./sheet-description";
 type SheetBenefitsProps = {
   benefits: ComputedCharacterSheet["species_benefits"];
   choices: ComputedCharacterSheet["choices"];
-  entries: BenefitEntry[];
+  entries: Benefit[];
   activatableBenefits: ComputedCharacterSheet["activatable_benefits"];
   grantPath?: string;
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
@@ -55,11 +55,15 @@ export default function SheetBenefits({
     const name = localizeResourceText(b.name, context);
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
-    const body = interpolate(localizeResourceText(b.description, context), choices);
+    const selections = choices.flatMap(({ choice }) => {
+      const value = interpolate(`[[#${choice.key}]]`, choices, "name");
+      return value ? [{ key: choice.key, value }] : [];
+    });
+    const body = interpolate(localizeResourceText(b.description, context), choices, "name", "*");
     return (
       <Box
         key={b.id}
-        px={b.requires_option ? 7 : 3}
+        px={b.group ? 7 : 3}
         py={3}
         opacity={b.unlock_level === null ? undefined : 0.6}
       >
@@ -84,15 +88,18 @@ export default function SheetBenefits({
             </Text>
           )}
         </HStack>
-        {body && <SheetDescription unpadded text={body} />}
+        {body && <SheetDescription unpadded selections={selections} text={body} />}
       </Box>
     );
   }
   return (
     <>
-      {orderedEntries(entries).map((entry) => {
-        if (entry.type === "benefit") return renderBenefit(entry.value.id);
-        const resolved = choices.find((answer) => answer.choice.id === entry.value.id);
+      {groupBenefits(
+        entries,
+        choices.map((a) => a.choice),
+      ).map((entry) => {
+        if (!("type" in entry)) return renderBenefit(entry.id);
+        const resolved = choices.find((answer) => answer.choice.id === entry.id);
         if (!resolved) return null;
         const { choice, status } = resolved;
         if (status === "inactive") return null;
@@ -109,7 +116,7 @@ export default function SheetBenefits({
         const marker = `[[#${choice.key}]]`;
         const body = interpolate(description, choices, "name", selection ? choice.key : undefined);
         const answer = selection && !body.includes(marker) ? `${marker}${suffix}.` : body;
-        return (
+        return [
           <Box key={choice.id} px={choice.requires_option ? 7 : 3} py={3}>
             <Text fontSize="sm" fontWeight="semibold" mb={1}>
               {title}
@@ -119,8 +126,13 @@ export default function SheetBenefits({
               selections={selection ? [{ key: choice.key, value: selection }] : undefined}
               text={answer}
             />
-          </Box>
-        );
+          </Box>,
+          ...entry.options.flatMap((o) =>
+            entries
+              .filter((b) => b.group?.choice_id === choice.id && b.group.option_id === o.id)
+              .map((b) => renderBenefit(b.id)),
+          ),
+        ];
       })}
     </>
   );

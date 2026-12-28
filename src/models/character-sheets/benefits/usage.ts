@@ -1,6 +1,7 @@
 import { evaluateConditions } from "../contributions/conditions";
 import { compileFormula } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
+import { resolveBenefitDescription } from "./resolve";
 import type { Benefit } from "../benefit";
 import type { CharacterSheet } from "../character-sheet";
 import type { applyBenefits } from "./resolve";
@@ -15,7 +16,17 @@ export function computeActivatableBenefits(
   spent: CharacterSheet["spent_uses"],
 ) {
   return evaluateConditions(entries, values).map(
-    ({ activation, choices, description, id, name, origin, status, uses }) => {
+    ({
+      activation,
+      choices,
+      description,
+      description_variants,
+      id,
+      name,
+      origin,
+      status,
+      uses,
+    }) => {
       const maximum = uses?.maximum ? evaluateMaximum(uses.maximum, values) : undefined;
       const saved = spent[id] ?? 0;
       const checked =
@@ -28,7 +39,7 @@ export function computeActivatableBenefits(
         activation: activation.type,
         checked,
         choices,
-        description,
+        description: resolveBenefitDescription({ description, description_variants }, values),
         id,
         invalidLimit: !!uses?.maximum && maximum === undefined,
         maximum,

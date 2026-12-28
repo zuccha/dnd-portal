@@ -1,4 +1,3 @@
-import { grantedBenefits, listChoices } from "../benefits/list";
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices } from "../choices/resolve";
 import type { CharacterSheet } from "../character-sheet";
@@ -29,18 +28,13 @@ export function collectSpecies(
   const origin = { id: species.id, kind: "species" } as const;
   apply({ formula: String(species.speed), operation: "set", target: "speed.walk" }, origin);
   const scope = resolveChoices(
-    listChoices(species.benefits),
+    species.choices,
     sheet.species?.choices ?? {},
     sheet.levels.length,
     catalogue,
   );
   return {
-    activatableBenefits: applyBenefits(
-      grantedBenefits(species.benefits, scope.answers),
-      origin,
-      apply,
-      scope,
-    ),
+    activatableBenefits: applyBenefits(species.benefits, origin, apply, scope),
     choices: scope.answers,
     speciesBenefits: resolvedBenefits(species.benefits, scope),
   };
