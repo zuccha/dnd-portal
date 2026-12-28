@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { armorTypeSchema } from "../types/armor-type";
+import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureAlignmentSchema } from "../types/creature-alignment";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
@@ -184,7 +185,20 @@ export const characterSheetSchema = z.object({
   name: z.string().trim().min(1),
 
   // Origins
-  background: z.object({ choices: answersSchema, id: z.uuid() }).nullable().default(null),
+  background: z
+    .object({
+      ability_increases: z
+        .partialRecord(creatureAbilitySchema, z.union([z.literal(1), z.literal(2)]))
+        .refine(
+          (scores) => Object.values(scores).reduce<number>((sum, value) => sum + value, 0) <= 3,
+        )
+        .default({}),
+      choices: answersSchema,
+      equipment_indices: z.array(z.number().int().nonnegative().nullable()).default([]),
+      id: z.uuid(),
+    })
+    .nullable()
+    .default(null),
   species: z
     .object({
       choices: answersSchema,

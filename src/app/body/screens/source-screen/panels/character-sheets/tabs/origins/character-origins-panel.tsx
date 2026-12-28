@@ -6,6 +6,7 @@ import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment";
+import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
 import SpeciesBox from "./species-box";
 
@@ -58,6 +59,7 @@ export default function CharacterOriginsPanel({ character, computed }: Character
         />
       </SimpleGrid>
       {character.species && <SpeciesBox origin={character.species} computed={computed} />}
+      {character.background && <BackgroundBox origin={character.background} />}
     </VStack>
   );
 }

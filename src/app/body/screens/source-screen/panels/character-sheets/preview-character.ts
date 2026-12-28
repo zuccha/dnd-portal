@@ -14,7 +14,11 @@ const fighterId = "b86b8814-e0e9-43ac-ab4c-1b86bd7780b2";
 //------------------------------------------------------------------------------
 
 const brunilde = characterSheetSchema.parse({
-  background: { id: "0bb031db-8086-439a-9800-ab23ae51caee" },
+  background: {
+    ability_increases: { dexterity: 1, strength: 2 },
+    equipment_indices: [0],
+    id: "0bb031db-8086-439a-9800-ab23ae51caee",
+  },
   base: [
     { formula: "112", operation: "set", target: "age" },
     { formula: "132", operation: "set", target: "height_cm" },
@@ -58,9 +62,7 @@ const brunilde = characterSheetSchema.parse({
     { formula: "8", operation: "set", target: "abilities.charisma.score" },
     { formula: "1", operation: "alternative", target: "abilities.strength.save_proficiency" },
     { formula: "1", operation: "alternative", target: "abilities.constitution.save_proficiency" },
-    { formula: "1", operation: "alternative", target: "skills.athletics.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.insight.proficiency" },
-    { formula: "1", operation: "alternative", target: "skills.intimidation.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
   ],
   custom: [
@@ -104,7 +106,11 @@ const brunilde = characterSheetSchema.parse({
 //------------------------------------------------------------------------------
 
 const elara = characterSheetSchema.parse({
-  background: { id: "d8969c76-7d15-4f24-ad19-58396521c83c" },
+  background: {
+    ability_increases: { intelligence: 2, wisdom: 1 },
+    equipment_indices: [1],
+    id: "d8969c76-7d15-4f24-ad19-58396521c83c",
+  },
   base: [
     { formula: "93", operation: "set", target: "age" },
     { formula: "171", operation: "set", target: "height_cm" },
@@ -149,7 +155,6 @@ const elara = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "abilities.dexterity.save_proficiency" },
     { formula: "1", operation: "alternative", target: "abilities.intelligence.save_proficiency" },
     { formula: "1", operation: "alternative", target: "skills.acrobatics.proficiency" },
-    { formula: "1", operation: "alternative", target: "skills.history.proficiency" },
     { formula: "2", operation: "alternative", target: "skills.arcana.proficiency" },
     { formula: "2", operation: "alternative", target: "skills.investigation.proficiency" },
     { formula: "2", operation: "alternative", target: "skills.perception.proficiency" },
@@ -242,7 +247,7 @@ const woodElf = elfPreview("Silvan", "69a021ad-96ae-4764-9dbd-9ed9278b34c8", 5);
 //------------------------------------------------------------------------------
 
 const torven = characterSheetSchema.parse({
-  background: brunilde.background,
+  background: { ...brunilde.background, ability_increases: { constitution: 1, strength: 2 } },
   base: [
     { formula: "46", operation: "set", target: "age" },
     { formula: "224", operation: "set", target: "height_cm" },
@@ -273,17 +278,15 @@ const torven = characterSheetSchema.parse({
       target: "proficiencies.language_ids",
       value: "ee68b22d-36a3-42ec-9af3-bbb410c16b36",
     },
-    { formula: "20", operation: "set", target: "abilities.strength.score" },
+    { formula: "18", operation: "set", target: "abilities.strength.score" },
     { formula: "14", operation: "set", target: "abilities.dexterity.score" },
-    { formula: "20", operation: "set", target: "abilities.constitution.score" },
+    { formula: "19", operation: "set", target: "abilities.constitution.score" },
     { formula: "8", operation: "set", target: "abilities.intelligence.score" },
     { formula: "12", operation: "set", target: "abilities.wisdom.score" },
     { formula: "10", operation: "set", target: "abilities.charisma.score" },
     { formula: "10 + @dex_mod + @con_mod", operation: "alternative", target: "armor_class" },
     { formula: "1", operation: "alternative", target: "abilities.strength.save_proficiency" },
     { formula: "1", operation: "alternative", target: "abilities.constitution.save_proficiency" },
-    { formula: "1", operation: "alternative", target: "skills.athletics.proficiency" },
-    { formula: "1", operation: "alternative", target: "skills.intimidation.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.nature.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.survival.proficiency" },

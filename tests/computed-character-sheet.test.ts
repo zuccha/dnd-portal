@@ -17,6 +17,49 @@ const sheet = characterSheetSchema.parse({
   source_id: crypto.randomUUID(),
 });
 
+test("background contributions follow the active background and preserve expertise", () => {
+  const id = crypto.randomUUID();
+  const feat = crypto.randomUUID();
+  const tool = crypto.randomUUID();
+  const catalogue = {
+    background: new Map([
+      [
+        id,
+        {
+          ability_scores: ["strength", "dexterity", "constitution"],
+          feat_id: feat,
+          skill_proficiencies: ["athletics", "intimidation"],
+          tool_proficiency_id: tool,
+        },
+      ],
+    ]),
+    feat: new Map([[feat, { benefits: [] }]]),
+    tool: new Map(),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    background: { ability_increases: { dexterity: 2, strength: 1 }, equipment_indices: [0], id },
+    base: [
+      ...sheet.base,
+      { formula: "2", operation: "alternative", target: "skills.athletics.proficiency" },
+    ],
+  });
+  const active = computeCharacterSheet(character, catalogue);
+  assert.equal(active.abilities.dexterity.score.value, 20);
+  assert.equal(active.abilities.strength.score.value, 11);
+  assert.equal(active.skills.athletics.proficiency.value, 2);
+  assert.equal(active.skills.intimidation.proficiency.value, 1);
+  assert.equal(active.feats[0]?.id, feat);
+  assert.equal(active.proficiencies.tools[0]?.value, tool);
+
+  const removed = computeCharacterSheet({ ...character, background: null }, catalogue);
+  assert.equal(removed.abilities.dexterity.score.value, 19);
+  assert.equal(removed.skills.athletics.proficiency.value, 2);
+  assert.equal(removed.skills.intimidation.proficiency.value, 0);
+  assert.deepEqual(removed.feats, []);
+  assert.deepEqual(removed.proficiencies.tools, []);
+});
+
 test("an empty sheet starts with neutral ability scores and unarmored AC", () => {
   const result = computeCharacterSheet({ ...sheet, base: [] });
   for (const ability of Object.values(result.abilities)) {
