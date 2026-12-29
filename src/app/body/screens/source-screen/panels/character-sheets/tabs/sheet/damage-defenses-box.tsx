@@ -1,8 +1,9 @@
 import { HStack } from "@chakra-ui/react";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
-import { DefensePill } from "../../components/defense-pill";
+import { AddPill, DefensePill } from "../../components/defense-pill";
 import DefenseSummary from "../../components/defense-summary";
 
 //------------------------------------------------------------------------------
@@ -26,9 +27,10 @@ export default function DamageDefensesBox({ sources, defenses }: DamageDefensesB
   const options = useDamageTypeOptions();
   const selected = options.filter(({ value }) => defenses[value]);
 
-  if (!selected.length) return null;
+  const { t } = useI18nLangContext(i18nContext);
   return (
     <HStack align="center" gap={1} wrap="wrap">
+      <AddPill label={t("add_damage")} />
       <DefenseSummary options={options} sources={sources} />
       {selected
         .filter((o) => sources[o.value]?.value !== "all")
@@ -46,3 +48,11 @@ export default function DamageDefensesBox({ sources, defenses }: DamageDefensesB
 //------------------------------------------------------------------------------
 
 const { useResourceOptions: useDamageTypeOptions } = damageTypeStore;
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const i18nContext = {
+  add_damage: { en: "Damage", it: "Danno" },
+};

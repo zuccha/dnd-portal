@@ -111,7 +111,7 @@ function defenseColor(defense: CharacterDefense) {
 //------------------------------------------------------------------------------
 
 type AddPillProps = {
-  children: ReactNode;
+  children?: ReactNode;
   label: string;
   width?: Popover.ContentProps["width"];
 };
@@ -121,28 +121,31 @@ type AddPillProps = {
 //------------------------------------------------------------------------------
 
 export function AddPill({ children, label, width }: AddPillProps) {
+  const button = (
+    <chakra.button
+      alignItems="center"
+      borderColor="border.emphasized"
+      borderWidth="thin"
+      cursor="pointer"
+      display="flex"
+      fontSize="sm"
+      gap={1}
+      h={7}
+      px={2}
+      rounded="full"
+      type="button"
+      _hover={{ bg: "bg.subtle" }}
+      _open={{ bg: "bg.muted" }}
+    >
+      <Icon as={PlusIcon} boxSize={3.5} />
+      {label}
+    </chakra.button>
+  );
+  if (children == null) return button;
+
   return (
     <Popover.Root lazyMount unmountOnExit>
-      <Popover.Trigger asChild>
-        <chakra.button
-          alignItems="center"
-          borderColor="border.emphasized"
-          borderWidth="thin"
-          cursor="pointer"
-          display="flex"
-          fontSize="sm"
-          gap={1}
-          h={7}
-          px={2}
-          rounded="full"
-          type="button"
-          _hover={{ bg: "bg.subtle" }}
-          _open={{ bg: "bg.muted" }}
-        >
-          <Icon as={PlusIcon} boxSize={3.5} />
-          {label}
-        </chakra.button>
-      </Popover.Trigger>
+      <Popover.Trigger asChild>{button}</Popover.Trigger>
       <Portal>
         <Popover.Positioner>
           <Popover.Content aria-label={label} maxW="90vw" width={width}>
