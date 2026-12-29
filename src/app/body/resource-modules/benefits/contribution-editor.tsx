@@ -2,6 +2,7 @@ import { Grid, HStack, VStack } from "@chakra-ui/react";
 import { XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
+import { proficiencyTextSchema } from "~/models/character-sheets/character-sheet";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import {
   operationsFor,
@@ -102,7 +103,20 @@ export default function ContributionEditor({
               value={operation}
               onValueChange={(next) => onChange(withOperation(value, next))}
             />
-            {value.target === "currencies" ? (
+            {value.target === "proficiencies.armor_text" ||
+            value.target === "proficiencies.weapon_text" ? (
+              <Input
+                size="xs"
+                bgColor="bg.info"
+                aria-label={item.label}
+                placeholder={item.label}
+                aria-invalid={!proficiencyTextSchema.safeParse(value.value).success}
+                value={value.value[lang] ?? ""}
+                onValueChange={(text) =>
+                  onChange({ ...value, value: { ...value.value, [lang]: text } })
+                }
+              />
+            ) : value.target === "currencies" ? (
               <>
                 <Input
                   size="xs"

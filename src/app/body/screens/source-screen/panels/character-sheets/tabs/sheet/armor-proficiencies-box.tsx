@@ -1,6 +1,7 @@
 import { HStack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
 import { armorTypes } from "~/models/types/armor-type";
 import type { Palette } from "~/utils/palette";
 import ProficiencyList from "./proficiency-list";
@@ -12,6 +13,7 @@ import SkillRow from "./skill-row";
 //------------------------------------------------------------------------------
 
 type ArmorProficienciesBoxProps = {
+  onEdit: () => void;
   palette: Palette;
   proficiencies: ComputedCharacterSheet["proficiencies"];
 };
@@ -21,16 +23,20 @@ type ArmorProficienciesBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function ArmorProficienciesBox({
+  onEdit,
   palette,
   proficiencies,
 }: ArmorProficienciesBoxProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
-  const extra = proficiencies.armor_extra?.value[lang];
+  const extra = proficiencies.armor_text
+    .map(({ value }) => proficiencyText(value, lang))
+    .filter(Boolean)
+    .join(", ");
   const resources = proficiencies.armors;
   const trained = proficiencies.armor_types;
 
   return (
-    <ProficiencySection palette={palette} title={t("armor")}>
+    <ProficiencySection onEdit={onEdit} palette={palette} title={t("armor")}>
       <VStack gap={1.5} px={2.5} py={1.5}>
         <HStack justify="center" wrap="wrap" columnGap={3} rowGap={1}>
           {armorTypes.map((type) => (

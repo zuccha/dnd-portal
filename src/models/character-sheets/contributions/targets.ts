@@ -9,10 +9,12 @@ import { standardCurrencies } from "./currencies";
 // Value Targets
 //------------------------------------------------------------------------------
 
-type ValueContribution = Exclude<
-  Extract<ContributionWithTarget, { value: string }>,
-  { target: "currencies" }
->;
+type ValueContribution =
+  | Extract<
+      ContributionWithTarget,
+      { target: "proficiencies.armor_text" | "proficiencies.weapon_text" }
+    >
+  | Exclude<Extract<ContributionWithTarget, { value: string }>, { target: "currencies" }>;
 
 //------------------------------------------------------------------------------
 // Initial Values
@@ -26,6 +28,7 @@ const initialValues = {
   "damage_defenses": { operation: "resistance", target: "damage_defenses", value: "" },
   "feats": { operation: "grant", target: "feats", value: "" },
   "proficiencies.armor_ids": { operation: "grant", target: "proficiencies.armor_ids", value: "" },
+  "proficiencies.armor_text": { operation: "grant", target: "proficiencies.armor_text", value: {} },
   "proficiencies.armor_types": {
     operation: "grant",
     target: "proficiencies.armor_types",
@@ -38,6 +41,11 @@ const initialValues = {
   },
   "proficiencies.tool_ids": { operation: "grant", target: "proficiencies.tool_ids", value: "" },
   "proficiencies.weapon_ids": { operation: "grant", target: "proficiencies.weapon_ids", value: "" },
+  "proficiencies.weapon_text": {
+    operation: "grant",
+    target: "proficiencies.weapon_text",
+    value: {},
+  },
   "proficiencies.weapon_types": {
     operation: "grant",
     target: "proficiencies.weapon_types",

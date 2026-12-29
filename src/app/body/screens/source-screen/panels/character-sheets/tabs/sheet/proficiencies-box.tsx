@@ -6,12 +6,14 @@ import ArmorProficienciesBox from "./armor-proficiencies-box";
 import LanguageProficienciesBox from "./language-proficiencies-box";
 import ToolProficienciesBox from "./tool-proficiencies-box";
 import WeaponProficienciesBox from "./weapon-proficiencies-box";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Proficiencies Box Props
 //------------------------------------------------------------------------------
 
 type ProficienciesBoxProps = {
+  editor: StatisticControls;
   palette: Palette;
   proficiencies: ComputedCharacterSheet["proficiencies"];
 };
@@ -20,7 +22,11 @@ type ProficienciesBoxProps = {
 // Proficiencies Box
 //------------------------------------------------------------------------------
 
-export default function ProficienciesBox({ palette, proficiencies }: ProficienciesBoxProps) {
+export default function ProficienciesBox({
+  editor,
+  palette,
+  proficiencies,
+}: ProficienciesBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
   return (
     <VStack align="stretch" gap={0.5}>
@@ -38,10 +44,26 @@ export default function ProficienciesBox({ palette, proficiencies }: Proficienci
       >
         {t("proficiencies")}
       </Text>
-      <ArmorProficienciesBox palette={palette} proficiencies={proficiencies} />
-      <WeaponProficienciesBox palette={palette} proficiencies={proficiencies} />
-      <ToolProficienciesBox palette={palette} proficiencies={proficiencies} />
-      <LanguageProficienciesBox palette={palette} proficiencies={proficiencies} />
+      <ArmorProficienciesBox
+        onEdit={() => editor.open("proficiencies.armor_ids")}
+        palette={palette}
+        proficiencies={proficiencies}
+      />
+      <WeaponProficienciesBox
+        onEdit={() => editor.open("proficiencies.weapon_ids")}
+        palette={palette}
+        proficiencies={proficiencies}
+      />
+      <ToolProficienciesBox
+        onEdit={() => editor.open("proficiencies.tool_ids")}
+        palette={palette}
+        proficiencies={proficiencies}
+      />
+      <LanguageProficienciesBox
+        onEdit={() => editor.open("proficiencies.language_ids")}
+        palette={palette}
+        proficiencies={proficiencies}
+      />
       <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} />
     </VStack>
   );

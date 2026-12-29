@@ -528,3 +528,36 @@ test("carrying size follows final size until explicitly set, and both respect si
   assert.equal(changed.size, "gargantuan");
   assert.equal(changed.carrying_capacity.size, "tiny");
 });
+
+test("a localized text proficiency can be revoked without changing other proficiencies", () => {
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      {
+        operation: "grant",
+        target: "proficiencies.weapon_text",
+        value: { en: "Elven weapons", it: "Armi elfiche" },
+      },
+      {
+        operation: "grant",
+        target: "proficiencies.armor_text",
+        value: { it: "Armature leggere speciali" },
+      },
+    ],
+    custom: [
+      {
+        id: crypto.randomUUID(),
+        operation: "revoke",
+        target: "proficiencies.weapon_text",
+        value: { it: "Armi elfiche" },
+      },
+    ],
+  });
+  const { proficiencies } = computeCharacterSheet(parsed);
+  assert.equal(proficiencies.weapon_text.length, 0);
+  assert.equal(proficiencies.armor_text.length, 1);
+  assert.equal(
+    computeCharacterSheet({ ...parsed, custom: [] }).proficiencies.weapon_text[0]?.value["en"],
+    "Elven weapons",
+  );
+});

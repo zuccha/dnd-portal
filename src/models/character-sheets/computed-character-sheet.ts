@@ -110,7 +110,6 @@ function buildComputedCharacterSheet(
     speciesBenefits,
     backgroundToolVariant,
     classes,
-    classNotes,
     currencies,
     defenses,
     feats,
@@ -173,7 +172,7 @@ function buildComputedCharacterSheet(
     },
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
-    proficiencies: computeProficiencies(proficiencies, values, classNotes, catalogue),
+    proficiencies: computeProficiencies(proficiencies, values, catalogue),
     proficiency_bonus: resultFor("proficiency_bonus"),
     senses: {
       blindsight: resultFor("senses.blindsight"),

@@ -4,6 +4,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type {
   CharacterStatistic,
   TraitContribution,
+  ProficiencyContribution,
 } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import type {
@@ -120,4 +121,7 @@ export type StatisticControls = {
 // Editable Statistic
 //------------------------------------------------------------------------------
 
-export type EditableStatistic = CharacterStatistic | TraitContribution["target"];
+export type EditableStatistic =
+  | CharacterStatistic
+  | TraitContribution["target"]
+  | Extract<ProficiencyContribution["target"], `proficiencies.${string}_ids`>;

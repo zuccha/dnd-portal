@@ -59,7 +59,11 @@ export default function CharacterSheetPanel({
           skills={computed.skills}
         />
         <SkillProficiencyLegend palette={palette} />
-        <ProficienciesBox palette={palette} proficiencies={computed.proficiencies} />
+        <ProficienciesBox
+          editor={editor}
+          palette={palette}
+          proficiencies={computed.proficiencies}
+        />
       </VStack>
       <VStack align="stretch">
         <HStack align="stretch" wrap="wrap">

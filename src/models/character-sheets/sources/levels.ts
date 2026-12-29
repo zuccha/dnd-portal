@@ -1,3 +1,4 @@
+import { proficiencyTextSchema } from "../character-sheet";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { CharacterSheet } from "../character-sheet";
 import type { ApplyContribution } from "./collect";
@@ -38,10 +39,8 @@ export function collectLevels(
     );
   }
 
-  return {
-    classes: [...classes.values()],
-    classNotes: collectClassProficiencies(sheet, apply, catalogue),
-  };
+  collectClassProficiencies(sheet, apply, catalogue);
+  return [...classes.values()];
 }
 //------------------------------------------------------------------------------
 // Collect Class Proficiencies
@@ -86,12 +85,12 @@ function collectClassProficiencies(
         classOrigin,
       );
     }
+    for (const [target, value] of [
+      ["proficiencies.armor_text", initial.armor_proficiencies_extra],
+      ["proficiencies.weapon_text", initial.weapon_proficiencies_extra],
+    ] as const) {
+      if (proficiencyTextSchema.safeParse(value).success)
+        apply({ operation: "grant", target, value }, classOrigin);
+    }
   }
-
-  return {
-    armor_extra: initial &&
-      classOrigin && { origin: classOrigin, value: initial.armor_proficiencies_extra },
-    weapon_extra: initial &&
-      classOrigin && { origin: classOrigin, value: initial.weapon_proficiencies_extra },
-  };
 }

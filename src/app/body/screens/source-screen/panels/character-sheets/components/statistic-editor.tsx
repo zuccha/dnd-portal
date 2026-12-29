@@ -17,12 +17,15 @@ import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { I18nString } from "~/i18n/i18n-string";
 import {
   customContributionSchema,
   type CharacterSheet,
 } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ContributionOrigin } from "~/models/character-sheets/contribution";
+import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
+import { computeProficiencies } from "~/models/character-sheets/contributions/proficiencies";
 import {
   operationsFor,
   sizeContributionOptions,
@@ -41,6 +44,13 @@ import Select from "~/ui/select";
 import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
 import { createUuid } from "~/utils/uuid";
+import ProficiencyFields from "./proficiency-fields";
+import {
+  proficiencyTargets,
+  isProficiencyCategory,
+  isProficiencyEntry,
+  useProficiencyOptions,
+} from "./use-proficiency-options";
 import { useStatisticPresentation } from "./use-statistic-presentation";
 import type { EditableStatistic } from "./statistic-value";
 
@@ -72,6 +82,7 @@ export default function StatisticEditor({
   const { title, variable, formatFormula, formatValue } = useStatisticPresentation(target, formal);
   const sizes = useCreatureSizeOptions();
   const alignments = useCreatureAlignmentOptions();
+  const proficiency = useProficiencyOptions(target);
   const traitOptions =
     target === "size" || target === "carrying_capacity.size"
       ? sizes
@@ -82,7 +93,9 @@ export default function StatisticEditor({
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
   const rows = custom.flatMap((entry, index) =>
-    entry.target === target ? [{ entry, index, operation: entry.operation }] : [],
+    entry.target === target || proficiency?.types.some((type) => type.value === entry.target)
+      ? [{ entry, index, operation: entry.operation }]
+      : [],
   );
   const preview = previewStatistic({ ...character, custom }, catalogue, target);
   const inherited = preview?.contributions.filter((c) => c.origin.kind !== "custom");
@@ -119,7 +132,17 @@ export default function StatisticEditor({
     return t(origin.kind);
   }
 
-  function displayValue(value: number | string) {
+  function displayValue(value: number | string | I18nString, key?: string) {
+    if (typeof value === "object") return proficiencyText(value, lang) || "—";
+    if (proficiency) {
+      const options =
+        key === "proficiencies.armor_types"
+          ? proficiency.armor
+          : key === "proficiencies.weapon_types"
+            ? proficiency.weapon
+            : proficiency.options;
+      return options.find((o) => o.value === value)?.label ?? (value ? t("missing") : "—");
+    }
     if (typeof value === "number") return formatValue(value);
     return traitOptions?.find((option) => option.value === value)?.label ?? value;
   }
@@ -144,7 +167,7 @@ export default function StatisticEditor({
           typeof amount === "number" &&
           amount >= 0 &&
           "+"}
-        {amount !== undefined && displayValue(amount)}
+        {amount !== undefined && displayValue(amount, "target" in entry ? entry.target : undefined)}
       </Text>
     );
   }
@@ -181,7 +204,7 @@ export default function StatisticEditor({
           <Dialog.Content>
             <Dialog.Header justifyContent="space-between" alignItems="center">
               <HStack wrap="wrap">
-                <Dialog.Title>{title}</Dialog.Title>
+                <Dialog.Title>{proficiency?.title ?? title}</Dialog.Title>
                 {variable && (
                   <Code userSelect="all" color="fg.muted" fontSize="sm">
                     {variable}
@@ -190,7 +213,11 @@ export default function StatisticEditor({
               </HStack>
               <Text fontSize="xl" fontWeight="bold">
                 {[
-                  preview?.value == null ? "—" : displayValue(preview.value),
+                  proficiency
+                    ? undefined
+                    : preview?.value == null
+                      ? "—"
+                      : displayValue(preview.value),
                   preview?.dice,
                   preview?.advantage && t(preview.advantage),
                 ]
@@ -208,7 +235,7 @@ export default function StatisticEditor({
                       <Table.ColumnHeader>{t("name")}</Table.ColumnHeader>
                       <Table.ColumnHeader>{t("type")}</Table.ColumnHeader>
                       <Table.ColumnHeader>
-                        {t(traitOptions ? "condition" : "expression")}
+                        {t(traitOptions || proficiency ? "condition" : "expression")}
                       </Table.ColumnHeader>
                       <Table.ColumnHeader textAlign="end">{t("computed")}</Table.ColumnHeader>
                     </Table.Row>
@@ -227,12 +254,12 @@ export default function StatisticEditor({
                         <Table.Cell fontWeight="semibold">{source(entry.origin)}</Table.Cell>
                         <Table.Cell>{t(entry.operation)}</Table.Cell>
                         <Table.Cell>
-                          {traitOptions
+                          {traitOptions || proficiency
                             ? entry.condition
                               ? formatFormula(entry.condition)
                               : "—"
                             : "formula" in entry && formatFormula(entry.formula)}
-                          {!traitOptions && entry.condition && (
+                          {!traitOptions && !proficiency && entry.condition && (
                             <Text fontSize="xs">
                               {t("condition")}: {formatFormula(entry.condition)}
                             </Text>
@@ -308,7 +335,7 @@ export default function StatisticEditor({
                             </Table.Cell>
                             <Table.Cell>{t(entry.operation)}</Table.Cell>
                             <Table.Cell>
-                              {traitOptions
+                              {traitOptions || proficiency
                                 ? entry.condition
                                   ? formatFormula(entry.condition)
                                   : "—"
@@ -347,7 +374,13 @@ export default function StatisticEditor({
                                     templateColumns={{ base: "1fr", sm: "repeat(2,minmax(0,1fr))" }}
                                     gap={2}
                                   >
-                                    {entry.target === "alignment" ? (
+                                    {proficiency && isProficiencyEntry(entry) ? (
+                                      <ProficiencyFields
+                                        entry={entry}
+                                        proficiency={proficiency}
+                                        update={update}
+                                      />
+                                    ) : entry.target === "alignment" ? (
                                       <Select.Enum
                                         withinDialog
                                         size="xs"
@@ -365,6 +398,7 @@ export default function StatisticEditor({
                                             : "1 / -1"
                                         }
                                         size="xs"
+                                        minW={0}
                                         aria-label={t("operation")}
                                         options={operations.map((value) => ({
                                           label: t(value),
@@ -422,7 +456,7 @@ export default function StatisticEditor({
                                       ))}
                                     <Box
                                       gridColumn={
-                                        traitOptions || entry.operation === "add"
+                                        entry.target === "alignment" || entry.operation === "add"
                                           ? undefined
                                           : "1 / -1"
                                       }
@@ -487,6 +521,13 @@ export default function StatisticEditor({
                     onClick={() => {
                       const id = createUuid();
                       setExpanded(id);
+                      if (isProficiencyCategory(target)) {
+                        setCustom([
+                          ...custom,
+                          { description: "", id, operation: "grant", target, value: "" },
+                        ]);
+                        return;
+                      }
                       if (
                         target === "size" ||
                         target === "carrying_capacity.size" ||
@@ -556,9 +597,20 @@ function previewStatistic(
   catalogue: SheetCatalogue,
   target: EditableStatistic,
 ) {
-  const { groups, traits } = collectContributions(sheet, catalogue);
+  const { groups, proficiencies, traits } = collectContributions(sheet, catalogue);
   try {
     const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination);
+    if (isProficiencyCategory(target)) {
+      const computed = computeProficiencies(proficiencies, resolved.values, catalogue);
+      return {
+        advantage: undefined,
+        contributions: computed.contributions.filter((c) =>
+          proficiencyTargets(target).includes(c.target),
+        ),
+        dice: "",
+        value: undefined,
+      };
+    }
     if (target === "size" || target === "carrying_capacity.size" || target === "alignment") {
       const computed = computeTraits(traits, resolved.values);
       return {
@@ -606,6 +658,9 @@ const labels = {
   feature: { en: "Feature", it: "Privilegio" },
   formal: { en: "Formal notation", it: "Notazione formale" },
   formula: { en: "Value or formula", it: "Valore o formula" },
+  grant: { en: "Grant", it: "Concedi" },
+  missing: { en: "Unavailable", it: "Non disponibile" },
+  revoke: { en: "Revoke", it: "Revoca" },
   level: { en: "Level", it: "Livello" },
   locked: { en: "Read-only", it: "Sola lettura" },
   move: { en: "Reorder contribution", it: "Riordina contributo" },

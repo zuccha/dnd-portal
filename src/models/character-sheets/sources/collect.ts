@@ -128,7 +128,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
 
   const species = collectSpecies(sheet, apply, catalogue);
   const backgroundToolVariant = collectBackground(sheet, apply, catalogue);
-  const { classes, classNotes } = collectLevels(sheet, apply, catalogue);
+  const classes = collectLevels(sheet, apply, catalogue);
   collectEquipment(sheet, apply);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     apply(entry, { id, kind: "custom" });
@@ -139,7 +139,6 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     activatableBenefits: [...species.activatableBenefits, ...featUses],
     backgroundToolVariant,
     classes,
-    classNotes,
     currencies,
     defenses,
     feats,

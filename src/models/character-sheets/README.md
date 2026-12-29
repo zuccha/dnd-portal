@@ -274,6 +274,10 @@ I target `proficiencies.armor_types` e `proficiencies.weapon_types` richiedono
 un valore del rispettivo enum. Per `proficiencies.armor_ids`, `proficiencies.language_ids`,
 `proficiencies.tool_ids` e `proficiencies.weapon_ids` si usa l'UUID della risorsa.
 
+Per `proficiencies.armor_text` e `proficiencies.weapon_text` si usa un testo
+localizzato, ad esempio `value: { it: "Armi elfiche", en: "Elven weapons" }`.
+Per la revoca basta una traduzione coincidente nella stessa lingua.
+
 L'ordine è base, background, classe iniziale, modifiche personalizzate.
 Per ogni coppia target/valore conta l'ultima operazione applicabile.
 Una revoca azzera le provenienze attive, ma non cancella la cronologia

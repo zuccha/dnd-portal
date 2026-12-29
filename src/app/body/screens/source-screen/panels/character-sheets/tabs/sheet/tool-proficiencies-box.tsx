@@ -10,6 +10,7 @@ import ProficiencySection from "./proficiency-section";
 //------------------------------------------------------------------------------
 
 type ToolProficienciesBoxProps = {
+  onEdit: () => void;
   palette: Palette;
   proficiencies: ComputedCharacterSheet["proficiencies"];
 };
@@ -19,13 +20,14 @@ type ToolProficienciesBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function ToolProficienciesBox({
+  onEdit,
   palette,
   proficiencies,
 }: ToolProficienciesBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
 
   return (
-    <ProficiencySection palette={palette} title={t("tools")}>
+    <ProficiencySection onEdit={onEdit} palette={palette} title={t("tools")}>
       <Text fontSize="sm" px={2.5} py={1.5} textAlign="center">
         <ProficiencyList entries={proficiencies.tools} />
       </Text>
