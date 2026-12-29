@@ -2,13 +2,10 @@ import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
-import DefenseSummary from "../../components/defense-summary";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
-import DeathSaveButtons from "./death-save-buttons";
-import HitDicePopover from "./hit-dice-popover";
-import HitPointsBox from "./hit-points-box";
+import HealthBox from "./health-box";
 import InitiativeBox from "./initiative-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficienciesBox from "./proficiencies-box";
@@ -79,36 +76,11 @@ export default function CharacterSheetPanel({
             <SensesBox editor={editor} senses={computed.senses} />
           </Grid>
         </HStack>
-        <HitPointsBox
-          armorClass={computed.armor_class}
-          shieldEquipped={character.shield_equipped}
-          onShieldChange={(shield_equipped) =>
-            onChange((current) => ({ ...current, shield_equipped }))
-          }
-          defenses={
-            <DefenseSummary
-              onEdit={() => editor.open("defenses")}
-              sources={computed.defense_sources}
-            />
-          }
+        <HealthBox
+          character={character}
+          computed={computed}
           editor={editor}
-          deathSaves={
-            <DeathSaveButtons
-              deathSaves={character.death_saves}
-              onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
-              palette={palette}
-            />
-          }
-          hitDice={
-            <HitDicePopover
-              levels={character.levels}
-              onChange={(levels) => onChange((current) => ({ ...current, levels }))}
-              palette={palette}
-            />
-          }
-          hitPoints={character.hit_points}
-          maximum={computed.hit_points.maximum}
-          onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
+          onChange={onChange}
           palette={palette}
         />
         <ConditionsBox
