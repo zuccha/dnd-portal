@@ -228,6 +228,17 @@ export const characterSheetSchema = z.object({
   inventory: z
     .object({
       currency: currencyBalancesSchema.default({}),
+      items: z
+        .array(
+          z.object({
+            equipment_id: z.uuid(),
+            id: z.uuid(),
+            name: z.string().trim().nullable().default(null),
+            notes: z.string().default(""),
+            quantity: z.number().int().positive().default(1),
+          }),
+        )
+        .default([]),
       track_coin_weight: z.boolean().default(true),
     })
     .prefault({}),

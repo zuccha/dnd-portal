@@ -84,7 +84,19 @@ const brunilde = characterSheetSchema.parse({
   ],
   hit_points: { current: 41, temporary: 0 },
   id: createUuid(),
-  inventory: { currency: { copper: 12, gold: 45, silver: 30 } },
+  inventory: {
+    currency: { copper: 12, gold: 45, silver: 30 },
+    items: [
+      { equipment_id: "b9dbb1de-e5cf-4567-8cf4-2d2ed936d99e", id: createUuid(), quantity: 1 },
+      { equipment_id: "4f9c298f-8c19-4fea-ab5c-cb86601e02a7", id: createUuid(), quantity: 1 },
+      { equipment_id: "2f827c40-2bca-438c-82af-d985480eeaee", id: createUuid(), quantity: 1 },
+      { equipment_id: "25dde4fe-6950-4e1b-a148-c23d10a1f70f", id: createUuid(), quantity: 4 },
+      { equipment_id: "79e5e3c2-263d-4d2b-8357-8211c8e9d041", id: createUuid(), quantity: 1 },
+      { equipment_id: "eeb151a8-c626-40e1-b695-702c06c6861b", id: createUuid(), quantity: 5 },
+      { equipment_id: "ceba1304-c60d-4c9c-8db5-5829845810d9", id: createUuid(), quantity: 6 },
+      { equipment_id: "0a8b3c67-e43a-40c5-a534-8a3b2e7cf0f0", id: createUuid(), quantity: 1 },
+    ],
+  },
   levels: [
     { class_id: fighterId, hit_points: 10, hit_points_method: "maximum" },
     { class_id: fighterId, hit_points: 8, hit_points_method: "roll" },
@@ -183,7 +195,20 @@ const elara = characterSheetSchema.parse({
   ],
   hit_points: { current: 32, temporary: 8 },
   id: createUuid(),
-  inventory: { currency: { electrum: 3, gold: 82, platinum: 4, silver: 6 } },
+  inventory: {
+    currency: { electrum: 3, gold: 82, platinum: 4, silver: 6 },
+    items: [
+      { equipment_id: "e1e8b770-46d8-4eaa-90e5-d575d622578e", id: createUuid(), quantity: 1 },
+      { equipment_id: "ee7abfd7-e26d-4880-a645-380f47c460c8", id: createUuid(), quantity: 2 },
+      { equipment_id: "5633d0e8-a467-43aa-b435-1cf749cec845", id: createUuid(), quantity: 1 },
+      { equipment_id: "2959636d-47fd-494c-baae-7fb166ceeabe", id: createUuid(), quantity: 1 },
+      { equipment_id: "015ef36b-1448-49a1-a241-cb575ff82cf0", id: createUuid(), quantity: 1 },
+      { equipment_id: "c4639697-819f-4da9-8fde-d8cf22b910be", id: createUuid(), quantity: 1 },
+      { equipment_id: "9569d71c-4e23-4975-8789-a7324b28af42", id: createUuid(), quantity: 1 },
+      { equipment_id: "0a8b3c67-e43a-40c5-a534-8a3b2e7cf0f0", id: createUuid(), quantity: 1 },
+      { equipment_id: "eeb151a8-c626-40e1-b695-702c06c6861b", id: createUuid(), quantity: 4 },
+    ],
+  },
   levels: [
     ...Array.from({ length: 7 }, (_, i) => ({
       class_id: "9e6324a8-e184-4e37-8c55-d7fc30ddb428",
@@ -313,7 +338,18 @@ const torven = characterSheetSchema.parse({
   },
   hit_points: { current: 218, temporary: 0 },
   id: createUuid(),
-  inventory: { currency: { gold: 172, platinum: 45 } },
+  inventory: {
+    currency: { gold: 172, platinum: 45 },
+    items: [
+      { equipment_id: "13ba4c2f-3c8f-4e05-8420-b98f8264ef55", id: createUuid(), quantity: 1 },
+      { equipment_id: "c10e65ec-4b81-4ce2-b697-cabf0cd8f27d", id: createUuid(), quantity: 2 },
+      { equipment_id: "25dde4fe-6950-4e1b-a148-c23d10a1f70f", id: createUuid(), quantity: 4 },
+      { equipment_id: "5e021306-8d91-4a8f-b936-f2eb2b089fb3", id: createUuid(), quantity: 1 },
+      { equipment_id: "7a3b2964-ada2-400d-abe9-9cc638304ecb", id: createUuid(), quantity: 1 },
+      { equipment_id: "eeb151a8-c626-40e1-b695-702c06c6861b", id: createUuid(), quantity: 8 },
+      { equipment_id: "9bda5f30-eecb-43d2-8ae1-a0c1106250b9", id: createUuid(), quantity: 1 },
+    ],
+  },
   levels: Array.from({ length: 20 }, (_, i) => ({
     class_id: "15e27c30-d21e-4e8a-b9f7-3695d568fc51",
     hit_die_spent: i < 6,
@@ -388,7 +424,17 @@ const human = characterSheetSchema.parse({
   },
   hit_points: { current: 30, temporary: 0 },
   id: createUuid(),
-  inventory: { currency: { copper: 8, gold: 19, silver: 11 } },
+  inventory: {
+    currency: { copper: 8, gold: 19, silver: 11 },
+    items: [
+      { equipment_id: "e0f24a99-4898-4fa0-a507-edc5611727c1", id: createUuid(), quantity: 1 },
+      { equipment_id: "c7bde688-a390-48de-a432-d38313b26d6f", id: createUuid(), quantity: 1 },
+      { equipment_id: "2959636d-47fd-494c-baae-7fb166ceeabe", id: createUuid(), quantity: 1 },
+      { equipment_id: "c4639697-819f-4da9-8fde-d8cf22b910be", id: createUuid(), quantity: 1 },
+      { equipment_id: "ceba1304-c60d-4c9c-8db5-5829845810d9", id: createUuid(), quantity: 3 },
+      { equipment_id: "79e5e3c2-263d-4d2b-8357-8211c8e9d041", id: createUuid(), quantity: 1 },
+    ],
+  },
   levels: brunilde.levels.slice(0, 3),
   name: "Dario Valenti",
   source_id: brunilde.source_id,

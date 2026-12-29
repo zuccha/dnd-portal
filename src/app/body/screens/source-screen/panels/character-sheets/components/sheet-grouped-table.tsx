@@ -5,12 +5,22 @@ import type { ReactNode } from "react";
 // Sheet Grouped Table Props
 //------------------------------------------------------------------------------
 
-type SheetGroupedTableProps = { children: ReactNode; empty: string; title: string };
+type SheetGroupedTableProps = {
+  children: ReactNode;
+  empty: string;
+  footer?: ReactNode;
+  title: string;
+};
 //------------------------------------------------------------------------------
 // Sheet Grouped Table
 //------------------------------------------------------------------------------
 
-export default function SheetGroupedTable({ children, empty, title }: SheetGroupedTableProps) {
+export default function SheetGroupedTable({
+  children,
+  empty,
+  footer,
+  title,
+}: SheetGroupedTableProps) {
   return (
     <VStack align="stretch" gap={0.5}>
       <Text
@@ -37,7 +47,9 @@ export default function SheetGroupedTable({ children, empty, title }: SheetGroup
           {children}
         </chakra.table>
       )}
-      <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} />
+      <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} alignContent="center">
+        {footer}
+      </Box>
     </VStack>
   );
 }

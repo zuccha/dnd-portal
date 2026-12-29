@@ -33,7 +33,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     passive_skills: ["insight", "investigation", "perception"],
     personality: "",
     illumination: null,
-    inventory: { currency: {}, track_coin_weight: true },
+    inventory: { currency: {}, items: [], track_coin_weight: true },
     shield_equipped: false,
     species: null,
     feat_choices: {},
@@ -368,4 +368,29 @@ test("turning off coin weight persists on the sheet and preserves balances and v
   assert.equal(inventory.weight_g, 0);
   restored.inventory.track_coin_weight = true;
   assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
+});
+
+test("inventory retains distinct instances, quantities and missing references", () => {
+  const equipment_id = crypto.randomUUID();
+  const missing = crypto.randomUUID();
+  const items = [
+    { equipment_id, id: crypto.randomUUID(), quantity: 3 },
+    { equipment_id, id: crypto.randomUUID(), name: "Dawn" },
+    { equipment_id: missing, id: crypto.randomUUID() },
+  ];
+  const parsed = characterSheetSchema.parse({ ...sheet, inventory: { items } });
+  const weapon = { id: equipment_id, kind: "weapon", weight: 500 };
+  const catalogue = { weapon: new Map([[equipment_id, weapon]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const result = computeCharacterSheet(parsed, catalogue).inventory.items;
+  assert.deepEqual(
+    result.map((item) => item.weight_g),
+    [1500, 500, null],
+  );
+  assert.equal(result[1]?.name, "Dawn");
+  assert.equal(result[0]?.resource, weapon);
+  assert.equal(result[2]?.equipment_id, missing);
+  assert.equal(result[2]?.resource, undefined);
+  assert.equal(computeCharacterSheet(parsed).inventory.items.length, 3);
 });
