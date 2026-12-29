@@ -7,7 +7,13 @@ import { illuminationReferences } from "../illumination";
 // Statistic Definition
 //------------------------------------------------------------------------------
 
-type Definition = { default?: string; maximum?: string; roll?: boolean; variable: string };
+type Definition = {
+  default?: string;
+  maximum?: string;
+  measure?: "distance" | "weight";
+  roll?: boolean;
+  variable: string;
+};
 
 //------------------------------------------------------------------------------
 // Repeated Statistics
@@ -68,20 +74,20 @@ const definitions = {
   "age": { variable: "@age" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
   "carrying_capacity.size_modifier": { default: "0", variable: "@carrying_size_mod" },
-  "height_cm": { variable: "@height_cm" },
+  "height_cm": { measure: "distance", variable: "@height_cm" },
   "hit_points.maximum": { default: "0", variable: "@max_hp" },
   "initiative": { default: "@dex_mod", roll: true, variable: "@initiative" },
   "proficiency_bonus": { default: "2 + floor((@level - 1) / 4)", variable: "@pb" },
-  "senses.blindsight": { default: "0", variable: "@blindsight" },
-  "senses.darkvision": { default: "0", variable: "@darkvision" },
-  "senses.tremorsense": { default: "0", variable: "@tremorsense" },
-  "senses.truesight": { default: "0", variable: "@truesight" },
-  "speed.burrow": { default: "0", variable: "@burrow_speed" },
-  "speed.climb": { default: "0", variable: "@climb_speed" },
-  "speed.fly": { default: "0", variable: "@fly_speed" },
-  "speed.swim": { default: "0", variable: "@swim_speed" },
-  "speed.walk": { default: "900", variable: "@speed" },
-  "weight_g": { variable: "@weight_g" },
+  "senses.blindsight": { default: "0", measure: "distance", variable: "@blindsight" },
+  "senses.darkvision": { default: "0", measure: "distance", variable: "@darkvision" },
+  "senses.tremorsense": { default: "0", measure: "distance", variable: "@tremorsense" },
+  "senses.truesight": { default: "0", measure: "distance", variable: "@truesight" },
+  "speed.burrow": { default: "0", measure: "distance", variable: "@burrow_speed" },
+  "speed.climb": { default: "0", measure: "distance", variable: "@climb_speed" },
+  "speed.fly": { default: "0", measure: "distance", variable: "@fly_speed" },
+  "speed.swim": { default: "0", measure: "distance", variable: "@swim_speed" },
+  "speed.walk": { default: "900", measure: "distance", variable: "@speed" },
+  "weight_g": { measure: "weight", variable: "@weight_g" },
 } satisfies Record<string, Definition>;
 
 //------------------------------------------------------------------------------

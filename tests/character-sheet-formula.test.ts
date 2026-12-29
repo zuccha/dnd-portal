@@ -86,3 +86,21 @@ test("orders dependencies and reports the cycle path", () => {
     /@ac -> @mod -> @dex -> @ac/,
   );
 });
+
+test("converts measurement literals to sheet units before arithmetic", () => {
+  for (const [source, expected] of [
+    ["9m == 30ft && 30ft == 900cm", true],
+    ["5kg == 10lb && 10lb == 5000g", true],
+    ["max(1.5m, 5ft) * 2 + 20", 320],
+    ["-2.5lb", -1250],
+    ["1km + 1mi + 1sq", 250150],
+    ["1ton", 1000000],
+  ] as const)
+    assert.equal(compileFormula(source).evaluate({}), expected);
+  assert.equal(
+    compileFormula("@speed + 5ft", { "@speed": "number" }).evaluate({ "@speed": 900 }),
+    1050,
+  );
+  for (const source of ["1yd", "1m2", "1m kg", "1e3", "1KG", "1d4"])
+    assert.throws(() => compileFormula(source), FormulaError);
+});

@@ -1,6 +1,9 @@
 import { useContributionTargets } from "~/app/body/resource-modules/benefits/use-contribution-targets";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { useFormatCm } from "~/measures/distance";
+import { useFormatGrams } from "~/measures/weight";
 import { FormulaError } from "~/models/character-sheets/formula";
+import { readMeasurement } from "~/models/character-sheets/formulas/parser";
 import { tokenize } from "~/models/character-sheets/formulas/tokenizer";
 import {
   statistics,
@@ -10,16 +13,19 @@ import {
   creatureAbilities,
   useTranslateCreatureAbilityShort,
 } from "~/models/types/creature-ability";
+import { formatNumber } from "~/utils/number";
 
 //------------------------------------------------------------------------------
 // Statistic Presentation
 //------------------------------------------------------------------------------
 
-export function useStatisticPresentation(target: CharacterStatistic) {
+export function useStatisticPresentation(target: CharacterStatistic, formal: boolean) {
   const { lang, t } = useI18nLangContext(labels);
   const groups = useContributionTargets([], target);
   const abilityName = useTranslateCreatureAbilityShort(lang);
-  const variable = statistics[target].variable;
+  const { variable, measure } = statistics[target];
+  const formatDistance = useFormatCm();
+  const formatWeight = useFormatGrams();
   let title = variable;
   const names = new Map<string, string>();
 
@@ -28,14 +34,18 @@ export function useStatisticPresentation(target: CharacterStatistic) {
       for (const field of item.fields) {
         const key = field.value;
         if (!isStatistic(key)) continue;
-        const distance = key.startsWith("speed.") || key.startsWith("senses.");
+
         const name =
-          item.fields.length > 1
-            ? `${group.label} · ${item.label} · ${field.label}`
-            : group.items.length > 1
-              ? item.label
-              : group.label;
-        if (key === target) title = distance ? `${name} (cm)` : name;
+          key === "height_cm"
+            ? t("height")
+            : key === "weight_g"
+              ? t("weight")
+              : item.fields.length > 1
+                ? `${group.label} · ${item.label} · ${field.label}`
+                : group.items.length > 1
+                  ? item.label
+                  : group.label;
+        if (key === target) title = name;
         names.set(
           statistics[key].variable,
           key.startsWith("skills.") ? `${field.label} ${item.label}` : name,
@@ -59,15 +69,33 @@ export function useStatisticPresentation(target: CharacterStatistic) {
 
   for (const key of Object.keys(labels)) names.set(key, t(key));
 
+  function formatValue(value: number, kind = measure) {
+    if (formal) return kind ? `${value} ${kind === "distance" ? "cm" : "g"}` : String(value);
+    if (!kind) return formatNumber(value, lang);
+    const format = kind === "distance" ? formatDistance : formatWeight;
+    return `${value < 0 ? "−" : ""}${format(Math.abs(value))}`;
+  }
+
   function formatFormula(source: string) {
+    if (formal) return source;
+    if (measure && /^[+-]?\d+(?:\.\d+)?$/.test(source.trim())) return formatValue(Number(source));
     try {
       let result = "";
       let offset = 0;
       const tokens = tokenize(source);
       const closing: string[] = [];
-      for (const [index, { position, text }] of tokens.entries()) {
+      for (let index = 0; index < tokens.length; index++) {
+        const token = tokens[index]!;
+        const { position, text } = token;
         result += source.slice(offset, position);
         const next = tokens[index + 1];
+        const literal = next && readMeasurement(token, next);
+        if (next && literal) {
+          result += formatValue(literal.value, literal.measure);
+          offset = next.position + next.text.length;
+          index++;
+          continue;
+        }
         if (next?.text === "(" && delimiters.has(text)) {
           offset = next.position;
           continue;
@@ -91,7 +119,7 @@ export function useStatisticPresentation(target: CharacterStatistic) {
       throw error;
     }
   }
-  return { formatFormula, title, variable };
+  return { formatFormula, formatValue, title, variable };
 }
 
 //------------------------------------------------------------------------------
@@ -134,6 +162,8 @@ const labels = {
   "@max_hp": { en: "Max HP", it: "PF max" },
   "@pb": { en: "PB", it: "BC" },
   "false": { en: "false", it: "falso" },
+  "height": { en: "Height", it: "Altezza" },
+  "weight": { en: "Weight", it: "Peso" },
   "if": { en: "if", it: "se" },
   "maximum": { en: "Max", it: "Max" },
   "modifier": { en: "Mod", it: "Mod" },

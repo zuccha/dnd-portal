@@ -37,7 +37,6 @@ import IconButton from "~/ui/icon-button";
 import Select from "~/ui/select";
 import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
-import { formatSigned } from "~/utils/number";
 import { createUuid } from "~/utils/uuid";
 import { useStatisticPresentation } from "./use-statistic-presentation";
 
@@ -65,9 +64,8 @@ export default function StatisticEditor({
   target,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
-  const { title, variable, formatFormula: localizeFormula } = useStatisticPresentation(target);
   const [formal, setFormal] = useState(false);
-  const formatFormula = formal ? (source: string) => source : localizeFormula;
+  const { title, variable, formatFormula, formatValue } = useStatisticPresentation(target, formal);
   const operations = operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
@@ -122,7 +120,8 @@ export default function StatisticEditor({
           ("formula" in entry ? entry.formula : t(entry.operation))}
         {entry.status !== "applied" && t(entry.status)}
         {entry.status !== "applied" && amount !== undefined && " · "}
-        {amount !== undefined && (entry.operation === "add" ? formatSigned(amount) : amount)}
+        {amount !== undefined && entry.operation === "add" && amount >= 0 && "+"}
+        {amount !== undefined && formatValue(amount)}
       </Text>
     );
   }
@@ -165,7 +164,11 @@ export default function StatisticEditor({
                 </Code>
               </HStack>
               <Text fontSize="xl" fontWeight="bold">
-                {[preview?.value ?? "—", preview?.dice, preview?.advantage && t(preview.advantage)]
+                {[
+                  preview?.value === undefined ? "—" : formatValue(preview.value),
+                  preview?.dice,
+                  preview?.advantage && t(preview.advantage),
+                ]
                   .filter((v) => v !== undefined && v !== "")
                   .join(" · ")}
               </Text>

@@ -30,6 +30,14 @@ sono in centimetri e partono da 0. Per esempio, una contribution su
 
 - **Numeri**: `0`, `42`, `-3`, `1.5`. Il separatore decimale è il punto, anche
   in italiano. Scrivere `0.5`, non `.5`. Non è supportata la notazione scientifica.
+- **Unità di misura**: aggiungere il suffisso direttamente al numero, senza spazi.
+  Le distanze (`cm`, `m`, `km`, `ft`, `mi`, `sq`) sono convertite in centimetri e
+  i pesi (`g`, `kg`, `lb`, `ton`) in grammi, arrotondati all'intero prima del calcolo.
+  Per esempio, `9m`, `30ft` e `900cm` valgono tutti `900`; `5kg` e `10lb` valgono
+  `5000`. Sono valide anche espressioni come `@speed + 1.5m`. Dopo la conversione
+  restano numeri: il DSL non controlla la compatibilità delle dimensioni.
+  La tabella mostra formule localizzate, ma l'editor usa sempre i nomi originali
+  delle variabili e il punto decimale.
 - **Booleani**: `true` e `false`. Non ci sono conversioni implicite tra numeri e booleani.
 - **`@nome`**: valore della scheda o del contesto, per esempio `@level`.
 - **`$self.nome`**: proprietà della risorsa che fornisce la formula, per esempio

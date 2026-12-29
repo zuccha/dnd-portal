@@ -1,3 +1,5 @@
+import { distanceToCm, distanceUnitSchema } from "~/measures/distance";
+import { weightToGrams, weightUnitSchema } from "~/measures/weight";
 import { FormulaError } from "./expression";
 import type { Token } from "./tokenizer";
 
@@ -61,7 +63,11 @@ export function parse(tokens: Token[]): Node {
     }
     if (["!", "-", "+"].includes(name))
       return { kind: "unary", op: name, operand: primary(), position };
-    if (/^\d/.test(name)) return { kind: "number", position, value: Number(name) };
+    if (/^\d/.test(name)) {
+      const measurement = readMeasurement(tokens[index - 1]!, peek());
+      if (measurement) index++;
+      return { kind: "number", position, value: measurement?.value ?? Number(name) };
+    }
     if (name === "true" || name === "false")
       return { kind: "boolean", position, value: name === "true" };
     if (name.startsWith("#") || name.startsWith("@") || name.startsWith("$"))
@@ -91,4 +97,25 @@ export function parse(tokens: Token[]): Node {
   const result = expression();
   if (peek().text) throw new FormulaError(`Unexpected token '${peek().text}'`, peek().position);
   return result;
+}
+
+//------------------------------------------------------------------------------
+// Measurement Literal
+//------------------------------------------------------------------------------
+
+export function readMeasurement(number: Token, { position, text }: Token) {
+  if (
+    position !== number.position + number.text.length ||
+    !/^\d/.test(number.text) ||
+    !/^[a-zA-Z]/.test(text)
+  )
+    return;
+  const value = Number(number.text);
+  const distance = distanceUnitSchema.safeParse(text);
+  if (distance.success)
+    return { measure: "distance" as const, value: distanceToCm({ unit: distance.data, value }) };
+  const weight = weightUnitSchema.safeParse(text);
+  if (weight.success)
+    return { measure: "weight" as const, value: weightToGrams({ unit: weight.data, value }) };
+  throw new FormulaError(`Unknown unit '${text}'`, position);
 }
