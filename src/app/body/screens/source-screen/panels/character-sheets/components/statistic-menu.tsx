@@ -1,9 +1,8 @@
 import { HStack, IconButton, Menu, Portal, Span, useMediaQuery } from "@chakra-ui/react";
 import { EllipsisIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
-import type { StatisticControls } from "./statistic-value";
+import type { EditableStatistic, StatisticControls } from "./statistic-value";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -13,7 +12,14 @@ import type { ReactNode } from "react";
 type StatisticMenuProps = {
   children?: ReactNode;
   editor: StatisticControls;
-  items: { label: string; statistic: ComputedStatistic; target: CharacterStatistic }[];
+  items: {
+    label: string;
+    statistic: {
+      contributions: readonly Pick<ComputedStatistic["contributions"][number], "origin">[];
+      value: number | string | undefined;
+    };
+    target: EditableStatistic;
+  }[];
   format?: (value: number) => string;
   title: string;
 };
@@ -66,7 +72,11 @@ export default function StatisticMenu({
                         : undefined
                     }
                   >
-                    {statistic.value === undefined ? "—" : format(statistic.value)}
+                    {statistic.value === undefined
+                      ? "—"
+                      : typeof statistic.value === "string"
+                        ? statistic.value
+                        : format(statistic.value)}
                   </Span>
                 </Menu.Item>
               ))}

@@ -100,9 +100,34 @@ const traitOperation = z.object({
   operation: z.literal("set"),
 });
 
-const traitContributionSchema = z.discriminatedUnion("target", [
+//------------------------------------------------------------------------------
+// Size Steps
+//------------------------------------------------------------------------------
+
+export const sizeSteps = ["1", "2", "3", "4", "5"] as const;
+
+//------------------------------------------------------------------------------
+// Trait Contributions
+//------------------------------------------------------------------------------
+
+const sizeAdjustment = traitOperation.extend({
+  operation: z.enum(["increase", "decrease"]),
+  value: z.enum(sizeSteps),
+});
+
+//------------------------------------------------------------------------------
+// Trait Contribution Schema
+//------------------------------------------------------------------------------
+
+const traitContributionSchema = z.union([
   traitOperation.extend({ target: z.literal("alignment"), value: creatureAlignmentSchema }),
   traitOperation.extend({ target: z.literal("size"), value: creatureSizeSchema }),
+  traitOperation.extend({
+    target: z.literal("carrying_capacity.size"),
+    value: z.union([creatureSizeSchema, z.literal("@size")]),
+  }),
+  sizeAdjustment.extend({ target: z.literal("size") }),
+  sizeAdjustment.extend({ target: z.literal("carrying_capacity.size") }),
 ]);
 
 export type TraitContribution = z.infer<typeof traitContributionSchema>;

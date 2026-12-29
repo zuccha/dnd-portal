@@ -1,4 +1,5 @@
 import { benefitContributionSchema, type BenefitContribution } from "../benefit";
+import { sizeSteps } from "../character-sheet";
 import { characterDefenseSchema, type ContributionWithTarget } from "../character-sheet";
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema, statistics } from "../statistics/definitions";
@@ -20,6 +21,7 @@ type ValueContribution = Exclude<
 // Empty resource IDs are editor drafts, never valid persisted values.
 const initialValues = {
   "alignment": { operation: "set", target: "alignment", value: "true_neutral" },
+  "carrying_capacity.size": { operation: "set", target: "carrying_capacity.size", value: "@size" },
   "condition_defenses": { operation: "resistance", target: "condition_defenses", value: "" },
   "damage_defenses": { operation: "resistance", target: "damage_defenses", value: "" },
   "feats": { operation: "grant", target: "feats", value: "" },
@@ -69,6 +71,8 @@ function isValueTarget(
 //------------------------------------------------------------------------------
 
 export function operationsFor(target: BenefitContribution["target"]): string[] {
+  if (target === "size" || target === "carrying_capacity.size")
+    return ["set", "increase", "decrease"];
   if (target === "currencies") return ["grant", "revoke"];
   if (target === "spells" || target === "feats") return ["grant"];
   if (isValueTarget(target)) {
@@ -128,6 +132,18 @@ export function withTarget(
 
 export function withOperation(entry: BenefitContribution, operation: string): BenefitContribution {
   if (entry.operation === operation || entry.target === "spells") return entry;
+  if (entry.target === "size" || entry.target === "carrying_capacity.size") {
+    const { target, condition, circumstance } = entry;
+    if (operation === "increase" || operation === "decrease")
+      return {
+        circumstance,
+        condition,
+        operation,
+        target,
+        value: entry.operation === "set" ? "1" : entry.value,
+      };
+    return { ...initialValues[target], circumstance, condition };
+  }
   if (entry.target === "currencies") {
     if (entry.operation === "grant")
       return { ...entry, operation: "revoke", value: entry.value.id };
@@ -192,4 +208,16 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
     default:
       return entry;
   }
+}
+
+//------------------------------------------------------------------------------
+// Size Contribution Options
+//------------------------------------------------------------------------------
+
+export function sizeContributionOptions(
+  entry: Extract<BenefitContribution, { target: "size" | "carrying_capacity.size" }>,
+  sizes: readonly { label: string; value: string }[],
+) {
+  if (entry.operation !== "set") return sizeSteps.map((value) => ({ label: value, value }));
+  return entry.target === "size" ? [...sizes] : [{ label: "@size", value: "@size" }, ...sizes];
 }

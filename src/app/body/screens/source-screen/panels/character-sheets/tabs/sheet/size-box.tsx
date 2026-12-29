@@ -1,7 +1,7 @@
 import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { formatSigned } from "~/utils/number";
+import { useTranslateCreatureSize } from "~/models/types/creature-size";
 import SheetBox from "../../components/sheet-box";
 import StatisticMenu from "../../components/statistic-menu";
 import TraitValue from "../../components/trait-value";
@@ -21,7 +21,9 @@ type SizeBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function SizeBox({ editor, computed }: SizeBoxProps) {
-  const { t } = useI18nLangContext(i18nContext);
+  const { lang, t } = useI18nLangContext(i18nContext);
+  const translate = useTranslateCreatureSize(lang);
+  const { size } = computed.carrying_capacity;
 
   return (
     <SheetBox
@@ -29,12 +31,17 @@ export default function SizeBox({ editor, computed }: SizeBoxProps) {
         <StatisticMenu
           editor={editor}
           title={t("size")}
-          format={formatSigned}
+
           items={[
             {
               label: t("carry"),
-              statistic: computed.carrying_capacity.size_modifier,
-              target: "carrying_capacity.size_modifier",
+              statistic: {
+                contributions: computed.trait_contributions.filter(
+                  (c) => c.target === "carrying_capacity.size",
+                ),
+                value: size ? translate(size) : undefined,
+              },
+              target: "carrying_capacity.size",
             },
           ]}
         />
@@ -53,6 +60,6 @@ export default function SizeBox({ editor, computed }: SizeBoxProps) {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
-  carry: { en: "Carrying capacity size modifier", it: "Modificatore di taglia per il trasporto" },
+  carry: { en: "Carrying size", it: "Taglia per il trasporto" },
   size: { en: "Size", it: "Taglia" },
 };

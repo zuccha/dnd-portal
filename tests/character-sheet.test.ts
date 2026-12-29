@@ -484,9 +484,47 @@ test("only the last active contribution for each trait applies", () => {
   assert.equal(result.carrying_capacity.size, "large");
   assert.equal(result.alignment, "chaotic_good");
   assert.deepEqual(
-    result.trait_contributions.map((entry) => entry.status),
+    result.trait_contributions
+      .filter((c) => c.target !== "carrying_capacity.size")
+      .map((entry) => entry.status),
     ["superseded", "superseded", "applied", "condition_not_met", "applied"],
   );
   assert.equal(computeCharacterSheet({ ...parsed, illumination: "darkness" }).size, "huge");
   assert.equal(computeCharacterSheet({ ...parsed, custom: [] }).size, "small");
+});
+
+test("carrying size follows final size until explicitly set, and both respect size limits", () => {
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { operation: "set", target: "size", value: "medium" },
+      { operation: "increase", target: "carrying_capacity.size", value: "1" },
+      { operation: "decrease", target: "size", value: "1" },
+    ],
+  });
+  const computed = computeCharacterSheet(parsed);
+  assert.equal(computed.size, "small");
+  assert.equal(computed.carrying_capacity.size, "medium");
+  const changed = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...parsed,
+      custom: [
+        { id: crypto.randomUUID(), operation: "increase", target: "size", value: "5" },
+        {
+          id: crypto.randomUUID(),
+          operation: "set",
+          target: "carrying_capacity.size",
+          value: "large",
+        },
+        {
+          id: crypto.randomUUID(),
+          operation: "decrease",
+          target: "carrying_capacity.size",
+          value: "5",
+        },
+      ],
+    }),
+  );
+  assert.equal(changed.size, "gargantuan");
+  assert.equal(changed.carrying_capacity.size, "tiny");
 });

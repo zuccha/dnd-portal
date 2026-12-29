@@ -37,7 +37,9 @@ export function useStatisticPresentation(target: EditableStatistic, formal: bool
       for (const field of item.fields) {
         const key = field.value;
         if (!isStatistic(key)) {
-          if (key === target) title = item.label;
+          if (key === target)
+            title =
+              key === "carrying_capacity.size" ? `${group.label} · ${item.label}` : item.label;
           continue;
         }
 

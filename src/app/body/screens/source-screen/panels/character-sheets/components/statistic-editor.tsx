@@ -23,7 +23,11 @@ import {
 } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ContributionOrigin } from "~/models/character-sheets/contribution";
-import { operationsFor, withOperation } from "~/models/character-sheets/contributions/targets";
+import {
+  operationsFor,
+  sizeContributionOptions,
+  withOperation,
+} from "~/models/character-sheets/contributions/targets";
 import { computeTraits } from "~/models/character-sheets/contributions/traits";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
@@ -68,7 +72,12 @@ export default function StatisticEditor({
   const { title, variable, formatFormula, formatValue } = useStatisticPresentation(target, formal);
   const sizes = useCreatureSizeOptions();
   const alignments = useCreatureAlignmentOptions();
-  const traitOptions = target === "size" ? sizes : target === "alignment" ? alignments : null;
+  const traitOptions =
+    target === "size" || target === "carrying_capacity.size"
+      ? sizes
+      : target === "alignment"
+        ? alignments
+        : null;
   const operations = operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
@@ -338,16 +347,7 @@ export default function StatisticEditor({
                                     templateColumns={{ base: "1fr", sm: "repeat(2,minmax(0,1fr))" }}
                                     gap={2}
                                   >
-                                    {entry.target === "size" ? (
-                                      <Select.Enum
-                                        withinDialog
-                                        size="xs"
-                                        aria-label={title}
-                                        options={sizes}
-                                        value={entry.value}
-                                        onValueChange={(value) => update({ ...entry, value })}
-                                      />
-                                    ) : entry.target === "alignment" ? (
+                                    {entry.target === "alignment" ? (
                                       <Select.Enum
                                         withinDialog
                                         size="xs"
@@ -359,7 +359,11 @@ export default function StatisticEditor({
                                     ) : (
                                       <Select.Enum
                                         withinDialog
-                                        gridColumn={"formula" in entry ? undefined : "1 / -1"}
+                                        gridColumn={
+                                          "formula" in entry || "value" in entry
+                                            ? undefined
+                                            : "1 / -1"
+                                        }
                                         size="xs"
                                         aria-label={t("operation")}
                                         options={operations.map((value) => ({
@@ -374,6 +378,21 @@ export default function StatisticEditor({
                                               description: entry.description,
                                               id: entry.id,
                                             }),
+                                          )
+                                        }
+                                      />
+                                    )}
+                                    {(entry.target === "size" ||
+                                      entry.target === "carrying_capacity.size") && (
+                                      <Select.Enum
+                                        withinDialog
+                                        size="xs"
+                                        aria-label={title}
+                                        options={sizeContributionOptions(entry, sizes)}
+                                        value={entry.value}
+                                        onValueChange={(value) =>
+                                          update(
+                                            customContributionSchema.parse({ ...entry, value }),
                                           )
                                         }
                                       />
@@ -468,9 +487,16 @@ export default function StatisticEditor({
                     onClick={() => {
                       const id = createUuid();
                       setExpanded(id);
-                      if (target === "size" || target === "alignment") {
+                      if (
+                        target === "size" ||
+                        target === "carrying_capacity.size" ||
+                        target === "alignment"
+                      ) {
                         const value =
-                          preview?.value ?? (target === "size" ? "medium" : "true_neutral");
+                          preview?.value ??
+                          (target === "size" || target === "carrying_capacity.size"
+                            ? "medium"
+                            : "true_neutral");
                         setCustom([
                           ...custom,
                           customContributionSchema.parse({ id, operation: "set", target, value }),
@@ -533,13 +559,14 @@ function previewStatistic(
   const { groups, traits } = collectContributions(sheet, catalogue);
   try {
     const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination);
-    if (target === "size" || target === "alignment") {
+    if (target === "size" || target === "carrying_capacity.size" || target === "alignment") {
       const computed = computeTraits(traits, resolved.values);
       return {
         advantage: undefined,
         contributions: computed.trait_contributions.filter((c) => c.target === target),
         dice: "",
-        value: computed[target],
+        value:
+          target === "carrying_capacity.size" ? computed.carrying_capacity.size : computed[target],
       };
     }
     return resolved.resultFor(target);
@@ -592,6 +619,8 @@ const labels = {
   quick: { en: "Quick selection", it: "Selezione rapida" },
   remove: { en: "Remove", it: "Rimuovi" },
   save: { en: "Save", it: "Salva" },
+  decrease: { en: "Decrease", it: "Decrementa" },
+  increase: { en: "Increase", it: "Incrementa" },
   set: { en: "Set", it: "Imposta" },
   shield: { en: "Shield", it: "Scudo" },
   species: { en: "Species", it: "Specie" },

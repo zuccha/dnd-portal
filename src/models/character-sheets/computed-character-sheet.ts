@@ -1,4 +1,3 @@
-import { creatureSizes, type CreatureSize } from "../types/creature-size";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { resolveBenefitDescription } from "./benefits/resolve";
 import { computeActivatableBenefits } from "./benefits/usage";
@@ -45,7 +44,6 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
   background_tool_variant_id: string | null;
-  carrying_capacity: { size: CreatureSize | null; size_modifier: ComputedStatistic };
   choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
   condition_defenses: Record<string, CharacterDefense>;
@@ -144,11 +142,6 @@ function buildComputedCharacterSheet(
   }
 
   const computedTraits = computeTraits(traits, values);
-  const sizeModifier = resultFor("carrying_capacity.size_modifier");
-  const sizeIndex =
-    computedTraits.size === null
-      ? null
-      : creatureSizes.indexOf(computedTraits.size) + Math.trunc(sizeModifier.value ?? 0);
 
   return {
     abilities: {
@@ -163,13 +156,6 @@ function buildComputedCharacterSheet(
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
     background_tool_variant_id: backgroundToolVariant ?? null,
-    carrying_capacity: {
-      size:
-        sizeIndex === null
-          ? null
-          : creatureSizes[Math.max(0, Math.min(sizeIndex, creatureSizes.length - 1))]!,
-      size_modifier: sizeModifier,
-    },
     choices,
     classes,
     ...computeDefenses(defenses, values, catalogue),

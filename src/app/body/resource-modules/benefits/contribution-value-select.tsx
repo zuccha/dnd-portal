@@ -1,12 +1,14 @@
 import { GridItem } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
+import { benefitContributionSchema } from "~/models/character-sheets/benefit";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import {
   choiceReferences,
   resourceTargets as kinds,
 } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { sizeContributionOptions } from "~/models/character-sheets/contributions/targets";
 import { resourceNameI18nContext } from "~/models/resources/resource";
 import { armorTypeSchema, useArmorTypeOptions } from "~/models/types/armor-type";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
@@ -56,14 +58,17 @@ export default function ContributionValueSelect({
       />
     );
   }
-  if (entry.target === "size") {
+  if (entry.target === "size" || entry.target === "carrying_capacity.size") {
     return (
       <Select.Enum
         size="xs"
         minW={0}
-        options={sizes}
+        options={sizeContributionOptions(entry, sizes)}
         value={entry.value}
-        onValueChange={(value) => onChange({ ...entry, value })}
+        onValueChange={(value) => {
+          const next = benefitContributionSchema.parse({ ...entry, value });
+          if (next.target === "size" || next.target === "carrying_capacity.size") onChange(next);
+        }}
       />
     );
   }

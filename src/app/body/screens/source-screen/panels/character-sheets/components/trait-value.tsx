@@ -1,6 +1,5 @@
 import { chakra } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { TraitContribution } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment";
 import { useTranslateCreatureSize } from "~/models/types/creature-size";
@@ -14,7 +13,7 @@ import type { StatisticControls } from "./statistic-value";
 type TraitValueProps = {
   computed: Pick<ComputedCharacterSheet, "alignment" | "size" | "trait_contributions">;
   editor: StatisticControls;
-  target: TraitContribution["target"];
+  target: "alignment" | "size";
 };
 
 //------------------------------------------------------------------------------

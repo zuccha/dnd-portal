@@ -111,7 +111,11 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       activeFeats.delete(id);
     } else if (entry.target === "spells") {
       spells.push({ ...entry, origin });
-    } else if (entry.operation === "set") {
+    } else if (
+      entry.target === "size" ||
+      entry.target === "carrying_capacity.size" ||
+      entry.target === "alignment"
+    ) {
       traits.push({ ...entry, origin });
     } else {
       proficiencies.push({ ...entry, origin });

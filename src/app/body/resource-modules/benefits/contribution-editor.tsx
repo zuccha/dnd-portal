@@ -197,6 +197,8 @@ const i18nContext = {
   remove: { en: "Remove contribution", it: "Rimuovi contributo" },
   resistance: { en: "Resistance", it: "Resistenza" },
   revoke: { en: "Revoke", it: "Revoca" },
+  decrease: { en: "Decrease", it: "Decrementa" },
+  increase: { en: "Increase", it: "Incrementa" },
   set: { en: "Set", it: "Imposta" },
   subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
   target: { en: "Target", it: "Destinazione" },
