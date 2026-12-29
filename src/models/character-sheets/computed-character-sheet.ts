@@ -49,6 +49,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   condition_defenses: Record<string, CharacterDefense>;
   damage_defenses: Record<string, CharacterDefense>;
   defense_contributions: ReturnType<typeof computeDefenses>["defense_contributions"];
+  defense_sources: ReturnType<typeof computeDefenses>["defense_sources"];
   feats: (Omit<ReturnType<typeof collectContributions>["feats"][number], "benefits"> & {
     benefits: ReturnType<typeof visibleBenefits>;
   })[];
@@ -167,7 +168,7 @@ function buildComputedCharacterSheet(
     },
     choices,
     classes,
-    ...computeDefenses(defenses, values),
+    ...computeDefenses(defenses, values, catalogue),
     ...computedTraits,
     feats: evaluateConditions(feats, values)
       .filter((grant) => grant.status === "applied")

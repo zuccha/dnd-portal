@@ -6,8 +6,9 @@ import type { ChoiceSource } from "./schema";
 // Sheet Catalogue
 //------------------------------------------------------------------------------
 
-export type SheetCatalogue = ActiveSourceCatalogue &
-  Partial<Pick<ResourceRelations, "character_classes_and_spells">>;
+export type SheetCatalogue = ActiveSourceCatalogue & {
+  defense_ids?: Record<"condition_defenses" | "damage_defenses", string[]>;
+} & Partial<Pick<ResourceRelations, "character_classes_and_spells">>;
 
 //------------------------------------------------------------------------------
 // Resource Eligibility

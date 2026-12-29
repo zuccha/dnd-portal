@@ -147,7 +147,9 @@ Il contributo eredita la nota del beneficio nelle lingue per cui non ne specific
 una propria. La nota non modifica la valutazione di `condition`.
 
 Per `condition_defenses` e `damage_defenses`, `value` è l'UUID della condizione
-o del tipo di danno. Le operazioni sono `resistance`, `vulnerability`,
+o del tipo di danno, oppure `"all"` per tutte le risorse disponibili di quel tipo.
+Con `"all"`, `except` è una lista facoltativa di UUID da escludere: le difese
+precedenti per questi ID restano invariate. Le operazioni sono `resistance`, `vulnerability`,
 `immunity` e `revoke`. Vale l'ultima operazione applicabile per ciascun UUID.
 Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 `custom`. Rimuovendolo torna a valere la difesa precedente.

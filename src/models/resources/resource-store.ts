@@ -761,6 +761,7 @@ export function createResourceStore<
     useRelatedEntries,
     useRelatedIds,
     useResource,
+    useReferenceResourceIds: useCatalogueActiveSourceReferenceResourceIds,
     useResourceIds,
     useResources,
 

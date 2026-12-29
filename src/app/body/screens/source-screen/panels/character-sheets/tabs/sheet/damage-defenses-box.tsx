@@ -1,15 +1,16 @@
 import { HStack } from "@chakra-ui/react";
-import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { DefensePill } from "../../components/defense-pill";
+import DefenseSummary from "../../components/defense-summary";
 
 //------------------------------------------------------------------------------
 // Damage Defenses Box Props
 //------------------------------------------------------------------------------
 
 type DamageDefensesBoxProps = {
-  circumstances: Record<string, I18nString | undefined>;
+  sources: ComputedCharacterSheet["defense_sources"]["damage_defenses"];
   defenses: Record<string, CharacterDefense>;
 };
 
@@ -17,18 +18,25 @@ type DamageDefensesBoxProps = {
 // Damage Defenses Box
 //------------------------------------------------------------------------------
 
-export default function DamageDefensesBox({ circumstances, defenses }: DamageDefensesBoxProps) {
+export default function DamageDefensesBox({ sources, defenses }: DamageDefensesBoxProps) {
+  function circumstance(id: string) {
+    const origin = sources[id]?.origin;
+    return origin && "circumstance" in origin ? origin.circumstance : undefined;
+  }
   const options = useDamageTypeOptions();
   const selected = options.filter(({ value }) => defenses[value]);
 
   if (!selected.length) return null;
   return (
     <HStack align="center" gap={1} wrap="wrap">
-      {selected.map(({ label, value }) => (
-        <DefensePill circumstance={circumstances[value]} key={value} defense={defenses[value]}>
-          {label}
-        </DefensePill>
-      ))}
+      <DefenseSummary options={options} sources={sources} />
+      {selected
+        .filter((o) => sources[o.value]?.value !== "all")
+        .map(({ label, value }) => (
+          <DefensePill circumstance={circumstance(value)} key={value} defense={defenses[value]}>
+            {label}
+          </DefensePill>
+        ))}
     </HStack>
   );
 }

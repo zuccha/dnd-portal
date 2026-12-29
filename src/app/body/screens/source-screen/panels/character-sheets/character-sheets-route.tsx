@@ -2,6 +2,8 @@ import { Box, VStack } from "@chakra-ui/react";
 import { useMemo } from "react";
 import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
+import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
 import CharacterTabs from "./character-tabs";
@@ -21,10 +23,16 @@ export default function CharacterSheetsRoute() {
   const [character, setCharacter] = usePreviewCharacter(selected);
   const catalogue = useActiveSourceCatalogue();
   const spellLists = useActiveSourceRelations("character_classes_and_spells");
+  const conditions = useConditionIds();
+  const damages = useDamageTypeIds();
   const computed = useMemo(
     () =>
-      computeCharacterSheet(character, { ...catalogue, character_classes_and_spells: spellLists }),
-    [character, catalogue, spellLists],
+      computeCharacterSheet(character, {
+        ...catalogue,
+        character_classes_and_spells: spellLists,
+        defense_ids: { condition_defenses: conditions, damage_defenses: damages },
+      }),
+    [character, catalogue, conditions, damages, spellLists],
   );
 
   return (
@@ -67,3 +75,15 @@ export default function CharacterSheetsRoute() {
     </Box>
   );
 }
+
+//------------------------------------------------------------------------------
+// Defense Options
+//------------------------------------------------------------------------------
+
+const { useReferenceResourceIds: useConditionIds } = creatureConditionStore;
+
+//------------------------------------------------------------------------------
+// Damage Type Options
+//------------------------------------------------------------------------------
+
+const { useReferenceResourceIds: useDamageTypeIds } = damageTypeStore;

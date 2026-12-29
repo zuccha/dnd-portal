@@ -2,11 +2,13 @@ import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense, CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "../../components/defense-icons";
 import { AddPill, DefensePill } from "../../components/defense-pill";
+import DefenseSummary from "../../components/defense-summary";
 
 //------------------------------------------------------------------------------
 // Conditions Box Props
@@ -14,7 +16,7 @@ import { AddPill, DefensePill } from "../../components/defense-pill";
 
 type ConditionsBoxProps = {
   active: CharacterSheet["conditions"];
-  circumstances: Record<string, I18nString | undefined>;
+  sources: ComputedCharacterSheet["defense_sources"]["damage_defenses"];
   defenses: Record<string, CharacterDefense>;
   onChange: (conditions: CharacterSheet["conditions"]) => void;
   palette: Palette;
@@ -26,14 +28,19 @@ type ConditionsBoxProps = {
 
 export default function ConditionsBox({
   active,
-  circumstances,
+  sources,
   defenses,
   onChange,
   palette,
 }: ConditionsBoxProps) {
   const { t, ti } = useI18nLangContext(i18nContext);
-  const options = useConditionOptions().map(({ label, value }) => ({
-    circumstance: circumstances[value],
+  function circumstance(id: string) {
+    const origin = sources[id]?.origin;
+    return origin && "circumstance" in origin ? origin.circumstance : undefined;
+  }
+  const resources = useConditionOptions();
+  const options = resources.map(({ label, value }) => ({
+    circumstance: circumstance(value),
     defense: defenses[value],
     id: value,
     label,
@@ -114,6 +121,7 @@ export default function ConditionsBox({
           </>
         )}
       </AddPill>
+      <DefenseSummary conditions options={resources} sources={sources} />
       {active.map(({ condition_id, level }) => {
         const condition = options.find(({ id }) => id === condition_id);
         const label = condition?.label ?? t("missing");

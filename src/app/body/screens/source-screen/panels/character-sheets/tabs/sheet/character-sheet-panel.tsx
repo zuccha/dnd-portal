@@ -1,5 +1,4 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
-import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
@@ -41,14 +40,6 @@ export default function CharacterSheetPanel({
   onChange,
   palette,
 }: CharacterSheetPanelProps) {
-  const circumstances: Record<
-    "condition_defenses" | "damage_defenses",
-    Record<string, I18nString | undefined>
-  > = { condition_defenses: {}, damage_defenses: {} };
-  for (const { origin, status, target, value } of computed.defense_contributions) {
-    if (status === "applied")
-      circumstances[target][value] = "circumstance" in origin ? origin.circumstance : undefined;
-  }
   return (
     <Grid
       alignItems="start"
@@ -109,14 +100,14 @@ export default function CharacterSheetPanel({
         </HStack>
         <HStack align="center" columnGap={4} justify="space-between" rowGap={1} wrap="wrap">
           <ConditionsBox
-            circumstances={circumstances.condition_defenses}
+            sources={computed.defense_sources.condition_defenses}
             active={character.conditions}
             defenses={computed.condition_defenses}
             onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
             palette={palette}
           />
           <DamageDefensesBox
-            circumstances={circumstances.damage_defenses}
+            sources={computed.defense_sources.damage_defenses}
             defenses={computed.damage_defenses}
           />
         </HStack>

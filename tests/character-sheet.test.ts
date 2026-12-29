@@ -261,3 +261,30 @@ test("unspecified illumination enables all three light predicates", () => {
     );
   }
 });
+
+test("all defenses respect exclusions, conditions and later overrides", () => {
+  const [a, b, c, d] = Array.from({ length: 4 }, () => crypto.randomUUID());
+  const target = "damage_defenses";
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { operation: "immunity", target, value: a },
+      { except: [a], operation: "resistance", target, value: "all" },
+      { operation: "immunity", target, value: b },
+      { operation: "revoke", target, value: c },
+      { condition: "false", operation: "revoke", target, value: "all" },
+      { except: [d], operation: "vulnerability", target: "condition_defenses", value: "all" },
+    ],
+  });
+  const result = computeCharacterSheet(character, {
+    defense_ids: { condition_defenses: [a, d], damage_defenses: [a, b, c, d] },
+  } as Parameters<typeof computeCharacterSheet>[1]);
+  assert.deepEqual(result.damage_defenses, {
+    [a!]: "immunity",
+    [b!]: "immunity",
+    [d!]: "resistance",
+  });
+  assert.deepEqual(result.condition_defenses, { [a!]: "vulnerability" });
+  assert.equal(result.defense_sources.damage_defenses[d!]?.value, "all");
+  assert.equal(result.defense_sources.damage_defenses[b!]?.value, b);
+});
