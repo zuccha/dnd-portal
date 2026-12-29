@@ -1,11 +1,13 @@
 import {
   Box,
+  Code,
   Dialog,
   Grid,
   HStack,
   Icon,
   Input,
   Portal,
+  Switch,
   Table,
   Text,
   VStack,
@@ -14,7 +16,6 @@ import {
 import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
-import { useContributionTargets } from "~/app/body/resource-modules/benefits/use-contribution-targets";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import {
   customContributionSchema,
@@ -29,7 +30,6 @@ import type {
 import { operationsFor, withOperation } from "~/models/character-sheets/contributions/targets";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
-import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
 import Button from "~/ui/button";
@@ -39,6 +39,7 @@ import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
 import { formatSigned } from "~/utils/number";
 import { createUuid } from "~/utils/uuid";
+import { useStatisticPresentation } from "./use-statistic-presentation";
 
 //------------------------------------------------------------------------------
 // Statistic Editor Props
@@ -64,7 +65,9 @@ export default function StatisticEditor({
   target,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
-  const title = useStatisticTitle(target);
+  const { title, variable, formatFormula: localizeFormula } = useStatisticPresentation(target);
+  const [formal, setFormal] = useState(false);
+  const formatFormula = formal ? (source: string) => source : localizeFormula;
   const operations = operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
@@ -155,7 +158,12 @@ export default function StatisticEditor({
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header justifyContent="space-between" alignItems="center">
-              <Dialog.Title>{title}</Dialog.Title>
+              <HStack wrap="wrap">
+                <Dialog.Title>{title}</Dialog.Title>
+                <Code userSelect="all" color="fg.muted" fontSize="sm">
+                  {variable}
+                </Code>
+              </HStack>
               <Text fontSize="xl" fontWeight="bold">
                 {[preview?.value ?? "—", preview?.dice, preview?.advantage && t(preview.advantage)]
                   .filter((v) => v !== undefined && v !== "")
@@ -189,15 +197,15 @@ export default function StatisticEditor({
                         <Table.Cell fontWeight="semibold">{source(entry.origin)}</Table.Cell>
                         <Table.Cell>{t(entry.operation)}</Table.Cell>
                         <Table.Cell>
-                          {"formula" in entry && entry.formula}
+                          {"formula" in entry && formatFormula(entry.formula)}
                           {entry.condition && (
                             <Text fontSize="xs">
-                              {t("condition")}: {entry.condition}
+                              {t("condition")}: {formatFormula(entry.condition)}
                             </Text>
                           )}
                           {entry.operation === "add" && entry.maximum && (
                             <Text fontSize="xs">
-                              {t("maximum")}: {entry.maximum}
+                              {t("maximum")}: {formatFormula(entry.maximum)}
                             </Text>
                           )}
                         </Table.Cell>
@@ -265,7 +273,9 @@ export default function StatisticEditor({
                               </chakra.button>
                             </Table.Cell>
                             <Table.Cell>{t(entry.operation)}</Table.Cell>
-                            <Table.Cell>{("formula" in entry && entry.formula) || "—"}</Table.Cell>
+                            <Table.Cell>
+                              {("formula" in entry && formatFormula(entry.formula)) || "—"}
+                            </Table.Cell>
                             <Table.Cell textAlign="end">
                               {computed ? result(computed) : "—"}
                             </Table.Cell>
@@ -386,25 +396,38 @@ export default function StatisticEditor({
                     })}
                   </Table.Body>
                 </Table.Root>
-                <Button
-                  alignSelf="end"
-                  size="xs"
-                  variant="outline"
-                  onClick={() => {
-                    const id = createUuid();
-                    setExpanded(id);
-                    const draft = { description: "", formula: "", id, target };
-                    setCustom([
-                      ...custom,
-                      preview?.value === undefined
-                        ? { ...draft, operation: "set" }
-                        : { ...draft, operation: "add" },
-                    ]);
-                  }}
-                >
-                  <PlusIcon />
-                  {t("new")}
-                </Button>
+                <HStack justify="space-between" wrap="wrap">
+                  <Switch.Root
+                    size="sm"
+                    cursor="pointer"
+                    checked={formal}
+                    onCheckedChange={({ checked }) => setFormal(checked)}
+                  >
+                    <Switch.HiddenInput />
+                    <Switch.Control />
+                    <Switch.Label fontWeight="normal" color="fg.muted">
+                      {t("formal")}
+                    </Switch.Label>
+                  </Switch.Root>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={() => {
+                      const id = createUuid();
+                      setExpanded(id);
+                      const draft = { description: "", formula: "", id, target };
+                      setCustom([
+                        ...custom,
+                        preview?.value === undefined
+                          ? { ...draft, operation: "set" }
+                          : { ...draft, operation: "add" },
+                      ]);
+                    }}
+                  >
+                    <PlusIcon />
+                    {t("new")}
+                  </Button>
+                </HStack>
               </VStack>
             </Dialog.Body>
             <Dialog.Footer>
@@ -456,24 +479,6 @@ function previewStatistic(
 }
 
 //------------------------------------------------------------------------------
-// Statistic Title
-//------------------------------------------------------------------------------
-
-function useStatisticTitle(target: CharacterStatistic) {
-  const groups = useContributionTargets([], target);
-  for (const group of groups) {
-    for (const item of group.items) {
-      const field = item.fields.find((field) => field.value === target);
-      if (!field) continue;
-      if (target.startsWith("speed.") || target.startsWith("senses.")) return `${item.label} (cm)`;
-      if (item.fields.length > 1) return `${group.label} · ${item.label} · ${field.label}`;
-      return group.items.length > 1 ? item.label : group.label;
-    }
-  }
-  return statistics[target].variable;
-}
-
-//------------------------------------------------------------------------------
 // Translations
 //------------------------------------------------------------------------------
 
@@ -500,6 +505,7 @@ const labels = {
   expression: { en: "Formula", it: "Formula" },
   feat: { en: "Feat", it: "Talento" },
   feature: { en: "Feature", it: "Privilegio" },
+  formal: { en: "Formal notation", it: "Notazione formale" },
   formula: { en: "Value or formula", it: "Valore o formula" },
   level: { en: "Level", it: "Livello" },
   locked: { en: "Read-only", it: "Sola lettura" },
