@@ -4,7 +4,6 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import type { Palette } from "~/utils/palette";
 import DefenseSummary from "../../components/defense-summary";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
-import ArmorClassBox from "./armor-class-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
 import DeathSaveButtons from "./death-save-buttons";
@@ -80,44 +79,38 @@ export default function CharacterSheetPanel({
             <SensesBox editor={editor} senses={computed.senses} />
           </Grid>
         </HStack>
-        <HStack align="stretch" wrap="wrap">
-          <ArmorClassBox
-            editor={editor}
-            armorClass={computed.armor_class}
-            onEquippedChange={(shield_equipped) =>
-              onChange((current) => ({ ...current, shield_equipped }))
-            }
-            palette={palette}
-            shieldEquipped={character.shield_equipped}
-          />
-          <HitPointsBox
-            defenses={
-              <DefenseSummary
-                onEdit={() => editor.open("defenses")}
-                sources={computed.defense_sources}
-              />
-            }
-            editor={editor}
-            deathSaves={
-              <DeathSaveButtons
-                deathSaves={character.death_saves}
-                onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
-                palette={palette}
-              />
-            }
-            hitDice={
-              <HitDicePopover
-                levels={character.levels}
-                onChange={(levels) => onChange((current) => ({ ...current, levels }))}
-                palette={palette}
-              />
-            }
-            hitPoints={character.hit_points}
-            maximum={computed.hit_points.maximum}
-            onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
-            palette={palette}
-          />
-        </HStack>
+        <HitPointsBox
+          armorClass={computed.armor_class}
+          shieldEquipped={character.shield_equipped}
+          onShieldChange={(shield_equipped) =>
+            onChange((current) => ({ ...current, shield_equipped }))
+          }
+          defenses={
+            <DefenseSummary
+              onEdit={() => editor.open("defenses")}
+              sources={computed.defense_sources}
+            />
+          }
+          editor={editor}
+          deathSaves={
+            <DeathSaveButtons
+              deathSaves={character.death_saves}
+              onChange={(death_saves) => onChange((current) => ({ ...current, death_saves }))}
+              palette={palette}
+            />
+          }
+          hitDice={
+            <HitDicePopover
+              levels={character.levels}
+              onChange={(levels) => onChange((current) => ({ ...current, levels }))}
+              palette={palette}
+            />
+          }
+          hitPoints={character.hit_points}
+          maximum={computed.hit_points.maximum}
+          onChange={(hit_points) => onChange((current) => ({ ...current, hit_points }))}
+          palette={palette}
+        />
         <ConditionsBox
           sources={computed.defense_sources.condition_defenses}
           active={character.conditions}

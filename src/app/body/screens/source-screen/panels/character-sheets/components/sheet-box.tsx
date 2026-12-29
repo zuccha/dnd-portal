@@ -44,8 +44,6 @@ export default function SheetBox({
         )}
         <Text
           flex={1}
-          order={{ base: headerStart ? -1 : 0, sm: 0 }}
-          w={{ base: "full", sm: "auto" }}
           as="h2"
           alignContent="center"
           fontSize="xs"
