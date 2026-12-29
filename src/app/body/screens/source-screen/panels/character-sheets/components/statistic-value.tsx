@@ -64,30 +64,15 @@ export default function StatisticValue({
         cursor="pointer"
         display="inline-flex"
         focusVisibleRing="outside"
-        gap={custom ? "0.4em" : "0.16em"}
-        me={advantage ? (custom ? "-1.07em" : "-0.83em") : undefined}
+        gap="0.16em"
+        me={advantage ? "-0.83em" : undefined}
         whiteSpace="nowrap"
         textDecoration={dice || circumstances.size ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
         onClick={() => open(target)}
         type="button"
       >
-        <chakra.span position="relative">
-          {number}
-          {custom && (
-            <chakra.sup
-              aria-hidden
-              position="absolute"
-              insetInlineStart="100%"
-              top={0}
-              fontSize="0.5em"
-              fontWeight="bold"
-              lineHeight="1"
-            >
-              *
-            </chakra.sup>
-          )}
-        </chakra.span>
+        {number}
         {advantage && (
           <Icon
             as={TriangleIcon}
