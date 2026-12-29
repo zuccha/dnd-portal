@@ -1,10 +1,13 @@
-import { SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { SimpleGrid, Text, useMediaQuery, VStack } from "@chakra-ui/react";
+import { PencilIcon } from "lucide-react";
+import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCmWithUnit } from "~/measures/distance";
 import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
@@ -13,6 +16,7 @@ import TraitValue from "../../components/trait-value";
 import AbilityScoresBox from "./ability-scores-box";
 import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
+import PersonalTextEditor from "./personal-text-editor";
 import SpeciesBox from "./species-box";
 import type { StatisticControls } from "../../components/statistic-value";
 
@@ -39,7 +43,9 @@ export default function CharacterOriginsPanel({
   onChange,
   palette,
 }: CharacterOriginsPanelProps) {
-  const { t, tpi } = useI18nLangContext(i18nContext);
+  const { t, ti, tpi } = useI18nLangContext(i18nContext);
+  const [editing, setEditing] = useState<(typeof personalFields)[number]>();
+  const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const [system] = useI18nSystem();
   const heightUnit = system === "metric" ? "cm" : "ft";
   const weightUnit = system === "metric" ? "kg" : "lb";
@@ -106,7 +112,26 @@ export default function CharacterOriginsPanel({
       )}
       <AbilityScoresBox editor={editor} abilities={computed.abilities} />
       {personalFields.map((field) => (
-        <SheetBox key={field} title={t(field)}>
+        <SheetBox
+          key={field}
+          title={t(field)}
+          actions={
+            <IconButton
+              Icon={PencilIcon}
+              label={ti("edit", t(field))}
+              aria-label={ti("edit", t(field))}
+              position="absolute"
+              insetEnd={1}
+              size="2xs"
+              variant="ghost"
+              cursor="pointer"
+              opacity={hover ? 0 : 1}
+              _groupHover={{ opacity: 1 }}
+              _groupFocusWithin={{ opacity: 1 }}
+              onClick={() => setEditing(field)}
+            />
+          }
+        >
           {character[field].trim() ? (
             <SheetDescription text={character[field]} />
           ) : (
@@ -116,6 +141,15 @@ export default function CharacterOriginsPanel({
           )}
         </SheetBox>
       ))}
+      {editing && (
+        <PersonalTextEditor
+          key={editing}
+          title={t(editing)}
+          value={character[editing]}
+          onClose={() => setEditing(undefined)}
+          onSave={(text) => onChange((sheet) => ({ ...sheet, [editing]: text }))}
+        />
+      )}
     </VStack>
   );
 }
@@ -135,6 +169,7 @@ const i18nContext = {
   "alignment": { en: "Alignment", it: "Allineamento" },
   "appearance": { en: "Appearance", it: "Aspetto" },
   "bonds": { en: "Bonds", it: "Legami" },
+  "edit": { en: "Edit: <1>", it: "Modifica: <1>" },
   "height": { en: "Height", it: "Altezza" },
   "history": { en: "Backstory", it: "Storia" },
   "personality": { en: "Personality", it: "Personalità" },
