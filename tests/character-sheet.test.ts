@@ -458,3 +458,35 @@ test("quick proficiency overrides replace each other without removing manual for
     1,
   );
 });
+
+test("only the last active contribution for each trait applies", () => {
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { operation: "set", target: "size", value: "small" },
+      { operation: "set", target: "alignment", value: "neutral_good" },
+    ],
+    custom: [
+      { id: crypto.randomUUID(), operation: "set", target: "size", value: "large" },
+      {
+        condition: "@darkness",
+        id: crypto.randomUUID(),
+        operation: "set",
+        target: "size",
+        value: "huge",
+      },
+      { id: crypto.randomUUID(), operation: "set", target: "alignment", value: "chaotic_good" },
+    ],
+    illumination: "bright_light",
+  });
+  const result = computeCharacterSheet(parsed);
+  assert.equal(result.size, "large");
+  assert.equal(result.carrying_capacity.size, "large");
+  assert.equal(result.alignment, "chaotic_good");
+  assert.deepEqual(
+    result.trait_contributions.map((entry) => entry.status),
+    ["superseded", "superseded", "applied", "condition_not_met", "applied"],
+  );
+  assert.equal(computeCharacterSheet({ ...parsed, illumination: "darkness" }).size, "huge");
+  assert.equal(computeCharacterSheet({ ...parsed, custom: [] }).size, "small");
+});

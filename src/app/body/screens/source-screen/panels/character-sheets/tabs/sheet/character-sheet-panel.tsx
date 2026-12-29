@@ -64,11 +64,7 @@ export default function CharacterSheetPanel({
       <VStack align="stretch">
         <HStack align="stretch" wrap="wrap">
           <Grid flexBasis={32} flexGrow={1} minW={0}>
-            <SizeBox
-              editor={editor}
-              modifier={computed.carrying_capacity.size_modifier}
-              size={computed.size}
-            />
+            <SizeBox editor={editor} computed={computed} />
           </Grid>
           <Grid flexBasis={32} flexGrow={1} minW={0}>
             <InitiativeBox editor={editor} initiative={computed.initiative} />

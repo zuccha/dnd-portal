@@ -2,7 +2,6 @@ import { Box, VStack } from "@chakra-ui/react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
-import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import {
   quickProficiencyId,
@@ -20,7 +19,7 @@ import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabiliti
 import CharacterInventoryPanel from "./tabs/inventory/character-inventory-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
-import type { StatisticControls } from "./components/statistic-value";
+import type { EditableStatistic, StatisticControls } from "./components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Sheets Route
@@ -35,7 +34,7 @@ export default function CharacterSheetsRoute() {
     if (selected !== lastSelected) setSelected(selected);
   }, [lastSelected, selected, setSelected]);
   const [character, setCharacter] = usePreviewCharacter(selected);
-  const [editing, setEditing] = useState<CharacterStatistic>();
+  const [editing, setEditing] = useState<EditableStatistic>();
   const editor: StatisticControls = {
     hasQuickProficiency: (target) => {
       const id = quickProficiencyId(target);

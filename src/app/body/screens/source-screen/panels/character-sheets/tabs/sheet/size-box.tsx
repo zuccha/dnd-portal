@@ -1,10 +1,10 @@
 import { Center } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { ComputedStatistic } from "~/models/character-sheets/contribution";
-import { type CreatureSize, useTranslateCreatureSize } from "~/models/types/creature-size";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { formatSigned } from "~/utils/number";
 import SheetBox from "../../components/sheet-box";
 import StatisticMenu from "../../components/statistic-menu";
+import TraitValue from "../../components/trait-value";
 import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
@@ -13,17 +13,15 @@ import type { StatisticControls } from "../../components/statistic-value";
 
 type SizeBoxProps = {
   editor: StatisticControls;
-  modifier: ComputedStatistic;
-  size: CreatureSize | null;
+  computed: ComputedCharacterSheet;
 };
 
 //------------------------------------------------------------------------------
 // Size Box
 //------------------------------------------------------------------------------
 
-export default function SizeBox({ editor, modifier, size }: SizeBoxProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const translateSize = useTranslateCreatureSize(lang);
+export default function SizeBox({ editor, computed }: SizeBoxProps) {
+  const { t } = useI18nLangContext(i18nContext);
 
   return (
     <SheetBox
@@ -33,14 +31,18 @@ export default function SizeBox({ editor, modifier, size }: SizeBoxProps) {
           title={t("size")}
           format={formatSigned}
           items={[
-            { label: t("carry"), statistic: modifier, target: "carrying_capacity.size_modifier" },
+            {
+              label: t("carry"),
+              statistic: computed.carrying_capacity.size_modifier,
+              target: "carrying_capacity.size_modifier",
+            },
           ]}
         />
       }
       title={t("size")}
     >
       <Center flex={1} fontSize="xl" fontWeight="semibold" p={3} textAlign="center">
-        {size ? translateSize(size) : "-"}
+        <TraitValue editor={editor} computed={computed} target="size" />
       </Center>
     </SheetBox>
   );

@@ -14,26 +14,32 @@ import {
   useTranslateCreatureAbilityShort,
 } from "~/models/types/creature-ability";
 import { formatNumber } from "~/utils/number";
+import type { EditableStatistic } from "./statistic-value";
 
 //------------------------------------------------------------------------------
 // Statistic Presentation
 //------------------------------------------------------------------------------
 
-export function useStatisticPresentation(target: CharacterStatistic, formal: boolean) {
+export function useStatisticPresentation(target: EditableStatistic, formal: boolean) {
   const { lang, t } = useI18nLangContext(labels);
   const groups = useContributionTargets([], target);
   const abilityName = useTranslateCreatureAbilityShort(lang);
-  const { variable, measure } = statistics[target];
+  const { variable, measure } = isStatistic(target)
+    ? statistics[target]
+    : { variable: undefined, measure: undefined };
   const formatDistance = useFormatCm();
   const formatWeight = useFormatGrams();
-  let title = variable;
+  let title = variable ?? target;
   const names = new Map<string, string>();
 
   for (const group of groups) {
     for (const item of group.items) {
       for (const field of item.fields) {
         const key = field.value;
-        if (!isStatistic(key)) continue;
+        if (!isStatistic(key)) {
+          if (key === target) title = item.label;
+          continue;
+        }
 
         const name =
           key === "height_cm"

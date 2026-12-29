@@ -5,11 +5,11 @@ import { useFormatCmWithUnit } from "~/measures/distance";
 import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import StatisticValue from "../../components/statistic-value";
+import TraitValue from "../../components/trait-value";
 import AbilityScoresBox from "./ability-scores-box";
 import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
@@ -39,14 +39,12 @@ export default function CharacterOriginsPanel({
   onChange,
   palette,
 }: CharacterOriginsPanelProps) {
-  const { lang, t, tpi } = useI18nLangContext(i18nContext);
+  const { t, tpi } = useI18nLangContext(i18nContext);
   const [system] = useI18nSystem();
   const heightUnit = system === "metric" ? "cm" : "ft";
   const weightUnit = system === "metric" ? "kg" : "lb";
   const formatHeight = useFormatCmWithUnit(heightUnit);
   const formatWeight = useFormatGramsWithUnit(weightUnit);
-  const translateAlignment = useTranslateCreatureAlignment(lang);
-  const { alignment } = computed;
 
   return (
     <VStack align="stretch" gap={2}>
@@ -89,7 +87,7 @@ export default function CharacterOriginsPanel({
         />
         <PersonalDetailBox
           label={t("alignment")}
-          value={alignment ? translateAlignment(alignment) : undefined}
+          value={<TraitValue editor={editor} computed={computed} target="alignment" />}
         />
       </SimpleGrid>
       {character.species && (

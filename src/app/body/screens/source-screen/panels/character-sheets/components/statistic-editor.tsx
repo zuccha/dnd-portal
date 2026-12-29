@@ -20,18 +20,17 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import {
   customContributionSchema,
   type CharacterSheet,
-  type CharacterStatistic,
 } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
-import type {
-  ComputedContribution,
-  ContributionOrigin,
-} from "~/models/character-sheets/contribution";
+import type { ContributionOrigin } from "~/models/character-sheets/contribution";
 import { operationsFor, withOperation } from "~/models/character-sheets/contributions/targets";
+import { computeTraits } from "~/models/character-sheets/contributions/traits";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
+import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
+import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import Button from "~/ui/button";
 import IconButton from "~/ui/icon-button";
 import Select from "~/ui/select";
@@ -39,6 +38,7 @@ import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
 import { createUuid } from "~/utils/uuid";
 import { useStatisticPresentation } from "./use-statistic-presentation";
+import type { EditableStatistic } from "./statistic-value";
 
 //------------------------------------------------------------------------------
 // Statistic Editor Props
@@ -49,7 +49,7 @@ type StatisticEditorProps = {
   character: CharacterSheet;
   onClose: () => void;
   onSave: (custom: CharacterSheet["custom"]) => void;
-  target: CharacterStatistic;
+  target: EditableStatistic;
 };
 
 //------------------------------------------------------------------------------
@@ -66,6 +66,9 @@ export default function StatisticEditor({
   const { lang, t } = useI18nLangContext(labels);
   const [formal, setFormal] = useState(false);
   const { title, variable, formatFormula, formatValue } = useStatisticPresentation(target, formal);
+  const sizes = useCreatureSizeOptions();
+  const alignments = useCreatureAlignmentOptions();
+  const traitOptions = target === "size" ? sizes : target === "alignment" ? alignments : null;
   const operations = operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
@@ -107,8 +110,15 @@ export default function StatisticEditor({
     return t(origin.kind);
   }
 
-  function result(entry: ComputedContribution) {
-    const amount = entry.applied_amount ?? entry.value;
+  function displayValue(value: number | string) {
+    if (typeof value === "number") return formatValue(value);
+    return traitOptions?.find((option) => option.value === value)?.label ?? value;
+  }
+
+  function result(
+    entry: NonNullable<ReturnType<typeof previewStatistic>>["contributions"][number],
+  ) {
+    const amount = ("applied_amount" in entry ? entry.applied_amount : undefined) ?? entry.value;
     return (
       <Text
         fontSize="sm"
@@ -120,8 +130,12 @@ export default function StatisticEditor({
           ("formula" in entry ? entry.formula : t(entry.operation))}
         {entry.status !== "applied" && t(entry.status)}
         {entry.status !== "applied" && amount !== undefined && " · "}
-        {amount !== undefined && entry.operation === "add" && amount >= 0 && "+"}
-        {amount !== undefined && formatValue(amount)}
+        {amount !== undefined &&
+          entry.operation === "add" &&
+          typeof amount === "number" &&
+          amount >= 0 &&
+          "+"}
+        {amount !== undefined && displayValue(amount)}
       </Text>
     );
   }
@@ -159,13 +173,15 @@ export default function StatisticEditor({
             <Dialog.Header justifyContent="space-between" alignItems="center">
               <HStack wrap="wrap">
                 <Dialog.Title>{title}</Dialog.Title>
-                <Code userSelect="all" color="fg.muted" fontSize="sm">
-                  {variable}
-                </Code>
+                {variable && (
+                  <Code userSelect="all" color="fg.muted" fontSize="sm">
+                    {variable}
+                  </Code>
+                )}
               </HStack>
               <Text fontSize="xl" fontWeight="bold">
                 {[
-                  preview?.value === undefined ? "—" : formatValue(preview.value),
+                  preview?.value == null ? "—" : displayValue(preview.value),
                   preview?.dice,
                   preview?.advantage && t(preview.advantage),
                 ]
@@ -182,7 +198,9 @@ export default function StatisticEditor({
                       <Table.ColumnHeader w={9} px={0} />
                       <Table.ColumnHeader>{t("name")}</Table.ColumnHeader>
                       <Table.ColumnHeader>{t("type")}</Table.ColumnHeader>
-                      <Table.ColumnHeader>{t("expression")}</Table.ColumnHeader>
+                      <Table.ColumnHeader>
+                        {t(traitOptions ? "condition" : "expression")}
+                      </Table.ColumnHeader>
                       <Table.ColumnHeader textAlign="end">{t("computed")}</Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
@@ -200,8 +218,12 @@ export default function StatisticEditor({
                         <Table.Cell fontWeight="semibold">{source(entry.origin)}</Table.Cell>
                         <Table.Cell>{t(entry.operation)}</Table.Cell>
                         <Table.Cell>
-                          {"formula" in entry && formatFormula(entry.formula)}
-                          {entry.condition && (
+                          {traitOptions
+                            ? entry.condition
+                              ? formatFormula(entry.condition)
+                              : "—"
+                            : "formula" in entry && formatFormula(entry.formula)}
+                          {!traitOptions && entry.condition && (
                             <Text fontSize="xs">
                               {t("condition")}: {formatFormula(entry.condition)}
                             </Text>
@@ -277,7 +299,11 @@ export default function StatisticEditor({
                             </Table.Cell>
                             <Table.Cell>{t(entry.operation)}</Table.Cell>
                             <Table.Cell>
-                              {("formula" in entry && formatFormula(entry.formula)) || "—"}
+                              {traitOptions
+                                ? entry.condition
+                                  ? formatFormula(entry.condition)
+                                  : "—"
+                                : ("formula" in entry && formatFormula(entry.formula)) || "—"}
                             </Table.Cell>
                             <Table.Cell textAlign="end">
                               {computed ? result(computed) : "—"}
@@ -312,26 +338,46 @@ export default function StatisticEditor({
                                     templateColumns={{ base: "1fr", sm: "repeat(2,minmax(0,1fr))" }}
                                     gap={2}
                                   >
-                                    <Select.Enum
-                                      withinDialog
-                                      gridColumn={"formula" in entry ? undefined : "1 / -1"}
-                                      size="xs"
-                                      aria-label={t("operation")}
-                                      options={operations.map((value) => ({
-                                        label: t(value),
-                                        value,
-                                      }))}
-                                      value={currentOperation}
-                                      onValueChange={(operation) =>
-                                        update(
-                                          customContributionSchema.parse({
-                                            ...withOperation(entry, operation),
-                                            description: entry.description,
-                                            id: entry.id,
-                                          }),
-                                        )
-                                      }
-                                    />
+                                    {entry.target === "size" ? (
+                                      <Select.Enum
+                                        withinDialog
+                                        size="xs"
+                                        aria-label={title}
+                                        options={sizes}
+                                        value={entry.value}
+                                        onValueChange={(value) => update({ ...entry, value })}
+                                      />
+                                    ) : entry.target === "alignment" ? (
+                                      <Select.Enum
+                                        withinDialog
+                                        size="xs"
+                                        aria-label={title}
+                                        options={alignments}
+                                        value={entry.value}
+                                        onValueChange={(value) => update({ ...entry, value })}
+                                      />
+                                    ) : (
+                                      <Select.Enum
+                                        withinDialog
+                                        gridColumn={"formula" in entry ? undefined : "1 / -1"}
+                                        size="xs"
+                                        aria-label={t("operation")}
+                                        options={operations.map((value) => ({
+                                          label: t(value),
+                                          value,
+                                        }))}
+                                        value={currentOperation}
+                                        onValueChange={(operation) =>
+                                          update(
+                                            customContributionSchema.parse({
+                                              ...withOperation(entry, operation),
+                                              description: entry.description,
+                                              id: entry.id,
+                                            }),
+                                          )
+                                        }
+                                      />
+                                    )}
                                     {"formula" in entry &&
                                       (entry.operation === "add_dice" ||
                                       entry.operation === "subtract_dice" ? (
@@ -356,7 +402,11 @@ export default function StatisticEditor({
                                         />
                                       ))}
                                     <Box
-                                      gridColumn={entry.operation === "add" ? undefined : "1 / -1"}
+                                      gridColumn={
+                                        traitOptions || entry.operation === "add"
+                                          ? undefined
+                                          : "1 / -1"
+                                      }
                                       minW={0}
                                     >
                                       <FormulaInput
@@ -418,6 +468,15 @@ export default function StatisticEditor({
                     onClick={() => {
                       const id = createUuid();
                       setExpanded(id);
+                      if (target === "size" || target === "alignment") {
+                        const value =
+                          preview?.value ?? (target === "size" ? "medium" : "true_neutral");
+                        setCustom([
+                          ...custom,
+                          customContributionSchema.parse({ id, operation: "set", target, value }),
+                        ]);
+                        return;
+                      }
                       const draft = { description: "", formula: "", id, target };
                       setCustom([
                         ...custom,
@@ -469,11 +528,21 @@ export default function StatisticEditor({
 function previewStatistic(
   sheet: CharacterSheet,
   catalogue: SheetCatalogue,
-  target: CharacterStatistic,
+  target: EditableStatistic,
 ) {
-  const { groups } = collectContributions(sheet, catalogue);
+  const { groups, traits } = collectContributions(sheet, catalogue);
   try {
-    return resolveStatistics(groups, sheet.levels.length, sheet.illumination).resultFor(target);
+    const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination);
+    if (target === "size" || target === "alignment") {
+      const computed = computeTraits(traits, resolved.values);
+      return {
+        advantage: undefined,
+        contributions: computed.trait_contributions.filter((c) => c.target === target),
+        dice: "",
+        value: computed[target],
+      };
+    }
+    return resolved.resultFor(target);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Circular dependency:"))
       return undefined;
