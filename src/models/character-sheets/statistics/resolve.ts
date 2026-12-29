@@ -9,7 +9,9 @@ import {
   FormulaError,
   formulaDependencyOrder,
 } from "../formula";
+import { illuminationValues, type Illumination } from "../illumination";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
+import type { FormulaValue } from "../formula";
 
 //------------------------------------------------------------------------------
 // Default Contributions
@@ -83,10 +85,17 @@ function collectDependencies(
 // Resolve Statistics
 //------------------------------------------------------------------------------
 
-export function resolveStatistics(groups: Record<string, StatisticContribution[]>, level: number) {
+export function resolveStatistics(
+  groups: Record<string, StatisticContribution[]>,
+  level: number,
+  illumination: Illumination = null,
+) {
   const compiled = new Map<string, CompiledFormula>();
   const results: Record<string, ComputedStatistic> = {};
-  const values: Record<string, number> = { "@level": level };
+  const values: Record<string, FormulaValue> = {
+    ...illuminationValues(illumination),
+    "@level": level,
+  };
   for (const key of collectDependencies(groups, compiled)) {
     const result = computeStatistic(
       { contributions: groups[key]! },

@@ -44,6 +44,12 @@ completa: il motore non legge direttamente un oggetto né interroga il catalogo.
 Non sono supportati percorsi annidati, riferimenti ad altre risorse per ID, stringhe,
 assegnazioni o codice JavaScript.
 
+Le variabili booleane `@bright_light`, `@dim_light` e `@darkness` corrispondono a
+`illumination` nella scheda. Se il campo è `null` (default), tutte e tre valgono
+`true`; altrimenti è vera solo quella selezionata. Le negazioni seguono la normale
+logica booleana: con `null`, `!@bright_light` è falso. Per indicare penombra o
+oscurità usare `@dim_light || @darkness`.
+
 Nella scheda, `@level` è il numero di voci in `levels`, anche per un personaggio
 multiclasse. È un dato di sola lettura. `@max_hp` è il risultato della statistica
 `hit_points.maximum`. I PF attuali (`hit_points.current`) e temporanei
@@ -136,11 +142,43 @@ Il calcolo li applica dopo `base`, registrando `origin.id` (specie) e
 `origin.benefit_id`. Se sia il beneficio sia il contributo hanno una
 `condition`, devono risultare vere entrambe.
 
+`circumstance` è una nota localizzata facoltativa per il tooltip, non una formula.
+Il contributo eredita la nota del beneficio nelle lingue per cui non ne specifica
+una propria. La nota non modifica la valutazione di `condition`.
+
 Per `condition_defenses` e `damage_defenses`, `value` è l'UUID della condizione
 o del tipo di danno. Le operazioni sono `resistance`, `vulnerability`,
 `immunity` e `revoke`. Vale l'ultima operazione applicabile per ciascun UUID.
 Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 `custom`. Rimuovendolo torna a valere la difesa precedente.
+
+## Ricarica dei benefici
+
+`uses.recharge` elenca gli eventi che recuperano utilizzi. Una lista vuota
+non prevede alcun recupero automatico.
+
+```ts
+{
+  maximum: "5",
+  recharge: [
+    { amount: "2 - @remaining", condition: "@remaining < 2", event: "initiative" },
+    { event: "long_rest" },
+  ],
+}
+```
+
+In questo esempio, tirare l'iniziativa riporta gli utilizzi disponibili a due
+solo se ne rimangono meno di due. Un Riposo Lungo li recupera tutti.
+
+- `condition` vuota o assente vale sempre. Altrimenti deve essere booleana.
+- `amount` vuoto o assente recupera tutti gli utilizzi spesi. Una formula
+  numerica deve restituire un intero positivo per recuperare utilizzi.
+- Solo in questi due campi, `@remaining` indica gli utilizzi disponibili prima
+  dell'evento. Senza massimo, le formule che richiedono questo valore non
+  possono essere valutate e non producono recupero.
+- `long_rest` attiva anche `short_rest`; `own_turn_start` attiva anche
+  `turn_start`. Se più regole sono applicabili, vale il recupero più alto.
+  `initiative` e `dawn` sono eventi indipendenti.
 
 ## Scelte
 
@@ -175,7 +213,7 @@ indipendentemente dall'ordine e dal numero di sorgenti.
 - Un campo numerico di una scelta singola, ad esempio `#lineage:bonus`,
   può comparire in una formula. I riferimenti sono locali alla risorsa.
 
-Una scelta può dipendere da `@level` e da scelte precedenti. Solo le risposte
+Una scelta può dipendere da `@level`, dall’illuminazione e da scelte precedenti. Solo le risposte
 complete e valide generano contributi. Cambiare l'ordine non cambia gli UUID.
 Le risposte inattive vengono conservate, ma non applicate.
 

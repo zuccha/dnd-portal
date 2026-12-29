@@ -1,5 +1,6 @@
 import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense, CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import Tooltip from "~/ui/tooltip";
@@ -13,6 +14,7 @@ import { AddPill, DefensePill } from "../../components/defense-pill";
 
 type ConditionsBoxProps = {
   active: CharacterSheet["conditions"];
+  circumstances: Record<string, I18nString | undefined>;
   defenses: Record<string, CharacterDefense>;
   onChange: (conditions: CharacterSheet["conditions"]) => void;
   palette: Palette;
@@ -22,9 +24,16 @@ type ConditionsBoxProps = {
 // Conditions Box
 //------------------------------------------------------------------------------
 
-export default function ConditionsBox({ active, defenses, onChange, palette }: ConditionsBoxProps) {
+export default function ConditionsBox({
+  active,
+  circumstances,
+  defenses,
+  onChange,
+  palette,
+}: ConditionsBoxProps) {
   const { t, ti } = useI18nLangContext(i18nContext);
   const options = useConditionOptions().map(({ label, value }) => ({
+    circumstance: circumstances[value],
     defense: defenses[value],
     id: value,
     label,
@@ -50,7 +59,7 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
         ) : (
           <>
             <SimpleGrid columns={2} gap={2}>
-              {binary.map(({ defense, id, label, level }) => (
+              {binary.map(({ circumstance, defense, id, label, level }) => (
                 <Checkbox.Root
                   key={id}
                   checked={level > 0}
@@ -70,12 +79,12 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
                     <Checkbox.Indicator />
                   </Checkbox.Control>
                   <Checkbox.Label cursor="pointer">
-                    <ConditionLabel defense={defense} label={label} />
+                    <ConditionLabel circumstance={circumstance} defense={defense} label={label} />
                   </Checkbox.Label>
                 </Checkbox.Root>
               ))}
             </SimpleGrid>
-            {graded.map(({ defense, id, label, level, maxLevel }) => (
+            {graded.map(({ circumstance, defense, id, label, level, maxLevel }) => (
               <HStack
                 key={id}
                 as="label"
@@ -85,7 +94,7 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
                 mt={3}
                 pt={3}
               >
-                <ConditionLabel defense={defense} label={label} />
+                <ConditionLabel circumstance={circumstance} defense={defense} label={label} />
                 <NativeSelect.Root size="xs" w={16}>
                   <NativeSelect.Field
                     aria-label={label}
@@ -116,6 +125,7 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
         return (
           <DefensePill
             key={condition_id}
+            circumstance={condition?.circumstance}
             defense={condition?.defense}
             onRemove={onRemove}
             removeLabel={removeLabel}
@@ -133,6 +143,7 @@ export default function ConditionsBox({ active, defenses, onChange, palette }: C
 //------------------------------------------------------------------------------
 
 type ConditionLabelProps = {
+  circumstance?: I18nString;
   defense: CharacterDefense | undefined;
   label: string;
 };
@@ -141,11 +152,11 @@ type ConditionLabelProps = {
 // Condition Label
 //------------------------------------------------------------------------------
 
-function ConditionLabel({ defense, label }: ConditionLabelProps) {
+function ConditionLabel({ circumstance, defense, label }: ConditionLabelProps) {
   return (
     <HStack as="span" display="inline-flex" gap={1}>
       {label}
-      {defense && <ConditionDefenseMarker defense={defense} />}
+      {defense && <ConditionDefenseMarker circumstance={circumstance} defense={defense} />}
     </HStack>
   );
 }
@@ -155,6 +166,7 @@ function ConditionLabel({ defense, label }: ConditionLabelProps) {
 //------------------------------------------------------------------------------
 
 type ConditionDefenseMarkerProps = {
+  circumstance?: I18nString;
   defense: NonNullable<CharacterLabelDefense>;
 };
 
@@ -162,9 +174,9 @@ type ConditionDefenseMarkerProps = {
 // Condition Defense Marker
 //------------------------------------------------------------------------------
 
-function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
-  const { t } = useI18nLangContext(i18nContext);
-  const label = t(defense);
+function ConditionDefenseMarker({ circumstance, defense }: ConditionDefenseMarkerProps) {
+  const { lang, t } = useI18nLangContext(i18nContext);
+  const label = [t(defense), circumstance?.[lang]].filter(Boolean).join(": ");
 
   return (
     <Tooltip content={label}>

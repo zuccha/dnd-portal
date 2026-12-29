@@ -5,9 +5,9 @@ import type { Benefit } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
-import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import FormulaInput from "./formula-input";
 
 //------------------------------------------------------------------------------
 // Description Variants Editor Props
@@ -56,7 +56,8 @@ export default function DescriptionVariantsEditor({
           return (
             <VStack key={i} align="stretch">
               <HStack>
-                <Input
+                <FormulaInput
+                  resultType="boolean"
                   size="xs"
                   placeholder={t("required")}
                   aria-invalid={

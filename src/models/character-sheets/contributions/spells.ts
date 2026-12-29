@@ -4,6 +4,7 @@ import { choiceReferenceSchema } from "../choices/schema";
 import { evaluateConditions } from "./conditions";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { ContributionOrigin } from "../contribution";
+import type { FormulaValue } from "../formula";
 
 //------------------------------------------------------------------------------
 // Spell Grant
@@ -47,7 +48,7 @@ export const spellTemplateSchema = spellContributionSchema.extend({
 
 export function computeSpells(
   entries: (SpellContribution & { origin: ContributionOrigin })[],
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
   catalogue?: ActiveSourceCatalogue,
 ) {
   return evaluateConditions(entries, values)

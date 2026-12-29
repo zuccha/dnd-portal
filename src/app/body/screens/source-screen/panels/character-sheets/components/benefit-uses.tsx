@@ -42,7 +42,9 @@ export default function BenefitUses({
   }
 
   return maximum === undefined ? (
-    <Text color="fg.muted">{invalidLimit ? t("invalid") : t("unlimited")}</Text>
+    <Text color="fg.muted" aria-label={invalidLimit ? undefined : t("unlimited")}>
+      {invalidLimit ? t("invalid") : "∞"}
+    </Text>
   ) : checked ? (
     <HStack h={4} justify="center" gap={compact ? 0.5 : 1}>
       {checked.map((isChecked, i) => (

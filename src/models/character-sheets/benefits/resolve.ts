@@ -4,6 +4,7 @@ import { evaluateConditions } from "../contributions/conditions";
 import { matchesOption } from "./list";
 import type { Benefit, BenefitContribution } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
+import type { FormulaValue } from "../formula";
 import type { ApplyContribution } from "../sources/collect";
 
 //------------------------------------------------------------------------------
@@ -37,6 +38,11 @@ export function applyBenefits(
         uses: benefit.uses && {
           ...benefit.uses,
           maximum: bindFormula(benefit.uses.maximum, scope),
+          recharge: benefit.uses.recharge.map(({ amount, condition, event }) => ({
+            amount: bindFormula(amount, scope),
+            condition: bindFormula(condition, scope),
+            event,
+          })),
         },
       });
     for (const entry of benefit.contributions) {
@@ -45,7 +51,13 @@ export function applyBenefits(
         const combined = condition && when ? `(${condition}) && (${when})` : (condition ?? when);
         apply(
           { ...definition, condition: combined },
-          { ...origin, ...selection },
+          {
+            ...origin,
+            ...selection,
+            ...(benefit.circumstance || entry.circumstance
+              ? { circumstance: { ...benefit.circumstance, ...entry.circumstance } }
+              : {}),
+          },
           level ?? undefined,
         );
       }
@@ -108,6 +120,7 @@ export function resolvedBenefits(entries: Benefit[], scope: ChoiceScope) {
       minimum_level: b.minimum_level,
       group: b.group,
       description_variants: bindVariants(b, scope),
+      circumstance: b.circumstance,
       condition: bindFormula(b.condition, scope),
       description: b.description,
       id: b.id,
@@ -138,7 +151,7 @@ function bindVariants(benefit: Benefit, scope: ChoiceScope) {
 
 export function resolveBenefitDescription(
   entry: Pick<Benefit, "description" | "description_variants">,
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
 ) {
   return (
     evaluateConditions(entry.description_variants ?? [], values).find((v) => v.status === "applied")

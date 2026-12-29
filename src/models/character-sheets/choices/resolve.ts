@@ -3,6 +3,7 @@ import { creatureAbilities, creatureAbilitySchema } from "../../types/creature-a
 import { creatureSkills, creatureSkillSchema } from "../../types/creature-skill";
 import { matchesOption } from "../benefits/list";
 import { compileFormula } from "../formula";
+import { illuminationReferences, illuminationValues, type Illumination } from "../illumination";
 import { matchesChoiceFilters, type SheetCatalogue } from "./resources";
 import { sourceReference, selectionId, resolveSelection } from "./sources";
 import type { Answers, Choice, ChoiceField, ChoiceSource } from "./schema";
@@ -75,11 +76,16 @@ export function choiceConditionMet(
   condition: string | undefined,
   scope: ChoiceScope,
   level: number,
+  illumination: Illumination = null,
 ) {
   if (!condition) return true;
   try {
     return (
-      compileFormula(bindFormula(condition, scope)!, { "@level": "number" }).evaluate({
+      compileFormula(bindFormula(condition, scope)!, {
+        ...illuminationReferences,
+        "@level": "number",
+      }).evaluate({
+        ...illuminationValues(illumination),
         "@level": level,
       }) === true
     );
@@ -97,6 +103,7 @@ export function resolveChoices(
   answers: Answers,
   level: number,
   catalogue?: SheetCatalogue,
+  illumination: Illumination = null,
 ) {
   const scope: ChoiceScope = { answers: [], bindings: new Map(), formulas: new Map() };
   for (const choice of choices) {
@@ -113,7 +120,7 @@ export function resolveChoices(
     );
     const status =
       !matchesOption({ group: choice.requires_option }, scope.answers) ||
-      !choiceConditionMet(choice.condition, scope, level)
+      !choiceConditionMet(choice.condition, scope, level, illumination)
         ? "inactive"
         : selected.length > choice.count || new Set(selected).size !== selected.length || !valid
           ? "invalid"

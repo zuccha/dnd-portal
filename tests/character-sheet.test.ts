@@ -32,6 +32,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     levels: [],
     passive_skills: ["insight", "investigation", "perception"],
     personality: "",
+    illumination: null,
     shield_equipped: false,
     species: null,
     feat_choices: {},
@@ -237,5 +238,26 @@ test("both lists reject unknown targets", () => {
     for (const key of ["base", "custom"]) {
       assert.equal(characterSheetSchema.safeParse({ ...sheet, [key]: [entry] }).success, false);
     }
+  }
+});
+
+test("unspecified illumination enables all three light predicates", () => {
+  const lights = ["bright_light", "dim_light", "darkness"] as const;
+  const ids = lights.map(() => crypto.randomUUID());
+  for (const illumination of [null, ...lights]) {
+    const parsed = characterSheetSchema.parse({
+      ...sheet,
+      illumination,
+      base: lights.map((light, index) => ({
+        condition: `@${light}`,
+        operation: "resistance",
+        target: "damage_defenses",
+        value: ids[index],
+      })),
+    });
+    assert.deepEqual(
+      Object.keys(computeCharacterSheet(parsed).damage_defenses),
+      ids.filter((_, i) => illumination === null || lights[i] === illumination),
+    );
   }
 });

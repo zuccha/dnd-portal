@@ -66,7 +66,7 @@ test("spell grants keep their casting ability, level gate and shared benefit cou
     })),
     id: crypto.randomUUID(),
     name,
-    uses: { maximum: "1", recharge: "long_rest" },
+    uses: { maximum: "1", recharge: [{ event: "long_rest" }] },
   });
   assert.equal(validateBenefits([benefit], []), "invalid_benefit");
   assert.equal(validateBenefits([benefit], [choice]), undefined);

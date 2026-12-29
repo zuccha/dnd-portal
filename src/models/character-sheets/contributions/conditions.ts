@@ -1,12 +1,13 @@
 import { compileFormula } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
+import type { FormulaValue } from "../formula";
 //------------------------------------------------------------------------------
 // Evaluate Conditional Contributions
 //------------------------------------------------------------------------------
 
 export function evaluateConditions<T extends { condition?: string }>(
   entries: T[],
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
 ) {
   return entries.map((entry) => {
     try {

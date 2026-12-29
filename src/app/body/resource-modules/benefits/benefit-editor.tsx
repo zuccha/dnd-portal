@@ -8,8 +8,10 @@ import RichTextTextareaField from "~/ui/rich-text-textarea-field";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import BenefitUsageEditor from "./benefit-usage-editor";
 import ChoiceOptionSelector from "./choice-option-selector";
+import CircumstanceInput from "./circumstance-input";
 import ContributionsEditor from "./contributions-editor";
 import DescriptionVariantsEditor from "./description-variants-editor";
+import FormulaInput from "./formula-input";
 
 //------------------------------------------------------------------------------
 // Benefit Editor Props
@@ -86,13 +88,18 @@ export default function BenefitEditor({ choices, error, onChange, value }: Benef
         uses={uses}
         onChange={(patch) => update(patch)}
       />
-      <Input
+      <FormulaInput
+        resultType="boolean"
         aria-label={t("condition")}
         aria-invalid={!isValidFormula(condition, "boolean", choices)}
         placeholder={t("condition")}
         size="xs"
         value={condition ?? ""}
         onValueChange={(text) => update({ condition: text || undefined })}
+      />
+      <CircumstanceInput
+        value={value.circumstance}
+        onChange={(circumstance) => update({ circumstance })}
       />
       <DescriptionVariantsEditor
         choices={choices}

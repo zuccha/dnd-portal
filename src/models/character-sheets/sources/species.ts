@@ -32,6 +32,7 @@ export function collectSpecies(
     sheet.species?.choices ?? {},
     sheet.levels.length,
     catalogue,
+    sheet.illumination,
   );
   return {
     activatableBenefits: applyBenefits(species.benefits, origin, apply, scope),

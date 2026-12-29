@@ -2,8 +2,9 @@ import { evaluateConditions } from "../contributions/conditions";
 import { compileFormula } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
 import { resolveBenefitDescription } from "./resolve";
-import type { Benefit } from "../benefit";
+import type { Recharge, RechargeEvent } from "../benefit";
 import type { CharacterSheet } from "../character-sheet";
+import type { FormulaValue } from "../formula";
 import type { applyBenefits } from "./resolve";
 
 //------------------------------------------------------------------------------
@@ -12,12 +13,13 @@ import type { applyBenefits } from "./resolve";
 
 export function computeActivatableBenefits(
   entries: ReturnType<typeof applyBenefits>,
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
   spent: CharacterSheet["spent_uses"],
 ) {
   return evaluateConditions(entries, values).map(
     ({
       activation,
+      circumstance,
       choices,
       description,
       description_variants,
@@ -37,6 +39,7 @@ export function computeActivatableBenefits(
           : undefined;
       return {
         activation: activation.type,
+        circumstance,
         checked,
         choices,
         description: resolveBenefitDescription({ description, description_variants }, values),
@@ -45,7 +48,11 @@ export function computeActivatableBenefits(
         maximum,
         name,
         origin,
-        recharge: uses?.recharge,
+        recharge:
+          uses?.recharge.map((rule) => ({
+            event: rule.event,
+            recover: (spent: number) => recoveryAmount(rule, maximum, spent, values),
+          })) ?? [],
         spent: typeof saved === "number" ? saved : saved.filter(Boolean).length,
         status,
       };
@@ -57,7 +64,7 @@ export function computeActivatableBenefits(
 // Evaluate Use Limit
 //------------------------------------------------------------------------------
 
-function evaluateMaximum(source: string, values: Record<string, number>) {
+function evaluateMaximum(source: string, values: Record<string, FormulaValue>) {
   try {
     const result = compileFormula(source, allowedStatisticReferences).evaluate(values);
     return typeof result === "number" && Number.isSafeInteger(result) && result >= 0
@@ -69,10 +76,45 @@ function evaluateMaximum(source: string, values: Record<string, number>) {
 }
 
 //------------------------------------------------------------------------------
-// Recharge Event
+// Recovery Amount
 //------------------------------------------------------------------------------
 
-export type RechargeEvent = Exclude<NonNullable<Benefit["uses"]>["recharge"], "none">;
+function recoveryAmount(
+  rule: Recharge,
+  maximum: number | undefined,
+  spent: number,
+  values: Record<string, FormulaValue>,
+) {
+  const references = { ...allowedStatisticReferences, "@remaining": "number" as const };
+  const context =
+    maximum === undefined ? values : { ...values, "@remaining": Math.max(0, maximum - spent) };
+  try {
+    if (
+      rule.condition?.trim() &&
+      compileFormula(rule.condition, references).evaluate(context) !== true
+    )
+      return 0;
+    if (!rule.amount?.trim()) return spent;
+    const amount = compileFormula(rule.amount, references).evaluate(context);
+    return typeof amount === "number" && Number.isSafeInteger(amount) && amount > 0
+      ? Math.min(amount, spent)
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+//------------------------------------------------------------------------------
+// Recharge Event Matching
+//------------------------------------------------------------------------------
+
+function matchesEvent(trigger: RechargeEvent, event: RechargeEvent) {
+  return (
+    trigger === event ||
+    (event === "long_rest" && trigger === "short_rest") ||
+    (event === "own_turn_start" && trigger === "turn_start")
+  );
+}
 
 //------------------------------------------------------------------------------
 // Recharge Benefits
@@ -84,8 +126,28 @@ export function rechargeBenefits(
   event: RechargeEvent,
 ) {
   const next = { ...spent };
-  for (const { id, recharge } of entries) {
-    if (recharge === event || (event === "long_rest" && recharge === "short_rest")) delete next[id];
+  for (const { id, recharge, status, invalidLimit } of entries) {
+    const saved = spent[id];
+    if (saved === undefined || status !== "applied" || invalidLimit) continue;
+    const used = typeof saved === "number" ? saved : saved.filter(Boolean).length;
+    // Overlapping events grant the best applicable recovery, not their sum.
+    let amount = 0;
+    for (const rule of recharge) {
+      if (matchesEvent(rule.event, event)) amount = Math.max(amount, rule.recover(used));
+    }
+    if (!amount) continue;
+    if (amount >= used) delete next[id];
+    else if (typeof saved === "number") next[id] = used - amount;
+    else {
+      const checked = [...saved];
+      for (let i = checked.length - 1; i >= 0 && amount > 0; i--) {
+        if (checked[i]) {
+          checked[i] = false;
+          amount--;
+        }
+      }
+      next[id] = checked;
+    }
   }
   return next;
 }

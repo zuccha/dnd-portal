@@ -1,4 +1,5 @@
 import { compileFormula } from "../formula";
+import { illuminationReferences } from "../illumination";
 import { enumValues, validField } from "./resolve";
 import { choiceSchema } from "./schema";
 import { explicitOptions, sourceReference } from "./sources";
@@ -135,8 +136,11 @@ export function validChoiceCondition(condition: string | undefined, choices: Cho
   if (condition === undefined) return true;
   try {
     return (
-      compileFormula(condition, { "@level": "number", ...choiceVariables(choices) }).type ===
-      "boolean"
+      compileFormula(condition, {
+        ...illuminationReferences,
+        "@level": "number",
+        ...choiceVariables(choices),
+      }).type === "boolean"
     );
   } catch {
     return false;

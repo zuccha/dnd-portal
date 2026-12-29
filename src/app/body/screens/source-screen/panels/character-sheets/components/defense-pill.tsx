@@ -1,6 +1,7 @@
 import { chakra, HStack, Icon, Popover, Portal, VisuallyHidden } from "@chakra-ui/react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
 import Tooltip from "~/ui/tooltip";
 import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "./defense-icons";
@@ -12,6 +13,7 @@ import type { ReactNode } from "react";
 
 type DefensePillProps = {
   children: ReactNode;
+  circumstance?: I18nString;
   defense?: CharacterDefense;
   onRemove?: () => void;
   removeLabel?: string;
@@ -21,9 +23,15 @@ type DefensePillProps = {
 // Defense Pill
 //------------------------------------------------------------------------------
 
-export function DefensePill({ children, defense, onRemove, removeLabel }: DefensePillProps) {
-  const { t } = useI18nLangContext(i18nContext);
-  const label = defense ? t(defense) : undefined;
+export function DefensePill({
+  children,
+  circumstance,
+  defense,
+  onRemove,
+  removeLabel,
+}: DefensePillProps) {
+  const { lang, t } = useI18nLangContext(i18nContext);
+  const label = defense ? [t(defense), circumstance?.[lang]].filter(Boolean).join(": ") : undefined;
   const DefenseIcon = defense ? defenseIcons[defense] : undefined;
 
   return (

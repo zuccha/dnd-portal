@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { I18nString } from "~/i18n/i18n-string";
 import { resolveNumeric } from "./contributions/numeric";
 import { resolveRoll } from "./contributions/roll";
 import {
@@ -72,6 +73,7 @@ export type ContributionOrigin =
   | { class_id: string; kind: "level"; level: number }
   | {
       benefit_id?: string;
+      circumstance?: I18nString;
       choice_id?: string;
       grant_path?: string;
       granted_by?: ContributionOrigin;

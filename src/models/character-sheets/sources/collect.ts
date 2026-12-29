@@ -89,6 +89,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
         sheet.feat_choices[path] ?? {},
         sheet.levels.length,
         catalogue,
+        sheet.illumination,
       );
       grant.benefits = resolvedBenefits(feat.benefits, scope);
       grant.choices = scope.answers;

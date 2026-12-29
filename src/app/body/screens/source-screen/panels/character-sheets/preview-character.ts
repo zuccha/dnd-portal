@@ -261,6 +261,7 @@ const torven = characterSheetSchema.parse({
     tool_variant_id: "5e021306-8d91-4a8f-b936-f2eb2b089fb3",
   },
   base: [
+    { operation: "grant", target: "feats", value: "799f79da-f7f6-4101-8798-a604ba785b1f" },
     { formula: "46", operation: "set", target: "age" },
     { formula: "224", operation: "set", target: "height_cm" },
     { formula: "145000", operation: "set", target: "weight_g" },
@@ -303,6 +304,11 @@ const torven = characterSheetSchema.parse({
     { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
     { formula: "1", operation: "alternative", target: "skills.survival.proficiency" },
   ],
+  feat_choices: {
+    "base/799f79da-f7f6-4101-8798-a604ba785b1f": {
+      "1c63cc7b-328b-4383-ae97-7d619397103f": ["dexterity"],
+    },
+  },
   hit_points: { current: 218, temporary: 0 },
   id: createUuid(),
   levels: Array.from({ length: 20 }, (_, i) => ({

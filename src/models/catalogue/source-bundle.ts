@@ -111,7 +111,7 @@ export const sourceBundleResourcesSchema = z
 // Source Bundle Version
 //------------------------------------------------------------------------------
 
-export const sourceBundleVersion = 23;
+export const sourceBundleVersion = 24;
 
 //------------------------------------------------------------------------------
 // Source Bundle Schema

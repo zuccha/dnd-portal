@@ -12,7 +12,9 @@ import { hasValidFormula, isValidFormula } from "~/models/character-sheets/valid
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import Select from "~/ui/select";
+import CircumstanceInput from "./circumstance-input";
 import ContributionValueSelect from "./contribution-value-select";
+import FormulaInput from "./formula-input";
 import SpellGrantEditor from "./spell-grant-editor";
 import { useContributionTargets } from "./use-contribution-targets";
 
@@ -39,6 +41,8 @@ export default function ContributionEditor({
 }: ContributionEditorProps) {
   const { t } = useI18nLangContext(i18nContext);
   const { condition, operation, target } = value;
+  const ValueInput =
+    operation === "add_dice" || operation === "subtract_dice" ? Input : FormulaInput;
   const groups = useContributionTargets(choices, target);
   const category = groups.find((group) =>
     group.items.some((item) => item.fields.some((field) => field.value === target)),
@@ -99,11 +103,11 @@ export default function ContributionEditor({
               <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
             )}
             {"formula" in value && (
-              <Input
+              <ValueInput
                 size="xs"
                 aria-label={t("formula")}
                 aria-invalid={!hasValidFormula(value, choices)}
-                placeholder={t("formula")}
+                placeholder={t("value")}
                 value={value.formula}
                 onValueChange={(formula) => onChange({ ...value, formula })}
               />
@@ -111,7 +115,8 @@ export default function ContributionEditor({
           </Grid>
         )}
         <HStack gap={1}>
-          <Input
+          <FormulaInput
+            resultType="boolean"
             size="xs"
             aria-label={t("condition")}
             aria-invalid={!!condition && !isValidFormula(condition, "boolean", choices)}
@@ -120,7 +125,7 @@ export default function ContributionEditor({
             onValueChange={(text) => onChange({ ...value, condition: text || undefined })}
           />
           {value.operation === "add" && (
-            <Input
+            <FormulaInput
               size="xs"
               aria-label={t("maximum")}
               aria-invalid={!!value.maximum && !isValidFormula(value.maximum, "number", choices)}
@@ -130,6 +135,10 @@ export default function ContributionEditor({
             />
           )}
         </HStack>
+        <CircumstanceInput
+          value={value.circumstance}
+          onChange={(circumstance) => onChange({ ...value, circumstance })}
+        />
       </VStack>
       <IconButton Icon={XIcon} label={t("remove")} onClick={onRemove} variant="ghost" size="xs" />
     </HStack>
@@ -150,6 +159,7 @@ const i18nContext = {
   property: { en: "Property", it: "Proprietà" },
   disadvantage: { en: "Disadvantage", it: "Svantaggio" },
   formula: { en: "Formula", it: "Formula" },
+  value: { en: "Value", it: "Valore" },
   grant: { en: "Grant", it: "Conferisci" },
   immunity: { en: "Immunity", it: "Immunità" },
   maximum: { en: "Maximum", it: "Massimo" },

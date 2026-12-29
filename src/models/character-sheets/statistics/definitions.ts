@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { creatureAbilities } from "../../types/creature-ability";
 import { creatureSkills, skillToAbility } from "../../types/creature-skill";
+import { illuminationReferences } from "../illumination";
 
 //------------------------------------------------------------------------------
 // Statistic Definition
@@ -112,9 +113,12 @@ export const rollTargetSchema = characterStatisticSchema.refine(
 // Allowed Variables
 //------------------------------------------------------------------------------
 
-export const allowedStatisticReferences = Object.fromEntries(
-  [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
-    variable,
-    "number" as const,
-  ]),
-);
+export const allowedStatisticReferences = {
+  ...illuminationReferences,
+  ...Object.fromEntries(
+    [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
+      variable,
+      "number" as const,
+    ]),
+  ),
+};

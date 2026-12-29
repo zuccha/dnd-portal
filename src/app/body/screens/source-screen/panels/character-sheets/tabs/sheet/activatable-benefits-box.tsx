@@ -8,6 +8,7 @@ import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
+import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import BenefitUses from "../../components/benefit-uses";
 import SheetDescription from "../../components/sheet-description";
@@ -88,6 +89,7 @@ export default function ActivatableBenefitsBox({
                     localizeResourceText(description, { lang, system }),
                     choices,
                   );
+                  const circumstance = row.circumstance?.[lang];
                   const open = expandedId === id;
                   return (
                     <Fragment key={id}>
@@ -109,21 +111,27 @@ export default function ActivatableBenefitsBox({
                           />
                         </chakra.td>
                         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
-                          {text ? (
-                            <chakra.button
-                              type="button"
-                              textAlign="start"
-                              cursor="pointer"
-                              aria-expanded={open}
+                          <Tooltip content={circumstance} disabled={!circumstance} showArrow>
+                            <chakra.span
+                              textDecoration={circumstance ? "underline dotted" : undefined}
                             >
-                              {label}
-                            </chakra.button>
-                          ) : (
-                            label
-                          )}
+                              {text ? (
+                                <chakra.button
+                                  type="button"
+                                  textAlign="start"
+                                  cursor="pointer"
+                                  aria-expanded={open}
+                                >
+                                  {label}
+                                </chakra.button>
+                              ) : (
+                                label
+                              )}
+                            </chakra.span>
+                          </Tooltip>
                         </chakra.td>
                         <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
-                          {recharge ? t(recharge) : "—"}
+                          {recharge.map(({ event }) => t(event)).join(", ") || "—"}
                         </chakra.td>
                       </chakra.tr>
                       {text && open && (

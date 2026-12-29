@@ -12,7 +12,11 @@ test("passive benefits are excluded and special activations track spent uses", (
   const base = { name: { en: "Benefit" } };
   const id = crypto.randomUUID();
   assert.equal(
-    benefitSchema.safeParse({ ...base, id, uses: { maximum: "1", recharge: "long_rest" } }).success,
+    benefitSchema.safeParse({
+      ...base,
+      id,
+      uses: { maximum: "1", recharge: [{ event: "long_rest" }] },
+    }).success,
     false,
   );
   const entries = applyBenefits(
@@ -23,7 +27,7 @@ test("passive benefits are excluded and special activations track spent uses", (
         ...base,
         activation: { type: "special" },
         id,
-        uses: { maximum: "@pb", recharge: "long_rest" },
+        uses: { maximum: "@pb", recharge: [{ event: "long_rest" }] },
       }),
     ],
     { id: crypto.randomUUID(), kind: "species" },
@@ -52,7 +56,7 @@ test("passive benefits are excluded and special activations track spent uses", (
         ...base,
         activation: { type: "special" },
         id,
-        uses: { maximum: "@level > 1", recharge: "none" },
+        uses: { maximum: "@level > 1", recharge: [] },
       }),
     ]),
     "invalid_benefit",
@@ -64,11 +68,11 @@ test("a benefit can recharge at dawn without a maximum", () => {
     activation: { type: "action" },
     id: crypto.randomUUID(),
     name: { en: "Benefit" },
-    uses: { recharge: "dawn" },
+    uses: { recharge: [{ event: "dawn" }] },
   });
   const entries = applyBenefits([benefit], { id: crypto.randomUUID(), kind: "species" }, () => {});
   const [row] = computeActivatableBenefits(entries, {}, {});
-  assert.equal(row?.recharge, "dawn");
+  assert.equal(row?.recharge[0]?.event, "dawn");
   assert.equal(row?.maximum, undefined);
   assert.equal(row?.invalidLimit, false);
 });
@@ -80,7 +84,7 @@ test("long rest includes short rest but neither resets dawn or non-recharging us
         activation: { type: "special" },
         id: crypto.randomUUID(),
         name: { en: recharge },
-        uses: { maximum: "1", recharge },
+        uses: { maximum: "1", recharge: recharge === "none" ? [] : [{ event: recharge }] },
       }),
     ),
     { id: crypto.randomUUID(), kind: "species" },
@@ -96,4 +100,93 @@ test("long rest includes short rest but neither resets dawn or non-recharging us
     );
   }
   assert.equal(Object.keys(spent).length, 4);
+});
+
+test("recharges use current remaining uses, preserve independent boxes and never stack", () => {
+  const id = crypto.randomUUID();
+  const benefit = benefitSchema.parse({
+    activation: { type: "special" },
+    id,
+    name: { en: "Example" },
+    uses: {
+      maximum: "5",
+      recharge: [
+        { amount: "2 - @remaining", condition: "@remaining < 2", event: "initiative" },
+        { amount: "1", condition: " ", event: "turn_start" },
+        { amount: "@pb", event: "own_turn_start" },
+        { condition: "", event: "long_rest" },
+      ],
+    },
+  });
+  assert.equal(validateBenefits([benefit]), undefined);
+  const entries = applyBenefits([benefit], { id: crypto.randomUUID(), kind: "species" }, () => {});
+  const rows = computeActivatableBenefits(entries, { "@pb": 2 }, {});
+  const saved = { [id]: [true, false, true, false, true] };
+  assert.deepEqual(rechargeBenefits(saved, rows, "turn_start")[id], [
+    true,
+    false,
+    true,
+    false,
+    false,
+  ]);
+  assert.deepEqual(rechargeBenefits(saved, rows, "own_turn_start")[id], [
+    true,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  assert.deepEqual(saved[id], [true, false, true, false, true]);
+  assert.deepEqual(rechargeBenefits(saved, rows, "long_rest"), {});
+  for (const used of [0, 1, 2, 3, 4, 5]) {
+    assert.equal(rechargeBenefits({ [id]: used }, rows, "initiative")[id], Math.min(used, 3));
+  }
+  assert.equal(validateBenefits([{ ...benefit, condition: "@remaining == 0" }]), "invalid_benefit");
+});
+test("a missing maximum does not make a conditional recharge unconditional", () => {
+  const id = crypto.randomUUID();
+  const benefit = benefitSchema.parse({
+    activation: { type: "action" },
+    id,
+    name: { en: "Example" },
+    uses: {
+      recharge: [
+        { condition: "@remaining == 0", event: "initiative" },
+        { amount: "1", event: "dawn" },
+      ],
+    },
+  });
+  const entries = applyBenefits([benefit], { id: crypto.randomUUID(), kind: "species" }, () => {});
+  const rows = computeActivatableBenefits(entries, {}, {});
+  const spent = { [id]: 3 };
+  assert.deepEqual(rechargeBenefits(spent, rows, "initiative"), spent);
+  assert.deepEqual(rechargeBenefits(spent, rows, "dawn"), { [id]: 2 });
+});
+
+test("contributions inherit benefit circumstances per language", () => {
+  const benefit = benefitSchema.parse({
+    activation: { type: "free" },
+    circumstance: { en: "In darkness", it: "Al buio" },
+    condition: "@darkness",
+    contributions: [
+      { circumstance: { it: "Solo al buio" }, operation: "advantage", target: "initiative" },
+    ],
+    id: crypto.randomUUID(),
+    name: { en: "Shadow" },
+  });
+  const origins: unknown[] = [];
+  const entries = applyBenefits(
+    [benefit],
+    { id: crypto.randomUUID(), kind: "species" },
+    (_, origin) => origins.push("circumstance" in origin && origin.circumstance),
+  );
+  assert.deepEqual(origins, [{ en: "In darkness", it: "Solo al buio" }]);
+  assert.equal(
+    computeActivatableBenefits(entries, { "@darkness": false }, {})[0]?.status,
+    "condition_not_met",
+  );
+  assert.deepEqual(
+    computeActivatableBenefits(entries, { "@darkness": true }, {})[0]?.circumstance,
+    benefit.circumstance,
+  );
 });

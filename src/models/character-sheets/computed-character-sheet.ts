@@ -13,6 +13,7 @@ import type { CreatureAbility } from "../types/creature-ability";
 import type { CharacterSheet, CharacterDefense } from "./character-sheet";
 import type { SheetCatalogue } from "./choices/resources";
 import type { ComputedStatistic } from "./contribution";
+import type { FormulaValue } from "./formula";
 import type { ComputedCharacterClass } from "./sources/levels";
 
 //------------------------------------------------------------------------------
@@ -92,7 +93,7 @@ export function computeCharacterSheet(
   catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   const contributions = collectContributions(sheet, catalogue);
-  const resolved = resolveStatistics(contributions.groups, sheet.levels.length);
+  const resolved = resolveStatistics(contributions.groups, sheet.levels.length, sheet.illumination);
   return buildComputedCharacterSheet(sheet, contributions, resolved, catalogue);
 }
 
@@ -205,9 +206,9 @@ function buildComputedCharacterSheet(
 
 function visibleBenefits(
   entries: ReturnType<typeof collectContributions>["speciesBenefits"],
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
 ) {
-  const level = values["@level"] ?? 0;
+  const level = Number(values["@level"] ?? 0);
   return evaluateConditions(entries, values)
     .filter((entry) => entry.status === "applied")
     .map((entry) => ({

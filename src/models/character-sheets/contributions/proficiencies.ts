@@ -2,6 +2,7 @@ import { evaluateConditions } from "./conditions";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { ProficiencyContribution } from "../character-sheet";
 import type { ContributionOrigin } from "../contribution";
+import type { FormulaValue } from "../formula";
 import type { collectLevels } from "../sources/levels";
 //------------------------------------------------------------------------------
 // Compute Proficiencies
@@ -9,7 +10,7 @@ import type { collectLevels } from "../sources/levels";
 
 export function computeProficiencies(
   entries: SourcedProficiency[],
-  values: Record<string, number>,
+  values: Record<string, FormulaValue>,
   classNotes: ReturnType<typeof collectLevels>["classNotes"],
   catalogue?: ActiveSourceCatalogue,
 ) {

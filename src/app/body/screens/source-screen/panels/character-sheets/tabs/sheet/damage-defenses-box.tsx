@@ -1,4 +1,5 @@
 import { HStack } from "@chakra-ui/react";
+import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { DefensePill } from "../../components/defense-pill";
@@ -8,6 +9,7 @@ import { DefensePill } from "../../components/defense-pill";
 //------------------------------------------------------------------------------
 
 type DamageDefensesBoxProps = {
+  circumstances: Record<string, I18nString | undefined>;
   defenses: Record<string, CharacterDefense>;
 };
 
@@ -15,7 +17,7 @@ type DamageDefensesBoxProps = {
 // Damage Defenses Box
 //------------------------------------------------------------------------------
 
-export default function DamageDefensesBox({ defenses }: DamageDefensesBoxProps) {
+export default function DamageDefensesBox({ circumstances, defenses }: DamageDefensesBoxProps) {
   const options = useDamageTypeOptions();
   const selected = options.filter(({ value }) => defenses[value]);
 
@@ -23,7 +25,7 @@ export default function DamageDefensesBox({ defenses }: DamageDefensesBoxProps) 
   return (
     <HStack align="center" gap={1} wrap="wrap">
       {selected.map(({ label, value }) => (
-        <DefensePill key={value} defense={defenses[value]}>
+        <DefensePill circumstance={circumstances[value]} key={value} defense={defenses[value]}>
           {label}
         </DefensePill>
       ))}

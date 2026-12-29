@@ -98,19 +98,20 @@ export function withTarget(
   entry: BenefitContribution,
   target: BenefitContribution["target"],
 ): BenefitContribution {
-  const { condition } = entry;
+  const { circumstance, condition } = entry;
   if (target === entry.target) return entry;
   if (target === "spells")
     return {
+      circumstance,
       condition,
       operation: "grant",
       target,
       value: { ability: "intelligence", spell_id: "" },
     };
-  if (isValueTarget(target)) return { ...initialValues[target], condition };
+  if (isValueTarget(target)) return { ...initialValues[target], circumstance, condition };
   if (!("value" in entry) && operationsFor(target).includes(entry.operation))
     return benefitContributionSchema.parse({ ...entry, target });
-  return { condition, formula: "0", operation: "add", target };
+  return { circumstance, condition, formula: "0", operation: "add", target };
 }
 
 //------------------------------------------------------------------------------
@@ -130,18 +131,24 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       ? ({ ...entry, operation } as BenefitContribution)
       : entry;
   }
-  const { condition, target } = entry;
+  const { circumstance, condition, target } = entry;
   switch (operation) {
     case "advantage":
     case "disadvantage":
-      return benefitContributionSchema.parse({ condition, operation, target });
+      return benefitContributionSchema.parse({ circumstance, condition, operation, target });
     case "add_dice":
     case "subtract_dice": {
       const formula =
         entry.operation === "add_dice" || entry.operation === "subtract_dice"
           ? entry.formula
           : "1d4";
-      return benefitContributionSchema.parse({ condition, formula, operation, target });
+      return benefitContributionSchema.parse({
+        circumstance,
+        condition,
+        formula,
+        operation,
+        target,
+      });
     }
     case "add":
     case "set":
@@ -152,6 +159,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
           ? entry.formula.trim() || "0"
           : "0";
       return benefitContributionSchema.parse({
+        circumstance,
         condition: condition?.trim() || undefined,
         formula,
         operation,

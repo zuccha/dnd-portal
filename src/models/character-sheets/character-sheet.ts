@@ -8,6 +8,7 @@ import { weaponTypeSchema } from "../types/weapon-type";
 import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 import { spellContributionSchema } from "./contributions/spells";
+import { illuminationSchema } from "./illumination";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
@@ -238,6 +239,9 @@ export const characterSheetSchema = z.object({
 
   // Death saves
   death_saves: deathSavesSchema,
+
+  // Environment
+  illumination: illuminationSchema.default(null),
 
   // Conditions
   conditions: z

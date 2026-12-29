@@ -21,18 +21,24 @@ type StatisticValueProps = {
 //------------------------------------------------------------------------------
 
 export default function StatisticValue({ format, label, signed, statistic }: StatisticValueProps) {
-  const { ti } = useI18nLangContext(i18nContext);
+  const { lang, ti } = useI18nLangContext(i18nContext);
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
   const number = value === undefined ? "—" : formatValue(value);
   const result = dice ? `${number} ${dice}` : number;
 
-  const summary = advantage ? ti(advantage, result) : result;
+  const circumstances = new Set<string>();
+  for (const { origin, status } of statistic.contributions) {
+    if (status !== "applied" || !("circumstance" in origin)) continue;
+    const text = origin.circumstance?.[lang];
+    if (text) circumstances.add(text);
+  }
+  const summary = [advantage ? ti(advantage, result) : result, ...circumstances].join(" · ");
 
   return (
     <Tooltip
       content={summary}
-      disabled={!advantage && !dice}
+      disabled={!advantage && !dice && !circumstances.size}
       positioning={{ placement: "top" }}
       showArrow
     >
@@ -45,7 +51,7 @@ export default function StatisticValue({ format, label, signed, statistic }: Sta
         gap="0.16em"
         me={advantage ? "-0.83em" : undefined}
         whiteSpace="nowrap"
-        textDecoration={dice ? "underline dotted" : "none"}
+        textDecoration={dice || circumstances.size ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
         type="button"
       >

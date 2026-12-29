@@ -3,7 +3,7 @@ import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
 import { explicitOptions } from "./choices/sources";
 import { diceFormulaSchema } from "./contribution";
-import { compileFormula } from "./formula";
+import { compileFormula, type FormulaReferences } from "./formula";
 import { allowedStatisticReferences } from "./statistics/definitions";
 import type { BenefitContribution } from "./benefit";
 import type { Choice } from "./choices/schema";
@@ -16,16 +16,32 @@ export function isValidFormula(
   source: string | undefined,
   type: "boolean" | "number",
   choices: Choice[] = [],
+  extra: FormulaReferences = {},
 ) {
   if (source === undefined) return true;
   try {
     return (
-      compileFormula(source, { ...allowedStatisticReferences, ...choiceVariables(choices) })
-        .type === type
+      compileFormula(source, {
+        ...allowedStatisticReferences,
+        ...choiceVariables(choices),
+        ...extra,
+      }).type === type
     );
   } catch {
     return false;
   }
+}
+
+//------------------------------------------------------------------------------
+// Validate Recharge Formula
+//------------------------------------------------------------------------------
+
+export function validRechargeFormula(
+  source: string | undefined,
+  type: "number" | "boolean",
+  choices: Choice[],
+) {
+  return !source?.trim() || isValidFormula(source, type, choices, { "@remaining": "number" });
 }
 
 //------------------------------------------------------------------------------
@@ -63,6 +79,11 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
       ) ||
       !benefitSchema.safeParse(benefit).success ||
       !Object.values(benefit.name).some((name) => name?.trim()) ||
+      benefit.uses?.recharge.some(
+        ({ amount, condition }) =>
+          !validRechargeFormula(amount, "number", choices) ||
+          !validRechargeFormula(condition, "boolean", choices),
+      ) ||
       !isValidFormula(benefit.uses?.maximum, "number", choices) ||
       !isValidFormula(benefit.condition, "boolean", choices)
     )

@@ -6,6 +6,7 @@ import RichTextTextareaField from "~/ui/rich-text-textarea-field";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import ChoiceOptionSelector from "./choice-option-selector";
 import ChoiceSourcesEditor from "./choice-sources-editor";
+import FormulaInput from "./formula-input";
 
 //------------------------------------------------------------------------------
 // Choice Editor Props
@@ -80,7 +81,8 @@ export default function ChoiceEditor({
         value={description[lang] ?? ""}
         onValueChange={(v) => update({ ...c, description: { ...description, [lang]: v } })}
       />
-      <Input
+      <FormulaInput
+        resultType="boolean"
         size="xs"
         placeholder={t("condition")}
         value={condition ?? ""}

@@ -21,56 +21,78 @@ export const activationTypeSchema = z.enum([
 // Benefit Recharge
 //------------------------------------------------------------------------------
 
-export const rechargeSchema = z.enum(["short_rest", "long_rest", "dawn", "none"]);
+export const rechargeEventSchema = z.enum([
+  "turn_start",
+  "own_turn_start",
+  "initiative",
+  "short_rest",
+  "long_rest",
+  "dawn",
+]);
+export type RechargeEvent = z.infer<typeof rechargeEventSchema>;
+
+//------------------------------------------------------------------------------
+// Recharge Rule
+//------------------------------------------------------------------------------
+
+export const rechargeSchema = z.object({
+  amount: z.string().trim().optional(),
+  condition: z.string().trim().optional(),
+  event: rechargeEventSchema,
+});
+export type Recharge = z.infer<typeof rechargeSchema>;
+
 //------------------------------------------------------------------------------
 // Benefit Contribution Templates
 //------------------------------------------------------------------------------
 
-export const benefitContributionSchema = z.union([
-  contributionWithTargetSchema,
-  z.object({
-    condition: z.string().optional(),
-    operation: z.literal("grant"),
-    target: z.literal("feats"),
-    value: choiceReferenceSchema,
-  }),
-  spellTemplateSchema,
-  contributionSchema.and(
+export const benefitContributionSchema = z
+  .union([
+    contributionWithTargetSchema,
     z.object({
-      target: z.union([
-        z.templateLiteral([
-          "skills.",
-          z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
-          ".",
-          z.enum(["modifier", "proficiency", "passive"]),
-        ]),
-        z.templateLiteral([
-          "abilities.",
-          z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
-          ".",
-          z.enum(["score", "maximum", "modifier", "save", "save_proficiency"]),
-        ]),
-      ]),
+      condition: z.string().optional(),
+      operation: z.literal("grant"),
+      target: z.literal("feats"),
+      value: choiceReferenceSchema,
     }),
-  ),
-  z.object({
-    condition: z.string().optional(),
-    operation: z.enum(["resistance", "immunity", "vulnerability", "revoke"]),
-    target: z.enum(["condition_defenses", "damage_defenses"]),
-    value: choiceReferenceSchema,
-  }),
-  z.object({
-    condition: z.string().optional(),
-    operation: z.enum(["grant", "revoke"]),
-    target: z.enum([
-      "proficiencies.armor_ids",
-      "proficiencies.weapon_ids",
-      "proficiencies.tool_ids",
-      "proficiencies.language_ids",
-    ]),
-    value: choiceReferenceSchema,
-  }),
-]);
+    spellTemplateSchema,
+    contributionSchema.and(
+      z.object({
+        target: z.union([
+          z.templateLiteral([
+            "skills.",
+            z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
+            ".",
+            z.enum(["modifier", "proficiency", "passive"]),
+          ]),
+          z.templateLiteral([
+            "abilities.",
+            z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
+            ".",
+            z.enum(["score", "maximum", "modifier", "save", "save_proficiency"]),
+          ]),
+        ]),
+      }),
+    ),
+    z.object({
+      condition: z.string().optional(),
+      operation: z.enum(["resistance", "immunity", "vulnerability", "revoke"]),
+      target: z.enum(["condition_defenses", "damage_defenses"]),
+      value: choiceReferenceSchema,
+    }),
+    z.object({
+      condition: z.string().optional(),
+      operation: z.enum(["grant", "revoke"]),
+      target: z.enum([
+        "proficiencies.armor_ids",
+        "proficiencies.weapon_ids",
+        "proficiencies.tool_ids",
+        "proficiencies.language_ids",
+      ]),
+      value: choiceReferenceSchema,
+    }),
+  ])
+  .and(z.object({ circumstance: i18nStringSchema.optional() }));
 
 //------------------------------------------------------------------------------
 // Benefit
@@ -79,6 +101,7 @@ export const benefitContributionSchema = z.union([
 export const benefitSchema = z
   .object({
     activation: z.object({ type: activationTypeSchema }).optional(),
+    circumstance: i18nStringSchema.optional(),
     condition: z.string().trim().min(1).optional(),
     contributions: z.array(benefitContributionSchema).default([]),
     description: i18nStringSchema.default({}),
@@ -90,7 +113,10 @@ export const benefitSchema = z
       .optional(),
     group: optionRequirementSchema.optional(),
     uses: z
-      .object({ maximum: z.string().trim().min(1).optional(), recharge: rechargeSchema })
+      .object({
+        maximum: z.string().trim().min(1).optional(),
+        recharge: z.array(rechargeSchema).default([]),
+      })
       .optional(),
   })
   .refine(({ activation, uses }) => !uses || !!activation, {

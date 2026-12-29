@@ -14,6 +14,9 @@ export default function FormulaGuide() {
   const [query, setQuery] = useState("");
   const variables = [
     { label: t("level"), variable: "@level" },
+    { label: t("bright_light"), variable: "@bright_light" },
+    { label: t("dim_light"), variable: "@dim_light" },
+    { label: t("darkness"), variable: "@darkness" },
     ...formulaVariables().map(({ target, variable }) => ({ label: target, variable })),
   ];
   const matches = variables.filter(({ label, variable }) =>
@@ -64,6 +67,9 @@ export default function FormulaGuide() {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  bright_light: { en: "Bright Light", it: "Luce Intensa" },
+  darkness: { en: "Darkness", it: "Oscurità" },
+  dim_light: { en: "Dim Light", it: "Luce Fioca" },
   empty: { en: "No matching variables.", it: "Nessuna variabile trovata." },
   example: {
     en: "Formula: 10 + @dex_mod. Condition: @level >= 5. Dice: 1d4 (dice operations only).",

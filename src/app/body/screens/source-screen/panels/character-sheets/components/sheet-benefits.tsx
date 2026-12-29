@@ -8,6 +8,7 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
+import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import { useChoiceText } from "../use-choice-text";
 import BenefitUses from "./benefit-uses";
@@ -53,6 +54,7 @@ export default function SheetBenefits({
         (grantPath ? item.origin.grant_path === grantPath : item.origin.kind === "species") &&
         item.origin.benefit_id === id,
     );
+    const circumstance = grantPath ? undefined : b.circumstance?.[lang];
     const name = localizeResourceText(b.name, context);
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
@@ -73,9 +75,15 @@ export default function SheetBenefits({
         opacity={b.unlock_level === null ? undefined : 0.6}
       >
         <HStack wrap="wrap" mb={body ? 1 : 0}>
-          <Text fontSize="sm" fontWeight="bold">
-            {title}
-          </Text>
+          <Tooltip content={circumstance} disabled={!circumstance} showArrow>
+            <Text
+              textDecoration={circumstance ? "underline dotted" : undefined}
+              fontSize="sm"
+              fontWeight="bold"
+            >
+              {title}
+            </Text>
+          </Tooltip>
           {benefit && (
             <Box alignSelf="center">
               <BenefitUses
@@ -87,9 +95,9 @@ export default function SheetBenefits({
               />
             </Box>
           )}
-          {benefit?.recharge && benefit.recharge !== "none" && (
+          {benefit && benefit.recharge.length > 0 && (
             <Text fontSize="sm" color="fg.muted">
-              [{t(benefit.recharge)}]
+              [{benefit.recharge.map(({ event }) => t(event)).join(", ")}]
             </Text>
           )}
         </HStack>

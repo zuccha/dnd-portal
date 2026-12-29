@@ -20,7 +20,7 @@ test("a feat cycle stops locally and independent grants retain their choices and
     contributions: [grant(value), { formula: "1", operation: "add", target: "initiative" }],
     id: crypto.randomUUID(),
     name,
-    uses: { maximum: "1", recharge: "long_rest" },
+    uses: { maximum: "1", recharge: [{ event: "long_rest" }] },
   });
   const catalogue = {
     feat: new Map([

@@ -4,9 +4,9 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { validChoiceCondition } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import type { ReplacementRule } from "~/models/character-sheets/choices/schema";
-import Input from "~/ui/input";
 import Select from "~/ui/select";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import FormulaInput from "./formula-input";
 import SortableEditorEntry from "./sortable-editor-entry";
 import { useEditorList } from "./use-editor-list";
 
@@ -108,7 +108,8 @@ export default function ReplacementRulesEditor({
                 onChange={(e) => update({ count: Number(e.target.value) })}
               />
             </HStack>
-            <Input
+            <FormulaInput
+              resultType="boolean"
               size="xs"
               placeholder={t("condition")}
               aria-label={t("condition")}
