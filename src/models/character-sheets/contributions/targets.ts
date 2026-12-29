@@ -2,12 +2,16 @@ import { benefitContributionSchema, type BenefitContribution } from "../benefit"
 import { characterDefenseSchema, type ContributionWithTarget } from "../character-sheet";
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema, statistics } from "../statistics/definitions";
+import { standardCurrencies } from "./currencies";
 
 //------------------------------------------------------------------------------
 // Value Targets
 //------------------------------------------------------------------------------
 
-type ValueContribution = Extract<ContributionWithTarget, { value: string }>;
+type ValueContribution = Exclude<
+  Extract<ContributionWithTarget, { value: string }>,
+  { target: "currencies" }
+>;
 
 //------------------------------------------------------------------------------
 // Initial Values
@@ -45,6 +49,7 @@ const initialValues = {
 //------------------------------------------------------------------------------
 
 export const contributionTargets = [
+  "currencies" as const,
   "spells" as const,
   ...characterStatisticSchema.options,
   ...(Object.keys(initialValues) as ValueContribution["target"][]),
@@ -64,6 +69,7 @@ function isValueTarget(
 //------------------------------------------------------------------------------
 
 export function operationsFor(target: BenefitContribution["target"]): string[] {
+  if (target === "currencies") return ["grant", "revoke"];
   if (target === "spells" || target === "feats") return ["grant"];
   if (isValueTarget(target)) {
     switch (initialValues[target].operation) {
@@ -100,6 +106,8 @@ export function withTarget(
 ): BenefitContribution {
   const { circumstance, condition } = entry;
   if (target === entry.target) return entry;
+  if (target === "currencies")
+    return { circumstance, condition, operation: "grant", target, value: standardCurrencies[0]! };
   if (target === "spells")
     return {
       circumstance,
@@ -120,6 +128,21 @@ export function withTarget(
 
 export function withOperation(entry: BenefitContribution, operation: string): BenefitContribution {
   if (entry.operation === operation || entry.target === "spells") return entry;
+  if (entry.target === "currencies") {
+    if (entry.operation === "grant")
+      return { ...entry, operation: "revoke", value: entry.value.id };
+    const id = entry.value;
+    return {
+      ...entry,
+      operation: "grant",
+      value: standardCurrencies.find((c) => c.id === id) ?? {
+        ...standardCurrencies[0]!,
+        id,
+        name: {},
+        abbreviation: {},
+      },
+    };
+  }
   if ("value" in entry) {
     if (entry.operation === "set") return entry;
     if (entry.target === "condition_defenses" || entry.target === "damage_defenses")

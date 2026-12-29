@@ -7,6 +7,7 @@ import { creatureSkillSchema } from "../types/creature-skill";
 import { weaponTypeSchema } from "../types/weapon-type";
 import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
+import { currencyBalancesSchema, currencyContributionSchema } from "./contributions/currencies";
 import { spellContributionSchema } from "./contributions/spells";
 import { illuminationSchema } from "./illumination";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
@@ -124,6 +125,7 @@ export type FeatContribution = z.infer<typeof featContributionSchema>;
 //------------------------------------------------------------------------------
 
 export const contributionWithTargetSchema = z.union([
+  currencyContributionSchema,
   defenseContributionSchema,
   featContributionSchema,
   proficiencyContributionSchema,
@@ -221,6 +223,14 @@ export const characterSheetSchema = z.object({
 
   // Class progression
   levels: z.array(characterSheetLevelSchema).default([]),
+
+  // Inventory
+  inventory: z
+    .object({
+      currency: currencyBalancesSchema.default({}),
+      track_coin_weight: z.boolean().default(true),
+    })
+    .prefault({}),
 
   // Equipment
   shield_equipped: z.boolean().default(false),

@@ -11,6 +11,7 @@ import CharacterTabs from "./character-tabs";
 import { previewKeySchema, usePreviewCharacter, useSelectedPreview } from "./preview-character";
 import PreviewControls from "./preview-controls";
 import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabilities-panel";
+import CharacterInventoryPanel from "./tabs/inventory/character-inventory-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
 
@@ -60,6 +61,14 @@ export default function CharacterSheetsRoute() {
                 key={selected}
                 computed={computed}
                 onChange={(update) => setCharacter(update)}
+              />
+            ),
+            inventory: (
+              <CharacterInventoryPanel
+                key={selected}
+                inventory={computed.inventory}
+                palette={palette}
+                onChange={setCharacter}
               />
             ),
             origins: (

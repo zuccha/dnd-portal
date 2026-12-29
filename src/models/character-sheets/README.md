@@ -385,3 +385,28 @@ dalla radice del progetto:
 ```sh
 npm test
 ```
+
+## Monete
+
+Il target `currencies` definisce le valute disponibili. Le cinque definizioni base
+sono `copper`, `silver`, `electrum`, `gold` e `platinum` (10 g ciascuna).
+Un nuovo `grant` con lo stesso ID sostituisce la definizione, senza convertire
+il saldo. `revoke` esclude la valuta dai totali senza cancellarne la quantità
+in `inventory.currency`. I saldi sono numeri interi non negativi.
+
+```ts
+{
+  operation: "grant",
+  target: "currencies",
+  value: {
+    abbreviation: { en: "DS", it: "DR" },
+    color: "#dda923",
+    id: "dragon",
+    name: { en: "Dragon", it: "Dragone" },
+    value_gp: 5,
+    weight_g: 4,
+  },
+}
+
+{ operation: "revoke", target: "currencies", value: "dragon" }
+```

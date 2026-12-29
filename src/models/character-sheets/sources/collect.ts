@@ -1,5 +1,6 @@
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
+import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { collectBackground } from "./background";
@@ -52,6 +53,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const featUses: ReturnType<typeof applyBenefits> = [];
   const groups = defaultContributions();
   const spells: (SpellContribution & { origin: ContributionOrigin })[] = [];
+  const currencies: (CurrencyContribution & { origin: ContributionOrigin })[] = [];
   const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
   const proficiencies: (ProficiencyContribution & { origin: ContributionOrigin })[] = [];
   const traits: (TraitContribution & { origin: ContributionOrigin })[] = [];
@@ -60,6 +62,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     if (!("value" in entry)) {
       const { target, ...definition } = entry;
       groups[statistics[target].variable]!.push({ ...definition, origin });
+    } else if (entry.target === "currencies") {
+      currencies.push({ ...entry, origin });
     } else if (entry.target === "damage_defenses" || entry.target === "condition_defenses") {
       defenses.push({ ...entry, origin });
     } else if (entry.target === "feats") {
@@ -114,6 +118,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     }
   }
 
+  for (const value of standardCurrencies)
+    apply({ operation: "grant", target: "currencies", value }, { kind: "base" });
   for (const entry of sheet.base) apply(entry, { kind: "base" });
 
   const species = collectSpecies(sheet, apply, catalogue);
@@ -130,6 +136,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     backgroundToolVariant,
     classes,
     classNotes,
+    currencies,
     defenses,
     feats,
     groups,

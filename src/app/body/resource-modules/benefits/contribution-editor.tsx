@@ -12,6 +12,8 @@ import { hasValidFormula, isValidFormula } from "~/models/character-sheets/valid
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import Select from "~/ui/select";
+import CurrencyFields from "../currency-fields";
+import { useResourceEditorLang } from "../resource-editor-language-context";
 import CircumstanceInput from "./circumstance-input";
 import ContributionValueSelect from "./contribution-value-select";
 import FormulaInput from "./formula-input";
@@ -40,6 +42,7 @@ export default function ContributionEditor({
   value,
 }: ContributionEditorProps) {
   const { t } = useI18nLangContext(i18nContext);
+  const { lang } = useResourceEditorLang();
   const { condition, operation, target } = value;
   const ValueInput =
     operation === "add_dice" || operation === "subtract_dice" ? Input : FormulaInput;
@@ -99,8 +102,33 @@ export default function ContributionEditor({
               value={operation}
               onValueChange={(next) => onChange(withOperation(value, next))}
             />
-            {"value" in value && (
-              <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
+            {value.target === "currencies" ? (
+              <>
+                <Input
+                  size="xs"
+                  aria-label={t("currency_id")}
+                  placeholder={t("currency_id")}
+                  value={value.operation === "grant" ? value.value.id : value.value}
+                  onValueChange={(id) =>
+                    onChange(
+                      value.operation === "grant"
+                        ? { ...value, value: { ...value.value, id } }
+                        : { ...value, value: id },
+                    )
+                  }
+                />
+                {value.operation === "grant" && (
+                  <CurrencyFields
+                    lang={lang}
+                    value={value.value}
+                    onChange={(next) => onChange({ ...value, value: next })}
+                  />
+                )}
+              </>
+            ) : (
+              "value" in value && (
+                <ContributionValueSelect choices={choices} entry={value} onChange={onChange} />
+              )
             )}
             {"formula" in value && (
               <ValueInput
@@ -155,6 +183,7 @@ const i18nContext = {
   advantage: { en: "Advantage", it: "Vantaggio" },
   alternative: { en: "Set if better", it: "Imposta se migliore" },
   category: { en: "Category", it: "Categoria" },
+  currency_id: { en: "Currency ID", it: "ID moneta" },
   condition: { en: "Condition", it: "Condizione" },
   property: { en: "Property", it: "Proprietà" },
   disadvantage: { en: "Disadvantage", it: "Svantaggio" },

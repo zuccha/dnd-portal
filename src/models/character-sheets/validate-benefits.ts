@@ -111,7 +111,11 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
           !choiceReferences(choices, "resource", "spell").includes(spell_id)
         )
           return "invalid_benefit";
-      } else if ("value" in entry && entry.value.startsWith("#")) {
+      } else if (
+        "value" in entry &&
+        typeof entry.value === "string" &&
+        entry.value.startsWith("#")
+      ) {
         const kind = resourceTargets[entry.target as keyof typeof resourceTargets];
         if (!kind || !choiceReferences(choices, "resource", kind).includes(entry.value))
           return "invalid_benefit";

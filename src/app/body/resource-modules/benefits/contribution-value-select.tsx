@@ -23,8 +23,10 @@ import BenefitResourceSearch from "./benefit-resource-search";
 
 type ContributionValueSelectProps = {
   choices: Choice[];
-  entry: Extract<BenefitContribution, { value: string }>;
-  onChange: (next: Extract<BenefitContribution, { value: string }>) => void;
+  entry: Exclude<Extract<BenefitContribution, { value: string }>, { target: "currencies" }>;
+  onChange: (
+    next: Exclude<Extract<BenefitContribution, { value: string }>, { target: "currencies" }>,
+  ) => void;
 };
 
 //------------------------------------------------------------------------------

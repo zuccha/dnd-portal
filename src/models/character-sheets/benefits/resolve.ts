@@ -71,6 +71,10 @@ export function applyBenefits(
 //------------------------------------------------------------------------------
 
 function* expand(entry: BenefitContribution, scope: ChoiceScope) {
+  if (entry.target === "currencies") {
+    yield { definition: entry, selection: undefined };
+    return;
+  }
   if (entry.target === "spells") {
     const { ability, spell_id } = entry.value;
     const stat = ability.startsWith("#") ? scope.bindings.get(ability)?.[0]?.value : ability;

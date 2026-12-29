@@ -84,6 +84,7 @@ const brunilde = characterSheetSchema.parse({
   ],
   hit_points: { current: 41, temporary: 0 },
   id: createUuid(),
+  inventory: { currency: { copper: 12, gold: 45, silver: 30 } },
   levels: [
     { class_id: fighterId, hit_points: 10, hit_points_method: "maximum" },
     { class_id: fighterId, hit_points: 8, hit_points_method: "roll" },
@@ -182,6 +183,7 @@ const elara = characterSheetSchema.parse({
   ],
   hit_points: { current: 32, temporary: 8 },
   id: createUuid(),
+  inventory: { currency: { electrum: 3, gold: 82, platinum: 4, silver: 6 } },
   levels: [
     ...Array.from({ length: 7 }, (_, i) => ({
       class_id: "9e6324a8-e184-4e37-8c55-d7fc30ddb428",
@@ -311,6 +313,7 @@ const torven = characterSheetSchema.parse({
   },
   hit_points: { current: 218, temporary: 0 },
   id: createUuid(),
+  inventory: { currency: { gold: 172, platinum: 45 } },
   levels: Array.from({ length: 20 }, (_, i) => ({
     class_id: "15e27c30-d21e-4e8a-b9f7-3695d568fc51",
     hit_die_spent: i < 6,
@@ -385,6 +388,7 @@ const human = characterSheetSchema.parse({
   },
   hit_points: { current: 30, temporary: 0 },
   id: createUuid(),
+  inventory: { currency: { copper: 8, gold: 19, silver: 11 } },
   levels: brunilde.levels.slice(0, 3),
   name: "Dario Valenti",
   source_id: brunilde.source_id,

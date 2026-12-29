@@ -33,6 +33,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     passive_skills: ["insight", "investigation", "perception"],
     personality: "",
     illumination: null,
+    inventory: { currency: {}, track_coin_weight: true },
     shield_equipped: false,
     species: null,
     feat_choices: {},
@@ -287,4 +288,84 @@ test("all defenses respect exclusions, conditions and later overrides", () => {
   assert.deepEqual(result.condition_defenses, { [a!]: "vulnerability" });
   assert.equal(result.defense_sources.damage_defenses[d!]?.value, "all");
   assert.equal(result.defense_sources.damage_defenses[b!]?.value, b);
+});
+
+test("coins retain separate balances and revocation never destroys them", () => {
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { currency: { copper: 10, silver: 3, electrum: 1, gold: 2, platinum: 1 } },
+  });
+  const inventory = computeCharacterSheet(parsed).inventory;
+  assert.deepEqual(
+    inventory.currencies.map((c) => c.quantity),
+    [10, 3, 1, 2, 1],
+  );
+  assert.equal(inventory.weight_g, 170);
+  assert.equal(inventory.value_gp, 12.9);
+  const hidden = characterSheetSchema.parse({
+    ...parsed,
+    custom: [
+      { id: crypto.randomUUID(), operation: "revoke", target: "currencies", value: "platinum" },
+    ],
+  });
+  const result = computeCharacterSheet(hidden).inventory;
+  assert.equal(result.hidden[0]?.currency.id, "platinum");
+  assert.equal(result.hidden[0]?.revoke_id, hidden.custom[0]?.id);
+  assert.equal(result.currencies.length, 4);
+  assert.equal(result.weight_g, 160);
+  assert.equal(result.value_gp, 2.9);
+  const restored = characterSheetSchema.parse(
+    JSON.parse(JSON.stringify({ ...hidden, custom: [] })),
+  );
+  assert.deepEqual(computeCharacterSheet(restored).inventory, inventory);
+});
+
+test("custom currency definitions respect conditions, order and origin", () => {
+  const coin = {
+    abbreviation: { en: "DS" },
+    color: "#e9ac33",
+    id: "dragon",
+    name: { en: "Dragon" },
+    value_gp: 5,
+    weight_g: 4,
+  };
+  const grant = { operation: "grant", target: "currencies", value: coin };
+  const id = crypto.randomUUID();
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    base: [grant],
+    custom: [{ ...grant, condition: "@darkness", id, value: { ...coin, value_gp: 7 } }],
+    inventory: { currency: { dragon: 3 } },
+  });
+  const inventory = computeCharacterSheet(parsed).inventory;
+  assert.equal(inventory.currencies.length, 6);
+  assert.equal(inventory.weight_g, 12);
+  assert.equal(inventory.value_gp, 21);
+  assert.deepEqual(inventory.contributions.at(-1)?.origin, { id, kind: "custom" });
+  assert.equal(
+    computeCharacterSheet({ ...parsed, illumination: "bright_light" }).inventory.value_gp,
+    15,
+  );
+});
+
+test("coin balances must be nonnegative integers", () => {
+  for (const gold of [-1, 0.5])
+    assert.equal(
+      characterSheetSchema.safeParse({ ...sheet, inventory: { currency: { gold } } }).success,
+      false,
+    );
+});
+
+test("turning off coin weight persists on the sheet and preserves balances and value", () => {
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { currency: { gold: 7 }, track_coin_weight: false },
+  });
+  const restored = characterSheetSchema.parse(JSON.parse(JSON.stringify(parsed)));
+  const { inventory } = computeCharacterSheet(restored);
+  assert.equal(inventory.track_coin_weight, false);
+  assert.equal(inventory.value_gp, 7);
+  assert.equal(inventory.weight_g, 0);
+  restored.inventory.track_coin_weight = true;
+  assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
 });

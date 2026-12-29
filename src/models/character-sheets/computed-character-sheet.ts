@@ -3,6 +3,7 @@ import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { resolveBenefitDescription } from "./benefits/resolve";
 import { computeActivatableBenefits } from "./benefits/usage";
 import { evaluateConditions } from "./contributions/conditions";
+import { computeCurrencies } from "./contributions/currencies";
 import { computeDefenses } from "./contributions/defenses";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeSpells } from "./contributions/spells";
@@ -54,6 +55,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
     benefits: ReturnType<typeof visibleBenefits>;
   })[];
   height_cm: ComputedStatistic;
+  inventory: ReturnType<typeof computeCurrencies>;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -110,6 +112,7 @@ function buildComputedCharacterSheet(
     backgroundToolVariant,
     classes,
     classNotes,
+    currencies,
     defenses,
     feats,
     proficiencies,
@@ -174,6 +177,7 @@ function buildComputedCharacterSheet(
       .filter((grant) => grant.status === "applied")
       .map((grant) => ({ ...grant, benefits: visibleBenefits(grant.benefits, values) })),
     height_cm: resultFor("height_cm"),
+    inventory: computeCurrencies(currencies, values, sheet.inventory),
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
     },
