@@ -1,5 +1,7 @@
 import { Tabs } from "@chakra-ui/react";
+import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { createLocalStore } from "~/store/local-store";
 import type { Palette } from "~/utils/palette";
 import type { ReactNode } from "react";
 
@@ -18,10 +20,16 @@ type CharacterTabsProps = {
 
 export default function CharacterTabs({ palette, panels }: CharacterTabsProps) {
   const { t } = useI18nLangContext(i18nContext);
+  const [selectedTab, setSelectedTab] = useSelectedTab();
   const accent = { base: palette[800], _dark: palette[100] };
 
   return (
-    <Tabs.Root defaultValue="sheet" size="sm" variant="plain">
+    <Tabs.Root
+      value={selectedTab}
+      onValueChange={({ value }) => setSelectedTab(tabSchema.parse(value))}
+      size="sm"
+      variant="plain"
+    >
       <Tabs.List borderBottomWidth="thin" display="flex" gap={0.5} overflowX="auto">
         {tabs.map((tab) => (
           <Tabs.Trigger
@@ -65,6 +73,13 @@ const tabs = [
   "companions",
   "notes",
 ] as const;
+
+//------------------------------------------------------------------------------
+// Selected Tab
+//------------------------------------------------------------------------------
+
+const tabSchema = z.enum(tabs);
+const { use: useSelectedTab } = createLocalStore("character-sheets.tab", "sheet", tabSchema.parse);
 
 //------------------------------------------------------------------------------
 // Translations
