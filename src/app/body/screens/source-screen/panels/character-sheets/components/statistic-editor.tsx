@@ -27,6 +27,7 @@ import type {
   ContributionOrigin,
 } from "~/models/character-sheets/contribution";
 import { operationsFor, withOperation } from "~/models/character-sheets/contributions/targets";
+import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
@@ -259,7 +260,8 @@ export default function StatisticEditor({
                                 aria-expanded={open}
                                 focusVisibleRing="outside"
                               >
-                                {entry.description.trim() || t("new")}
+                                {entry.description.trim() ||
+                                  t(isQuickProficiency(entry) ? "quick" : "new")}
                               </chakra.button>
                             </Table.Cell>
                             <Table.Cell>{t(entry.operation)}</Table.Cell>
@@ -413,7 +415,13 @@ export default function StatisticEditor({
                 disabled={!valid}
                 onClick={() => {
                   if (valid) {
-                    onSave(parsed.data);
+                    onSave(
+                      parsed.data.map((entry, index) =>
+                        isQuickProficiency(entry) && !character.custom.includes(custom[index]!)
+                          ? { ...entry, id: createUuid() }
+                          : entry,
+                      ),
+                    );
                     onClose();
                   }
                 }}
@@ -503,6 +511,7 @@ const labels = {
   option: { en: "Option", it: "Opzione" },
   overridden: { en: "Overridden", it: "Ignorato" },
   override: { en: "Set and ignore additions", it: "Imposta e ignora aggiunte" },
+  quick: { en: "Quick selection", it: "Selezione rapida" },
   remove: { en: "Remove", it: "Rimuovi" },
   save: { en: "Save", it: "Salva" },
   set: { en: "Set", it: "Imposta" },

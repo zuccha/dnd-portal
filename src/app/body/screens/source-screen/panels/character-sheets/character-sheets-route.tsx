@@ -4,6 +4,10 @@ import { useParams } from "react-router";
 import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
 import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import {
+  quickProficiencyId,
+  setQuickProficiency,
+} from "~/models/character-sheets/quick-proficiency";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { palettes } from "~/utils/palette";
@@ -16,6 +20,7 @@ import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabiliti
 import CharacterInventoryPanel from "./tabs/inventory/character-inventory-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
+import type { StatisticControls } from "./components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Sheets Route
@@ -31,7 +36,19 @@ export default function CharacterSheetsRoute() {
   }, [lastSelected, selected, setSelected]);
   const [character, setCharacter] = usePreviewCharacter(selected);
   const [editing, setEditing] = useState<CharacterStatistic>();
-  const editor = { open: setEditing, palette };
+  const editor: StatisticControls = {
+    hasQuickProficiency: (target) => {
+      const id = quickProficiencyId(target);
+      return character.custom.some((entry) => entry.id === id);
+    },
+    open: setEditing,
+    palette,
+    setProficiency: (target, level) =>
+      setCharacter((current) => ({
+        ...current,
+        custom: setQuickProficiency(current.custom, target, level),
+      })),
+  };
   const catalogue = useActiveSourceCatalogue();
   const spellLists = useActiveSourceRelations("character_classes_and_spells");
   const conditions = useConditionIds();

@@ -3,6 +3,10 @@ import { TriangleIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import type {
+  ProficiencyLevel,
+  ProficiencyTarget,
+} from "~/models/character-sheets/quick-proficiency";
 import Tooltip from "~/ui/tooltip";
 import { formatSigned } from "~/utils/number";
 import type { Palette } from "~/utils/palette";
@@ -102,4 +106,9 @@ const i18nContext = {
 // Statistic Controls
 //------------------------------------------------------------------------------
 
-export type StatisticControls = { open: (target: CharacterStatistic) => void; palette: Palette };
+export type StatisticControls = {
+  hasQuickProficiency: (target: ProficiencyTarget) => boolean;
+  setProficiency: (target: ProficiencyTarget, level: ProficiencyLevel | null) => void;
+  open: (target: CharacterStatistic) => void;
+  palette: Palette;
+};

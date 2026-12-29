@@ -1,10 +1,12 @@
-import { Box, chakra, Circle, HStack, Icon, Text } from "@chakra-ui/react";
-import { StarIcon } from "lucide-react";
+import { HStack, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import type { ProficiencyTarget } from "~/models/character-sheets/quick-proficiency";
 import type { Palette } from "~/utils/palette";
 import StatisticValue from "../../components/statistic-value";
+import ProficiencyMarker from "./proficiency-marker";
+import ProficiencyPopover from "./proficiency-popover";
 import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
@@ -13,7 +15,7 @@ import type { StatisticControls } from "../../components/statistic-value";
 
 type SkillRowProps = {
   editor?: StatisticControls;
-  proficiencyTarget?: CharacterStatistic;
+  proficiencyTarget?: ProficiencyTarget;
   target?: CharacterStatistic;
   abbreviation?: string;
   label: string;
@@ -39,40 +41,18 @@ export default function SkillRow({
   statisticLabel,
 }: SkillRowProps) {
   const { t } = useI18nLangContext(labels);
-  const accent = { base: palette[800], _dark: palette[100] };
   const trained = (proficiency ?? 0) >= 1;
-  const half = proficiency === 0.5;
-
-  const marker = (
-    <Circle
-      as="span"
-      aria-hidden
-      bg={trained ? accent : "transparent"}
-      borderColor={trained || half ? accent : "fg.muted"}
-      borderWidth="thin"
-      me={statistic ? undefined : 1}
-      overflow="hidden"
-      size={2.5}
-    >
-      {half && <Box as="span" bg={accent} h="full" me="auto" w="1/2" />}
-      {proficiency === 2 && <Icon as={StarIcon} boxSize={2} color="bg.panel" fill="currentColor" />}
-    </Circle>
-  );
   return (
-    <HStack breakInside="avoid" fontSize="xs" gap={0.5}>
+    <HStack breakInside="avoid" fontSize="xs" gap={statistic ? 0.5 : 1.5}>
       {editor && proficiencyTarget ? (
-        <chakra.button
-          type="button"
-          cursor="pointer"
-          focusVisibleRing="outside"
-          display="inline-flex"
-          aria-label={`${t("proficiency")}: ${statisticLabel ?? label}`}
-          onClick={() => editor.open(proficiencyTarget)}
-        >
-          {marker}
-        </chakra.button>
+        <ProficiencyPopover
+          editor={editor}
+          target={proficiencyTarget}
+          label={`${t("proficiency")}: ${statisticLabel ?? label}`}
+          proficiency={proficiency}
+        />
       ) : (
-        marker
+        <ProficiencyMarker palette={palette} proficiency={proficiency} />
       )}
       {statistic && editor && target && (
         <Text fontWeight="semibold" me={3} textAlign="right" w={6}>

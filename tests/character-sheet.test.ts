@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
+import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
 //------------------------------------------------------------------------------
 // Character Sheet Fixture
@@ -430,5 +431,30 @@ test("nested containers apply their multiplier only to their contents and exclud
       inventory: { ...inventory, items: [{ ...items[0], container_id: bag }, ...items.slice(1)] },
     }).success,
     false,
+  );
+});
+
+test("quick proficiency overrides replace each other without removing manual formulas or saves", () => {
+  const skill = "skills.perception.proficiency";
+  const save = "abilities.wisdom.save_proficiency";
+  const parsed = characterSheetSchema.parse({
+    ...sheet,
+    custom: [{ formula: "1", id: crypto.randomUUID(), operation: "override", target: skill }],
+  });
+  const initial = setQuickProficiency(parsed.custom, save, 1);
+  let custom = initial;
+  for (const value of [0, 0.5, 1, 2] as const) {
+    custom = setQuickProficiency(custom, skill, value);
+    const restored = characterSheetSchema.parse({ ...parsed, custom });
+    const computed = computeCharacterSheet(restored);
+    assert.equal(restored.custom.length, 3);
+    assert.equal(computed.skills.perception.proficiency.value, value);
+    assert.equal(computed.abilities.wisdom.save_proficiency.value, 1);
+  }
+  const reset = setQuickProficiency(custom, skill, null);
+  assert.deepEqual(reset, initial);
+  assert.equal(
+    computeCharacterSheet({ ...parsed, custom: reset }).skills.perception.proficiency.value,
+    1,
   );
 });
