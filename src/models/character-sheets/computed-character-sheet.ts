@@ -8,6 +8,7 @@ import { computeDefenses } from "./contributions/defenses";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeSpells } from "./contributions/spells";
 import { computeTraits } from "./contributions/traits";
+import { computeInventoryItems } from "./inventory";
 import { collectContributions } from "./sources/collect";
 import { resolveStatistics } from "./statistics/resolve";
 import type { CreatureAbility } from "../types/creature-ability";
@@ -55,7 +56,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
     benefits: ReturnType<typeof visibleBenefits>;
   })[];
   height_cm: ComputedStatistic;
-  inventory: ReturnType<typeof computeCurrencies> & { items: ReturnType<typeof inventoryItems> };
+  inventory: ReturnType<typeof computeCurrencies> & ReturnType<typeof computeInventoryItems>;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -179,7 +180,7 @@ function buildComputedCharacterSheet(
     height_cm: resultFor("height_cm"),
     inventory: {
       ...computeCurrencies(currencies, values, sheet.inventory),
-      items: inventoryItems(sheet.inventory.items, catalogue),
+      ...computeInventoryItems(sheet.inventory, catalogue),
     },
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
@@ -224,24 +225,4 @@ function visibleBenefits(
       description: resolveBenefitDescription(entry, values),
       unlock_level: entry.minimum_level && entry.minimum_level > level ? entry.minimum_level : null,
     }));
-}
-
-//------------------------------------------------------------------------------
-// Inventory Items
-//------------------------------------------------------------------------------
-
-function inventoryItems(items: CharacterSheet["inventory"]["items"], catalogue?: SheetCatalogue) {
-  return items.map((item) => {
-    const id = item.equipment_id;
-    const resource =
-      catalogue?.armor?.get(id) ??
-      catalogue?.weapon?.get(id) ??
-      catalogue?.item?.get(id) ??
-      catalogue?.tool?.get(id);
-    return {
-      ...item,
-      resource,
-      weight_g: resource?.weight == null ? null : resource.weight * item.quantity,
-    };
-  });
 }

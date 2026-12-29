@@ -227,10 +227,14 @@ export const characterSheetSchema = z.object({
   // Inventory
   inventory: z
     .object({
+      containers: z
+        .array(z.object({ carried: z.boolean(), id: z.uuid(), name: z.string().trim().min(1) }))
+        .default([]),
       currency: currencyBalancesSchema.default({}),
       items: z
         .array(
           z.object({
+            container_id: z.uuid().nullable().default(null),
             equipment_id: z.uuid(),
             id: z.uuid(),
             name: z.string().trim().nullable().default(null),
@@ -240,6 +244,21 @@ export const characterSheetSchema = z.object({
         )
         .default([]),
       track_coin_weight: z.boolean().default(true),
+    })
+    .refine(({ containers, items }) => {
+      const parents = new Map(items.map((item) => [item.id, item.container_id]));
+      const ids = new Set([...parents.keys(), ...containers.map((c) => c.id)]);
+      if (ids.size !== items.length + containers.length) return false;
+      return items.every((item) => {
+        const seen = new Set([item.id]);
+        let parent = item.container_id;
+        while (parent) {
+          if (seen.has(parent) || !ids.has(parent)) return false;
+          seen.add(parent);
+          parent = parents.get(parent) ?? null;
+        }
+        return true;
+      });
     })
     .prefault({}),
 

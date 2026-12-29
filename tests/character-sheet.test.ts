@@ -33,7 +33,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     passive_skills: ["insight", "investigation", "perception"],
     personality: "",
     illumination: null,
-    inventory: { currency: {}, items: [], track_coin_weight: true },
+    inventory: { containers: [], currency: {}, items: [], track_coin_weight: true },
     shield_equipped: false,
     species: null,
     feat_choices: {},
@@ -393,4 +393,42 @@ test("inventory retains distinct instances, quantities and missing references", 
   assert.equal(result[2]?.equipment_id, missing);
   assert.equal(result[2]?.resource, undefined);
   assert.equal(computeCharacterSheet(parsed).inventory.items.length, 3);
+});
+
+test("nested containers apply their multiplier only to their contents and exclude stored items", () => {
+  const bag = crypto.randomUUID();
+  const pack = crypto.randomUUID();
+  const cart = crypto.randomUUID();
+  const object = crypto.randomUUID();
+  const items = [
+    { equipment_id: pack, id: pack },
+    { container_id: pack, equipment_id: bag, id: bag },
+    { container_id: bag, equipment_id: object, id: crypto.randomUUID(), quantity: 3 },
+    { container_id: cart, equipment_id: object, id: crypto.randomUUID() },
+  ];
+  const inventory = { containers: [{ carried: false, id: cart, name: "Cart" }], items };
+  const parsed = characterSheetSchema.parse({ ...sheet, inventory });
+  const catalogue = {
+    item: new Map([
+      [pack, { container: { capacity: 15000, weight_multiplier: 1 }, weight: 500 }],
+      [bag, { container: { capacity: 250000, weight_multiplier: 0 }, weight: 100 }],
+      [object, { weight: 1000 }],
+    ]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const result = computeCharacterSheet(parsed, catalogue).inventory;
+  assert.equal(result.carried_weight_g, 600);
+  assert.deepEqual(
+    result.groups.map((group) => group.weight_g),
+    [600, 100, 3000, 1000],
+  );
+  const missing = computeCharacterSheet(parsed).inventory;
+  assert.equal(missing.partial_weight, true);
+  assert.equal(missing.items.filter((item) => item.container_id === null).length, 3);
+  assert.equal(
+    characterSheetSchema.safeParse({
+      ...sheet,
+      inventory: { ...inventory, items: [{ ...items[0], container_id: bag }, ...items.slice(1)] },
+    }).success,
+    false,
+  );
 });

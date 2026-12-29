@@ -1,4 +1,4 @@
-import { chakra } from "@chakra-ui/react";
+import { chakra, Span } from "@chakra-ui/react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
@@ -12,7 +12,8 @@ import InventoryItemRow from "./inventory-item-row";
 //------------------------------------------------------------------------------
 
 type InventoryItemsTableProps = {
-  items: ComputedCharacterSheet["inventory"]["items"];
+  byContainer: boolean;
+  inventory: ComputedCharacterSheet["inventory"];
   palette: Palette;
 };
 
@@ -20,12 +21,15 @@ type InventoryItemsTableProps = {
 // Inventory Items Table
 //------------------------------------------------------------------------------
 
-export default function InventoryItemsTable({ items, palette }: InventoryItemsTableProps) {
+export default function InventoryItemsTable({
+  byContainer,
+  inventory,
+  palette,
+}: InventoryItemsTableProps) {
   const { lang, t } = useI18nLangContext(labels);
   const formatWeight = useFormatGrams();
   const [expanded, setExpanded] = useState<string>();
-  const totalWeight = items.reduce((sum, item) => sum + (item.weight_g ?? 0), 0);
-  const partial = items.some((item) => item.weight_g === null);
+  const { items, carried_weight_g: totalWeight, partial_weight: partial } = inventory;
   const entries = items
     .map((item) => ({
       ...item,
@@ -36,9 +40,52 @@ export default function InventoryItemsTable({ items, palette }: InventoryItemsTa
         (item.resource ? t("unnamed") : item.equipment_id),
     }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
-  const groups = categories
-    .map((kind) => ({ kind, rows: entries.filter((entry) => entry.kind === kind) }))
-    .filter((group) => group.rows.length);
+  const names = new Map(entries.map((item) => [item.id, item.label]));
+  const groups = byContainer
+    ? inventory.groups.map((group) => {
+        if (group.id && group.name) names.set(group.id, group.name);
+        const limit = group.capacity;
+        const capacity =
+          typeof limit === "number"
+            ? formatWeight(limit)
+            : limit === "unlimited"
+              ? "∞"
+              : limit === "unspecified"
+                ? "—"
+                : null;
+        const weight = formatWeight(group.weight_g);
+        return {
+          key: group.id ?? "root",
+          over: typeof limit === "number" && group.weight_g > limit,
+          rows: entries.filter((entry) => entry.container_id === group.id),
+          title: (
+            <Span>
+              {!group.path.length && t("inventory")}
+              {group.path.map((id, index) => (
+                <Span key={id}>
+                  {index > 0 && (
+                    <Span fontSize="md" lineHeight={0.5} mx={1}>
+                      ▸
+                    </Span>
+                  )}
+                  {names.get(id)}
+                </Span>
+              ))}
+              {!group.carried && ` · ${t("stored")}`}
+            </Span>
+          ),
+          weight: `${group.partial ? "≥ " : ""}${weight}${capacity ? ` / ${capacity}` : ""}`,
+        };
+      })
+    : categories
+        .map((kind) => ({
+          key: kind,
+          over: false,
+          rows: entries.filter((entry) => entry.kind === kind),
+          title: t(kind),
+          weight: t("weight"),
+        }))
+        .filter((group) => group.rows.length);
   return (
     <SheetGroupedTable
       title={t("inventory")}
@@ -50,8 +97,8 @@ export default function InventoryItemsTable({ items, palette }: InventoryItemsTa
       }
     >
       {groups.length > 0 &&
-        groups.map(({ kind, rows }, index) => (
-          <chakra.tbody key={kind}>
+        groups.map(({ key, over, rows, title, weight }, index) => (
+          <chakra.tbody key={key}>
             {index > 0 && (
               <chakra.tr aria-hidden="true">
                 <chakra.td colSpan={3} h={0.5} />
@@ -74,12 +121,27 @@ export default function InventoryItemsTable({ items, palette }: InventoryItemsTa
                 fontWeight="bold"
                 color={{ base: palette[800], _dark: palette[100] }}
               >
-                {t(kind)}
+                {title}
               </chakra.th>
-              <chakra.th scope="col" px={3} py={2} textAlign="end" fontWeight="normal">
-                {t("weight")}
+              <chakra.th
+                scope="col"
+                px={3}
+                py={2}
+                textAlign="end"
+                whiteSpace="nowrap"
+                color={over ? "fg.error" : undefined}
+                fontWeight="normal"
+              >
+                {weight}
               </chakra.th>
             </chakra.tr>
+            {!rows.length && (
+              <chakra.tr bg="bg.panel" borderWidth="thin">
+                <chakra.td colSpan={3} textAlign="center" color="fg.muted" py={2}>
+                  —
+                </chakra.td>
+              </chakra.tr>
+            )}
             {rows.map((item) => (
               <InventoryItemRow
                 key={item.id}
@@ -115,6 +177,7 @@ const labels = {
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
   weapon: { en: "Weapons", it: "Armi" },
   partial: { en: "Partial weight", it: "Peso parziale" },
-  total: { en: "Total weight", it: "Peso totale" },
+  stored: { en: "Not carried", it: "Non trasportato" },
+  total: { en: "Carried weight", it: "Peso trasportato" },
   weight: { en: "Weight", it: "Peso" },
 };

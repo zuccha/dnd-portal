@@ -1,8 +1,10 @@
 import { Box, HStack, SimpleGrid, Switch, Text, VStack } from "@chakra-ui/react";
+import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { createLocalStore } from "~/store/local-store";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
@@ -28,6 +30,7 @@ export default function CharacterInventoryPanel({
   palette,
 }: CharacterInventoryPanelProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
   function changeBalance(id: string, quantity: number) {
@@ -106,7 +109,20 @@ export default function CharacterInventoryPanel({
           </Text>
         </HStack>
       </SheetBox>
-      <InventoryItemsTable items={inventory.items} palette={palette} />
+      <Switch.Root
+        alignSelf="end"
+        cursor="pointer"
+        size="sm"
+        checked={byContainer}
+        onCheckedChange={({ checked }) => setByContainer(checked)}
+      >
+        <Switch.HiddenInput />
+        <Switch.Label color="fg.muted" fontWeight="normal">
+          {t("grouped")}
+        </Switch.Label>
+        <Switch.Control _checked={{ bg: { base: palette[800], _dark: palette[100] } }} />
+      </Switch.Root>
+      <InventoryItemsTable byContainer={byContainer} inventory={inventory} palette={palette} />
     </VStack>
   );
 }
@@ -118,7 +134,18 @@ export default function CharacterInventoryPanel({
 const labels = {
   coins: { en: "Coins", it: "Monete" },
   empty: { en: "No currencies", it: "Nessuna moneta" },
+  grouped: { en: "Group by container", it: "Raggruppa per contenitore" },
   gold: { en: "GP", it: "MO" },
   total: { en: "Total", it: "Totale" },
   trackWeight: { en: "Track coin weight", it: "Traccia peso monete" },
 };
+
+//------------------------------------------------------------------------------
+// Inventory Grouping
+//------------------------------------------------------------------------------
+
+const { use: useGroupedInventory } = createLocalStore(
+  "character-sheets.grouped-inventory",
+  false,
+  z.boolean().parse,
+);
