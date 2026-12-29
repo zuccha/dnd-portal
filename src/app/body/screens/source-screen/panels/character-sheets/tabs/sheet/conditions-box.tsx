@@ -7,6 +7,7 @@ import { creatureConditionStore } from "~/models/resources/creature-conditions/c
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "../../components/defense-icons";
+import DefenseLabel from "../../components/defense-label";
 import { AddPill, DefensePill } from "../../components/defense-pill";
 import DefenseSummary from "../../components/defense-summary";
 
@@ -163,8 +164,8 @@ type ConditionLabelProps = {
 function ConditionLabel({ circumstance, defense, label }: ConditionLabelProps) {
   return (
     <HStack as="span" display="inline-flex" gap={1}>
-      {label}
-      {defense && <ConditionDefenseMarker circumstance={circumstance} defense={defense} />}
+      <DefenseLabel circumstance={circumstance}>{label}</DefenseLabel>
+      {defense && <ConditionDefenseMarker defense={defense} />}
     </HStack>
   );
 }
@@ -174,7 +175,6 @@ function ConditionLabel({ circumstance, defense, label }: ConditionLabelProps) {
 //------------------------------------------------------------------------------
 
 type ConditionDefenseMarkerProps = {
-  circumstance?: I18nString;
   defense: NonNullable<CharacterLabelDefense>;
 };
 
@@ -182,12 +182,12 @@ type ConditionDefenseMarkerProps = {
 // Condition Defense Marker
 //------------------------------------------------------------------------------
 
-function ConditionDefenseMarker({ circumstance, defense }: ConditionDefenseMarkerProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const label = [t(defense), circumstance?.[lang]].filter(Boolean).join(": ");
+function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
+  const { t } = useI18nLangContext(i18nContext);
+  const label = t(defense);
 
   return (
-    <Tooltip content={label}>
+    <Tooltip content={label} showArrow>
       <Icon
         as={
           defense === "immunity"

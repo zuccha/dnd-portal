@@ -1,7 +1,5 @@
-import { Span } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import Tooltip from "~/ui/tooltip";
 import { DefensePill } from "./defense-pill";
 
 //------------------------------------------------------------------------------
@@ -32,11 +30,10 @@ export default function DefenseSummary({ conditions, options, sources }: Defense
       <DefensePill
         key={options.find((o) => sources[o.value] === entry)?.value}
         defense={entry.operation}
+        exclusions={short ? list : undefined}
         circumstance={"circumstance" in entry.origin ? entry.origin.circumstance : undefined}
       >
-        <Tooltip content={list} disabled={!short} showArrow>
-          <Span>{text}</Span>
-        </Tooltip>
+        {text}
       </DefensePill>
     );
   });

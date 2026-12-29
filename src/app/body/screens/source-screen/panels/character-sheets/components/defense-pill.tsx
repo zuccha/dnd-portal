@@ -5,6 +5,7 @@ import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense } from "~/models/character-sheets/character-sheet";
 import Tooltip from "~/ui/tooltip";
 import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "./defense-icons";
+import DefenseLabel from "./defense-label";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -15,6 +16,7 @@ type DefensePillProps = {
   children: ReactNode;
   circumstance?: I18nString;
   defense?: CharacterDefense;
+  exclusions?: string;
   onRemove?: () => void;
   removeLabel?: string;
 };
@@ -27,11 +29,12 @@ export function DefensePill({
   children,
   circumstance,
   defense,
+  exclusions,
   onRemove,
   removeLabel,
 }: DefensePillProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const label = defense ? [t(defense), circumstance?.[lang]].filter(Boolean).join(": ") : undefined;
+  const { t } = useI18nLangContext(i18nContext);
+  const label = defense ? t(defense) : undefined;
   const DefenseIcon = defense ? defenseIcons[defense] : undefined;
 
   return (
@@ -61,7 +64,9 @@ export function DefensePill({
         </chakra.button>
       )}
       <chakra.span alignItems="center" display="inline-flex" fontSize="sm" gap={1}>
-        {children}
+        <DefenseLabel circumstance={circumstance} exclusions={exclusions}>
+          {children}
+        </DefenseLabel>
         {defense && (
           <>
             <Tooltip content={label} showArrow>
@@ -72,6 +77,7 @@ export function DefensePill({
                 color={defenseColor(defense)}
               />
             </Tooltip>
+
             <VisuallyHidden>{label}</VisuallyHidden>
           </>
         )}

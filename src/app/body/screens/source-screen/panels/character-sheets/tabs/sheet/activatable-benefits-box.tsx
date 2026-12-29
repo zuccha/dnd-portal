@@ -90,6 +90,14 @@ export default function ActivatableBenefitsBox({
                     choices,
                   );
                   const circumstance = row.circumstance?.[lang];
+                  const name = (
+                    <chakra.span
+                      textDecoration={circumstance ? "underline dotted" : undefined}
+                      textUnderlineOffset="0.16em"
+                    >
+                      {label}
+                    </chakra.span>
+                  );
                   const open = expandedId === id;
                   return (
                     <Fragment key={id}>
@@ -112,22 +120,18 @@ export default function ActivatableBenefitsBox({
                         </chakra.td>
                         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
                           <Tooltip content={circumstance} disabled={!circumstance} showArrow>
-                            <chakra.span
-                              textDecoration={circumstance ? "underline dotted" : undefined}
-                            >
-                              {text ? (
-                                <chakra.button
-                                  type="button"
-                                  textAlign="start"
-                                  cursor="pointer"
-                                  aria-expanded={open}
-                                >
-                                  {label}
-                                </chakra.button>
-                              ) : (
-                                label
-                              )}
-                            </chakra.span>
+                            {text ? (
+                              <chakra.button
+                                type="button"
+                                textAlign="start"
+                                cursor="pointer"
+                                aria-expanded={open}
+                              >
+                                {name}
+                              </chakra.button>
+                            ) : (
+                              name
+                            )}
                           </Tooltip>
                         </chakra.td>
                         <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
