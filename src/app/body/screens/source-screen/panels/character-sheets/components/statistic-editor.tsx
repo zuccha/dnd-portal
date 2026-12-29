@@ -1,0 +1,487 @@
+import {
+  Box,
+  Dialog,
+  Grid,
+  HStack,
+  Icon,
+  Input,
+  Portal,
+  Table,
+  Text,
+  VStack,
+  chakra,
+} from "@chakra-ui/react";
+import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
+import { Fragment, useState } from "react";
+import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import {
+  customContributionSchema,
+  type CharacterSheet,
+  type CharacterStatistic,
+} from "~/models/character-sheets/character-sheet";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
+import type {
+  ComputedContribution,
+  ContributionOrigin,
+} from "~/models/character-sheets/contribution";
+import { collectContributions } from "~/models/character-sheets/sources/collect";
+import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
+import { isValidFormula } from "~/models/character-sheets/validate-benefits";
+import Button from "~/ui/button";
+import IconButton from "~/ui/icon-button";
+import Select from "~/ui/select";
+import SortableListHandle from "~/ui/sortable-list-handle";
+import { useSortableList } from "~/ui/use-sortable-list";
+import { formatSigned } from "~/utils/number";
+import { createUuid } from "~/utils/uuid";
+
+//------------------------------------------------------------------------------
+// Statistic Editor Props
+//------------------------------------------------------------------------------
+
+type StatisticEditorProps = {
+  catalogue: SheetCatalogue;
+  character: CharacterSheet;
+  onClose: () => void;
+  onSave: (custom: CharacterSheet["custom"]) => void;
+  target: CharacterStatistic;
+  title: string;
+};
+
+//------------------------------------------------------------------------------
+// Statistic Editor
+//------------------------------------------------------------------------------
+
+export default function StatisticEditor({
+  catalogue,
+  character,
+  onClose,
+  onSave,
+  target,
+  title,
+}: StatisticEditorProps) {
+  const { lang, t } = useI18nLangContext(labels);
+  const [expanded, setExpanded] = useState<string>();
+  const [custom, setCustom] = useState(character.custom);
+  const rows = custom.flatMap((entry, index) =>
+    entry.target === target &&
+    "formula" in entry &&
+    entry.operation !== "add_dice" &&
+    entry.operation !== "subtract_dice"
+      ? [{ entry, index, operation: entry.operation }]
+      : [],
+  );
+  const preview = previewStatistic({ ...character, custom }, catalogue, target);
+  const inherited = preview?.contributions.filter((c) => c.origin.kind !== "custom");
+  const parsed = customContributionSchema.array().safeParse(custom);
+  const valid =
+    parsed.success &&
+    preview?.value !== undefined &&
+    rows.every(
+      ({ entry }) =>
+        isValidFormula(entry.formula, "number") &&
+        isValidFormula(entry.condition, "boolean") &&
+        (entry.operation !== "add" || isValidFormula(entry.maximum, "number")),
+    ) &&
+    !preview.contributions.some((c) => c.origin.kind === "custom" && c.status === "error");
+
+  function source(origin: ContributionOrigin) {
+    if (origin.kind === "equipment" && origin.id === "shield") return t("shield");
+    if (origin.kind === "species" || origin.kind === "feat") {
+      const resource = catalogue[origin.kind].get(origin.id);
+      const benefit = resource?.benefits.find((b) => b.id === origin.benefit_id);
+      return [resource?.name[lang] || t(origin.kind), benefit?.name[lang]]
+        .filter(Boolean)
+        .join(" · ");
+    }
+    if (origin.kind === "background")
+      return catalogue.background.get(origin.id)?.name[lang] || t("background");
+    return t(origin.kind);
+  }
+
+  function result(entry: ComputedContribution) {
+    const amount = entry.applied_amount ?? entry.value;
+    return (
+      <Text
+        fontSize="sm"
+        fontWeight="semibold"
+        color={entry.status === "error" ? "fg.error" : undefined}
+      >
+        {entry.status !== "applied" && t(entry.status)}
+        {entry.status !== "applied" && amount !== undefined && " · "}
+        {amount !== undefined && (entry.operation === "add" ? formatSigned(amount) : amount)}
+      </Text>
+    );
+  }
+
+  const sortable = useSortableList(
+    rows.map(({ entry }) => entry),
+    (id, to) => {
+      const ordered = rows.map(({ entry }) => entry);
+      const from = ordered.findIndex((entry) => entry.id === id);
+      if (from < 0 || from === to) return;
+      const [moved] = ordered.splice(from, 1);
+      ordered.splice(to, 0, moved!);
+      const next = [...custom];
+      rows.forEach(({ index }, i) => {
+        next[index] = ordered[i]!;
+      });
+      setCustom(next);
+    },
+  );
+
+  return (
+    <Dialog.Root
+      open
+      placement="center"
+      size="xl"
+      scrollBehavior="inside"
+      onOpenChange={({ open }) => {
+        if (!open) onClose();
+      }}
+    >
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Header justifyContent="space-between" alignItems="center">
+              <Dialog.Title>{title}</Dialog.Title>
+              <Text fontSize="xl" fontWeight="bold">
+                {preview?.value ?? "—"}
+              </Text>
+            </Dialog.Header>
+            <Dialog.Body>
+              <VStack align="stretch" gap={3}>
+                {!preview && <Text color="fg.error">{t("cycle")}</Text>}
+                <Table.Root size="sm" tableLayout="fixed" overflowWrap="anywhere">
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.ColumnHeader w={9} px={0} />
+                      <Table.ColumnHeader>{t("name")}</Table.ColumnHeader>
+                      <Table.ColumnHeader>{t("type")}</Table.ColumnHeader>
+                      <Table.ColumnHeader>{t("expression")}</Table.ColumnHeader>
+                      <Table.ColumnHeader textAlign="end">{t("computed")}</Table.ColumnHeader>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    {inherited?.map((entry, i) => (
+                      <Table.Row key={i} opacity={entry.status === "applied" ? 1 : 0.6}>
+                        <Table.Cell px={0} textAlign="center">
+                          <Icon
+                            as={LockKeyholeIcon}
+                            boxSize={4}
+                            color="fg.muted"
+                            aria-label={t("locked")}
+                          />
+                        </Table.Cell>
+                        <Table.Cell fontWeight="semibold">{source(entry.origin)}</Table.Cell>
+                        <Table.Cell>{t(entry.operation)}</Table.Cell>
+                        <Table.Cell>
+                          {"formula" in entry && entry.formula}
+                          {entry.condition && (
+                            <Text fontSize="xs">
+                              {t("condition")}: {entry.condition}
+                            </Text>
+                          )}
+                          {entry.operation === "add" && entry.maximum && (
+                            <Text fontSize="xs">
+                              {t("maximum")}: {entry.maximum}
+                            </Text>
+                          )}
+                        </Table.Cell>
+                        <Table.Cell textAlign="end">{result(entry)}</Table.Cell>
+                      </Table.Row>
+                    ))}
+                    {!rows.length && (
+                      <Table.Row>
+                        <Table.Cell colSpan={5}>
+                          <Text color="fg.muted" fontSize="sm">
+                            {t("empty")}
+                          </Text>
+                        </Table.Cell>
+                      </Table.Row>
+                    )}
+                    {rows.map(({ entry, index, operation: currentOperation }, i) => {
+                      const computed = preview?.contributions.find(
+                        (c) => c.origin.kind === "custom" && c.origin.id === entry.id,
+                      );
+                      function update(value: CharacterSheet["custom"][number]) {
+                        setCustom(custom.map((c, j) => (index === j ? value : c)));
+                      }
+                      const { dragHandleProps, dropPosition, itemProps } = sortable(entry.id, i);
+                      const open = expanded === entry.id;
+                      const toggle = () => setExpanded(open ? undefined : entry.id);
+                      return (
+                        <Fragment key={entry.id}>
+                          <Table.Row
+                            {...itemProps}
+                            borderTopWidth={dropPosition === "top" ? "medium" : undefined}
+                            borderBottomWidth={dropPosition === "bottom" ? "medium" : undefined}
+                            borderColor={dropPosition ? "fg" : undefined}
+                            cursor="pointer"
+                            onClick={toggle}
+                            _hover={{ bg: "bg.muted" }}
+                            color={
+                              computed && computed.status !== "applied" ? "fg.muted" : undefined
+                            }
+                          >
+                            <Table.Cell
+                              px={0}
+                              py={0}
+                              textAlign="center"
+                              cursor="default"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              <SortableListHandle
+                                h={8}
+                                w={8}
+                                label={t("move")}
+                                {...dragHandleProps}
+                              />
+                            </Table.Cell>
+                            <Table.Cell>
+                              <chakra.button
+                                type="button"
+                                cursor="pointer"
+                                textAlign="start"
+                                fontWeight="semibold"
+                                aria-expanded={open}
+                                focusVisibleRing="outside"
+                              >
+                                {entry.description.trim() || t("new")}
+                              </chakra.button>
+                            </Table.Cell>
+                            <Table.Cell>{t(entry.operation)}</Table.Cell>
+                            <Table.Cell>{entry.formula || "—"}</Table.Cell>
+                            <Table.Cell textAlign="end">
+                              {computed ? result(computed) : "—"}
+                            </Table.Cell>
+                          </Table.Row>
+                          {open && (
+                            <Table.Row>
+                              <Table.Cell colSpan={5} py={3}>
+                                <VStack align="stretch" gap={2}>
+                                  <HStack gap={1}>
+                                    <Input
+                                      size="xs"
+                                      placeholder={t("description")}
+                                      aria-label={t("description")}
+                                      value={entry.description}
+                                      onChange={(e) =>
+                                        update({ ...entry, description: e.target.value })
+                                      }
+                                    />
+
+                                    <IconButton
+                                      size="xs"
+                                      variant="ghost"
+                                      Icon={XIcon}
+                                      label={t("remove")}
+                                      onClick={() =>
+                                        setCustom(custom.filter((_, j) => j !== index))
+                                      }
+                                    />
+                                  </HStack>
+                                  <Grid
+                                    templateColumns={{ base: "1fr", sm: "repeat(2,minmax(0,1fr))" }}
+                                    gap={2}
+                                  >
+                                    <Select.Enum
+                                      withinDialog
+                                      size="xs"
+                                      aria-label={t("operation")}
+                                      options={operations.map((value) => ({
+                                        label: t(value),
+                                        value,
+                                      }))}
+                                      value={currentOperation}
+                                      onValueChange={(operation) =>
+                                        update({
+                                          condition: entry.condition,
+                                          description: entry.description,
+                                          formula: entry.formula,
+                                          id: entry.id,
+                                          ...(operation === "add"
+                                            ? {
+                                                maximum:
+                                                  entry.operation === "add"
+                                                    ? entry.maximum
+                                                    : undefined,
+                                                operation,
+                                              }
+                                            : { operation }),
+                                          target,
+                                        })
+                                      }
+                                    />
+                                    <FormulaInput
+                                      size="xs"
+                                      placeholder={t("formula")}
+                                      aria-label={t("formula")}
+                                      value={entry.formula}
+                                      aria-invalid={!isValidFormula(entry.formula, "number")}
+                                      onValueChange={(formula) => update({ ...entry, formula })}
+                                    />
+                                    <Box
+                                      gridColumn={entry.operation === "add" ? undefined : "1 / -1"}
+                                      minW={0}
+                                    >
+                                      <FormulaInput
+                                        size="xs"
+                                        placeholder={t("condition")}
+                                        aria-label={t("condition")}
+                                        resultType="boolean"
+                                        value={entry.condition ?? ""}
+                                        aria-invalid={!isValidFormula(entry.condition, "boolean")}
+                                        onValueChange={(condition) =>
+                                          update({
+                                            ...entry,
+                                            condition: condition.trim() ? condition : undefined,
+                                          })
+                                        }
+                                      />
+                                    </Box>
+                                    {entry.operation === "add" && (
+                                      <FormulaInput
+                                        size="xs"
+                                        placeholder={t("maximum")}
+                                        aria-label={t("maximum")}
+                                        value={entry.maximum ?? ""}
+                                        aria-invalid={!isValidFormula(entry.maximum, "number")}
+                                        onValueChange={(maximum) =>
+                                          update({
+                                            ...entry,
+                                            maximum: maximum.trim() ? maximum : undefined,
+                                          })
+                                        }
+                                      />
+                                    )}
+                                  </Grid>
+                                </VStack>
+                              </Table.Cell>
+                            </Table.Row>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </Table.Body>
+                </Table.Root>
+                <Button
+                  alignSelf="end"
+                  size="xs"
+                  variant="outline"
+                  onClick={() => {
+                    const id = createUuid();
+                    setExpanded(id);
+                    setCustom([
+                      ...custom,
+                      {
+                        description: "",
+                        formula: "",
+                        id,
+                        operation: "add",
+                        target,
+                      },
+                    ]);
+                  }}
+                >
+                  <PlusIcon />
+                  {t("new")}
+                </Button>
+              </VStack>
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button variant="ghost" onClick={onClose}>
+                {t("cancel")}
+              </Button>
+              <Button
+                disabled={!valid}
+                onClick={() => {
+                  if (valid) {
+                    onSave(parsed.data);
+                    onClose();
+                  }
+                }}
+              >
+                {t("save")}
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  );
+}
+
+//------------------------------------------------------------------------------
+// Preview Statistic
+//------------------------------------------------------------------------------
+
+function previewStatistic(
+  sheet: CharacterSheet,
+  catalogue: SheetCatalogue,
+  target: CharacterStatistic,
+) {
+  const { groups } = collectContributions(sheet, catalogue);
+  try {
+    return resolveStatistics(groups, sheet.levels.length, sheet.illumination).resultFor(target);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Circular dependency:"))
+      return undefined;
+    throw error;
+  }
+}
+
+//------------------------------------------------------------------------------
+// Numeric Operations
+//------------------------------------------------------------------------------
+
+const operations = ["set", "alternative", "override", "add"] as const;
+
+//------------------------------------------------------------------------------
+// Translations
+//------------------------------------------------------------------------------
+
+const labels = {
+  add: { en: "Add", it: "Aggiungi" },
+  add_dice: { en: "Add dice", it: "Aggiungi dadi" },
+  advantage: { en: "Advantage", it: "Vantaggio" },
+  alternative: { en: "Set if better", it: "Imposta se migliore" },
+  background: { en: "Background", it: "Background" },
+  base: { en: "Base", it: "Base" },
+  cancel: { en: "Cancel", it: "Annulla" },
+  computed: { en: "Value", it: "Valore" },
+  condition: { en: "Condition", it: "Condizione" },
+  condition_not_met: { en: "Condition not met", it: "Condizione non soddisfatta" },
+  custom: { en: "Custom contributions", it: "Contributi personalizzati" },
+  cycle: { en: "Circular dependency in formulas", it: "Dipendenza circolare nelle formule" },
+  default: { en: "Default rule", it: "Regola di base" },
+  description: { en: "Description", it: "Descrizione" },
+  disadvantage: { en: "Disadvantage", it: "Svantaggio" },
+  empty: { en: "No custom contributions.", it: "Nessun contributo personalizzato." },
+  equipment: { en: "Equipment", it: "Equipaggiamento" },
+  error: { en: "Invalid expression", it: "Espressione non valida" },
+  expression: { en: "Formula", it: "Formula" },
+  feat: { en: "Feat", it: "Talento" },
+  feature: { en: "Feature", it: "Privilegio" },
+  formula: { en: "Value or formula", it: "Valore o formula" },
+  level: { en: "Level", it: "Livello" },
+  locked: { en: "Read-only", it: "Sola lettura" },
+  move: { en: "Reorder contribution", it: "Riordina contributo" },
+  maximum: { en: "Maximum", it: "Massimo" },
+  name: { en: "Name", it: "Nome" },
+  new: { en: "Contribution", it: "Contributo" },
+  operation: { en: "Operation", it: "Operazione" },
+  option: { en: "Option", it: "Opzione" },
+  overridden: { en: "Overridden", it: "Ignorato" },
+  override: { en: "Set and ignore additions", it: "Imposta e ignora aggiunte" },
+  remove: { en: "Remove", it: "Rimuovi" },
+  save: { en: "Save", it: "Salva" },
+  set: { en: "Set", it: "Imposta" },
+  shield: { en: "Shield", it: "Scudo" },
+  species: { en: "Species", it: "Specie" },
+  subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
+  superseded: { en: "Superseded", it: "Sovrascritto" },
+  type: { en: "Type", it: "Tipo" },
+};

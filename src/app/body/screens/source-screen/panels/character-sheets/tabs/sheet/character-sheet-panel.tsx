@@ -1,5 +1,6 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
@@ -24,6 +25,7 @@ import SpeedBox from "./speed-box";
 //------------------------------------------------------------------------------
 
 type CharacterSheetPanelProps = {
+  catalogue: SheetCatalogue;
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
   onChange: (update: (current: CharacterSheet) => CharacterSheet) => void;
@@ -35,6 +37,7 @@ type CharacterSheetPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterSheetPanel({
+  catalogue,
   character,
   computed,
   onChange,
@@ -70,6 +73,9 @@ export default function CharacterSheetPanel({
         </HStack>
         <HStack align="stretch" wrap="wrap">
           <ArmorClassBox
+            catalogue={catalogue}
+            character={character}
+            onCustomChange={(custom) => onChange((current) => ({ ...current, custom }))}
             armorClass={computed.armor_class}
             onEquippedChange={(shield_equipped) =>
               onChange((current) => ({ ...current, shield_equipped }))

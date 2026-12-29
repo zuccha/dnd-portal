@@ -32,14 +32,17 @@ export default function CharacterSheetsRoute() {
   const spellLists = useActiveSourceRelations("character_classes_and_spells");
   const conditions = useConditionIds();
   const damages = useDamageTypeIds();
+  const sheetCatalogue = useMemo(
+    () => ({
+      ...catalogue,
+      character_classes_and_spells: spellLists,
+      defense_ids: { condition_defenses: conditions, damage_defenses: damages },
+    }),
+    [catalogue, conditions, damages, spellLists],
+  );
   const computed = useMemo(
-    () =>
-      computeCharacterSheet(character, {
-        ...catalogue,
-        character_classes_and_spells: spellLists,
-        defense_ids: { condition_defenses: conditions, damage_defenses: damages },
-      }),
-    [character, catalogue, conditions, damages, spellLists],
+    () => computeCharacterSheet(character, sheetCatalogue),
+    [character, sheetCatalogue],
   );
 
   return (
@@ -81,6 +84,7 @@ export default function CharacterSheetsRoute() {
             ),
             sheet: (
               <CharacterSheetPanel
+                catalogue={sheetCatalogue}
                 key={selected}
                 character={character}
                 computed={computed}

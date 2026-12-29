@@ -9,8 +9,8 @@ import type { DragEventHandler } from "react";
 export type SortableListItemProps = {
   dragHandleProps: Omit<SortableListHandleProps, "label">;
   itemProps: {
-    onDragOver: DragEventHandler<HTMLDivElement>;
-    onDrop: DragEventHandler<HTMLDivElement>;
+    onDragOver: DragEventHandler<HTMLElement>;
+    onDrop: DragEventHandler<HTMLElement>;
     opacity: number;
   };
   dropPosition: "bottom" | "top" | undefined;
