@@ -10,6 +10,7 @@ import {
   resourceNavigationTabSchema,
   resourceNavigationTabStore,
 } from "./resource-navigation-state";
+import SidebarCharacterSheets from "./sidebar-character-sheets";
 import SidebarResourceDecks from "./sidebar-resource-decks";
 import SidebarSection from "./sidebar-section";
 import { useSidebarSetCollapsed } from "./sidebar-state";
@@ -88,13 +89,7 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
           <Tabs.Trigger borderRadius={0} flex={1} justifyContent="center" value="decks">
             {t("decks")}
           </Tabs.Trigger>
-          <Tabs.Trigger
-            borderRadius={0}
-            flex={1}
-            justifyContent="center"
-            onClick={() => navigateToResourcePanel(Route.CharacterSheets)}
-            value="sheets"
-          >
+          <Tabs.Trigger borderRadius={0} flex={1} justifyContent="center" value="sheets">
             {t("sheets")}
           </Tabs.Trigger>
         </Tabs.List>
@@ -109,7 +104,9 @@ export default function SidebarSource({ sourceId }: { sourceId?: string }) {
         <Tabs.Content value="decks">
           <SidebarResourceDecks sourceId={sourceId} />
         </Tabs.Content>
-        <Tabs.Content value="sheets" />
+        <Tabs.Content value="sheets">
+          <SidebarCharacterSheets onNavigate={navigateToResourcePanel} />
+        </Tabs.Content>
       </Tabs.Root>
     </VStack>
   );

@@ -1,5 +1,6 @@
 import { Box, VStack } from "@chakra-ui/react";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useParams } from "react-router";
 import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
@@ -7,7 +8,7 @@ import { damageTypeStore } from "~/models/resources/damage-types/damage-type-sto
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
 import CharacterTabs from "./character-tabs";
-import { usePreviewCharacter, useSelectedPreview } from "./preview-character";
+import { previewKeySchema, usePreviewCharacter, useSelectedPreview } from "./preview-character";
 import PreviewControls from "./preview-controls";
 import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabilities-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
@@ -19,7 +20,12 @@ import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
 
 export default function CharacterSheetsRoute() {
   const palette = palettes.rose;
-  const [selected, setSelected] = useSelectedPreview();
+  const { sheetId } = useParams();
+  const [lastSelected, setSelected] = useSelectedPreview();
+  const selected = previewKeySchema.safeParse(sheetId).data ?? lastSelected;
+  useEffect(() => {
+    if (selected !== lastSelected) setSelected(selected);
+  }, [lastSelected, selected, setSelected]);
   const [character, setCharacter] = usePreviewCharacter(selected);
   const catalogue = useActiveSourceCatalogue();
   const spellLists = useActiveSourceRelations("character_classes_and_spells");
@@ -41,7 +47,6 @@ export default function CharacterSheetsRoute() {
         <PreviewControls
           illumination={character.illumination}
           selected={selected}
-          onSelect={setSelected}
           onChange={setCharacter}
         />
         <CharacterHeader character={character} computed={computed} palette={palette} />

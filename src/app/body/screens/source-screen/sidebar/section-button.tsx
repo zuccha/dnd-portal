@@ -3,6 +3,7 @@ import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import Button, { type ButtonProps } from "~/ui/button";
 import Icon, { type IconProps } from "~/ui/icon";
 import IconButton from "~/ui/icon-button";
+import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Section Button
@@ -13,7 +14,7 @@ export type SectionButtonProps = {
   active?: boolean;
   collapsed?: boolean;
   indent?: number;
-  label: string;
+  label: ReactNode;
   onClick: ButtonProps["onClick"];
   onToggleCollapse?: () => void;
   toggleLabel?: string;
