@@ -6,6 +6,7 @@ import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCmWithUnit } from "~/measures/distance";
 import { useFormatGramsWithUnit } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
@@ -18,6 +19,7 @@ import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
 import PersonalTextEditor from "./personal-text-editor";
 import SpeciesBox from "./species-box";
+import SpeciesEditor from "./species-editor";
 import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
@@ -25,6 +27,7 @@ import type { StatisticControls } from "../../components/statistic-value";
 //------------------------------------------------------------------------------
 
 type CharacterOriginsPanelProps = {
+  catalogue: SheetCatalogue;
   editor: StatisticControls;
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
@@ -37,6 +40,7 @@ type CharacterOriginsPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterOriginsPanel({
+  catalogue,
   editor,
   character,
   computed,
@@ -44,6 +48,7 @@ export default function CharacterOriginsPanel({
   palette,
 }: CharacterOriginsPanelProps) {
   const { t, ti, tpi } = useI18nLangContext(i18nContext);
+  const [editingSpecies, setEditingSpecies] = useState(false);
   const [editing, setEditing] = useState<(typeof personalFields)[number]>();
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const [system] = useI18nSystem();
@@ -96,12 +101,19 @@ export default function CharacterOriginsPanel({
           value={<TraitValue editor={editor} computed={computed} target="alignment" />}
         />
       </SimpleGrid>
-      {character.species && (
-        <SpeciesBox
-          palette={palette}
-          onChange={onChange}
-          origin={character.species}
-          computed={computed}
+      <SpeciesBox
+        onEdit={() => setEditingSpecies(true)}
+        palette={palette}
+        onChange={onChange}
+        origin={character.species}
+        computed={computed}
+      />
+      {editingSpecies && (
+        <SpeciesEditor
+          catalogue={catalogue}
+          character={character}
+          onClose={() => setEditingSpecies(false)}
+          onSave={(species) => onChange((sheet) => ({ ...sheet, species }))}
         />
       )}
       {character.background && (

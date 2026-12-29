@@ -96,6 +96,8 @@ export default function CharacterSheetsRoute() {
             ),
             origins: (
               <CharacterOriginsPanel
+                key={selected}
+                catalogue={sheetCatalogue}
                 editor={editor}
                 onChange={(update) => setCharacter(update)}
                 palette={palette}
