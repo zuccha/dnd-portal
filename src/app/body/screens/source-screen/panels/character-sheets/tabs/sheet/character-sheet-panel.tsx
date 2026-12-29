@@ -2,11 +2,11 @@ import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
+import DefenseSummary from "../../components/defense-summary";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
 import ArmorClassBox from "./armor-class-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
-import DamageDefensesBox from "./damage-defenses-box";
 import DeathSaveButtons from "./death-save-buttons";
 import HitDicePopover from "./hit-dice-popover";
 import HitPointsBox from "./hit-points-box";
@@ -91,6 +91,12 @@ export default function CharacterSheetPanel({
             shieldEquipped={character.shield_equipped}
           />
           <HitPointsBox
+            defenses={
+              <DefenseSummary
+                onEdit={() => editor.open("defenses")}
+                sources={computed.defense_sources}
+              />
+            }
             editor={editor}
             deathSaves={
               <DeathSaveButtons
@@ -112,19 +118,14 @@ export default function CharacterSheetPanel({
             palette={palette}
           />
         </HStack>
-        <HStack align="center" columnGap={4} justify="space-between" rowGap={1} wrap="wrap">
-          <ConditionsBox
-            sources={computed.defense_sources.condition_defenses}
-            active={character.conditions}
-            defenses={computed.condition_defenses}
-            onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
-            palette={palette}
-          />
-          <DamageDefensesBox
-            sources={computed.defense_sources.damage_defenses}
-            defenses={computed.damage_defenses}
-          />
-        </HStack>
+        <ConditionsBox
+          sources={computed.defense_sources.condition_defenses}
+          active={character.conditions}
+          defenses={computed.condition_defenses}
+          onChange={(conditions) => onChange((current) => ({ ...current, conditions }))}
+          palette={palette}
+        />
+
         <ActivatableBenefitsBox
           activatableBenefits={computed.activatable_benefits}
           onChange={onChange}

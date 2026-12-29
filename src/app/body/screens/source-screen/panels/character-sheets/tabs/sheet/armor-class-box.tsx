@@ -37,7 +37,7 @@ export default function ArmorClassBox({
 
   return (
     <SheetBox flexBasis={44} flexGrow={1} title={t("armor_class")}>
-      <VStack gap={1.5} p={2}>
+      <VStack flex={1} justify="center" gap={1.5} p={2}>
         <Text fontSize="4xl" fontWeight="semibold" textAlign="center">
           <StatisticValue
             editor={editor}

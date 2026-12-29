@@ -122,6 +122,7 @@ export type StatisticControls = {
 //------------------------------------------------------------------------------
 
 export type EditableStatistic =
+  | "defenses"
   | CharacterStatistic
   | TraitContribution["target"]
   | Extract<ProficiencyContribution["target"], `proficiencies.${string}_ids`>;

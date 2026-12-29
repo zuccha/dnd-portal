@@ -124,14 +124,27 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
 
   for (const value of standardCurrencies)
     apply({ operation: "grant", target: "currencies", value }, { kind: "base" });
-  for (const entry of sheet.base) apply(entry, { kind: "base" });
+  // Resolve granted feats after their sources, independently of the grant's position.
+  const pendingFeats: Parameters<ApplyContribution>[] = [];
+  const collect: ApplyContribution = (entry, origin, minimumLevel) => {
+    if (entry.target === "feats") pendingFeats.push([entry, origin, minimumLevel]);
+    else apply(entry, origin, minimumLevel);
+  };
+  for (const entry of sheet.base) collect(entry, { kind: "base" });
 
-  const species = collectSpecies(sheet, apply, catalogue);
-  const backgroundToolVariant = collectBackground(sheet, apply, catalogue);
-  const classes = collectLevels(sheet, apply, catalogue);
+  const species = collectSpecies(sheet, collect, catalogue);
+  const backgroundToolVariant = collectBackground(sheet, collect, catalogue);
+  const classes = collectLevels(sheet, collect, catalogue);
+  for (const grant of pendingFeats) apply(...grant);
   collectEquipment(sheet, apply);
   for (const { description: _description, id, ...entry } of sheet.custom) {
-    apply(entry, { id, kind: "custom" });
+    apply(entry, {
+      ...("circumstance" in entry && entry.circumstance
+        ? { circumstance: entry.circumstance }
+        : {}),
+      id,
+      kind: "custom",
+    });
   }
 
   return {

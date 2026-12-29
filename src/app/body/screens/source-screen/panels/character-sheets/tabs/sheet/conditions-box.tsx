@@ -1,15 +1,13 @@
-import { Checkbox, HStack, Icon, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
+import { Checkbox, HStack, NativeSelect, SimpleGrid, Text } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { I18nString } from "~/i18n/i18n-string";
 import type { CharacterDefense, CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
-import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
-import { ImmunityIcon, ResistanceIcon, VulnerabilityIcon } from "../../components/defense-icons";
 import DefenseLabel from "../../components/defense-label";
+import DefenseMarker from "../../components/defense-marker";
 import { AddPill, DefensePill } from "../../components/defense-pill";
-import DefenseSummary from "../../components/defense-summary";
 
 //------------------------------------------------------------------------------
 // Conditions Box Props
@@ -122,7 +120,6 @@ export default function ConditionsBox({
           </>
         )}
       </AddPill>
-      <DefenseSummary conditions options={resources} sources={sources} />
       {active.map(({ condition_id, level }) => {
         const condition = options.find(({ id }) => id === condition_id);
         const label = condition?.label ?? t("missing");
@@ -165,56 +162,14 @@ function ConditionLabel({ circumstance, defense, label }: ConditionLabelProps) {
   return (
     <HStack as="span" display="inline-flex" gap={1}>
       <DefenseLabel circumstance={circumstance}>{label}</DefenseLabel>
-      {defense && <ConditionDefenseMarker defense={defense} />}
+      {defense && <DefenseMarker defense={defense} />}
     </HStack>
-  );
-}
-
-//------------------------------------------------------------------------------
-// Condition Defense Marker Props
-//------------------------------------------------------------------------------
-
-type ConditionDefenseMarkerProps = {
-  defense: NonNullable<CharacterLabelDefense>;
-};
-
-//------------------------------------------------------------------------------
-// Condition Defense Marker
-//------------------------------------------------------------------------------
-
-function ConditionDefenseMarker({ defense }: ConditionDefenseMarkerProps) {
-  const { t } = useI18nLangContext(i18nContext);
-  const label = t(defense);
-
-  return (
-    <Tooltip content={label} showArrow>
-      <Icon
-        as={
-          defense === "immunity"
-            ? ImmunityIcon
-            : defense === "resistance"
-              ? ResistanceIcon
-              : VulnerabilityIcon
-        }
-        aria-label={label}
-        boxSize="0.67em"
-        color={
-          defense === "immunity"
-            ? "fg.immunity"
-            : defense === "resistance"
-              ? "fg.resistance"
-              : "fg.vulnerability"
-        }
-      />
-    </Tooltip>
   );
 }
 
 //------------------------------------------------------------------------------
 // Condition Resources
 //------------------------------------------------------------------------------
-
-type CharacterLabelDefense = CharacterDefense;
 
 const { getResource, useResourceOptions: useConditionOptions } = creatureConditionStore;
 
@@ -225,9 +180,6 @@ const { getResource, useResourceOptions: useConditionOptions } = creatureConditi
 const i18nContext = {
   add_condition: { en: "Condition", it: "Condizione" },
   empty: { en: "No conditions available.", it: "Nessuna condizione disponibile." },
-  immunity: { en: "Immunity", it: "Immunità" },
   missing: { en: "Unavailable condition", it: "Condizione non disponibile" },
   remove: { en: "Remove <1>", it: "Rimuovi <1>" },
-  resistance: { en: "Resistance", it: "Resistenza" },
-  vulnerability: { en: "Vulnerability", it: "Vulnerabilità" },
 };

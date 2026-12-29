@@ -139,3 +139,47 @@ test("mixed choices share a count and bind each selection to its own type", () =
     assert.deepEqual(scope.bindings.get("#training/skill"), []);
   }
 });
+
+test("a feat granted first in base applies after base defenses and scores but before custom", () => {
+  const id = crypto.randomUUID();
+  const damage = crypto.randomUUID();
+  const target = "damage_defenses";
+  const catalogue = {
+    feat: new Map([
+      [
+        id,
+        {
+          choices: [],
+          benefits: benefitListSchema.parse([
+            {
+              id: crypto.randomUUID(),
+              name: { en: "Example" },
+              contributions: [
+                { operation: "resistance", target, value: damage },
+                { formula: "1", operation: "add", target: "abilities.dexterity.score" },
+              ],
+            },
+          ]),
+        },
+      ],
+    ]),
+  } as unknown as SheetCatalogue;
+  const sheet = characterSheetSchema.parse({
+    base: [
+      { operation: "grant", target: "feats", value: id },
+      { operation: "vulnerability", target, value: damage },
+      { formula: "14", operation: "set", target: "abilities.dexterity.score" },
+    ],
+    custom: [{ id: crypto.randomUUID(), operation: "immunity", target, value: damage }],
+    id: crypto.randomUUID(),
+    name: "Test",
+    source_id: crypto.randomUUID(),
+  });
+  const result = computeCharacterSheet(sheet, catalogue);
+  assert.deepEqual(
+    result.defense_contributions.map((entry) => entry.origin.kind),
+    ["base", "feat", "custom"],
+  );
+  assert.equal(result.abilities.dexterity.score.value, 15);
+  assert.equal(result.damage_defenses[damage], "immunity");
+});

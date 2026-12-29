@@ -49,6 +49,7 @@ export type CharacterDefense = z.infer<typeof characterDefenseSchema>;
 //------------------------------------------------------------------------------
 
 const defenseOperation = z.object({
+  circumstance: i18nStringSchema.optional(),
   condition: z.string().trim().min(1).optional(),
   except: z.array(z.uuid()).optional(),
   operation: characterDefenseSchema.or(z.literal("revoke")),

@@ -22,7 +22,7 @@ import type { EditableStatistic } from "./statistic-value";
 
 export function useStatisticPresentation(target: EditableStatistic, formal: boolean) {
   const { lang, t } = useI18nLangContext(labels);
-  const groups = useContributionTargets([], target);
+  const groups = useContributionTargets([], target === "defenses" ? "damage_defenses" : target);
   const abilityName = useTranslateCreatureAbilityShort(lang);
   const { variable, measure } = isStatistic(target)
     ? statistics[target]

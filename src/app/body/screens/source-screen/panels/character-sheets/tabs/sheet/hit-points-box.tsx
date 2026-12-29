@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 type HitPointsBoxProps = {
   editor: StatisticControls;
   deathSaves: ReactNode;
+  defenses: ReactNode;
   hitDice: ReactNode;
   hitPoints: HitPoints;
   maximum: ComputedStatistic;
@@ -31,6 +32,7 @@ type HitPointsBoxProps = {
 export default function HitPointsBox({
   editor,
   deathSaves,
+  defenses,
   hitDice,
   hitPoints,
   maximum,
@@ -54,115 +56,116 @@ export default function HitPointsBox({
       {maximum.value === undefined ? (
         "-"
       ) : (
-        <>
-          <Stack
-            align="center"
-            direction={{ base: "column", sm: "row" }}
-            flex={1}
-            gap={2}
-            justify="space-evenly"
-            separator={
-              <Box
-                aria-hidden
-                alignSelf="stretch"
-                hideBelow="sm"
-                borderStartWidth="thin"
-                mx={1.5}
-                transform="skewX(-17deg)"
-              />
-            }
-            wrap="wrap"
-          >
-            <VStack gap={0.5} py={2}>
-              <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
-                {t("current")}
-              </Text>
-              <HStack gap={3}>
-                <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
-                  <SheetStepButton
-                    label={ti("damage", "5")}
-                    onClick={() => onChange(adjustHitPoints(hitPoints, -5, limit))}
-                    palette={palette}
-                  >
-                    -5
-                  </SheetStepButton>
-                  <SheetStepButton
-                    label={ti("damage", "1")}
-                    onClick={() => onChange(adjustHitPoints(hitPoints, -1, limit))}
-                    palette={palette}
-                  >
-                    -1
-                  </SheetStepButton>
-                </Stack>
-                <HStack fontSize="4xl" fontWeight="semibold" gap={0.5} lineHeight={1}>
-                  <SheetNumberInput
-                    color={current <= limit / 4 ? "fg.error" : "fg"}
-                    label={t("current_hp")}
-                    max={limit}
-                    onValueChange={(value) => onChange({ current: value, temporary })}
-                    value={current}
-                  />
-                  <Text color="fg.muted">/</Text>
-                  <Text color="fg.muted">
-                    <StatisticValue
-                      editor={editor}
-                      target={`hit_points.maximum`}
-                      label={t("maximum")}
-                      statistic={{ ...maximum, value: limit }}
-                    />
-                  </Text>
-                </HStack>
-                <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
-                  <SheetStepButton
-                    label={ti("heal", "1")}
-                    onClick={() => onChange(adjustHitPoints(hitPoints, 1, limit))}
-                    palette={palette}
-                  >
-                    +1
-                  </SheetStepButton>
-                  <SheetStepButton
-                    label={ti("heal", "5")}
-                    onClick={() => onChange(adjustHitPoints(hitPoints, 5, limit))}
-                    palette={palette}
-                  >
-                    +5
-                  </SheetStepButton>
-                </Stack>
-              </HStack>
-            </VStack>
-            <VStack gap={0.5} py={2}>
-              <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
-                {t("temporary")}
-              </Text>
-              <HStack gap={2}>
+        <Stack
+          align="center"
+          direction={{ base: "column", sm: "row" }}
+          flex={1}
+          gap={2}
+          justify="space-evenly"
+          separator={
+            <Box
+              aria-hidden
+              alignSelf="stretch"
+              hideBelow="sm"
+              borderStartWidth="thin"
+              mx={1.5}
+              transform="skewX(-17deg)"
+            />
+          }
+          wrap="wrap"
+        >
+          <VStack gap={0.5} py={2}>
+            <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
+              {t("current")}
+            </Text>
+            <HStack gap={3}>
+              <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
                 <SheetStepButton
-                  label={t("decrease")}
-                  onClick={() => changeTemporary(temporary - 1)}
+                  label={ti("damage", "5")}
+                  onClick={() => onChange(adjustHitPoints(hitPoints, -5, limit))}
+                  palette={palette}
+                >
+                  -5
+                </SheetStepButton>
+                <SheetStepButton
+                  label={ti("damage", "1")}
+                  onClick={() => onChange(adjustHitPoints(hitPoints, -1, limit))}
                   palette={palette}
                 >
                   -1
                 </SheetStepButton>
+              </Stack>
+              <HStack fontSize="4xl" fontWeight="semibold" gap={0.5} lineHeight={1}>
                 <SheetNumberInput
-                  label={t("temporary_hp")}
-                  onValueChange={changeTemporary}
-                  value={temporary}
+                  color={current <= limit / 4 ? "fg.error" : "fg"}
+                  label={t("current_hp")}
+                  max={limit}
+                  onValueChange={(value) => onChange({ current: value, temporary })}
+                  value={current}
                 />
+                <Text color="fg.muted">/</Text>
+                <Text color="fg.muted">
+                  <StatisticValue
+                    editor={editor}
+                    target={`hit_points.maximum`}
+                    label={t("maximum")}
+                    statistic={{ ...maximum, value: limit }}
+                  />
+                </Text>
+              </HStack>
+              <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
                 <SheetStepButton
-                  label={t("increase")}
-                  onClick={() => changeTemporary(temporary + 1)}
+                  label={ti("heal", "1")}
+                  onClick={() => onChange(adjustHitPoints(hitPoints, 1, limit))}
                   palette={palette}
                 >
                   +1
                 </SheetStepButton>
-              </HStack>
-            </VStack>
-          </Stack>
-          <Flex aria-hidden bg="border" h={1.5}>
-            <Box bg={{ base: palette[800], _dark: palette[100] }} flex={Math.min(current, limit)} />
-            <Box bg={{ base: palette[100], _dark: palette[700] }} flex={temporary} />
-            <Box flex={Math.max(0, limit - current)} />
-          </Flex>
-        </>
+                <SheetStepButton
+                  label={ti("heal", "5")}
+                  onClick={() => onChange(adjustHitPoints(hitPoints, 5, limit))}
+                  palette={palette}
+                >
+                  +5
+                </SheetStepButton>
+              </Stack>
+            </HStack>
+          </VStack>
+          <VStack gap={0.5} py={2}>
+            <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
+              {t("temporary")}
+            </Text>
+            <HStack gap={2}>
+              <SheetStepButton
+                label={t("decrease")}
+                onClick={() => changeTemporary(temporary - 1)}
+                palette={palette}
+              >
+                -1
+              </SheetStepButton>
+              <SheetNumberInput
+                label={t("temporary_hp")}
+                onValueChange={changeTemporary}
+                value={temporary}
+              />
+              <SheetStepButton
+                label={t("increase")}
+                onClick={() => changeTemporary(temporary + 1)}
+                palette={palette}
+              >
+                +1
+              </SheetStepButton>
+            </HStack>
+          </VStack>
+        </Stack>
+      )}
+      {defenses}
+      {maximum.value !== undefined && (
+        <Flex aria-hidden bg="border" h={1.5}>
+          <Box bg={{ base: palette[800], _dark: palette[100] }} flex={Math.min(current, limit)} />
+          <Box bg={{ base: palette[100], _dark: palette[700] }} flex={temporary} />
+          <Box flex={Math.max(0, limit - current)} />
+        </Flex>
       )}
     </SheetBox>
   );
