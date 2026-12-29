@@ -7,8 +7,8 @@ import {
   resourceFormDataSchema,
   resourceFormDataToResource,
 } from "../resource-form";
+import { equipmentSchema, type Equipment } from "./equipment";
 import type { RelationEndpointUpdate } from "../../catalogue/resource-relations";
-import type { Equipment } from "./equipment";
 
 //------------------------------------------------------------------------------
 // Equipment Form Data Patch
@@ -25,6 +25,7 @@ export type EquipmentFormDataPatch = {
 
 export const equipmentFormDataSchema = resourceFormDataSchema.extend({
   attunement_notes: z.string().default(""),
+  container: equipmentSchema.shape.container,
   cost: z.number().nullable().default(0),
   is_magic: z.boolean().default(false),
   modifier_ids: z.array(z.uuid()).default([]),
@@ -46,6 +47,7 @@ export function equipmentFormDataToResource(
   const resource = createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
     attunement_notes: createResourceFormDataI18nValue(data.attunement_notes, lang),
+    container: data.container,
     cost: data.cost,
     is_magic: data.is_magic,
     modifier_ids: data.modifier_ids,

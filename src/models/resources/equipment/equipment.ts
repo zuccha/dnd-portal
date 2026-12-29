@@ -14,6 +14,13 @@ import {
 
 export const equipmentSchema = resourceSchema.extend({
   attunement_notes: i18nStringSchema,
+  container: z
+    .object({
+      capacity: z.union([z.enum(["unspecified", "unlimited"]), z.number().positive()]),
+      weight_multiplier: z.number().nonnegative(),
+    })
+    .nullable()
+    .default(null),
   cost: z.number().nullable(),
   is_magic: z.boolean(),
   kind: z.enum(["armor", "item", "tool", "weapon"]),
@@ -34,6 +41,7 @@ export type Equipment = z.infer<typeof equipmentSchema>;
 export const defaultEquipment: Omit<Equipment, "kind"> = {
   ...defaultResource,
   attunement_notes: {},
+  container: null,
   cost: 0,
   is_magic: false,
   modifier_ids: [],

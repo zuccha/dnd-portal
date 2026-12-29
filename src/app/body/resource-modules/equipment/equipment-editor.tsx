@@ -1,10 +1,15 @@
 import { HStack } from "@chakra-ui/react";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
+import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Equipment } from "~/models/resources/equipment/equipment";
 import type { EquipmentFormData } from "~/models/resources/equipment/equipment-form";
 import type { ResourceOption } from "~/models/resources/resource";
 import { useEquipmentRarityOptions } from "~/models/types/equipment-rarity";
+import Field from "~/ui/field";
+import NumberInput from "~/ui/number-input";
+import Select from "~/ui/select";
+import WeightInput from "~/ui/weight-input";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
 import {
@@ -124,6 +129,82 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
   });
 
   //----------------------------------------------------------------------------
+  // Container
+  //----------------------------------------------------------------------------
+
+  const useContainerField = form.createUseField("container");
+
+  function ContainerField({ defaultValue }: { defaultValue: Equipment["container"] }) {
+    const { disabled, value, onValueChange } = useContainerField(defaultValue);
+    const { t } = useI18nLangContext(containerLabels);
+    const [draft, setDraft] = useState<NonNullable<Equipment["container"]>>({
+      capacity: "unspecified",
+      weight_multiplier: 1,
+    });
+    const [lastCapacity, setLastCapacity] = useState(1000);
+    const container = value ?? draft;
+    const mode = typeof container.capacity === "number" ? "specified" : container.capacity;
+
+    return (
+      <HStack align="flex-start" gap={4} w="full">
+        <Field flex={1} label={t("capacity")}>
+          <Select.Enum<"none" | "specified" | "unspecified" | "unlimited">
+            aria-label={t("capacity")}
+            disabled={disabled}
+            options={[
+              { label: t("none"), value: "none" },
+              { label: t("unspecified"), value: "unspecified" },
+              { label: t("unlimited"), value: "unlimited" },
+              { label: t("specified"), value: "specified" },
+            ]}
+            value={value ? mode : "none"}
+            onValueChange={(next) => {
+              if (next === "none") {
+                setDraft(container);
+                onValueChange(null);
+                return;
+              }
+              if (typeof container.capacity === "number") setLastCapacity(container.capacity);
+              const capacity =
+                next === "specified"
+                  ? typeof container.capacity === "number"
+                    ? container.capacity
+                    : lastCapacity
+                  : next;
+              onValueChange({ ...container, capacity });
+            }}
+          />
+        </Field>
+        {typeof container.capacity === "number" && (
+          <Field
+            flex={1}
+            label={t("limit")}
+            error={value && container.capacity <= 0 ? t("positive") : undefined}
+          >
+            <WeightInput
+              disabled={disabled || !value}
+              value={container.capacity}
+              onValueChange={(capacity) => {
+                if (value) onValueChange({ ...value, capacity });
+              }}
+            />
+          </Field>
+        )}
+        <Field flex={1} label={t("multiplier")}>
+          <NumberInput
+            disabled={disabled || !value}
+            value={container.weight_multiplier}
+            step={0.1}
+            onValueChange={(weight_multiplier) => {
+              if (value) onValueChange({ ...value, weight_multiplier });
+            }}
+          />
+        </Field>
+      </HStack>
+    );
+  }
+
+  //----------------------------------------------------------------------------
   // Equipment Editor
   //----------------------------------------------------------------------------
 
@@ -153,6 +234,8 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
           w="full"
         />
 
+        <ContainerField defaultValue={resource.container} />
+
         {children}
 
         <ResourceEditor.Description resource={resource} />
@@ -161,3 +244,18 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
     );
   };
 }
+
+//------------------------------------------------------------------------------
+// Container Labels
+//------------------------------------------------------------------------------
+
+const containerLabels = {
+  capacity: { en: "Carrying Capacity", it: "Capacità di Carico" },
+  limit: { en: "Weight Limit", it: "Peso Massimo" },
+  multiplier: { en: "Weight Multiplier", it: "Moltiplicatore del Peso" },
+  none: { en: "None", it: "Nessuna" },
+  positive: { en: "Enter a positive weight.", it: "Inserisci un peso positivo." },
+  specified: { en: "Specified", it: "Specificata" },
+  unlimited: { en: "Unlimited", it: "Illimitata" },
+  unspecified: { en: "Unspecified", it: "Non specificata" },
+};

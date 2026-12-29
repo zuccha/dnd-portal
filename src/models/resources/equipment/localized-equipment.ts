@@ -4,6 +4,7 @@ import type { I18nLangContext } from "~/i18n/i18n-lang";
 import { useFormatCp } from "~/measures/cost";
 import { useFormatGrams } from "~/measures/weight";
 import { italic } from "~/ui/rich-text-page";
+import { formatNumber } from "~/utils/number";
 import { useTranslateEquipmentRarity } from "../../types/equipment-rarity";
 import {
   type ResourceLocalizationContext,
@@ -27,6 +28,13 @@ export const localizedEquipmentSchema = <E extends Equipment>(
 ) =>
   localizedResourceSchema(equipmentSchema, kindSchema).extend({
     attunement: localizedFieldSchema,
+    container: z
+      .object({
+        capacity: localizedFieldSchema,
+        weight_multiplier: localizedFieldSchema,
+      })
+      .nullable()
+      .default(null),
     cost: localizedFieldSchema,
     is_magic: z.boolean(),
     magic_status: localizedFieldSchema,
@@ -114,6 +122,23 @@ export function localizeEquipment<E extends Equipment>(
       label: context.t("attunement.label"),
       value: attunementValue,
     },
+    container: equipment.container
+      ? {
+          capacity: {
+            label: context.t("container.capacity"),
+            value:
+              typeof equipment.container.capacity === "number"
+                ? context.formatWeight(equipment.container.capacity)
+                : equipment.container.capacity === "unlimited"
+                  ? "∞"
+                  : "—",
+          },
+          weight_multiplier: {
+            label: context.t("container.weight_multiplier"),
+            value: `×${formatNumber(equipment.container.weight_multiplier, context.lang)}`,
+          },
+        }
+      : null,
     cost: {
       label: context.t("cost"),
       value: cost,
@@ -157,6 +182,8 @@ const i18nContext = {
     en: italic("Requires attunement."),
     it: italic("Richiede sintonia."),
   },
+  "container.capacity": { en: "Carrying Capacity", it: "Capacità di Carico" },
+  "container.weight_multiplier": { en: "Contents Weight", it: "Peso del Contenuto" },
   "cost": { en: "Cost", it: "Costo" },
   "magic": { en: "Magical", it: "Magico" },
   "no": { en: "No", it: "No" },

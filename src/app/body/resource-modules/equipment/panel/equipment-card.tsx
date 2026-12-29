@@ -20,6 +20,7 @@ export type EquipmentCardProps<E extends Equipment, L extends LocalizedEquipment
 };
 
 export function EquipmentCard<E extends Equipment, L extends LocalizedEquipment<E>>({
+  beforeDetails,
   firstPageInfoRight,
   localizedResource,
   onPageCountChange = () => {},
@@ -28,6 +29,22 @@ export function EquipmentCard<E extends Equipment, L extends LocalizedEquipment<
 }: EquipmentCardProps<E, L>) {
   return (
     <ResourcePokerCard
+      beforeDetails={
+        localizedResource.container ? (
+          <>
+            {beforeDetails}
+            <PokerCard.LabeledValues
+              fields={[
+                localizedResource.container.capacity,
+                localizedResource.container.weight_multiplier,
+              ]}
+              palette={palette}
+            />
+          </>
+        ) : (
+          beforeDetails
+        )
+      }
       firstPageInfo={
         localizedResource.cost.value || localizedResource.weight.value || firstPageInfoRight ? (
           <HStack align="flex-end" justify="space-between" px={PokerCard.rem1000} w="full">

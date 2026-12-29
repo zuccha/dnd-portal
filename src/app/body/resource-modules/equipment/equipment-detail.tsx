@@ -41,6 +41,16 @@ export default function EquipmentDetail({
               {resource.magic_status.value}
             </ResourceDetailField>
           </SimpleGrid>
+          {resource.container && (
+            <SimpleGrid columns={{ base: 1, sm: 3 }} columnGap={6} rowGap={2}>
+              <ResourceDetailField label={resource.container.capacity.label}>
+                {resource.container.capacity.value}
+              </ResourceDetailField>
+              <ResourceDetailField label={resource.container.weight_multiplier.label}>
+                {resource.container.weight_multiplier.value}
+              </ResourceDetailField>
+            </SimpleGrid>
+          )}
           {resource.is_magic && (
             <SimpleGrid columns={{ base: 1, sm: 3 }} columnGap={6} rowGap={2}>
               <ResourceDetailField label={resource.rarity.label}>
