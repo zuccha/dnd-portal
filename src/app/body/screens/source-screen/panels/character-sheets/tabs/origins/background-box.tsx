@@ -1,4 +1,6 @@
+import { useMediaQuery } from "@chakra-ui/react";
 import { VStack } from "@chakra-ui/react";
+import { PencilIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { defaultBackground } from "~/models/resources/backgrounds/background";
@@ -9,16 +11,19 @@ import {
 } from "~/models/resources/backgrounds/localized-background";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import { serializeResourceLink } from "~/models/resources/resource-link";
+import IconButton from "~/ui/icon-button";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
+import { backgroundEquipment } from "./background-equipment";
 
 //------------------------------------------------------------------------------
 // Background Box Props
 //------------------------------------------------------------------------------
 
 type BackgroundBoxProps = {
-  origin: NonNullable<CharacterSheet["background"]>;
+  origin: CharacterSheet["background"];
+  onEdit: () => void;
   toolVariantId: string | null;
 };
 
@@ -26,9 +31,26 @@ type BackgroundBoxProps = {
 // Background Box
 //------------------------------------------------------------------------------
 
-export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxProps) {
+export default function BackgroundBox({ origin, toolVariantId, onEdit }: BackgroundBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
-  const background = useBackground(origin.id);
+  const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
+  const actions = (
+    <IconButton
+      Icon={PencilIcon}
+      label={t("edit")}
+      aria-label={t("edit")}
+      position="absolute"
+      insetEnd={1}
+      size="2xs"
+      variant="ghost"
+      cursor="pointer"
+      opacity={hover ? 0 : 1}
+      _groupHover={{ opacity: 1 }}
+      _groupFocusWithin={{ opacity: 1 }}
+      onClick={onEdit}
+    />
+  );
+  const background = useBackground(origin?.id ?? "");
   const resolved =
     background && toolVariantId
       ? { ...background, tool_proficiency_id: toolVariantId }
@@ -36,26 +58,20 @@ export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxPr
   const context = useBackgroundLocalizationContext(resolved ?? defaultBackground);
   const title = (
     <>
-      {t("background")}: {background ? <SheetResourceName resource={background} /> : t("missing")}
+      {t("background")}:{" "}
+      {background ? <SheetResourceName resource={background} /> : origin ? t("missing") : "—"}
     </>
   );
-  if (!background || !resolved)
+  if (!origin || !background || !resolved)
     return (
-      <SheetBox title={title}>
-        <SheetDescription text={t("missing")} />
+      <SheetBox title={title} actions={actions}>
+        {origin && <SheetDescription text={t("missing")} />}
       </SheetBox>
     );
 
-  const equipment = background.starting_equipment.map((group, index) => {
+  const equipment = backgroundEquipment(background, toolVariantId).map((group, index) => {
     const selected = origin.equipment_indices[index];
-    const options = selected != null && group[selected] ? [group[selected]] : group;
-    if (!toolVariantId) return options;
-    return options.map((option) => ({
-      ...option,
-      equipments: option.equipments.map((item) =>
-        item.id === background.tool_proficiency_id ? { ...item, id: toolVariantId } : item,
-      ),
-    }));
+    return selected != null && group[selected] ? [group[selected]] : group;
   });
   const localized = localizeBackground({ ...resolved, starting_equipment: equipment }, context);
   const increases = background.ability_scores.flatMap((ability) => {
@@ -70,7 +86,7 @@ export default function BackgroundBox({ origin, toolVariantId }: BackgroundBoxPr
     localized;
 
   return (
-    <SheetBox title={title}>
+    <SheetBox title={title} actions={actions}>
       <VStack align="stretch" gap={0} divideY="thin" divideColor="border">
         {description && <SheetDescription text={description} />}
         <SheetDescription
@@ -144,6 +160,7 @@ const { useResource: useBackground } = backgroundStore;
 
 const i18nContext = {
   background: { en: "Background", it: "Background" },
+  edit: { en: "Edit background", it: "Modifica background" },
   equipment: { en: "Starting equipment", it: "Equipaggiamento iniziale" },
   missing: { en: "Unavailable", it: "Non disponibile" },
 };

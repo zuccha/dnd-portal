@@ -16,6 +16,7 @@ import StatisticValue from "../../components/statistic-value";
 import TraitValue from "../../components/trait-value";
 import AbilityScoresBox from "./ability-scores-box";
 import BackgroundBox from "./background-box";
+import BackgroundEditor from "./background-editor";
 import PersonalDetailBox from "./personal-detail-box";
 import PersonalTextEditor from "./personal-text-editor";
 import SpeciesBox from "./species-box";
@@ -48,6 +49,7 @@ export default function CharacterOriginsPanel({
   palette,
 }: CharacterOriginsPanelProps) {
   const { t, ti, tpi } = useI18nLangContext(i18nContext);
+  const [editingBackground, setEditingBackground] = useState(false);
   const [editingSpecies, setEditingSpecies] = useState(false);
   const [editing, setEditing] = useState<(typeof personalFields)[number]>();
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
@@ -116,10 +118,17 @@ export default function CharacterOriginsPanel({
           onSave={(species) => onChange((sheet) => ({ ...sheet, species }))}
         />
       )}
-      {character.background && (
-        <BackgroundBox
+      <BackgroundBox
+        onEdit={() => setEditingBackground(true)}
+        origin={character.background}
+        toolVariantId={computed.background_tool_variant_id}
+      />
+      {editingBackground && (
+        <BackgroundEditor
+          catalogue={catalogue}
           origin={character.background}
-          toolVariantId={computed.background_tool_variant_id}
+          onClose={() => setEditingBackground(false)}
+          onSave={(background) => onChange((sheet) => ({ ...sheet, background }))}
         />
       )}
       <AbilityScoresBox editor={editor} abilities={computed.abilities} />
