@@ -4,12 +4,15 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import type { ComputedContribution } from "~/models/character-sheets/contribution";
 import { creatureAbilities, useTranslateCreatureAbility } from "~/models/types/creature-ability";
 import SheetBox from "../../components/sheet-box";
+import StatisticValue from "../../components/statistic-value";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Ability Scores Box Props
 //------------------------------------------------------------------------------
 
 type AbilityScoresBoxProps = {
+  editor: StatisticControls;
   abilities: ComputedCharacterSheet["abilities"];
 };
 
@@ -17,7 +20,7 @@ type AbilityScoresBoxProps = {
 // Ability Scores Box
 //------------------------------------------------------------------------------
 
-export default function AbilityScoresBox({ abilities }: AbilityScoresBoxProps) {
+export default function AbilityScoresBox({ editor, abilities }: AbilityScoresBoxProps) {
   const { lang, t } = useI18nLangContext(labels);
   const translateAbility = useTranslateCreatureAbility(lang);
 
@@ -41,7 +44,7 @@ export default function AbilityScoresBox({ abilities }: AbilityScoresBoxProps) {
           </chakra.thead>
           <chakra.tbody>
             {creatureAbilities.map((ability) => {
-              const { contributions, value } = abilities[ability].score;
+              const { contributions } = abilities[ability].score;
               const groups = groupScores(contributions);
               return (
                 <chakra.tr key={ability} borderTopWidth="thin">
@@ -72,7 +75,12 @@ export default function AbilityScoresBox({ abilities }: AbilityScoresBoxProps) {
                     </chakra.td>
                   ))}
                   <chakra.td p={2} fontWeight="bold">
-                    {value ?? "—"}
+                    <StatisticValue
+                      editor={editor}
+                      target={`abilities.${ability}.score`}
+                      statistic={abilities[ability].score}
+                      label={translateAbility(ability)}
+                    />
                   </chakra.td>
                 </chakra.tr>
               );

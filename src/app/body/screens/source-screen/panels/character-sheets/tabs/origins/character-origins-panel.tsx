@@ -9,16 +9,19 @@ import { useTranslateCreatureAlignment } from "~/models/types/creature-alignment
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
+import StatisticValue from "../../components/statistic-value";
 import AbilityScoresBox from "./ability-scores-box";
 import BackgroundBox from "./background-box";
 import PersonalDetailBox from "./personal-detail-box";
 import SpeciesBox from "./species-box";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Origins Panel Props
 //------------------------------------------------------------------------------
 
 type CharacterOriginsPanelProps = {
+  editor: StatisticControls;
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
@@ -30,6 +33,7 @@ type CharacterOriginsPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterOriginsPanel({
+  editor,
   character,
   computed,
   onChange,
@@ -42,27 +46,46 @@ export default function CharacterOriginsPanel({
   const formatHeight = useFormatCmWithUnit(heightUnit);
   const formatWeight = useFormatGramsWithUnit(weightUnit);
   const translateAlignment = useTranslateCreatureAlignment(lang);
-  const {
-    age: { value: age },
-    alignment,
-    height_cm: { value: height_cm },
-    weight_g: { value: weight_g },
-  } = computed;
+  const { alignment } = computed;
 
   return (
     <VStack align="stretch" gap={2}>
       <SimpleGrid columns={{ base: 2, md: 4 }} autoRows="1fr" gap={2}>
         <PersonalDetailBox
           label={t("age")}
-          value={age === undefined ? undefined : tpi("years", age, String(age))}
+          value={
+            <StatisticValue
+              editor={editor}
+              label={t("age")}
+              statistic={computed.age}
+              target="age"
+              format={(age) => tpi("years", age, String(age))}
+            />
+          }
         />
         <PersonalDetailBox
           label={t("height")}
-          value={height_cm === undefined ? undefined : formatHeight(height_cm)}
+          value={
+            <StatisticValue
+              editor={editor}
+              label={t("height")}
+              statistic={computed.height_cm}
+              target="height_cm"
+              format={formatHeight}
+            />
+          }
         />
         <PersonalDetailBox
           label={t("weight")}
-          value={weight_g === undefined ? undefined : formatWeight(weight_g)}
+          value={
+            <StatisticValue
+              editor={editor}
+              label={t("weight")}
+              statistic={computed.weight_g}
+              target="weight_g"
+              format={formatWeight}
+            />
+          }
         />
         <PersonalDetailBox
           label={t("alignment")}
@@ -83,7 +106,7 @@ export default function CharacterOriginsPanel({
           toolVariantId={computed.background_tool_variant_id}
         />
       )}
-      <AbilityScoresBox abilities={computed.abilities} />
+      <AbilityScoresBox editor={editor} abilities={computed.abilities} />
       {personalFields.map((field) => (
         <SheetBox key={field} title={t(field)}>
           {character[field].trim() ? (

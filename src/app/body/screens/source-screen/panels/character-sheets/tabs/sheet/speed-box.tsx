@@ -4,12 +4,14 @@ import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import SheetBox from "../../components/sheet-box";
 import StatisticValue from "../../components/statistic-value";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Speed Box Props
 //------------------------------------------------------------------------------
 
 type SpeedBoxProps = {
+  editor: StatisticControls;
   speed: ComputedCharacterSheet["speed"];
 };
 
@@ -17,15 +19,21 @@ type SpeedBoxProps = {
 // Speed Box
 //------------------------------------------------------------------------------
 
-export default function SpeedBox({ speed }: SpeedBoxProps) {
+export default function SpeedBox({ editor, speed }: SpeedBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
   const format = useFormatCm();
 
   return (
     <SheetBox title={t("speed")} textAlign="center">
-      <VStack gap={1} justify="center" p={3}>
+      <VStack flex={1} gap={1} justify="center" p={3}>
         <Text fontSize="xl" fontWeight="semibold">
-          <StatisticValue format={format} label={t("speed")} statistic={speed.walk} />
+          <StatisticValue
+            editor={editor}
+            target="speed.walk"
+            format={format}
+            label={t("speed")}
+            statistic={speed.walk}
+          />
         </Text>
         {additionalSpeeds.map((kind) =>
           (speed[kind].value ?? 0) > 0 ? (
@@ -33,7 +41,13 @@ export default function SpeedBox({ speed }: SpeedBoxProps) {
               <Text as="span" color="fg.muted" fontWeight="normal">
                 {t(kind)}
               </Text>{" "}
-              <StatisticValue format={format} label={t(kind)} statistic={speed[kind]} />
+              <StatisticValue
+                editor={editor}
+                target={`speed.${kind}`}
+                format={format}
+                label={t(kind)}
+                statistic={speed[kind]}
+              />
             </Text>
           ) : null,
         )}

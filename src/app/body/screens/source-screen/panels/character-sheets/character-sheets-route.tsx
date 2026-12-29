@@ -1,13 +1,15 @@
 import { Box, VStack } from "@chakra-ui/react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useActiveSourceCatalogue, useActiveSourceRelations } from "~/models/catalogue/catalogue";
+import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import { computeCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { creatureConditionStore } from "~/models/resources/creature-conditions/creature-condition-store";
 import { damageTypeStore } from "~/models/resources/damage-types/damage-type-store";
 import { palettes } from "~/utils/palette";
 import CharacterHeader from "./character-header";
 import CharacterTabs from "./character-tabs";
+import StatisticEditor from "./components/statistic-editor";
 import { previewKeySchema, usePreviewCharacter, useSelectedPreview } from "./preview-character";
 import PreviewControls from "./preview-controls";
 import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabilities-panel";
@@ -28,6 +30,8 @@ export default function CharacterSheetsRoute() {
     if (selected !== lastSelected) setSelected(selected);
   }, [lastSelected, selected, setSelected]);
   const [character, setCharacter] = usePreviewCharacter(selected);
+  const [editing, setEditing] = useState<CharacterStatistic>();
+  const editor = { open: setEditing, palette };
   const catalogue = useActiveSourceCatalogue();
   const spellLists = useActiveSourceRelations("character_classes_and_spells");
   const conditions = useConditionIds();
@@ -76,6 +80,7 @@ export default function CharacterSheetsRoute() {
             ),
             origins: (
               <CharacterOriginsPanel
+                editor={editor}
                 onChange={(update) => setCharacter(update)}
                 palette={palette}
                 character={character}
@@ -84,7 +89,7 @@ export default function CharacterSheetsRoute() {
             ),
             sheet: (
               <CharacterSheetPanel
-                catalogue={sheetCatalogue}
+                editor={editor}
                 key={selected}
                 character={character}
                 computed={computed}
@@ -94,6 +99,16 @@ export default function CharacterSheetsRoute() {
             ),
           }}
         />
+        {editing && (
+          <StatisticEditor
+            key={selected}
+            catalogue={sheetCatalogue}
+            character={character}
+            target={editing}
+            onClose={() => setEditing(undefined)}
+            onSave={(custom) => setCharacter((current) => ({ ...current, custom }))}
+          />
+        )}
       </VStack>
     </Box>
   );

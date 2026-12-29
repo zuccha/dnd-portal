@@ -14,6 +14,7 @@ import {
 import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
+import { useContributionTargets } from "~/app/body/resource-modules/benefits/use-contribution-targets";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import {
   customContributionSchema,
@@ -25,9 +26,11 @@ import type {
   ComputedContribution,
   ContributionOrigin,
 } from "~/models/character-sheets/contribution";
+import { operationsFor, withOperation } from "~/models/character-sheets/contributions/targets";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
+import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
-import { isValidFormula } from "~/models/character-sheets/validate-benefits";
+import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
 import Button from "~/ui/button";
 import IconButton from "~/ui/icon-button";
 import Select from "~/ui/select";
@@ -46,7 +49,6 @@ type StatisticEditorProps = {
   onClose: () => void;
   onSave: (custom: CharacterSheet["custom"]) => void;
   target: CharacterStatistic;
-  title: string;
 };
 
 //------------------------------------------------------------------------------
@@ -59,34 +61,37 @@ export default function StatisticEditor({
   onClose,
   onSave,
   target,
-  title,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const title = useStatisticTitle(target);
+  const operations = operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
   const rows = custom.flatMap((entry, index) =>
-    entry.target === target &&
-    "formula" in entry &&
-    entry.operation !== "add_dice" &&
-    entry.operation !== "subtract_dice"
-      ? [{ entry, index, operation: entry.operation }]
-      : [],
+    entry.target === target ? [{ entry, index, operation: entry.operation }] : [],
   );
   const preview = previewStatistic({ ...character, custom }, catalogue, target);
   const inherited = preview?.contributions.filter((c) => c.origin.kind !== "custom");
   const parsed = customContributionSchema.array().safeParse(custom);
   const valid =
     parsed.success &&
-    preview?.value !== undefined &&
+    preview !== undefined &&
     rows.every(
       ({ entry }) =>
-        isValidFormula(entry.formula, "number") &&
+        hasValidFormula(entry) &&
         isValidFormula(entry.condition, "boolean") &&
         (entry.operation !== "add" || isValidFormula(entry.maximum, "number")),
     ) &&
     !preview.contributions.some((c) => c.origin.kind === "custom" && c.status === "error");
 
   function source(origin: ContributionOrigin) {
+    if (origin.kind === "level")
+      return [
+        catalogue.character_class.get(origin.class_id)?.name[lang],
+        `${t("level")} ${origin.level}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
     if (origin.kind === "equipment" && origin.id === "shield") return t("shield");
     if (origin.kind === "species" || origin.kind === "feat") {
       const resource = catalogue[origin.kind].get(origin.id);
@@ -108,6 +113,9 @@ export default function StatisticEditor({
         fontWeight="semibold"
         color={entry.status === "error" ? "fg.error" : undefined}
       >
+        {entry.status === "applied" &&
+          amount === undefined &&
+          ("formula" in entry ? entry.formula : t(entry.operation))}
         {entry.status !== "applied" && t(entry.status)}
         {entry.status !== "applied" && amount !== undefined && " · "}
         {amount !== undefined && (entry.operation === "add" ? formatSigned(amount) : amount)}
@@ -148,7 +156,9 @@ export default function StatisticEditor({
             <Dialog.Header justifyContent="space-between" alignItems="center">
               <Dialog.Title>{title}</Dialog.Title>
               <Text fontSize="xl" fontWeight="bold">
-                {preview?.value ?? "—"}
+                {[preview?.value ?? "—", preview?.dice, preview?.advantage && t(preview.advantage)]
+                  .filter((v) => v !== undefined && v !== "")
+                  .join(" · ")}
               </Text>
             </Dialog.Header>
             <Dialog.Body>
@@ -253,7 +263,7 @@ export default function StatisticEditor({
                               </chakra.button>
                             </Table.Cell>
                             <Table.Cell>{t(entry.operation)}</Table.Cell>
-                            <Table.Cell>{entry.formula || "—"}</Table.Cell>
+                            <Table.Cell>{("formula" in entry && entry.formula) || "—"}</Table.Cell>
                             <Table.Cell textAlign="end">
                               {computed ? result(computed) : "—"}
                             </Table.Cell>
@@ -289,6 +299,7 @@ export default function StatisticEditor({
                                   >
                                     <Select.Enum
                                       withinDialog
+                                      gridColumn={"formula" in entry ? undefined : "1 / -1"}
                                       size="xs"
                                       aria-label={t("operation")}
                                       options={operations.map((value) => ({
@@ -297,32 +308,38 @@ export default function StatisticEditor({
                                       }))}
                                       value={currentOperation}
                                       onValueChange={(operation) =>
-                                        update({
-                                          condition: entry.condition,
-                                          description: entry.description,
-                                          formula: entry.formula,
-                                          id: entry.id,
-                                          ...(operation === "add"
-                                            ? {
-                                                maximum:
-                                                  entry.operation === "add"
-                                                    ? entry.maximum
-                                                    : undefined,
-                                                operation,
-                                              }
-                                            : { operation }),
-                                          target,
-                                        })
+                                        update(
+                                          customContributionSchema.parse({
+                                            ...withOperation(entry, operation),
+                                            description: entry.description,
+                                            id: entry.id,
+                                          }),
+                                        )
                                       }
                                     />
-                                    <FormulaInput
-                                      size="xs"
-                                      placeholder={t("formula")}
-                                      aria-label={t("formula")}
-                                      value={entry.formula}
-                                      aria-invalid={!isValidFormula(entry.formula, "number")}
-                                      onValueChange={(formula) => update({ ...entry, formula })}
-                                    />
+                                    {"formula" in entry &&
+                                      (entry.operation === "add_dice" ||
+                                      entry.operation === "subtract_dice" ? (
+                                        <Input
+                                          size="xs"
+                                          aria-label={t("dice")}
+                                          placeholder="1d4"
+                                          value={entry.formula}
+                                          aria-invalid={!hasValidFormula(entry)}
+                                          onChange={(event) =>
+                                            update({ ...entry, formula: event.target.value })
+                                          }
+                                        />
+                                      ) : (
+                                        <FormulaInput
+                                          size="xs"
+                                          placeholder={t("formula")}
+                                          aria-label={t("formula")}
+                                          value={entry.formula}
+                                          aria-invalid={!hasValidFormula(entry)}
+                                          onValueChange={(formula) => update({ ...entry, formula })}
+                                        />
+                                      ))}
                                     <Box
                                       gridColumn={entry.operation === "add" ? undefined : "1 / -1"}
                                       minW={0}
@@ -374,15 +391,12 @@ export default function StatisticEditor({
                   onClick={() => {
                     const id = createUuid();
                     setExpanded(id);
+                    const draft = { description: "", formula: "", id, target };
                     setCustom([
                       ...custom,
-                      {
-                        description: "",
-                        formula: "",
-                        id,
-                        operation: "add",
-                        target,
-                      },
+                      preview?.value === undefined
+                        ? { ...draft, operation: "set" }
+                        : { ...draft, operation: "add" },
                     ]);
                   }}
                 >
@@ -434,10 +448,22 @@ function previewStatistic(
 }
 
 //------------------------------------------------------------------------------
-// Numeric Operations
+// Statistic Title
 //------------------------------------------------------------------------------
 
-const operations = ["set", "alternative", "override", "add"] as const;
+function useStatisticTitle(target: CharacterStatistic) {
+  const groups = useContributionTargets([], target);
+  for (const group of groups) {
+    for (const item of group.items) {
+      const field = item.fields.find((field) => field.value === target);
+      if (!field) continue;
+      if (target.startsWith("speed.") || target.startsWith("senses.")) return `${item.label} (cm)`;
+      if (item.fields.length > 1) return `${group.label} · ${item.label} · ${field.label}`;
+      return group.items.length > 1 ? item.label : group.label;
+    }
+  }
+  return statistics[target].variable;
+}
 
 //------------------------------------------------------------------------------
 // Translations
@@ -458,6 +484,7 @@ const labels = {
   cycle: { en: "Circular dependency in formulas", it: "Dipendenza circolare nelle formule" },
   default: { en: "Default rule", it: "Regola di base" },
   description: { en: "Description", it: "Descrizione" },
+  dice: { en: "Dice", it: "Dadi" },
   disadvantage: { en: "Disadvantage", it: "Svantaggio" },
   empty: { en: "No custom contributions.", it: "Nessun contributo personalizzato." },
   equipment: { en: "Equipment", it: "Equipaggiamento" },

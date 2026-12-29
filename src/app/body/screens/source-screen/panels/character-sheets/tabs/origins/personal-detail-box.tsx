@@ -1,5 +1,6 @@
 import { Center } from "@chakra-ui/react";
 import SheetBox from "../../components/sheet-box";
+import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Personal Detail Box Props
@@ -7,7 +8,7 @@ import SheetBox from "../../components/sheet-box";
 
 type PersonalDetailBoxProps = {
   label: string;
-  value: string | undefined;
+  value: ReactNode;
 };
 
 //------------------------------------------------------------------------------

@@ -13,12 +13,14 @@ import FillerBox from "../../components/filler-box";
 import SheetBox from "../../components/sheet-box";
 import AbilityBox from "./ability-box";
 import SkillRow from "./skill-row";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Abilities Props
 //------------------------------------------------------------------------------
 
 type CharacterAbilitiesProps = {
+  editor: StatisticControls;
   computed: ComputedCharacterSheet;
   palette: Palette;
 };
@@ -27,7 +29,7 @@ type CharacterAbilitiesProps = {
 // Character Abilities
 //------------------------------------------------------------------------------
 
-export default function CharacterAbilities({ computed, palette }: CharacterAbilitiesProps) {
+export default function CharacterAbilities({ editor, computed, palette }: CharacterAbilitiesProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
   const [grouped, setGrouped] = useGroupedSkills();
   const [columnWidth] = useToken("sizes", ["36"]);
@@ -37,6 +39,9 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
     const skill = computed.skills[value];
     const row = (
       <SkillRow
+        editor={editor}
+        target={`skills.${value}.modifier`}
+        proficiencyTarget={`skills.${value}.proficiency`}
         key={value}
         abbreviation={grouped ? undefined : abbreviation(ability)}
         label={label}
@@ -54,6 +59,7 @@ export default function CharacterAbilities({ computed, palette }: CharacterAbili
       : [];
     return (
       <AbilityBox
+        editor={editor}
         key={ability}
         ability={ability}
         palette={palette}

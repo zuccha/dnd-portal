@@ -1,6 +1,7 @@
 import { chakra, Icon } from "@chakra-ui/react";
 import { TriangleIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { CharacterStatistic } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import Tooltip from "~/ui/tooltip";
 import { formatSigned } from "~/utils/number";
@@ -13,8 +14,8 @@ import type { Palette } from "~/utils/palette";
 type StatisticValueProps = {
   format?: (value: number) => string;
   label: string;
-  onClick?: () => void;
-  palette?: Palette;
+  editor: StatisticControls;
+  target: CharacterStatistic;
   signed?: boolean;
   statistic: ComputedStatistic;
 };
@@ -26,13 +27,13 @@ type StatisticValueProps = {
 export default function StatisticValue({
   format,
   label,
-  onClick,
-  palette,
+  editor: { open, palette },
+  target,
   signed,
   statistic,
 }: StatisticValueProps) {
   const { lang, t, ti } = useI18nLangContext(i18nContext);
-  const custom = onClick && statistic.contributions.some(({ origin }) => origin.kind === "custom");
+  const custom = statistic.contributions.some(({ origin }) => origin.kind === "custom");
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
   const number = value === undefined ? "—" : formatValue(value);
@@ -45,49 +46,48 @@ export default function StatisticValue({
     if (text) circumstances.add(text);
   }
   const details = advantage || dice || circumstances.size;
-  const summary = [
-    advantage ? ti(advantage, result) : result,
-    ...circumstances,
-    ...(custom ? [t("custom")] : []),
-  ].join(" · ");
+  const summary = [advantage ? ti(advantage, result) : result, ...circumstances].join(" · ");
+  const lines = [...(details ? [summary] : []), ...(custom ? [t("custom")] : [])];
 
   return (
     <Tooltip
-      content={details ? summary : t("custom")}
+      content={lines.join("\n")}
+      contentProps={{ whiteSpace: "pre-line" }}
       disabled={!details && !custom}
       positioning={{ placement: "top" }}
       showArrow
     >
       <chakra.button
         alignItems="center"
-        aria-label={`${label}: ${summary}`}
-        color={custom && palette ? { base: palette[800], _dark: palette[100] } : undefined}
+        aria-label={`${label}: ${summary}${custom ? ` · ${t("custom")}` : ""}`}
+        color={custom ? { base: palette[800], _dark: palette[100] } : undefined}
         cursor="pointer"
         display="inline-flex"
         focusVisibleRing="outside"
-        gap="0.16em"
-        me={advantage ? "-0.83em" : undefined}
-        position="relative"
+        gap={custom ? "0.4em" : "0.16em"}
+        me={advantage ? (custom ? "-1.07em" : "-0.83em") : undefined}
         whiteSpace="nowrap"
         textDecoration={dice || circumstances.size ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
-        onClick={onClick}
+        onClick={() => open(target)}
         type="button"
       >
-        {number}
-        {custom && (
-          <chakra.sup
-            aria-hidden
-            position="absolute"
-            insetInlineStart="100%"
-            top={0}
-            fontSize="0.5em"
-            fontWeight="bold"
-            lineHeight="1"
-          >
-            *
-          </chakra.sup>
-        )}
+        <chakra.span position="relative">
+          {number}
+          {custom && (
+            <chakra.sup
+              aria-hidden
+              position="absolute"
+              insetInlineStart="100%"
+              top={0}
+              fontSize="0.5em"
+              fontWeight="bold"
+              lineHeight="1"
+            >
+              *
+            </chakra.sup>
+          )}
+        </chakra.span>
         {advantage && (
           <Icon
             as={TriangleIcon}
@@ -112,3 +112,9 @@ const i18nContext = {
   custom: { en: "Custom contributions", it: "Contributi personalizzati" },
   disadvantage: { en: "<1> with Disadvantage", it: "<1> con Svantaggio" },
 };
+
+//------------------------------------------------------------------------------
+// Statistic Controls
+//------------------------------------------------------------------------------
+
+export type StatisticControls = { open: (target: CharacterStatistic) => void; palette: Palette };

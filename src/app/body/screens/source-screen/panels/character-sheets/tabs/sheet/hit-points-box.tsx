@@ -7,6 +7,7 @@ import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
 import SheetStepButton from "../../components/sheet-step-button";
 import StatisticValue from "../../components/statistic-value";
+import type { StatisticControls } from "../../components/statistic-value";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -14,6 +15,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type HitPointsBoxProps = {
+  editor: StatisticControls;
   deathSaves: ReactNode;
   hitDice: ReactNode;
   hitPoints: HitPoints;
@@ -27,6 +29,7 @@ type HitPointsBoxProps = {
 //------------------------------------------------------------------------------
 
 export default function HitPointsBox({
+  editor,
   deathSaves,
   hitDice,
   hitPoints,
@@ -101,7 +104,12 @@ export default function HitPointsBox({
                   />
                   <Text color="fg.muted">
                      /{" "}
-                    <StatisticValue label={t("maximum")} statistic={{ ...maximum, value: limit }} />
+                    <StatisticValue
+                      editor={editor}
+                      target={`hit_points.maximum`}
+                      label={t("maximum")}
+                      statistic={{ ...maximum, value: limit }}
+                    />
                   </Text>
                 </HStack>
                 <Stack direction={{ base: "column", sm: "row" }} gap={2.5}>

@@ -1,6 +1,5 @@
 import { Grid, HStack, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
-import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
@@ -19,13 +18,14 @@ import SensesBox from "./senses-box";
 import SizeBox from "./size-box";
 import SkillProficiencyLegend from "./skill-proficiency-legend";
 import SpeedBox from "./speed-box";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Sheet Panel Props
 //------------------------------------------------------------------------------
 
 type CharacterSheetPanelProps = {
-  catalogue: SheetCatalogue;
+  editor: StatisticControls;
   character: CharacterSheet;
   computed: ComputedCharacterSheet;
   onChange: (update: (current: CharacterSheet) => CharacterSheet) => void;
@@ -37,7 +37,7 @@ type CharacterSheetPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterSheetPanel({
-  catalogue,
+  editor,
   character,
   computed,
   onChange,
@@ -50,9 +50,13 @@ export default function CharacterSheetPanel({
       templateColumns={{ base: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 2fr)" }}
     >
       <VStack align="stretch" order={{ base: 1, lg: 0 }}>
-        <ProficiencyBonusBox proficiencyBonus={computed.proficiency_bonus} />
-        <CharacterAbilities computed={computed} palette={palette} />
-        <PassiveSkillsBox enabledSkills={character.passive_skills} skills={computed.skills} />
+        <ProficiencyBonusBox editor={editor} proficiencyBonus={computed.proficiency_bonus} />
+        <CharacterAbilities editor={editor} computed={computed} palette={palette} />
+        <PassiveSkillsBox
+          editor={editor}
+          enabledSkills={character.passive_skills}
+          skills={computed.skills}
+        />
         <SkillProficiencyLegend palette={palette} />
         <ProficienciesBox palette={palette} proficiencies={computed.proficiencies} />
       </VStack>
@@ -62,20 +66,18 @@ export default function CharacterSheetPanel({
             <SizeBox size={computed.size} />
           </Grid>
           <Grid flexBasis={32} flexGrow={1} minW={0}>
-            <InitiativeBox initiative={computed.initiative} />
+            <InitiativeBox editor={editor} initiative={computed.initiative} />
           </Grid>
           <Grid flexBasis={32} flexGrow={1} minW={0}>
-            <SpeedBox speed={computed.speed} />
+            <SpeedBox editor={editor} speed={computed.speed} />
           </Grid>
           <Grid flexBasis={32} flexGrow={1} minW={0}>
-            <SensesBox senses={computed.senses} />
+            <SensesBox editor={editor} senses={computed.senses} />
           </Grid>
         </HStack>
         <HStack align="stretch" wrap="wrap">
           <ArmorClassBox
-            catalogue={catalogue}
-            character={character}
-            onCustomChange={(custom) => onChange((current) => ({ ...current, custom }))}
+            editor={editor}
             armorClass={computed.armor_class}
             onEquippedChange={(shield_equipped) =>
               onChange((current) => ({ ...current, shield_equipped }))
@@ -84,6 +86,7 @@ export default function CharacterSheetPanel({
             shieldEquipped={character.shield_equipped}
           />
           <HitPointsBox
+            editor={editor}
             deathSaves={
               <DeathSaveButtons
                 deathSaves={character.death_saves}

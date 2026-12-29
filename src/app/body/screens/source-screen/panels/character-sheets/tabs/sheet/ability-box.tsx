@@ -6,6 +6,7 @@ import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import StatisticValue from "../../components/statistic-value";
 import SkillRow from "./skill-row";
+import type { StatisticControls } from "../../components/statistic-value";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -13,6 +14,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type AbilityBoxProps = {
+  editor: StatisticControls;
   ability: CreatureAbility;
   children?: ReactNode;
   palette: Palette;
@@ -23,7 +25,7 @@ type AbilityBoxProps = {
 // Ability Box
 //------------------------------------------------------------------------------
 
-export default function AbilityBox({ ability, children, palette, stats }: AbilityBoxProps) {
+export default function AbilityBox({ editor, ability, children, palette, stats }: AbilityBoxProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
   const translateAbility = useTranslateCreatureAbility(lang);
   const { modifier, save, save_proficiency, score } = stats;
@@ -38,7 +40,13 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
         templateColumns="1fr auto 1fr"
       >
         <Text fontSize="3xl" textAlign="right">
-          <StatisticValue label={translateAbility(ability)} signed statistic={modifier} />
+          <StatisticValue
+            editor={editor}
+            target={`abilities.${ability}.modifier`}
+            label={translateAbility(ability)}
+            signed
+            statistic={modifier}
+          />
         </Text>
         <Box
           aria-hidden
@@ -49,11 +57,19 @@ export default function AbilityBox({ ability, children, palette, stats }: Abilit
           transform="skewX(-17deg)"
         />
         <Text color="fg.muted" fontSize="xl">
-          <StatisticValue label={translateAbility(ability)} statistic={score} />
+          <StatisticValue
+            editor={editor}
+            target={`abilities.${ability}.score`}
+            label={translateAbility(ability)}
+            statistic={score}
+          />
         </Text>
       </Grid>
       <Box px={2.5} py={1.5}>
         <SkillRow
+          editor={editor}
+          target={`abilities.${ability}.save`}
+          proficiencyTarget={`abilities.${ability}.save_proficiency`}
           label={t("save")}
           palette={palette}
           proficiency={save_proficiency.value}

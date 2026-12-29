@@ -5,12 +5,14 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import SheetBox from "../../components/sheet-box";
 import SheetKeyValueBox from "../../components/sheet-key-value-box";
 import StatisticValue from "../../components/statistic-value";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Senses Box Props
 //------------------------------------------------------------------------------
 
 type SensesBoxProps = {
+  editor: StatisticControls;
   senses: ComputedCharacterSheet["senses"];
 };
 
@@ -18,7 +20,7 @@ type SensesBoxProps = {
 // Senses Box
 //------------------------------------------------------------------------------
 
-export default function SensesBox({ senses }: SensesBoxProps) {
+export default function SensesBox({ editor, senses }: SensesBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
   const format = useFormatCm();
   const rows = senseKinds
@@ -26,7 +28,15 @@ export default function SensesBox({ senses }: SensesBoxProps) {
     .map((kind) => ({
       key: kind,
       label: t(kind),
-      value: <StatisticValue format={format} label={t(kind)} statistic={senses[kind]} />,
+      value: (
+        <StatisticValue
+          editor={editor}
+          target={`senses.${kind}`}
+          format={format}
+          label={t(kind)}
+          statistic={senses[kind]}
+        />
+      ),
     }));
 
   if (rows.length === 0) {

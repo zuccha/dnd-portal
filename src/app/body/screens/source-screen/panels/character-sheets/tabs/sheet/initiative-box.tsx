@@ -3,12 +3,14 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
 import SheetBox from "../../components/sheet-box";
 import StatisticValue from "../../components/statistic-value";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Initiative Box Props
 //------------------------------------------------------------------------------
 
 type InitiativeBoxProps = {
+  editor: StatisticControls;
   initiative: ComputedStatistic;
 };
 
@@ -16,13 +18,19 @@ type InitiativeBoxProps = {
 // Initiative Box
 //------------------------------------------------------------------------------
 
-export default function InitiativeBox({ initiative }: InitiativeBoxProps) {
+export default function InitiativeBox({ editor, initiative }: InitiativeBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
 
   return (
     <SheetBox title={t("initiative")}>
       <Center flex={1} fontSize="xl" fontWeight="semibold" p={3} textAlign="center">
-        <StatisticValue label={t("initiative")} signed statistic={initiative} />
+        <StatisticValue
+          editor={editor}
+          target={`initiative`}
+          label={t("initiative")}
+          signed
+          statistic={initiative}
+        />
       </Center>
     </SheetBox>
   );
