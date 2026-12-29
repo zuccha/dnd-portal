@@ -4,6 +4,7 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import { type CreatureAbility, useTranslateCreatureAbility } from "~/models/types/creature-ability";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
+import StatisticMenu from "../../components/statistic-menu";
 import StatisticValue from "../../components/statistic-value";
 import SkillRow from "./skill-row";
 import type { StatisticControls } from "../../components/statistic-value";
@@ -31,7 +32,21 @@ export default function AbilityBox({ editor, ability, children, palette, stats }
   const { modifier, save, save_proficiency, score } = stats;
 
   return (
-    <SheetBox title={translateAbility(ability)} breakInside="avoid">
+    <SheetBox
+      actions={
+        <StatisticMenu
+          editor={editor}
+          title={translateAbility(ability)}
+          items={fields.map((field) => ({
+            label: t(field),
+            statistic: stats[field],
+            target: `abilities.${ability}.${field}`,
+          }))}
+        />
+      }
+      title={translateAbility(ability)}
+      breakInside="avoid"
+    >
       <Grid
         alignItems="baseline"
         fontWeight="semibold"
@@ -87,9 +102,19 @@ export default function AbilityBox({ editor, ability, children, palette, stats }
 }
 
 //------------------------------------------------------------------------------
+// Ability Fields
+//------------------------------------------------------------------------------
+
+const fields = ["score", "maximum", "modifier", "save", "save_proficiency"] as const;
+
+//------------------------------------------------------------------------------
 // Translations
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  maximum: { en: "Maximum score", it: "Punteggio massimo" },
+  modifier: { en: "Modifier", it: "Modificatore" },
+  save_proficiency: { en: "Saving throw proficiency", it: "Competenza TS" },
+  score: { en: "Score", it: "Punteggio" },
   save: { en: "Saving Throw", it: "Tiro Salvezza" },
 };

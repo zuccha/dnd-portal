@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type SheetBoxProps = Omit<StackProps, "title"> & {
+  actions?: ReactNode;
   headerStart?: ReactNode;
   headerEnd?: ReactNode;
   reset?: { label: string; onClick: () => void };
@@ -17,6 +18,7 @@ type SheetBoxProps = Omit<StackProps, "title"> & {
 //------------------------------------------------------------------------------
 
 export default function SheetBox({
+  actions,
   children,
   headerStart,
   headerEnd,
@@ -53,6 +55,7 @@ export default function SheetBox({
         >
           {title}
         </Text>
+        {actions}
         {headerEnd && (
           <Flex flex={1} minW="max-content" justify="end">
             {headerEnd}

@@ -4,6 +4,7 @@ import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import SheetBox from "../../components/sheet-box";
 import SheetKeyValueBox from "../../components/sheet-key-value-box";
+import StatisticMenu from "../../components/statistic-menu";
 import StatisticValue from "../../components/statistic-value";
 import type { StatisticControls } from "../../components/statistic-value";
 
@@ -23,6 +24,18 @@ type SensesBoxProps = {
 export default function SensesBox({ editor, senses }: SensesBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
   const format = useFormatCm();
+  const actions = (
+    <StatisticMenu
+      editor={editor}
+      title={t("senses")}
+      format={format}
+      items={senseKinds.map((kind) => ({
+        label: t(kind),
+        statistic: senses[kind],
+        target: `senses.${kind}`,
+      }))}
+    />
+  );
   const rows = senseKinds
     .filter((kind) => (senses[kind].value ?? 0) > 0)
     .map((kind) => ({
@@ -41,7 +54,7 @@ export default function SensesBox({ editor, senses }: SensesBoxProps) {
 
   if (rows.length === 0) {
     return (
-      <SheetBox title={t("senses")}>
+      <SheetBox actions={actions} title={t("senses")}>
         <Center color="fg.muted" flex={1} p={3}>
           —
         </Center>
@@ -49,7 +62,7 @@ export default function SensesBox({ editor, senses }: SensesBoxProps) {
     );
   }
 
-  return <SheetKeyValueBox rows={rows} title={t("senses")} />;
+  return <SheetKeyValueBox actions={actions} rows={rows} title={t("senses")} />;
 }
 
 //------------------------------------------------------------------------------

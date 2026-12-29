@@ -53,6 +53,7 @@ export default function CharacterSheetPanel({
         <ProficiencyBonusBox editor={editor} proficiencyBonus={computed.proficiency_bonus} />
         <CharacterAbilities editor={editor} computed={computed} palette={palette} />
         <PassiveSkillsBox
+          onChange={(passive_skills) => onChange((current) => ({ ...current, passive_skills }))}
           editor={editor}
           enabledSkills={character.passive_skills}
           skills={computed.skills}
@@ -63,7 +64,11 @@ export default function CharacterSheetPanel({
       <VStack align="stretch">
         <HStack align="stretch" wrap="wrap">
           <Grid flexBasis={32} flexGrow={1} minW={0}>
-            <SizeBox size={computed.size} />
+            <SizeBox
+              editor={editor}
+              modifier={computed.carrying_capacity.size_modifier}
+              size={computed.size}
+            />
           </Grid>
           <Grid flexBasis={32} flexGrow={1} minW={0}>
             <InitiativeBox editor={editor} initiative={computed.initiative} />

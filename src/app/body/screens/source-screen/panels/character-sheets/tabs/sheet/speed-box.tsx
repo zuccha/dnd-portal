@@ -3,6 +3,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import SheetBox from "../../components/sheet-box";
+import StatisticMenu from "../../components/statistic-menu";
 import StatisticValue from "../../components/statistic-value";
 import type { StatisticControls } from "../../components/statistic-value";
 
@@ -24,7 +25,22 @@ export default function SpeedBox({ editor, speed }: SpeedBoxProps) {
   const format = useFormatCm();
 
   return (
-    <SheetBox title={t("speed")} textAlign="center">
+    <SheetBox
+      actions={
+        <StatisticMenu
+          editor={editor}
+          title={t("speed")}
+          format={format}
+          items={(["walk", ...additionalSpeeds] as const).map((kind) => ({
+            label: t(kind),
+            statistic: speed[kind],
+            target: `speed.${kind}`,
+          }))}
+        />
+      }
+      title={t("speed")}
+      textAlign="center"
+    >
       <VStack flex={1} gap={1} justify="center" p={3}>
         <Text fontSize="xl" fontWeight="semibold">
           <StatisticValue
@@ -71,5 +87,6 @@ const i18nContext = {
   climb: { en: "Climb", it: "Scalata" },
   fly: { en: "Fly", it: "Volo" },
   speed: { en: "Speed", it: "Velocità" },
+  walk: { en: "Walk", it: "Camminata" },
   swim: { en: "Swim", it: "Nuoto" },
 };

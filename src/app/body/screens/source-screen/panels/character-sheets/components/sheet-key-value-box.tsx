@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type SheetKeyValueBoxProps = {
+  actions?: ReactNode;
   rows: { key: string; label: string; value: ReactNode }[];
   title: string;
 };
@@ -15,9 +16,9 @@ type SheetKeyValueBoxProps = {
 // Sheet Key Value Box
 //------------------------------------------------------------------------------
 
-export default function SheetKeyValueBox({ rows, title }: SheetKeyValueBoxProps) {
+export default function SheetKeyValueBox({ actions, rows, title }: SheetKeyValueBoxProps) {
   return (
-    <SheetBox title={title}>
+    <SheetBox actions={actions} title={title}>
       <VStack
         align="stretch"
         flex={1}
