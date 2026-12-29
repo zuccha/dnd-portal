@@ -77,8 +77,8 @@ export default function HitPointsBox({
               <Text color="fg.muted" fontSize="2xs" fontWeight="semibold" textTransform="uppercase">
                 {t("current")}
               </Text>
-              <HStack gap={2}>
-                <Stack direction={{ base: "column", sm: "row" }} gap={2.5}>
+              <HStack gap={3}>
+                <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
                   <SheetStepButton
                     label={ti("damage", "5")}
                     onClick={() => onChange(adjustHitPoints(hitPoints, -5, limit))}
@@ -102,8 +102,8 @@ export default function HitPointsBox({
                     onValueChange={(value) => onChange({ current: value, temporary })}
                     value={current}
                   />
+                  <Text color="fg.muted">/</Text>
                   <Text color="fg.muted">
-                     /{" "}
                     <StatisticValue
                       editor={editor}
                       target={`hit_points.maximum`}
@@ -112,7 +112,7 @@ export default function HitPointsBox({
                     />
                   </Text>
                 </HStack>
-                <Stack direction={{ base: "column", sm: "row" }} gap={2.5}>
+                <Stack direction={{ base: "column", sm: "row" }} gap={1.5}>
                   <SheetStepButton
                     label={ti("heal", "1")}
                     onClick={() => onChange(adjustHitPoints(hitPoints, 1, limit))}
