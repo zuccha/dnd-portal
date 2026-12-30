@@ -1,5 +1,85 @@
+import { z } from "zod";
 import type { CharacterSheet } from "./character-sheet";
 import type { SheetCatalogue } from "./choices/resources";
+
+//------------------------------------------------------------------------------
+// Inventory Item
+//------------------------------------------------------------------------------
+
+export const inventoryItemSchema = z.object({
+  container_id: z.uuid().nullable().default(null),
+  equipment_id: z.uuid(),
+  id: z.uuid(),
+  name: z.string().trim().nullable().default(null),
+  notes: z.string().default(""),
+  quantity: z.number().int().nonnegative().default(1),
+});
+type InventoryItem = z.infer<typeof inventoryItemSchema>;
+
+//------------------------------------------------------------------------------
+// Merge Inventory Items
+//------------------------------------------------------------------------------
+
+export function mergeInventoryItems(
+  items: InventoryItem[],
+  previous: InventoryItem[] = [],
+): InventoryItem[] {
+  const occupied = new Set(items.map((item) => item.container_id));
+  const previouslyOccupied = new Set(previous.map((item) => item.container_id));
+  // Prefer unchanged destination stacks over incoming items and newly emptied containers.
+  const destinations = new Set(previous.filter((item) => !previouslyOccupied.has(item.id)));
+  const stacks = new Map<string, number>();
+  const result: InventoryItem[] = [];
+  for (const item of items) {
+    if (occupied.has(item.id)) {
+      result.push(item);
+      continue;
+    }
+    const key = JSON.stringify([item.container_id, item.equipment_id, item.name, item.notes]);
+    const index = stacks.get(key);
+    if (index === undefined) {
+      stacks.set(key, result.length);
+      result.push(item);
+      continue;
+    }
+    const stack = result[index]!;
+    const destination = destinations.has(item) ? item : stack;
+    result[index] = { ...destination, quantity: stack.quantity + item.quantity };
+  }
+  return result;
+}
+
+//------------------------------------------------------------------------------
+// Edit Inventory Item
+//------------------------------------------------------------------------------
+
+export function editInventoryItem(
+  items: InventoryItem[],
+  id: string,
+  changes: Pick<InventoryItem, "name" | "notes">,
+  quantity: number,
+  splitId: string,
+): InventoryItem[] {
+  const item = items.find((entry) => entry.id === id);
+  if (
+    !item ||
+    quantity > item.quantity ||
+    quantity < Math.min(1, item.quantity) ||
+    !Number.isSafeInteger(quantity)
+  )
+    return items;
+  const split = quantity < item.quantity;
+  if (split && items.some((entry) => entry.container_id === id)) return items;
+  const updated = items.map((entry) =>
+    entry !== item
+      ? entry
+      : split
+        ? { ...item, quantity: item.quantity - quantity }
+        : { ...item, ...changes },
+  );
+  if (split) updated.push({ ...item, ...changes, id: splitId, quantity });
+  return mergeInventoryItems(updated, items);
+}
 
 //------------------------------------------------------------------------------
 // Compute Inventory Items

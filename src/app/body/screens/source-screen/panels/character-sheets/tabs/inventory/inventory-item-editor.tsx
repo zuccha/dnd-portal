@@ -1,4 +1,4 @@
-import { Dialog, Input, Portal, VStack } from "@chakra-ui/react";
+import { Dialog, HStack, Input, Portal, Text, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import ResourceLinkSearchDialog from "~/app/body/resource-modules/resource-link-search-dialog";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
@@ -16,7 +16,7 @@ import RichTextTextareaField from "~/ui/rich-text-textarea-field";
 type InventoryItemEditorProps = {
   item: ComputedCharacterSheet["inventory"]["items"][number];
   onClose: () => void;
-  onSave: (name: string | null, notes: string) => void;
+  onSave: (name: string | null, notes: string, quantity: number) => void;
 };
 
 //------------------------------------------------------------------------------
@@ -28,6 +28,11 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
   const resources = useActiveSourceReferenceResources();
   const [name, setName] = useState(item.name ?? "");
   const [notes, setNotes] = useState(item.notes);
+  const [amount, setAmount] = useState("1");
+  const quantity = item.quantity > 1 ? Number(amount) : item.quantity;
+  const valid =
+    item.quantity <= 1 ||
+    (Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= item.quantity);
   const customName = name.trim() || null;
   const originalName = item.resource?.name[lang] || t("unnamed");
   const [link, setLink] = useState<{ fallback: string; insert: (text: string) => void }>();
@@ -50,6 +55,25 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
             </Dialog.Header>
             <Dialog.Body>
               <VStack align="stretch" gap={3}>
+                {item.quantity > 1 && (
+                  <Field label={t("apply")}>
+                    <HStack>
+                      <Input
+                        size="sm"
+                        type="number"
+                        w={24}
+                        min={1}
+                        max={item.quantity}
+                        aria-invalid={!valid}
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                      />
+                      <Text>
+                        {t("of")} {item.quantity}
+                      </Text>
+                    </HStack>
+                  </Field>
+                )}
                 <Field label={t("name")}>
                   <Input
                     size="sm"
@@ -90,9 +114,9 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
                 {t("cancel")}
               </Button>
               <Button
-                disabled={customName === item.name && notes === item.notes}
+                disabled={!valid || (customName === item.name && notes === item.notes)}
                 onClick={() => {
-                  onSave(customName, notes);
+                  onSave(customName, notes, quantity);
                   onClose();
                 }}
               >
@@ -111,10 +135,12 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
 //------------------------------------------------------------------------------
 
 const labels = {
+  apply: { en: "Apply to", it: "Applica a" },
   cancel: { en: "Cancel", it: "Annulla" },
   edit: { en: "Edit inventory item", it: "Modifica voce dell’inventario" },
   name: { en: "Custom name", it: "Nome personalizzato" },
   notes: { en: "Notes", it: "Note" },
+  of: { en: "of", it: "di" },
   save: { en: "Save", it: "Salva" },
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
 };

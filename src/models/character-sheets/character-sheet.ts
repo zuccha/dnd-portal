@@ -12,6 +12,7 @@ import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 import { currencyBalancesSchema, currencyContributionSchema } from "./contributions/currencies";
 import { spellContributionSchema } from "./contributions/spells";
 import { illuminationSchema } from "./illumination";
+import { inventoryItemSchema, mergeInventoryItems } from "./inventory";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
@@ -296,18 +297,7 @@ export const characterSheetSchema = z.object({
         .array(z.object({ carried: z.boolean(), id: z.uuid(), name: z.string().trim().min(1) }))
         .default([]),
       currency: currencyBalancesSchema.default({}),
-      items: z
-        .array(
-          z.object({
-            container_id: z.uuid().nullable().default(null),
-            equipment_id: z.uuid(),
-            id: z.uuid(),
-            name: z.string().trim().nullable().default(null),
-            notes: z.string().default(""),
-            quantity: z.number().int().nonnegative().default(1),
-          }),
-        )
-        .default([]),
+      items: z.array(inventoryItemSchema).default([]),
       track_coin_weight: z.boolean().default(true),
     })
     .refine(({ containers, items }) => {
@@ -325,6 +315,7 @@ export const characterSheetSchema = z.object({
         return true;
       });
     })
+    .transform((inventory) => ({ ...inventory, items: mergeInventoryItems(inventory.items) }))
     .prefault({}),
 
   // Equipment

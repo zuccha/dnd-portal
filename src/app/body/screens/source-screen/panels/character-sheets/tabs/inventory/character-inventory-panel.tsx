@@ -7,6 +7,7 @@ import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { editInventoryItem, mergeInventoryItems } from "~/models/character-sheets/inventory";
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
@@ -60,7 +61,10 @@ export default function CharacterInventoryPanel({
         .map((item) =>
           item.container_id === id ? { ...item, container_id: removed.container_id } : item,
         );
-      return { ...sheet, inventory: { ...inventory, items } };
+      return {
+        ...sheet,
+        inventory: { ...inventory, items: mergeInventoryItems(items, inventory.items) },
+      };
     });
   }
   function changeBalance(id: string, quantity: number) {
@@ -192,7 +196,10 @@ export default function CharacterInventoryPanel({
             };
             onChange((sheet) => ({
               ...sheet,
-              inventory: { ...sheet.inventory, items: [...sheet.inventory.items, item] },
+              inventory: {
+                ...sheet.inventory,
+                items: mergeInventoryItems([...sheet.inventory.items, item]),
+              },
             }));
             setAdding(false);
           }}
@@ -202,17 +209,22 @@ export default function CharacterInventoryPanel({
         <InventoryItemEditor
           item={editingItem}
           onClose={() => setEditingItemId(undefined)}
-          onSave={(name, notes) =>
+          onSave={(name, notes, quantity) => {
+            const splitId = createUuid();
             onChange((sheet) => ({
               ...sheet,
               inventory: {
                 ...sheet.inventory,
-                items: sheet.inventory.items.map((item) =>
-                  item.id === editingItem.id ? { ...item, name, notes } : item,
+                items: editInventoryItem(
+                  sheet.inventory.items,
+                  editingItem.id,
+                  { name, notes },
+                  quantity,
+                  splitId,
                 ),
               },
-            }))
-          }
+            }));
+          }}
         />
       )}
       <InventoryItemsTable

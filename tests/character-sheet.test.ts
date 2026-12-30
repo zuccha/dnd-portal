@@ -6,6 +6,11 @@ import {
 } from "../src/models/character-sheets/base-ability-scores.ts";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
+import {
+  editInventoryItem,
+  inventoryItemSchema,
+  mergeInventoryItems,
+} from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
 //------------------------------------------------------------------------------
@@ -390,6 +395,51 @@ test("turning off coin weight persists on the sheet and preserves balances and v
   assert.equal(inventory.weight_g, 0);
   restored.inventory.track_coin_weight = true;
   assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
+});
+
+test("identical inventory stacks merge, split on partial edits and rejoin the destination", () => {
+  const sword = inventoryItemSchema.parse({
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+    quantity: 2,
+  });
+  const items = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items: [sword, { ...sword, id: crypto.randomUUID(), quantity: 1 }] },
+  }).inventory.items;
+  assert.deepEqual(items, [{ ...sword, quantity: 3 }]);
+  const id = crypto.randomUUID();
+  const split = editInventoryItem(items, sword.id, { name: "Dawn", notes: "" }, 1, id);
+  assert.deepEqual(split, [sword, { ...sword, id, name: "Dawn", quantity: 1 }]);
+  const renamed = editInventoryItem(split, id, { name: null, notes: "" }, 1, crypto.randomUUID());
+  assert.deepEqual(renamed, items);
+  const annotated = editInventoryItem(items, sword.id, { name: null, notes: "Special" }, 1, id);
+  assert.equal(annotated.length, 2);
+});
+
+test("occupied containers stay separate until emptied and contents merge only in the same location", () => {
+  const bag = inventoryItemSchema.parse({
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+  });
+  const spare = { ...bag, id: crypto.randomUUID() };
+  const inside = {
+    ...bag,
+    container_id: bag.id,
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+  };
+  const outside = { ...inside, container_id: null, id: crypto.randomUUID() };
+  const items = [bag, spare, inside, outside];
+  assert.deepEqual(mergeInventoryItems(items), items);
+  const moved = mergeInventoryItems(
+    [bag, spare, { ...inside, container_id: null }, outside],
+    items,
+  );
+  assert.deepEqual(moved, [
+    { ...spare, quantity: 2 },
+    { ...outside, quantity: 2 },
+  ]);
 });
 
 test("inventory retains distinct instances, quantities and missing references", () => {
