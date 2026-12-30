@@ -9,7 +9,9 @@ import type { LucideIcon } from "lucide-react";
 
 type SheetIconCheckboxProps = {
   checked: boolean;
-  icon: LucideIcon;
+  icon: LucideIcon | null;
+  iconFilled?: boolean;
+  inactiveBg?: string;
   label: string;
   onCheckedChange: (checked: boolean) => void;
   palette: Palette;
@@ -23,6 +25,8 @@ type SheetIconCheckboxProps = {
 export default function SheetIconCheckbox({
   checked,
   icon,
+  iconFilled = false,
+  inactiveBg = "transparent",
   label,
   onCheckedChange,
   palette,
@@ -40,14 +44,20 @@ export default function SheetIconCheckbox({
     >
       <Checkbox.HiddenInput aria-label={label} />
       <Checkbox.Control
-        bg={checked ? accent : "transparent"}
+        bg={checked ? accent : inactiveBg}
         borderColor={accent}
         boxSize={dimensions.control}
         color={checked ? "bg.panel" : accent}
         cursor="pointer"
         rounded="sm"
       >
-        <Icon as={icon} boxSize={dimensions.icon} />
+        {icon && (
+          <Icon
+            as={icon}
+            boxSize={dimensions.icon}
+            fill={iconFilled ? "currentColor" : undefined}
+          />
+        )}
       </Checkbox.Control>
     </Checkbox.Root>
   );

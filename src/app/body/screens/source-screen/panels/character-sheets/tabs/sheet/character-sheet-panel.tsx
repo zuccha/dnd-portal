@@ -3,9 +3,11 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
+import BardicInspirationBox from "./bardic-inspiration-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
 import HealthBox from "./health-box";
+import HeroicInspirationBox from "./heroic-inspiration-box";
 import InitiativeBox from "./initiative-box";
 import PassiveSkillsBox from "./passive-skills-box";
 import ProficienciesBox from "./proficiencies-box";
@@ -46,7 +48,23 @@ export default function CharacterSheetPanel({
       templateColumns={{ base: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 2fr)" }}
     >
       <VStack align="stretch" order={{ base: 1, lg: 0 }}>
-        <ProficiencyBonusBox editor={editor} proficiencyBonus={computed.proficiency_bonus} />
+        <Grid gap={2} templateColumns="1fr 2fr 1fr" alignItems="center">
+          <HeroicInspirationBox
+            heroic={character.inspiration.heroic}
+            palette={palette}
+            onChange={(heroic) =>
+              onChange((sheet) => ({ ...sheet, inspiration: { ...sheet.inspiration, heroic } }))
+            }
+          />
+          <ProficiencyBonusBox editor={editor} proficiencyBonus={computed.proficiency_bonus} />
+          <BardicInspirationBox
+            bardic={character.inspiration.bardic}
+            palette={palette}
+            onChange={(bardic) =>
+              onChange((sheet) => ({ ...sheet, inspiration: { ...sheet.inspiration, bardic } }))
+            }
+          />
+        </Grid>
         <CharacterAbilities editor={editor} computed={computed} palette={palette} />
         <PassiveSkillsBox
           onChange={(passive_skills) => onChange((current) => ({ ...current, passive_skills }))}

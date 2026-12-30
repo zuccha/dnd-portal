@@ -5,6 +5,7 @@ import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureAlignmentSchema } from "../types/creature-alignment";
 import { creatureSizeSchema } from "../types/creature-size";
 import { creatureSkillSchema } from "../types/creature-skill";
+import { dieTypeSchema } from "../types/die-type";
 import { weaponTypeSchema } from "../types/weapon-type";
 import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
@@ -12,6 +13,12 @@ import { currencyBalancesSchema, currencyContributionSchema } from "./contributi
 import { spellContributionSchema } from "./contributions/spells";
 import { illuminationSchema } from "./illumination";
 import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
+
+//------------------------------------------------------------------------------
+// Bardic Inspiration Die
+//------------------------------------------------------------------------------
+
+export const bardicInspirationDieSchema = dieTypeSchema.exclude(["d20"]);
 
 //------------------------------------------------------------------------------
 // Statistic Targets
@@ -330,6 +337,14 @@ export const characterSheetSchema = z.object({
       temporary: z.number().int().nonnegative(),
     })
     .default({ current: 0, temporary: 0 }),
+
+  // Inspiration
+  inspiration: z
+    .object({
+      bardic: bardicInspirationDieSchema.nullable(),
+      heroic: z.boolean(),
+    })
+    .default({ bardic: null, heroic: false }),
 
   // Benefit usage
   spent_uses: z

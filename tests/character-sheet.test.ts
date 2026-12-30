@@ -38,6 +38,7 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     passive_skills: ["insight", "investigation", "perception"],
     personality: "",
     illumination: null,
+    inspiration: { bardic: null, heroic: false },
     inventory: { containers: [], currency: {}, items: [], track_coin_weight: true },
     shield_equipped: false,
     species: null,
@@ -45,6 +46,21 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     spent_uses: {},
   });
   assert.deepEqual(characterSheetSchema.parse(parsed), parsed);
+});
+
+test("heroic inspiration is independent of the bardic inspiration die", () => {
+  for (const bardic of [null, "d4", "d6", "d8", "d10", "d12"]) {
+    const inspiration = { bardic, heroic: true };
+    assert.deepEqual(
+      characterSheetSchema.parse({ ...sheet, inspiration }).inspiration,
+      inspiration,
+    );
+  }
+  assert.equal(
+    characterSheetSchema.safeParse({ ...sheet, inspiration: { bardic: "d20", heroic: false } })
+      .success,
+    false,
+  );
 });
 
 test("retains condition defenses independently of active conditions", () => {
