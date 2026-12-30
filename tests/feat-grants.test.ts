@@ -68,6 +68,34 @@ test("a feat cycle stops locally and independent grants retain their choices and
   assert.equal(result.skills.stealth.proficiency.value, 1);
   assert.equal(result.skills.insight.proficiency.value, 1);
   assert.equal(result.activatable_benefits.filter((b) => b.spent === 1).length, 1);
+  const target = result.feats.find((f) => f.path === paths[0])!;
+  const revoke = characterSheetSchema.parse({
+    ...sheet,
+    custom: [
+      ...sheet.custom,
+      {
+        grant_path: target.path,
+        id: crypto.randomUUID(),
+        operation: "revoke",
+        target: "feats",
+        value: b,
+      },
+    ],
+  });
+  const disabled = computeCharacterSheet(revoke, catalogue);
+  assert.equal(disabled.feats.find((f) => f.path === target.path)?.revoked, true);
+  assert.equal(disabled.feats.filter((f) => f.error === "cycle").length, 1);
+  assert.equal(disabled.skills.stealth.proficiency.value, 0);
+  assert.equal(disabled.skills.insight.proficiency.value, 1);
+  assert.equal(disabled.initiative.value, 3);
+  assert.equal(disabled.activatable_benefits.length, 3);
+  revoke.custom.pop();
+  const restored = computeCharacterSheet(revoke, catalogue);
+  assert.deepEqual(restored.feats, result.feats);
+  assert.deepEqual(
+    restored.activatable_benefits.map(({ id, spent }) => [id, spent]),
+    result.activatable_benefits.map(({ id, spent }) => [id, spent]),
+  );
   sheet.custom.shift();
   const remaining = computeCharacterSheet(sheet, catalogue);
   assert.equal(remaining.skills.stealth.proficiency.value, 0);

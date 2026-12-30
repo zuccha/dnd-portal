@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type SheetGroupedTableProps = {
+  actions?: ReactNode;
   children: ReactNode;
   empty: ReactNode;
   footer?: ReactNode;
@@ -16,6 +17,7 @@ type SheetGroupedTableProps = {
 //------------------------------------------------------------------------------
 
 export default function SheetGroupedTable({
+  actions,
   children,
   empty,
   footer,
@@ -23,20 +25,27 @@ export default function SheetGroupedTable({
 }: SheetGroupedTableProps) {
   return (
     <VStack align="stretch" gap={0.5}>
-      <Text
-        as="h2"
-        bg="bg.panel"
-        borderWidth="thin"
-        roundedTop="md"
-        fontSize="xs"
-        fontWeight="bold"
-        h={8}
-        alignContent="center"
-        textAlign="center"
-        textTransform="uppercase"
-      >
-        {title}
-      </Text>
+      <Box position="relative">
+        <Text
+          as="h2"
+          bg="bg.panel"
+          borderWidth="thin"
+          roundedTop="md"
+          fontSize="xs"
+          fontWeight="bold"
+          h={8}
+          alignContent="center"
+          textAlign="center"
+          textTransform="uppercase"
+        >
+          {title}
+        </Text>
+        {actions && (
+          <Box position="absolute" insetEnd={1} insetY={0} alignContent="center">
+            {actions}
+          </Box>
+        )}
+      </Box>
       {!children && (
         <Text bg="bg.panel" borderWidth="thin" p={2} fontSize="sm" color="fg.muted">
           {empty}

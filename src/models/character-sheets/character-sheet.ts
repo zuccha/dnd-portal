@@ -159,6 +159,7 @@ export type TraitContribution = z.infer<typeof traitContributionSchema>;
 //------------------------------------------------------------------------------
 
 const featContributionSchema = z.object({
+  acquired_level: z.int().positive().optional(),
   condition: z.string().optional(),
   operation: z.literal("grant"),
   target: z.literal("feats"),
@@ -187,12 +188,22 @@ export type ContributionWithTarget = z.infer<typeof contributionWithTargetSchema
 // Custom Contribution
 //------------------------------------------------------------------------------
 
-export const customContributionSchema = contributionWithTargetSchema.and(
-  z.object({
-    description: z.string().default(""),
-    id: z.uuid(),
-  }),
-);
+export const customContributionSchema = z
+  .union([
+    contributionWithTargetSchema,
+    z.object({
+      grant_path: z.string().min(1),
+      operation: z.literal("revoke"),
+      target: z.literal("feats"),
+      value: z.uuid(),
+    }),
+  ])
+  .and(
+    z.object({
+      description: z.string().default(""),
+      id: z.uuid(),
+    }),
+  );
 
 export type CustomContribution = z.infer<typeof customContributionSchema>;
 

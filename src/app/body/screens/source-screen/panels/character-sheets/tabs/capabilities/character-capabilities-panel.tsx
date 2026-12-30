@@ -1,24 +1,30 @@
 import { Text, VStack } from "@chakra-ui/react";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
-import type { ActiveSourceCatalogue } from "~/models/catalogue/catalogue";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import { featCategories, useTranslateFeatCategory } from "~/models/types/feat-category";
+import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 import SheetBenefits from "../../components/sheet-benefits";
 import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
 import { useChoiceText } from "../../use-choice-text";
 import CapabilitiesTable from "./capabilities-table";
+import FeatEditor from "./feat-editor";
+import FeatMenu from "./feat-menu";
 
 //------------------------------------------------------------------------------
 // Character Capabilities Panel Props
 //------------------------------------------------------------------------------
 
 type CharacterCapabilitiesPanelProps = {
-  catalogue: ActiveSourceCatalogue;
+  catalogue: SheetCatalogue;
+  character: CharacterSheet;
   computed: ComputedCharacterSheet;
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
@@ -30,11 +36,13 @@ type CharacterCapabilitiesPanelProps = {
 
 export default function CharacterCapabilitiesPanel({
   catalogue,
+  character,
   computed,
   onChange,
   palette,
 }: CharacterCapabilitiesPanelProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const [editing, setEditing] = useState<"new" | ComputedCharacterSheet["feats"][number]>();
   const [system] = useI18nSystem();
   const interpolate = useChoiceText(lang);
   const categoryName = useTranslateFeatCategory(lang);
@@ -60,6 +68,15 @@ export default function CharacterCapabilitiesPanel({
           grant.choices,
         );
         return {
+          actions: (
+            <FeatMenu
+              grant={grant}
+              name={name}
+              onChange={onChange}
+              onEdit={() => setEditing(grant)}
+            />
+          ),
+          revoked: grant.revoked,
           details: grant.error ? (
             <Text p={3} color="fg.muted">
               {t(grant.error)}
@@ -98,7 +115,32 @@ export default function CharacterCapabilitiesPanel({
   }));
   return (
     <VStack align="stretch" gap={2}>
-      <CapabilitiesTable title={t("feats")} empty={t("empty")} groups={groups} palette={palette} />
+      {editing && (
+        <FeatEditor
+          catalogue={catalogue}
+          character={character}
+          grant={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(undefined)}
+          onChange={onChange}
+        />
+      )}
+      <CapabilitiesTable
+        actions={
+          <IconButton
+            Icon={PlusIcon}
+            size="2xs"
+            variant="ghost"
+            cursor="pointer"
+            label={t("add")}
+            aria-label={t("add")}
+            onClick={() => setEditing("new")}
+          />
+        }
+        title={t("feats")}
+        empty={t("empty")}
+        groups={groups}
+        palette={palette}
+      />
       <CapabilitiesTable
         title={t("features")}
         empty={t("emptyFeatures")}
@@ -120,6 +162,7 @@ export default function CharacterCapabilitiesPanel({
 //------------------------------------------------------------------------------
 
 const labels = {
+  add: { en: "Add feat", it: "Aggiungi talento" },
   base: { en: "Base", it: "Base" },
   custom: { en: "Custom", it: "Personalizzato" },
   cycle: { en: "Circular feat grant.", it: "Riferimento ciclico tra talenti." },

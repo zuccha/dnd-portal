@@ -31,6 +31,7 @@ export type GrantedFeat = {
   id: string;
   origin: ContributionOrigin;
   path: string;
+  revoked: boolean;
 };
 
 //------------------------------------------------------------------------------
@@ -49,6 +50,11 @@ export type ApplyContribution = (
 
 export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCatalogue) {
   const feats: GrantedFeat[] = [];
+  const revoked = new Set(
+    sheet.custom.flatMap((entry) =>
+      entry.target === "feats" && entry.operation === "revoke" ? [entry.grant_path] : [],
+    ),
+  );
   const activeFeats = new Set<string>();
   const featUses: ReturnType<typeof applyBenefits> = [];
   const groups = defaultContributions();
@@ -58,7 +64,12 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const proficiencies: (ProficiencyContribution & { origin: ContributionOrigin })[] = [];
   const traits: (TraitContribution & { origin: ContributionOrigin })[] = [];
 
-  function apply(entry: ContributionWithTarget, origin: ContributionOrigin, minimumLevel = 1) {
+  function apply(
+    entry: ContributionWithTarget,
+    origin: ContributionOrigin,
+    minimumLevel = 1,
+    grantedLevel?: number | null,
+  ) {
     if (!("value" in entry)) {
       const { target, ...definition } = entry;
       groups[statistics[target].variable]!.push({ ...definition, origin });
@@ -72,7 +83,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       const benefit = "benefit_id" in origin ? origin.benefit_id : undefined;
       const path = [parent, benefit, id].filter(Boolean).join("/");
       const feat = catalogue?.feat.get(id);
-      const level = acquisitionLevel(origin);
+      const level = entry.acquired_level ?? grantedLevel ?? acquisitionLevel(origin);
       const grant: GrantedFeat = {
         acquired_level: level === null ? null : Math.max(level, minimumLevel),
         benefits: [],
@@ -81,6 +92,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
         id,
         origin,
         path,
+        revoked: revoked.has(path),
       };
       feats.push(grant);
       if (activeFeats.has(id) || !feat) {
@@ -97,13 +109,14 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
       );
       grant.benefits = resolvedBenefits(feat.benefits, scope);
       grant.choices = scope.answers;
+      if (grant.revoked) return;
       activeFeats.add(id);
       featUses.push(
         ...applyBenefits(
           feat.benefits,
           { grant_path: path, granted_by: origin, id, kind: "feat" },
           (definition, source, unlock) =>
-            apply(definition, source, Math.max(minimumLevel, unlock ?? 1)),
+            apply(definition, source, Math.max(minimumLevel, unlock ?? 1), grant.acquired_level),
           scope,
           entry.condition,
         ),
@@ -138,6 +151,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   for (const grant of pendingFeats) apply(...grant);
   collectEquipment(sheet, apply);
   for (const { description: _description, id, ...entry } of sheet.custom) {
+    if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {
       ...("circumstance" in entry && entry.circumstance
         ? { circumstance: entry.circumstance }

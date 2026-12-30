@@ -96,13 +96,15 @@ export default function StatisticEditor({
   const operations = defenses ? [] : operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
-  const rows = custom.flatMap((entry, index) =>
-    (defenses && (entry.target === "damage_defenses" || entry.target === "condition_defenses")) ||
-    entry.target === target ||
-    proficiency?.types.some((type) => type.value === entry.target)
+  const rows = custom.flatMap((entry, index) => {
+    if (entry.target === "feats") return [];
+    return (defenses &&
+      (entry.target === "damage_defenses" || entry.target === "condition_defenses")) ||
+      entry.target === target ||
+      proficiency?.types.some((type) => type.value === entry.target)
       ? [{ entry, index, operation: entry.operation }]
-      : [],
-  );
+      : [];
+  });
   const preview = previewStatistic({ ...character, custom }, catalogue, target);
   const inherited = preview?.contributions.filter((c) => c.origin.kind !== "custom");
   const parsed = customContributionSchema.array().safeParse(custom);

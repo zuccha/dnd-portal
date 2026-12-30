@@ -10,10 +10,13 @@ import SheetGroupedTable from "../../components/sheet-grouped-table";
 
 type CapabilitiesTableProps = {
   empty: string;
+  actions?: ReactNode;
   groups: {
     id: string;
     label: string;
     rows: {
+      actions: ReactNode;
+      revoked: boolean;
       details: ReactNode;
       id: string;
       level: number | null;
@@ -31,6 +34,7 @@ type CapabilitiesTableProps = {
 
 export default function CapabilitiesTable({
   empty,
+  actions,
   groups,
   palette,
   title,
@@ -39,13 +43,13 @@ export default function CapabilitiesTable({
   const [expanded, setExpanded] = useState<string>();
   const sections = groups.filter((group) => group.rows.length);
   return (
-    <SheetGroupedTable title={title} empty={<em>{empty}</em>}>
+    <SheetGroupedTable title={title} actions={actions} empty={<em>{empty}</em>}>
       {sections.length > 0 &&
         sections.map(({ id, label, rows }, index) => (
           <chakra.tbody key={id}>
             {index > 0 && (
               <chakra.tr aria-hidden="true">
-                <chakra.td colSpan={3} h={0.5} />
+                <chakra.td colSpan={4} h={0.5} />
               </chakra.tr>
             )}
             <chakra.tr
@@ -71,6 +75,7 @@ export default function CapabilitiesTable({
               <chakra.th scope="col" px={3} py={2} textAlign="end" fontWeight="normal">
                 {t("level")}
               </chakra.th>
+              <chakra.th aria-label={t("actions")} w="1%" />
             </chakra.tr>
             {rows.map((row) => {
               const open = expanded === row.id;
@@ -79,6 +84,7 @@ export default function CapabilitiesTable({
                   <chakra.tr
                     bg="bg.panel"
                     borderWidth="thin"
+                    className="group"
                     cursor="pointer"
                     onClick={(event) => {
                       if (!(event.target as HTMLElement).closest("a"))
@@ -90,6 +96,8 @@ export default function CapabilitiesTable({
                         type="button"
                         textAlign="start"
                         cursor="pointer"
+                        color={row.revoked ? "fg.muted" : undefined}
+                        textDecoration={row.revoked ? "line-through" : undefined}
                         aria-expanded={open}
                       >
                         {row.name}
@@ -108,10 +116,13 @@ export default function CapabilitiesTable({
                     <chakra.td px={3} py={2} textAlign="end" color="fg.muted" w="1%">
                       {row.level ?? "—"}
                     </chakra.td>
+                    <chakra.td px={1} onClick={(e) => e.stopPropagation()}>
+                      {row.actions}
+                    </chakra.td>
                   </chakra.tr>
                   {open && (
                     <chakra.tr bg="bg.panel" borderWidth="thin">
-                      <chakra.td colSpan={3} px={4}>
+                      <chakra.td colSpan={4} px={4}>
                         {row.details}
                       </chakra.td>
                     </chakra.tr>
@@ -130,6 +141,7 @@ export default function CapabilitiesTable({
 //------------------------------------------------------------------------------
 
 const labels = {
+  actions: { en: "Actions", it: "Azioni" },
   level: { en: "Lvl.", it: "Liv." },
   source: { en: "Source", it: "Provenienza" },
 };

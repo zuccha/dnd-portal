@@ -15,7 +15,7 @@ import type { WizardStep } from "./character-sheet-wizard";
 export function useFeatSteps(
   character: CharacterSheet,
   catalogue: SheetCatalogue,
-  kind: "background" | "species",
+  root: "background" | "species" | { path: string },
 ) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
@@ -24,9 +24,12 @@ export function useFeatSteps(
     { ...character, feat_choices: draft },
     catalogue,
   ).feats.flatMap((feat) => {
-    let source = feat.origin;
-    while (source.kind === "feat" && source.granted_by) source = source.granted_by;
-    if (source.kind !== kind) return [];
+    if (feat.revoked) return [];
+    if (typeof root === "string") {
+      let source = feat.origin;
+      while (source.kind === "feat" && source.granted_by) source = source.granted_by;
+      if (source.kind !== root) return [];
+    } else if (feat.path !== root.path && !feat.path.startsWith(`${root.path}/`)) return [];
     const choices = feat.choices.filter((answer) => answer.status !== "inactive");
     return choices.length || feat.error ? [{ ...feat, choices }] : [];
   });

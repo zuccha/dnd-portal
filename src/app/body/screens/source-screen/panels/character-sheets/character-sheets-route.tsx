@@ -80,7 +80,8 @@ export default function CharacterSheetsRoute() {
             capabilities: (
               <CharacterCapabilitiesPanel
                 palette={palette}
-                catalogue={catalogue}
+                catalogue={sheetCatalogue}
+                character={character}
                 key={selected}
                 computed={computed}
                 onChange={(update) => setCharacter(update)}
