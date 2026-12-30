@@ -1,8 +1,10 @@
 import { chakra, Span } from "@chakra-ui/react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 import SheetGroupedTable from "../../components/sheet-grouped-table";
 import InventoryItemRow from "./inventory-item-row";
@@ -14,6 +16,7 @@ import InventoryItemRow from "./inventory-item-row";
 type InventoryItemsTableProps = {
   byContainer: boolean;
   inventory: ComputedCharacterSheet["inventory"];
+  onAdd: () => void;
   palette: Palette;
 };
 
@@ -24,6 +27,7 @@ type InventoryItemsTableProps = {
 export default function InventoryItemsTable({
   byContainer,
   inventory,
+  onAdd,
   palette,
 }: InventoryItemsTableProps) {
   const { lang, t } = useI18nLangContext(labels);
@@ -88,6 +92,17 @@ export default function InventoryItemsTable({
         .filter((group) => group.rows.length);
   return (
     <SheetGroupedTable
+      actions={
+        <IconButton
+          Icon={PlusIcon}
+          size="2xs"
+          variant="ghost"
+          cursor="pointer"
+          label={t("add")}
+          aria-label={t("add")}
+          onClick={onAdd}
+        />
+      }
       title={t("inventory")}
       empty={t("empty")}
       footer={
@@ -167,6 +182,7 @@ const categories = ["armor", "weapon", "item", "tool", "missing"] as const;
 //------------------------------------------------------------------------------
 
 const labels = {
+  add: { en: "Add equipment", it: "Aggiungi equipaggiamento" },
   armor: { en: "Armor", it: "Armature" },
   empty: { en: "Empty inventory", it: "Inventario vuoto" },
   inventory: { en: "Inventory", it: "Inventario" },

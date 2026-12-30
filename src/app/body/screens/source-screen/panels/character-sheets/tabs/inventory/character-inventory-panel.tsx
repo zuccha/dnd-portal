@@ -10,8 +10,10 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
+import { createUuid } from "~/utils/uuid";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
+import AddInventoryItemDialog from "./add-inventory-item-dialog";
 import CurrencyEditor from "./currency-editor";
 import InventoryItemsTable from "./inventory-items-table";
 
@@ -40,6 +42,7 @@ export default function CharacterInventoryPanel({
 }: CharacterInventoryPanelProps) {
   const { lang, t } = useI18nLangContext(labels);
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
@@ -159,7 +162,32 @@ export default function CharacterInventoryPanel({
         </Switch.Label>
         <Switch.Control _checked={{ bg: { base: palette[800], _dark: palette[100] } }} />
       </Switch.Root>
-      <InventoryItemsTable byContainer={byContainer} inventory={inventory} palette={palette} />
+      {adding && (
+        <AddInventoryItemDialog
+          onClose={() => setAdding(false)}
+          onAdd={(equipment_id, quantity) => {
+            const item = {
+              container_id: null,
+              equipment_id,
+              id: createUuid(),
+              name: null,
+              notes: "",
+              quantity,
+            };
+            onChange((sheet) => ({
+              ...sheet,
+              inventory: { ...sheet.inventory, items: [...sheet.inventory.items, item] },
+            }));
+            setAdding(false);
+          }}
+        />
+      )}
+      <InventoryItemsTable
+        onAdd={() => setAdding(true)}
+        byContainer={byContainer}
+        inventory={inventory}
+        palette={palette}
+      />
     </VStack>
   );
 }
