@@ -323,20 +323,18 @@ test("coins retain separate balances and revocation never destroys them", () => 
   );
   assert.equal(inventory.weight_g, 170);
   assert.equal(inventory.value_gp, 12.9);
-  const hidden = characterSheetSchema.parse({
+  const revoked = characterSheetSchema.parse({
     ...parsed,
     custom: [
       { id: crypto.randomUUID(), operation: "revoke", target: "currencies", value: "platinum" },
     ],
   });
-  const result = computeCharacterSheet(hidden).inventory;
-  assert.equal(result.hidden[0]?.currency.id, "platinum");
-  assert.equal(result.hidden[0]?.revoke_id, hidden.custom[0]?.id);
+  const result = computeCharacterSheet(revoked).inventory;
   assert.equal(result.currencies.length, 4);
   assert.equal(result.weight_g, 160);
   assert.equal(result.value_gp, 2.9);
   const restored = characterSheetSchema.parse(
-    JSON.parse(JSON.stringify({ ...hidden, custom: [] })),
+    JSON.parse(JSON.stringify({ ...revoked, custom: [] })),
   );
   assert.deepEqual(computeCharacterSheet(restored).inventory, inventory);
 });
@@ -359,7 +357,10 @@ test("custom currency definitions respect conditions, order and origin", () => {
     inventory: { currency: { dragon: 3 } },
   });
   const inventory = computeCharacterSheet(parsed).inventory;
-  assert.equal(inventory.currencies.length, 6);
+  assert.deepEqual(
+    inventory.currencies.map((c) => c.id),
+    ["copper", "silver", "electrum", "gold", "dragon", "platinum"],
+  );
   assert.equal(inventory.weight_g, 12);
   assert.equal(inventory.value_gp, 21);
   assert.deepEqual(inventory.contributions.at(-1)?.origin, { id, kind: "custom" });

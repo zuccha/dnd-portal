@@ -48,7 +48,10 @@ const currencyTarget = z.object({
 
 export const currencyContributionSchema = z.discriminatedUnion("operation", [
   currencyTarget.extend({ operation: z.literal("grant"), value: currencySchema }),
-  currencyTarget.extend({ operation: z.literal("revoke"), value: currencyId }),
+  currencyTarget.extend({
+    operation: z.literal("revoke"),
+    value: currencyId,
+  }),
 ]);
 export type CurrencyContribution = z.infer<typeof currencyContributionSchema>;
 
@@ -116,28 +119,20 @@ export function computeCurrencies(
 ) {
   const contributions = evaluateConditions(entries, values);
   const definitions = new Map<string, Currency>();
-  const hidden = new Map<string, { currency: Currency; revoke_id: string }>();
   for (const entry of contributions) {
     if (entry.status !== "applied") continue;
-    if (entry.operation === "grant") {
-      definitions.set(entry.value.id, entry.value);
-      hidden.delete(entry.value.id);
-    } else {
-      const currency = definitions.get(entry.value);
-      if (currency && entry.origin.kind === "custom") {
-        hidden.set(entry.value, { currency, revoke_id: entry.origin.id });
-      }
-      definitions.delete(entry.value);
-    }
+    if (entry.operation === "grant") definitions.set(entry.value.id, entry.value);
+    else definitions.delete(entry.value);
   }
-  const currencies = Array.from(definitions.values(), (currency) => ({
-    ...currency,
-    quantity: Object.hasOwn(balances, currency.id) ? balances[currency.id]! : 0,
-  })).sort((a, b) => a.value_gp - b.value_gp);
+  const currencies = [...definitions.values()]
+    .sort((a, b) => a.value_gp - b.value_gp)
+    .map((currency) => ({
+      ...currency,
+      quantity: Object.hasOwn(balances, currency.id) ? balances[currency.id]! : 0,
+    }));
   return {
     contributions,
     currencies,
-    hidden: Array.from(hidden.values()),
     track_coin_weight,
     value_gp: currencies.reduce((sum, c) => sum + c.quantity * c.value_gp, 0),
     weight_g: track_coin_weight

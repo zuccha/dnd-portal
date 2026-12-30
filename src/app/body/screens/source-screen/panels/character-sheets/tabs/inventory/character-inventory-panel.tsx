@@ -1,13 +1,18 @@
-import { Box, HStack, SimpleGrid, Switch, Text, VStack } from "@chakra-ui/react";
+import { Box, HStack, SimpleGrid, Switch, Text, useMediaQuery, VStack } from "@chakra-ui/react";
+import { SettingsIcon } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { createLocalStore } from "~/store/local-store";
+import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
+import CurrencyEditor from "./currency-editor";
 import InventoryItemsTable from "./inventory-items-table";
 
 //------------------------------------------------------------------------------
@@ -15,6 +20,8 @@ import InventoryItemsTable from "./inventory-items-table";
 //------------------------------------------------------------------------------
 
 type CharacterInventoryPanelProps = {
+  catalogue: SheetCatalogue;
+  character: CharacterSheet;
   palette: Palette;
   inventory: ComputedCharacterSheet["inventory"];
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
@@ -25,11 +32,15 @@ type CharacterInventoryPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterInventoryPanel({
+  catalogue,
+  character,
   inventory,
   onChange,
   palette,
 }: CharacterInventoryPanelProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
+  const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
@@ -41,7 +52,33 @@ export default function CharacterInventoryPanel({
   }
   return (
     <VStack align="stretch">
-      <SheetBox title={t("coins")}>
+      {editing && (
+        <CurrencyEditor
+          catalogue={catalogue}
+          character={character}
+          onChange={onChange}
+          onClose={() => setEditing(false)}
+        />
+      )}
+      <SheetBox
+        title={t("coins")}
+        actions={
+          <IconButton
+            Icon={SettingsIcon}
+            opacity={hover ? 0 : 1}
+            _groupHover={{ opacity: 1 }}
+            _groupFocusWithin={{ opacity: 1 }}
+            aria-label={t("manage")}
+            label={t("manage")}
+            position="absolute"
+            insetEnd={1}
+            size="2xs"
+            variant="ghost"
+            cursor="pointer"
+            onClick={() => setEditing(true)}
+          />
+        }
+      >
         <SimpleGrid minChildWidth="10rem" gap={3} p={3}>
           {inventory.currencies.map((coin) => {
             const name = coin.name[lang] || Object.values(coin.name).find(Boolean) || coin.id;
@@ -136,6 +173,7 @@ const labels = {
   empty: { en: "No currencies", it: "Nessuna moneta" },
   grouped: { en: "Group by container", it: "Raggruppa per contenitore" },
   gold: { en: "GP", it: "MO" },
+  manage: { en: "Manage currencies", it: "Gestisci monete" },
   total: { en: "Total", it: "Totale" },
   trackWeight: { en: "Track coin weight", it: "Traccia peso monete" },
 };

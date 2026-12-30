@@ -90,6 +90,8 @@ export default function CharacterSheetsRoute() {
             ),
             inventory: (
               <CharacterInventoryPanel
+                catalogue={sheetCatalogue}
+                character={character}
                 key={selected}
                 inventory={computed.inventory}
                 palette={palette}
