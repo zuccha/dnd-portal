@@ -131,9 +131,11 @@ export default function CharacterOriginsPanel({
       {editingBackground && (
         <BackgroundEditor
           catalogue={catalogue}
-          origin={character.background}
+          character={character}
           onClose={() => setEditingBackground(false)}
-          onSave={(background) => onChange((sheet) => ({ ...sheet, background }))}
+          onSave={(background, feat_choices) =>
+            onChange((sheet) => ({ ...sheet, background, feat_choices }))
+          }
         />
       )}
       <AbilityScoresBox

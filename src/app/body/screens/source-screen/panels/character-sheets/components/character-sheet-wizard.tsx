@@ -1,7 +1,6 @@
 import { Dialog, Portal, Spacer, Text } from "@chakra-ui/react";
 import { useState, type ReactNode } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import Button from "~/ui/button";
 
 //------------------------------------------------------------------------------
@@ -9,13 +8,10 @@ import Button from "~/ui/button";
 //------------------------------------------------------------------------------
 
 type CharacterSheetWizardProps = {
-  character: CharacterSheet;
   onClose: () => void;
-  onSave: (draft: CharacterSheet) => void;
-  steps: (
-    draft: CharacterSheet,
-    update: (next: CharacterSheet) => void,
-  ) => [WizardStep, ...WizardStep[]];
+  onSave: () => void;
+  size?: "lg" | "md";
+  steps: [WizardStep, ...WizardStep[]];
 };
 
 //------------------------------------------------------------------------------
@@ -23,15 +19,13 @@ type CharacterSheetWizardProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterSheetWizard({
-  character,
   onClose,
   onSave,
-  steps,
+  size,
+  steps: pages,
 }: CharacterSheetWizardProps) {
   const { t, ti } = useI18nLangContext(labels);
-  const [draft, setDraft] = useState(character);
   const [stepId, setStepId] = useState<string>();
-  const pages = steps(draft, setDraft);
   const index = Math.max(
     0,
     pages.findIndex((page) => page.id === stepId),
@@ -46,12 +40,13 @@ export default function CharacterSheetWizard({
       setStepId(next.id);
       return;
     }
-    onSave(draft);
+    onSave();
     onClose();
   }
   return (
     <Dialog.Root
       open
+      size={size}
       placement="center"
       scrollBehavior="inside"
       onOpenChange={({ open }) => {
