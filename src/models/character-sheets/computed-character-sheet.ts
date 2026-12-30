@@ -1,6 +1,7 @@
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { resolveBenefitDescription } from "./benefits/resolve";
 import { computeActivatableBenefits } from "./benefits/usage";
+import { choiceIssues } from "./choices/issues";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeCurrencies } from "./contributions/currencies";
 import { computeDefenses } from "./contributions/defenses";
@@ -44,6 +45,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
   background_tool_variant_id: string | null;
+  choice_issues: ReturnType<typeof choiceIssues>;
   choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
   condition_defenses: Record<string, CharacterDefense>;
@@ -140,6 +142,9 @@ function buildComputedCharacterSheet(
     };
   }
 
+  const activeFeats = evaluateConditions(feats, values).filter(
+    (grant) => grant.status === "applied",
+  );
   const computedTraits = computeTraits(traits, values);
 
   return {
@@ -155,13 +160,15 @@ function buildComputedCharacterSheet(
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
     background_tool_variant_id: backgroundToolVariant ?? null,
+    choice_issues: choiceIssues(sheet, catalogue, choices, backgroundToolVariant, activeFeats),
     choices,
     classes,
     ...computeDefenses(defenses, values, catalogue),
     ...computedTraits,
-    feats: evaluateConditions(feats, values)
-      .filter((grant) => grant.status === "applied")
-      .map((grant) => ({ ...grant, benefits: visibleBenefits(grant.benefits, values) })),
+    feats: activeFeats.map((grant) => ({
+      ...grant,
+      benefits: visibleBenefits(grant.benefits, values),
+    })),
     height_cm: resultFor("height_cm"),
     inventory: {
       ...computeCurrencies(currencies, values, sheet.inventory),

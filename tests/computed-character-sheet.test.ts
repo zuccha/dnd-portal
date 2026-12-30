@@ -29,6 +29,7 @@ test("background contributions follow the active background and preserve experti
           ability_scores: ["strength", "dexterity", "constitution"],
           feat_id: feat,
           skill_proficiencies: ["athletics", "intimidation"],
+          starting_equipment: [],
           tool_proficiency_id: tool,
         },
       ],
@@ -67,7 +68,15 @@ test("abstract background tools grant only a concrete child of the requested cat
   const unrelated = crypto.randomUUID();
   const catalogue = {
     background: new Map([
-      [id, { ability_scores: [], skill_proficiencies: [], tool_proficiency_id: category }],
+      [
+        id,
+        {
+          ability_scores: [],
+          skill_proficiencies: [],
+          starting_equipment: [],
+          tool_proficiency_id: category,
+        },
+      ],
     ]),
     tool: new Map([
       [category, { id: category, is_abstract: true, parent_id: null }],
@@ -82,9 +91,11 @@ test("abstract background tools grant only a concrete child of the requested cat
     );
   for (const choice of [undefined, category, unrelated, crypto.randomUUID()]) {
     assert.deepEqual(resolve(choice).proficiencies.tools, []);
+    assert.deepEqual(resolve(choice).choice_issues, [{ kind: "tool", origin: "background" }]);
   }
   const result = resolve(selected);
   assert.equal(result.background_tool_variant_id, selected);
+  assert.deepEqual(result.choice_issues, []);
   assert.deepEqual(
     result.proficiencies.tools.map((tool) => tool.value),
     [selected],
@@ -438,4 +449,42 @@ test("detects cycles across custom and default formulas", () => {
     () => computeCharacterSheet(input),
     /Circular dependency: (@\w+) -> @\w+ -> @\w+ -> \1/,
   );
+});
+
+test("background feat warnings follow active choices and disappear on revocation", () => {
+  const id = crypto.randomUUID();
+  const feat = crypto.randomUUID();
+  const choice = {
+    count: 1,
+    id: crypto.randomUUID(),
+    key: "skill",
+    sources: [{ enum: "skill", type: "enum", values: [] }],
+  };
+  const catalogue = {
+    background: new Map([
+      [
+        id,
+        { ability_scores: [], feat_id: feat, id, skill_proficiencies: [], starting_equipment: [] },
+      ],
+    ]),
+    feat: new Map([[feat, { benefits: [], choices: [choice] }]]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const character = characterSheetSchema.parse({ ...sheet, background: { id } });
+  const path = `${id}/${feat}`;
+  const issues = () => computeCharacterSheet(character, catalogue).choice_issues;
+  assert.deepEqual(issues(), [{ choice, kind: "incomplete", origin: "background", path }]);
+  character.feat_choices[path] = { [choice.id]: ["unknown"] };
+  assert.equal(issues()[0]?.kind, "invalid");
+  character.custom.push({
+    description: "",
+    grant_path: path,
+    id: crypto.randomUUID(),
+    operation: "revoke",
+    target: "feats",
+    value: feat,
+  });
+  assert.deepEqual(issues(), []);
+  character.custom.pop();
+  character.feat_choices[path] = { [choice.id]: ["stealth"] };
+  assert.deepEqual(issues(), []);
 });

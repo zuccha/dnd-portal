@@ -9,6 +9,7 @@ import WizardResourceInfo, { type WizardResourceInfoProps } from "./wizard-resou
 //------------------------------------------------------------------------------
 
 type CharacterSheetWizardProps = {
+  firstIncomplete?: boolean;
   onClose: () => void;
   onSave: () => void;
   steps: [WizardStep, ...WizardStep[]];
@@ -19,12 +20,15 @@ type CharacterSheetWizardProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterSheetWizard({
+  firstIncomplete,
   onClose,
   onSave,
   steps: pages,
 }: CharacterSheetWizardProps) {
   const { t, ti } = useI18nLangContext(labels);
-  const [stepId, setStepId] = useState<string>();
+  const [stepId, setStepId] = useState<string | undefined>(() =>
+    firstIncomplete ? pages.find((p) => !p.valid)?.id : undefined,
+  );
   const index = Math.max(
     0,
     pages.findIndex((page) => page.id === stepId),

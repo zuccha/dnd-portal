@@ -3,17 +3,19 @@ import { PencilIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ChoiceIssue } from "~/models/character-sheets/choices/issues";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import { speciesStore } from "~/models/resources/species/species-store";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
+import ChoiceDescription from "../../components/choice-description";
+import ChoiceWarning from "../../components/choice-warning";
 import SheetBenefits from "../../components/sheet-benefits";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
-import { useChoiceText } from "../../use-choice-text";
 
 //------------------------------------------------------------------------------
 // Species Box Props
@@ -24,7 +26,8 @@ type SpeciesBoxProps = {
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
   origin: CharacterSheet["species"];
-  onEdit: () => void;
+  issues: ChoiceIssue[];
+  onEdit: (firstIncomplete?: boolean) => void;
 };
 
 //------------------------------------------------------------------------------
@@ -35,6 +38,7 @@ export default function SpeciesBox({
   computed,
   origin,
   onChange,
+  issues,
   onEdit,
   palette,
 }: SpeciesBoxProps) {
@@ -43,18 +47,15 @@ export default function SpeciesBox({
   const species = useSpecies(origin?.id ?? "");
   const [system] = useI18nSystem();
   const context = { lang, system };
-  const interpolate = useChoiceText(lang);
   const sizes = useCreatureSizeOptions().filter((o) => species?.sizes.includes(o.value));
   const selectedSize = sizes.find((o) => o.value === origin?.size)?.label;
-  const description = interpolate(
-    localizeResourceText(species?.description, context),
-    computed.choices,
-  );
+  const description = localizeResourceText(species?.description, context);
 
   const title = (
     <>
       {t("species")}:{" "}
       {species ? <SheetResourceName resource={species} /> : origin ? t("missing") : "—"}
+      <ChoiceWarning issues={issues} onClick={() => onEdit(true)} />
     </>
   );
   const entries = species?.benefits ?? [];
@@ -74,12 +75,12 @@ export default function SpeciesBox({
           opacity={hover ? 0 : 1}
           _groupHover={{ opacity: 1 }}
           _groupFocusWithin={{ opacity: 1 }}
-          onClick={onEdit}
+          onClick={() => onEdit()}
         />
       }
     >
       <VStack align="stretch" gap={0} divideY="thin" divideColor="border">
-        {description && <SheetDescription text={description} />}
+        {description && <ChoiceDescription text={description} answers={computed.choices} />}
         {sizes.length > 1 && (
           <Box p={3}>
             <Text fontSize="sm" fontWeight="semibold" mb={1}>
@@ -87,8 +88,14 @@ export default function SpeciesBox({
             </Text>
             <SheetDescription
               unpadded
-              selections={selectedSize ? [{ key: "size", value: selectedSize }] : undefined}
-              text={selectedSize ? "[[#size]]." : "—"}
+              selections={[
+                {
+                  complete: !!selectedSize,
+                  key: "size",
+                  value: selectedSize || sizes.map((s) => s.label).join(" / "),
+                },
+              ]}
+              text="[[#size]]."
             />
           </Box>
         )}

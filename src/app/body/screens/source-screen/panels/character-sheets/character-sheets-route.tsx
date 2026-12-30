@@ -75,6 +75,7 @@ export default function CharacterSheetsRoute() {
         />
         <CharacterHeader character={character} computed={computed} palette={palette} />
         <CharacterTabs
+          issues={computed.choice_issues}
           palette={palette}
           panels={{
             capabilities: (

@@ -21,6 +21,7 @@ import { useFeatSteps } from "../../components/use-feat-steps";
 type SpeciesEditorProps = {
   catalogue: SheetCatalogue;
   character: CharacterSheet;
+  firstIncomplete?: boolean;
   onClose: () => void;
   onSave: (
     species: NonNullable<CharacterSheet["species"]>,
@@ -35,6 +36,7 @@ type SpeciesEditorProps = {
 export default function SpeciesEditor({
   catalogue,
   character,
+  firstIncomplete,
   onClose,
   onSave,
 }: SpeciesEditorProps) {
@@ -60,6 +62,7 @@ export default function SpeciesEditor({
   );
   return (
     <CharacterSheetWizard
+      firstIncomplete={firstIncomplete}
       onClose={onClose}
       onSave={() => {
         if (origin) onSave(origin, featChoices);

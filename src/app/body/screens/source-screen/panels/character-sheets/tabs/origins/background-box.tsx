@@ -3,6 +3,7 @@ import { VStack } from "@chakra-ui/react";
 import { PencilIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ChoiceIssue } from "~/models/character-sheets/choices/issues";
 import { defaultBackground } from "~/models/resources/backgrounds/background";
 import { backgroundStore } from "~/models/resources/backgrounds/background-store";
 import {
@@ -12,6 +13,7 @@ import {
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import IconButton from "~/ui/icon-button";
+import ChoiceWarning from "../../components/choice-warning";
 import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
@@ -23,7 +25,8 @@ import { backgroundEquipment } from "./background-equipment";
 
 type BackgroundBoxProps = {
   origin: CharacterSheet["background"];
-  onEdit: () => void;
+  issues: ChoiceIssue[];
+  onEdit: (firstIncomplete?: boolean) => void;
   toolVariantId: string | null;
 };
 
@@ -31,7 +34,12 @@ type BackgroundBoxProps = {
 // Background Box
 //------------------------------------------------------------------------------
 
-export default function BackgroundBox({ origin, toolVariantId, onEdit }: BackgroundBoxProps) {
+export default function BackgroundBox({
+  origin,
+  toolVariantId,
+  issues,
+  onEdit,
+}: BackgroundBoxProps) {
   const { t } = useI18nLangContext(i18nContext);
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const actions = (
@@ -47,7 +55,7 @@ export default function BackgroundBox({ origin, toolVariantId, onEdit }: Backgro
       opacity={hover ? 0 : 1}
       _groupHover={{ opacity: 1 }}
       _groupFocusWithin={{ opacity: 1 }}
-      onClick={onEdit}
+      onClick={() => onEdit()}
     />
   );
   const background = useBackground(origin?.id ?? "");
@@ -60,6 +68,7 @@ export default function BackgroundBox({ origin, toolVariantId, onEdit }: Backgro
     <>
       {t("background")}:{" "}
       {background ? <SheetResourceName resource={background} /> : origin ? t("missing") : "—"}
+      <ChoiceWarning issues={issues} onClick={() => onEdit(true)} />
     </>
   );
   if (!origin || !background || !resolved)
@@ -80,7 +89,22 @@ export default function BackgroundBox({ origin, toolVariantId, onEdit }: Backgro
       ? [{ key: ability, value: `${context.translateCreatureAbility(ability)} +${value}` }]
       : [];
   });
-  const selectedScores = increases.map(({ key }) => `[[#${key}]]`).join(", ");
+  const incompleteScores = issues.some((i) => i.kind === "abilities");
+  const incompleteTool = issues.some((i) => i.kind === "tool");
+  const equipmentSelections: { key: string; value: string; complete: boolean }[] = [];
+  const equipmentText = equipment
+    .map((group, i) => {
+      const value = localizeBackground(
+        { ...resolved, starting_equipment: [group] },
+        context,
+      ).starting_equipment;
+      if (!value || (background.starting_equipment[i]?.length ?? 0) <= 1) return value;
+      const key = `equipment${i}`;
+      equipmentSelections.push({ complete: group.length === 1, key, value });
+      return `[[#${key}]]`;
+    })
+    .filter(Boolean)
+    .join("\n");
   const description = localizeResourceText(background.description, context);
   const { ability_scores, feat, skill_proficiencies, starting_equipment, tool_proficiency } =
     localized;
@@ -90,8 +114,14 @@ export default function BackgroundBox({ origin, toolVariantId, onEdit }: Backgro
       <VStack align="stretch" gap={0} divideY="thin" divideColor="border">
         {description && <SheetDescription text={description} />}
         <SheetDescription
-          selections={increases}
-          text={formatField(ability_scores.label, selectedScores || ability_scores.value)}
+          selections={[
+            {
+              complete: !incompleteScores,
+              key: "scores",
+              value: increases.map((i) => i.value).join(", ") || ability_scores.value,
+            },
+          ]}
+          text={formatField(ability_scores.label, ability_scores.value ? "[[#scores]]" : "")}
         />
         <SheetDescription text={formatField(feat.label, linkedValue("feat", feat))} />
         <SheetDescription
@@ -109,15 +139,22 @@ export default function BackgroundBox({ origin, toolVariantId, onEdit }: Backgro
                     ),
                   },
                 ]
-              : undefined
+              : incompleteTool
+                ? [{ complete: false, key: "tool", value: linkedValue("tool", tool_proficiency) }]
+                : undefined
           }
           text={formatField(
             tool_proficiency.label,
-            linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined),
+            incompleteTool
+              ? "[[#tool]]"
+              : linkedValue("tool", tool_proficiency, toolVariantId ? "[[#tool]]" : undefined),
           )}
         />
         {starting_equipment && (
-          <SheetDescription text={formatField(t("equipment"), starting_equipment)} />
+          <SheetDescription
+            selections={equipmentSelections}
+            text={formatField(t("equipment"), equipmentText)}
+          />
         )}
       </VStack>
     </SheetBox>

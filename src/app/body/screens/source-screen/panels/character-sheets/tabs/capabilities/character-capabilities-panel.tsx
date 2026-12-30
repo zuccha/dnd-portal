@@ -10,10 +10,10 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import { featCategories, useTranslateFeatCategory } from "~/models/types/feat-category";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
+import ChoiceDescription from "../../components/choice-description";
+import ChoiceWarning from "../../components/choice-warning";
 import SheetBenefits from "../../components/sheet-benefits";
-import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
-import { useChoiceText } from "../../use-choice-text";
 import CapabilitiesTable from "./capabilities-table";
 import FeatEditor from "./feat-editor";
 import FeatMenu from "./feat-menu";
@@ -44,7 +44,6 @@ export default function CharacterCapabilitiesPanel({
   const { lang, t } = useI18nLangContext(labels);
   const [editing, setEditing] = useState<"new" | ComputedCharacterSheet["feats"][number]>();
   const [system] = useI18nSystem();
-  const interpolate = useChoiceText(lang);
   const categoryName = useTranslateFeatCategory(lang);
   const rows = computed.feats
     .map((grant) => {
@@ -63,10 +62,7 @@ export default function CharacterCapabilitiesPanel({
       .filter(({ feat }) => (feat?.category ?? null) === category)
       .map(({ feat, grant, name }) => {
         const { origin, path } = grant;
-        const description = interpolate(
-          localizeResourceText(feat?.description, { lang, system }),
-          grant.choices,
-        );
+        const description = localizeResourceText(feat?.description, { lang, system });
         return {
           actions: (
             <FeatMenu
@@ -76,6 +72,14 @@ export default function CharacterCapabilitiesPanel({
               onEdit={() => setEditing(grant)}
             />
           ),
+          warning: (
+            <ChoiceWarning
+              issues={computed.choice_issues.filter(
+                (i) => i.path === path || i.path?.startsWith(`${path}/`),
+              )}
+              onClick={() => setEditing(grant)}
+            />
+          ),
           revoked: grant.revoked,
           details: grant.error ? (
             <Text p={3} color="fg.muted">
@@ -83,7 +87,7 @@ export default function CharacterCapabilitiesPanel({
             </Text>
           ) : (
             <VStack align="stretch" gap={0} divideY="thin">
-              {description && <SheetDescription text={description} />}
+              {description && <ChoiceDescription answers={grant.choices} text={description} />}
               <SheetBenefits
                 entries={feat?.benefits ?? []}
                 benefits={grant.benefits}

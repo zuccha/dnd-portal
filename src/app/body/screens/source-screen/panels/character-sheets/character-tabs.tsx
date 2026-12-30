@@ -1,8 +1,10 @@
 import { Tabs } from "@chakra-ui/react";
 import { z } from "zod";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import type { ChoiceIssue } from "~/models/character-sheets/choices/issues";
 import { createLocalStore } from "~/store/local-store";
 import type { Palette } from "~/utils/palette";
+import ChoiceWarning from "./components/choice-warning";
 import type { ReactNode } from "react";
 
 //------------------------------------------------------------------------------
@@ -10,6 +12,7 @@ import type { ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type CharacterTabsProps = {
+  issues: ChoiceIssue[];
   palette: Palette;
   panels: Partial<Record<(typeof tabs)[number], ReactNode>>;
 };
@@ -18,7 +21,7 @@ type CharacterTabsProps = {
 // Character Tabs
 //------------------------------------------------------------------------------
 
-export default function CharacterTabs({ palette, panels }: CharacterTabsProps) {
+export default function CharacterTabs({ issues, palette, panels }: CharacterTabsProps) {
   const { t } = useI18nLangContext(i18nContext);
   const [selectedTab, setSelectedTab] = useSelectedTab();
   const accent = { base: palette[800], _dark: palette[100] };
@@ -48,6 +51,12 @@ export default function CharacterTabs({ palette, panels }: CharacterTabsProps) {
             _selected={{ borderBottomColor: accent, color: accent, _hover: { color: accent } }}
           >
             {t(tab)}
+            {tab === "origins" && (
+              <ChoiceWarning summary issues={issues.filter((i) => i.origin !== "feat")} />
+            )}
+            {tab === "capabilities" && (
+              <ChoiceWarning summary issues={issues.filter((i) => i.path)} />
+            )}
           </Tabs.Trigger>
         ))}
       </Tabs.List>

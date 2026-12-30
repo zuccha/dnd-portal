@@ -72,6 +72,7 @@ export default function FeatEditor({
     .sort((a, b) => a.label.localeCompare(b.label, lang));
   return (
     <CharacterSheetWizard
+      firstIncomplete
       onClose={onClose}
       onSave={() => onChange((sheet) => ({ ...sheet, custom, feat_choices: featChoices }))}
       steps={[

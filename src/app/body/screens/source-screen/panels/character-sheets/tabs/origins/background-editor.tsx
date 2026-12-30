@@ -25,6 +25,7 @@ import { backgroundEquipment } from "./background-equipment";
 type BackgroundEditorProps = {
   catalogue: SheetCatalogue;
   character: CharacterSheet;
+  firstIncomplete?: boolean;
   onClose: () => void;
   onSave: (
     value: NonNullable<CharacterSheet["background"]>,
@@ -38,6 +39,7 @@ type BackgroundEditorProps = {
 
 export default function BackgroundEditor({
   catalogue,
+  firstIncomplete,
   onClose,
   onSave,
   character,
@@ -93,6 +95,7 @@ export default function BackgroundEditor({
   );
   return (
     <CharacterSheetWizard
+      firstIncomplete={firstIncomplete}
       onClose={onClose}
       onSave={() => {
         if (value) onSave(value, featChoices);

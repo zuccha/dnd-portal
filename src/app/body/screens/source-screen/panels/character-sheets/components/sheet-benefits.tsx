@@ -12,6 +12,7 @@ import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import { useChoiceText } from "../use-choice-text";
 import BenefitUses from "./benefit-uses";
+import ChoiceDescription from "./choice-description";
 import SheetDescription from "./sheet-description";
 
 //------------------------------------------------------------------------------
@@ -58,15 +59,7 @@ export default function SheetBenefits({
     const name = localizeResourceText(b.name, context);
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
-    const selections = choices.flatMap(({ choice }) => {
-      const keys = choice.sources.map((s) => (s.key ? `${choice.key}/${s.key}` : choice.key));
-      keys.push(`${choice.key}/*`);
-      return keys.flatMap((key) => {
-        const value = interpolate(`[[#${key}]]`, choices, "name");
-        return value ? [{ key, value }] : [];
-      });
-    });
-    const body = interpolate(localizeResourceText(b.description, context), choices, "name", "*");
+    const body = localizeResourceText(b.description, context);
     return (
       <Box
         key={b.id}
@@ -101,7 +94,7 @@ export default function SheetBenefits({
             </Text>
           )}
         </HStack>
-        {body && <SheetDescription unpadded selections={selections} text={body} />}
+        {body && <ChoiceDescription unpadded answers={choices} text={body} />}
       </Box>
     );
   }
@@ -131,18 +124,20 @@ export default function SheetBenefits({
         const suffix = details.length ? ` (${details.join("; ")})` : "";
         const description = localizeResourceText(choice.description, context);
         const marker = `[[#${choice.key}]]`;
-        const body = interpolate(description, choices, "name", selection ? choice.key : undefined);
-        const answer = selection && !body.includes(marker) ? `${marker}${suffix}.` : body;
         return [
           <Box key={choice.id} px={choice.requires_option ? 7 : 3} py={3}>
             <Text fontSize="sm" fontWeight="semibold" mb={1}>
               {title}
             </Text>
-            <SheetDescription
-              unpadded
-              selections={selection ? [{ key: choice.key, value: selection }] : undefined}
-              text={answer}
-            />
+            {selection && !description.includes(`[[#${choice.key}`) ? (
+              <SheetDescription
+                unpadded
+                selections={[{ key: choice.key, value: selection }]}
+                text={`${marker}${suffix}.`}
+              />
+            ) : (
+              <ChoiceDescription unpadded answers={choices} text={description} />
+            )}
           </Box>,
           ...explicitOptions(entry).flatMap((o) =>
             entries

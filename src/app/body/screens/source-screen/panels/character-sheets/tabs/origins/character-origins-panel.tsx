@@ -52,8 +52,10 @@ export default function CharacterOriginsPanel({
 }: CharacterOriginsPanelProps) {
   const { t, ti, tpi } = useI18nLangContext(i18nContext);
   const [editingScores, setEditingScores] = useState(false);
-  const [editingBackground, setEditingBackground] = useState(false);
-  const [editingSpecies, setEditingSpecies] = useState(false);
+  const [originEditor, setOriginEditor] = useState<{
+    kind: "species" | "background";
+    firstIncomplete: boolean;
+  }>();
   const [editing, setEditing] = useState<(typeof personalFields)[number]>();
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const [system] = useI18nSystem();
@@ -107,32 +109,38 @@ export default function CharacterOriginsPanel({
         />
       </SimpleGrid>
       <SpeciesBox
-        onEdit={() => setEditingSpecies(true)}
+        issues={computed.choice_issues.filter((i) => i.origin === "species")}
+        onEdit={(firstIncomplete = false) => setOriginEditor({ firstIncomplete, kind: "species" })}
         palette={palette}
         onChange={onChange}
         origin={character.species}
         computed={computed}
       />
-      {editingSpecies && (
+      {originEditor?.kind === "species" && (
         <SpeciesEditor
+          firstIncomplete={originEditor.firstIncomplete}
           catalogue={catalogue}
           character={character}
-          onClose={() => setEditingSpecies(false)}
+          onClose={() => setOriginEditor(undefined)}
           onSave={(species, feat_choices) =>
             onChange((sheet) => ({ ...sheet, feat_choices, species }))
           }
         />
       )}
       <BackgroundBox
-        onEdit={() => setEditingBackground(true)}
+        issues={computed.choice_issues.filter((i) => i.origin === "background")}
+        onEdit={(firstIncomplete = false) =>
+          setOriginEditor({ firstIncomplete, kind: "background" })
+        }
         origin={character.background}
         toolVariantId={computed.background_tool_variant_id}
       />
-      {editingBackground && (
+      {originEditor?.kind === "background" && (
         <BackgroundEditor
+          firstIncomplete={originEditor.firstIncomplete}
           catalogue={catalogue}
           character={character}
-          onClose={() => setEditingBackground(false)}
+          onClose={() => setOriginEditor(undefined)}
           onSave={(background, feat_choices) =>
             onChange((sheet) => ({ ...sheet, background, feat_choices }))
           }

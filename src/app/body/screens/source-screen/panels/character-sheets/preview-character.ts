@@ -466,11 +466,8 @@ const human = characterSheetSchema.parse({
   feat_choices: {
     "61f7e882-b644-4496-bacf-86430617c4d1/df72cf1a-1503-45bc-8af4-2e8629203927/7b306fe5-9daa-435b-8fc6-3338cc28998d":
       {
-        "7cac855f-c064-4b15-9b4d-efe05ca3b763": [
-          "skill/stealth",
-          "skill/investigation",
-          "tool/015ef36b-1448-49a1-a241-cb575ff82cf0",
-        ],
+        // Leave the third Skilled proficiency open to preview choice warnings.
+        "7cac855f-c064-4b15-9b4d-efe05ca3b763": ["skill/stealth", "skill/investigation"],
       },
   },
   hit_points: { current: 30, temporary: 0 },

@@ -22,6 +22,7 @@ type CapabilitiesTableProps = {
       level: number | null;
       name: string;
       source: ReactNode;
+      warning?: ReactNode;
     }[];
   }[];
   palette: Palette;
@@ -102,6 +103,7 @@ export default function CapabilitiesTable({
                       >
                         {row.name}
                       </chakra.button>
+                      {row.warning}
                     </chakra.td>
                     <chakra.td
                       px={3}

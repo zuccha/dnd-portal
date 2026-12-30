@@ -32,17 +32,7 @@ export default function SheetDescription({ selections, text, unpadded }: SheetDe
         ...selections.map((selection) => ({
           regex: new RegExp(`(\\[\\[#${selection.key.replaceAll("*", "\\*")}\\]\\])`),
           render: () => (
-            <Span
-              textDecoration={selection.complete === undefined ? "underline" : undefined}
-              textDecorationStyle="dashed"
-              bg={
-                selection.complete === undefined
-                  ? undefined
-                  : selection.complete
-                    ? "green.subtle"
-                    : "yellow.subtle"
-              }
-            >
+            <Span bg={selection.complete === false ? "yellow.subtle" : "green.subtle"}>
               <RichText patterns={links} text={selection.value} />
             </Span>
           ),

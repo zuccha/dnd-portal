@@ -1,7 +1,6 @@
 import { Box, Text, VStack } from "@chakra-ui/react";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ResolvedChoice } from "~/models/character-sheets/choices/resolve";
-import { choiceReferencePattern } from "~/models/character-sheets/choices/text";
 import type { Background } from "~/models/resources/backgrounds/background";
 import {
   localizeBackground,
@@ -17,7 +16,7 @@ import type { Species } from "~/models/resources/species/species";
 import { speciesStore } from "~/models/resources/species/species-store";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import { backgroundEquipment } from "../tabs/origins/background-equipment";
-import { useChoiceText } from "../use-choice-text";
+import ChoiceDescription from "./choice-description";
 import SheetDescription from "./sheet-description";
 
 //------------------------------------------------------------------------------
@@ -178,7 +177,6 @@ function BenefitText({
   answers: ResolvedChoice[];
 }) {
   const context = useResourceLocalizationContext(labels);
-  const interpolate = useChoiceText(context.lang);
   const text = formatBenefitText(
     localizeResourceText(resource.description, context),
     resource.benefits,
@@ -186,19 +184,7 @@ function BenefitText({
     context,
     answers,
   );
-  const selections: Selection[] = [];
-  const description = text.replace(choiceReferencePattern, (match, key) => {
-    const answer = answers.find((a) => a.choice.key === key);
-    const value = interpolate(match, answers, "name");
-    if (!answer || !value) return value;
-    const token = `choice${selections.length}`;
-    const [first, ...rest] = value.split("\n");
-    selections.push({ key: token, value: first!, complete: answer.status === "complete" });
-    return [`[[#${token}]]`, ...rest].join("\n");
-  });
-  return description ? (
-    <SheetDescription unpadded selections={selections} text={description} />
-  ) : null;
+  return <ChoiceDescription unpadded answers={answers} text={text} />;
 }
 
 //------------------------------------------------------------------------------
