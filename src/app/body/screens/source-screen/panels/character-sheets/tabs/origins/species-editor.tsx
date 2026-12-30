@@ -1,16 +1,15 @@
-import { Dialog, Portal, VStack } from "@chakra-ui/react";
-import { useState } from "react";
+import { VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { resolveChoices } from "~/models/character-sheets/choices/resolve";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
-import Button from "~/ui/button";
 import Field from "~/ui/field";
 import Search from "~/ui/search";
 import Select from "~/ui/select";
 import { normalizeString } from "~/utils/string";
+import CharacterSheetWizard from "../../components/character-sheet-wizard";
 import ChoiceFields from "../../components/choice-fields";
 
 //------------------------------------------------------------------------------
@@ -36,23 +35,7 @@ export default function SpeciesEditor({
 }: SpeciesEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
-  const [draft, setDraft] = useState(character.species);
-  const species = draft && catalogue.species.get(draft.id);
-  const sizes = useCreatureSizeOptions().filter((o) => species?.sizes.includes(o.value));
-  const size =
-    sizes.length === 1 ? sizes[0]?.value : sizes.find((o) => o.value === draft?.size)?.value;
-  const answers = resolveChoices(
-    species?.choices ?? [],
-    draft?.choices ?? {},
-    character.levels.length,
-    catalogue,
-    character.illumination,
-  ).answers.filter((answer) => answer.status !== "inactive");
-  const valid =
-    species &&
-    !species.is_abstract &&
-    (!sizes.length || size) &&
-    answers.every((a) => a.status === "complete");
+  const sizeOptions = useCreatureSizeOptions();
   const byName = (a: { label: string }, b: { label: string }) =>
     a.label.localeCompare(b.label, lang);
   const speciesOptions = resources
@@ -61,22 +44,22 @@ export default function SpeciesEditor({
     .sort(byName);
 
   return (
-    <Dialog.Root
-      open
-      placement="center"
-      scrollBehavior="inside"
-      onOpenChange={({ open }) => {
-        if (!open) onClose();
+    <CharacterSheetWizard
+      character={character}
+      onClose={onClose}
+      onSave={(sheet) => {
+        const { origin } = speciesStepState(sheet, catalogue);
+        if (origin) onSave(origin);
       }}
-    >
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>{t("edit")}</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
+      steps={(sheet, update) => {
+        const { answers, origin, species, valid } = speciesStepState(sheet, catalogue);
+        const draft = sheet.species;
+        const sizes = sizeOptions.filter((o) => species?.sizes.includes(o.value));
+        const size = origin?.size ?? undefined;
+        const setDraft = (next: CharacterSheet["species"]) => update({ ...sheet, species: next });
+        return [
+          {
+            content: (
               <VStack align="stretch" gap={4}>
                 <Field label={t("species")}>
                   <Search
@@ -102,11 +85,13 @@ export default function SpeciesEditor({
                 {draft && sizes.length > 0 && (
                   <Field label={t("size")}>
                     <Select.Enum
+                      key={draft.id}
                       withinDialog
                       size="sm"
                       aria-label={t("size")}
                       disabled={sizes.length === 1}
                       options={sizes}
+                      placeholder={t("size")}
                       value={size}
                       onValueChange={(size) => setDraft({ ...draft, size })}
                     />
@@ -123,47 +108,56 @@ export default function SpeciesEditor({
                   />
                 )}
               </VStack>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={onClose}>
-                {t("cancel")}
-              </Button>
-              <Button
-                disabled={!valid}
-                onClick={() => {
-                  if (!species || !valid) return;
-                  onSave({
-                    choices: {
-                      ...draft?.choices,
-                      ...Object.fromEntries(
-                        answers.map(({ choice, selected }) => [choice.id, selected]),
-                      ),
-                    },
-                    id: species.id,
-                    size: size ?? null,
-                  });
-                  onClose();
-                }}
-              >
-                {t("save")}
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+            ),
+            id: "species",
+            title: t("edit"),
+            valid,
+          },
+        ];
+      }}
+    />
   );
 }
 
+//------------------------------------------------------------------------------
+// Species Step State
+//------------------------------------------------------------------------------
+
+function speciesStepState(sheet: CharacterSheet, catalogue: SheetCatalogue) {
+  const draft = sheet.species;
+  const species = draft && catalogue.species.get(draft.id);
+  const sizes = species?.sizes ?? [];
+  const size =
+    sizes.length === 1 ? sizes[0]! : draft?.size && sizes.includes(draft.size) ? draft.size : null;
+  const answers = resolveChoices(
+    species?.choices ?? [],
+    draft?.choices ?? {},
+    sheet.levels.length,
+    catalogue,
+    sheet.illumination,
+  ).answers.filter((a) => a.status !== "inactive");
+  const valid =
+    !!species &&
+    !species.is_abstract &&
+    (!sizes.length || size !== null) &&
+    answers.every((a) => a.status === "complete");
+  const origin = draft && {
+    choices: {
+      ...draft.choices,
+      ...Object.fromEntries(answers.map(({ choice, selected }) => [choice.id, selected])),
+    },
+    id: draft.id,
+    size,
+  };
+  return { answers, origin, species, valid };
+}
 //------------------------------------------------------------------------------
 // Translations
 //------------------------------------------------------------------------------
 
 const labels = {
-  cancel: { en: "Cancel", it: "Annulla" },
   edit: { en: "Edit species", it: "Modifica specie" },
   empty: { en: "No results", it: "Nessun risultato" },
-  save: { en: "Save", it: "Salva" },
   size: { en: "Size", it: "Taglia" },
   species: { en: "Species", it: "Specie" },
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
