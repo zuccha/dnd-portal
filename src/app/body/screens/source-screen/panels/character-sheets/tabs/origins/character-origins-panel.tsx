@@ -118,7 +118,9 @@ export default function CharacterOriginsPanel({
           catalogue={catalogue}
           character={character}
           onClose={() => setEditingSpecies(false)}
-          onSave={(species) => onChange((sheet) => ({ ...sheet, species }))}
+          onSave={(species, feat_choices) =>
+            onChange((sheet) => ({ ...sheet, feat_choices, species }))
+          }
         />
       )}
       <BackgroundBox

@@ -83,6 +83,7 @@ export default function ChoiceFields({
             aria-label={label}
             multiple
             options={options}
+            placeholder={label}
             value={selected}
             onValueChange={change}
           />
