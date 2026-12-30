@@ -304,7 +304,7 @@ export const characterSheetSchema = z.object({
             id: z.uuid(),
             name: z.string().trim().nullable().default(null),
             notes: z.string().default(""),
-            quantity: z.number().int().positive().default(1),
+            quantity: z.number().int().nonnegative().default(1),
           }),
         )
         .default([]),

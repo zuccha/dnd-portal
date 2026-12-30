@@ -17,6 +17,7 @@ type InventoryItemsTableProps = {
   byContainer: boolean;
   inventory: ComputedCharacterSheet["inventory"];
   onAdd: () => void;
+  onQuantityChange: (id: string, quantity: number) => void;
   onRemove: (id: string) => void;
   palette: Palette;
 };
@@ -29,6 +30,7 @@ export default function InventoryItemsTable({
   byContainer,
   inventory,
   onAdd,
+  onQuantityChange,
   onRemove,
   palette,
 }: InventoryItemsTableProps) {
@@ -164,6 +166,7 @@ export default function InventoryItemsTable({
               <InventoryItemRow
                 key={item.id}
                 item={item}
+                onQuantityChange={(quantity) => onQuantityChange(item.id, quantity)}
                 onRemove={() => onRemove(item.id)}
                 open={expanded === item.id}
                 onToggle={() => setExpanded(expanded === item.id ? undefined : item.id)}

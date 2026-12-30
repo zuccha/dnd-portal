@@ -13,8 +13,8 @@ import type { Palette } from "~/utils/palette";
 import { createUuid } from "~/utils/uuid";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
-import AddInventoryItemDialog from "./add-inventory-item-dialog";
 import CurrencyEditor from "./currency-editor";
+import InventoryItemDialog from "./inventory-item-dialog";
 import InventoryItemsTable from "./inventory-items-table";
 
 //------------------------------------------------------------------------------
@@ -176,9 +176,9 @@ export default function CharacterInventoryPanel({
         <Switch.Control _checked={{ bg: { base: palette[800], _dark: palette[100] } }} />
       </Switch.Root>
       {adding && (
-        <AddInventoryItemDialog
+        <InventoryItemDialog
           onClose={() => setAdding(false)}
-          onAdd={(equipment_id, quantity) => {
+          onSave={(equipment_id, quantity) => {
             const item = {
               container_id: null,
               equipment_id,
@@ -197,6 +197,17 @@ export default function CharacterInventoryPanel({
       )}
       <InventoryItemsTable
         onAdd={() => setAdding(true)}
+        onQuantityChange={(id, quantity) =>
+          onChange((sheet) => ({
+            ...sheet,
+            inventory: {
+              ...sheet.inventory,
+              items: sheet.inventory.items.map((item) =>
+                item.id === id ? { ...item, quantity } : item,
+              ),
+            },
+          }))
+        }
         onRemove={removeItem}
         byContainer={byContainer}
         inventory={inventory}

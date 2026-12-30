@@ -8,19 +8,19 @@ import Search from "~/ui/search";
 import { normalizeString } from "~/utils/string";
 
 //------------------------------------------------------------------------------
-// Add Inventory Item Dialog Props
+// Inventory Item Dialog Props
 //------------------------------------------------------------------------------
 
-type AddInventoryItemDialogProps = {
-  onAdd: (equipmentId: string, quantity: number) => void;
+type InventoryItemDialogProps = {
+  onSave: (equipmentId: string, quantity: number) => void;
   onClose: () => void;
 };
 
 //------------------------------------------------------------------------------
-// Add Inventory Item Dialog
+// Inventory Item Dialog
 //------------------------------------------------------------------------------
 
-export default function AddInventoryItemDialog({ onAdd, onClose }: AddInventoryItemDialogProps) {
+export default function InventoryItemDialog({ onSave, onClose }: InventoryItemDialogProps) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
   const [id, setId] = useState<string>();
@@ -34,7 +34,7 @@ export default function AddInventoryItemDialog({ onAdd, onClose }: AddInventoryI
     .map((r) => ({ label: r.name[lang] || t("unnamed"), value: r.id }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
   const count = Number(quantity);
-  const valid = Number.isSafeInteger(count) && count > 0;
+  const valid = quantity !== "" && Number.isSafeInteger(count) && count >= 0;
   return (
     <Dialog.Root
       open
@@ -69,7 +69,7 @@ export default function AddInventoryItemDialog({ onAdd, onClose }: AddInventoryI
                   <Input
                     size="sm"
                     type="number"
-                    min={1}
+
                     step={1}
                     aria-invalid={!valid}
                     value={quantity}
@@ -85,7 +85,7 @@ export default function AddInventoryItemDialog({ onAdd, onClose }: AddInventoryI
               <Button
                 disabled={!id || !valid}
                 onClick={() => {
-                  if (id && valid) onAdd(id, count);
+                  if (id && valid) onSave(id, count);
                 }}
               >
                 {t("add")}

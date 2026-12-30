@@ -9,6 +9,7 @@ import { toolStore } from "~/models/resources/equipment/tools/tool-store";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import SheetDescription from "../../components/sheet-description";
+import SheetNumberInput from "../../components/sheet-number-input";
 
 //------------------------------------------------------------------------------
 // Inventory Item Row Props
@@ -16,6 +17,7 @@ import SheetDescription from "../../components/sheet-description";
 
 type InventoryItemRowProps = {
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
+  onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
   onToggle: () => void;
   open: boolean;
@@ -95,7 +97,7 @@ type RowProps = InventoryItemRowProps & { resource?: LocalizedEquipment };
 // Row
 //------------------------------------------------------------------------------
 
-function Row({ item, onRemove, onToggle, open, resource }: RowProps) {
+function Row({ item, onQuantityChange, onRemove, onToggle, open, resource }: RowProps) {
   const { t } = useI18nLangContext(labels);
   const formatWeight = useFormatGrams();
   const { label, notes, quantity, weight_g } = item;
@@ -114,8 +116,21 @@ function Row({ item, onRemove, onToggle, open, resource }: RowProps) {
         cursor={expandable ? "pointer" : undefined}
         onClick={expandable ? onToggle : undefined}
       >
-        <chakra.td w="1%" px={3} py={2} textAlign="center">
-          {quantity}
+        <chakra.td
+          w="1%"
+          px={0}
+          py={2}
+          textAlign="center"
+          cursor="text"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <SheetNumberInput
+            size="sm"
+            w="full"
+            label={`${t("quantity")}: ${label}`}
+            value={quantity}
+            onValueChange={onQuantityChange}
+          />
         </chakra.td>
         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
           {expandable ? (
@@ -238,5 +253,6 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 const labels = {
   ac: { en: "AC", it: "CA" },
   actions: { en: "Actions", it: "Azioni" },
+  quantity: { en: "Quantity", it: "Quantità" },
   remove: { en: "Remove", it: "Rimuovi" },
 };

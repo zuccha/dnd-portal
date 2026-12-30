@@ -415,6 +415,13 @@ test("inventory retains distinct instances, quantities and missing references", 
   assert.equal(result[2]?.equipment_id, missing);
   assert.equal(result[2]?.resource, undefined);
   assert.equal(computeCharacterSheet(parsed).inventory.items.length, 3);
+  parsed.inventory.items[0]!.quantity = 0;
+  const restored = characterSheetSchema.parse(JSON.parse(JSON.stringify(parsed)));
+  const updated = computeCharacterSheet(restored, catalogue).inventory.items;
+  assert.equal(updated[0]?.id, items[0]?.id);
+  assert.equal(updated[0]?.quantity, 0);
+  assert.equal(updated[0]?.weight_g, 0);
+  assert.equal(updated[1]?.quantity, 1);
 });
 
 test("nested containers apply their multiplier only to their contents and exclude stored items", () => {

@@ -14,6 +14,7 @@ type SheetNumberInputProps = {
   onValueChange?: (value: number) => void;
   size?: "sm" | "lg";
   value: number;
+  w?: InputProps["w"];
 };
 
 //------------------------------------------------------------------------------
@@ -29,6 +30,7 @@ export default function SheetNumberInput({
   onValueChange = () => {},
   size = "lg",
   value,
+  w,
 }: SheetNumberInputProps) {
   const [text, setText] = useState(String(value));
   const [focused, setFocused] = useState(false);
@@ -82,7 +84,7 @@ export default function SheetNumberInput({
       textAlign="center"
       unstyled
       value={text}
-      w={`${Math.max(text.length, 1)}ch`}
+      w={w ?? `${Math.max(text.length, 1)}ch`}
       _focus={{ bg: "bg.muted" }}
       _hover={{ bg: "bg.muted" }}
     />
