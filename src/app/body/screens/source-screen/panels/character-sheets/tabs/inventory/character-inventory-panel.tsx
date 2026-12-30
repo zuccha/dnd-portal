@@ -22,6 +22,7 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
+  setEquippedSlots,
 } from "~/models/character-sheets/inventory";
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
@@ -29,6 +30,7 @@ import type { Palette } from "~/utils/palette";
 import { createUuid } from "~/utils/uuid";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
+import EquipmentAssignmentDialog from "./equipment-assignment-dialog";
 import EquipmentSlotsBox from "./equipment-slots-box";
 import InventoryContainerEditor from "./inventory-container-editor";
 import InventoryDefinitionEditor from "./inventory-definition-editor";
@@ -65,6 +67,45 @@ export default function CharacterInventoryPanel({
   const editingItem = inventory.items.find((item) => item.id === editingItemId);
   const [containerId, setContainerId] = useState<string>();
   const container = character.inventory.containers.find((c) => c.id === containerId);
+  const [assignment, setAssignment] = useState<{ itemId: string } | { slotId: string }>();
+  const names = new Map(
+    inventory.items.map((item) => [
+      item.id,
+      item.name || item.resource?.name[lang] || (item.resource ? t("unnamed") : item.equipment_id),
+    ]),
+  );
+
+  for (const group of inventory.groups) {
+    if (group.id && group.name) {
+      names.set(group.id, group.name);
+    }
+  }
+  const duplicates = new Map<string, string[]>();
+  for (const entry of inventory.items) {
+    const label = names.get(entry.id)!;
+    if (!entry.resource?.container || !entry.quantity) continue;
+    const siblings = duplicates.get(label) ?? [];
+    siblings.push(entry.id);
+    duplicates.set(label, siblings);
+  }
+  for (const [label, ids] of duplicates) {
+    if (ids.length > 1) ids.forEach((id, i) => names.set(id, `${label} (${i + 1})`));
+  }
+
+  const slots = inventory.equipment_slots.slots
+    .map(({ id, name }) => ({ id, label: name[lang] || Object.values(name).find(Boolean) || id }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+  function equip(id: string, slots: string[]) {
+    const splitId = createUuid();
+    onChange((sheet) => ({
+      ...sheet,
+      inventory: {
+        ...sheet.inventory,
+        items: setEquippedSlots(sheet.inventory.items, id, slots, splitId),
+      },
+    }));
+    setAssignment(undefined);
+  }
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<"currencies" | "equipment_slots">();
   const [byContainer, setByContainer] = useGroupedInventory();
@@ -89,6 +130,16 @@ export default function CharacterInventoryPanel({
   }
   return (
     <VStack align="stretch">
+      {assignment && (
+        <EquipmentAssignmentDialog
+          assignment={assignment}
+          inventory={inventory}
+          names={names}
+          slots={slots}
+          onSave={equip}
+          onClose={() => setAssignment(undefined)}
+        />
+      )}
       {editing && (
         <InventoryDefinitionEditor
           target={editing}
@@ -203,7 +254,11 @@ export default function CharacterInventoryPanel({
         templateColumns={{ base: "minmax(0,1fr)", lg: "minmax(0,1fr) minmax(0,2fr)" }}
       >
         <EquipmentSlotsBox
-          slots={inventory.equipment_slots.slots}
+          items={inventory.items}
+          slots={slots}
+          names={names}
+          onItem={(itemId) => setAssignment({ itemId })}
+          onSlot={(slotId) => setAssignment({ slotId })}
           onEdit={() => setEditing("equipment_slots")}
         />
         <Box minW={0}>
@@ -214,6 +269,7 @@ export default function CharacterInventoryPanel({
                 const item = {
                   container_id: null,
                   equipment_id,
+                  equipped_slots: [],
                   id: createUuid(),
                   name: null,
                   notes: "",
@@ -271,6 +327,9 @@ export default function CharacterInventoryPanel({
             />
           )}
           <InventoryItemsTable
+            names={names}
+            onEquip={(itemId) => setAssignment({ itemId })}
+            onUnequip={(itemId) => equip(itemId, [])}
             destinations={(id) => inventoryDestinations(character.inventory, catalogue, id)}
             onContainer={setContainerId}
             onMove={moveItem}
@@ -303,6 +362,7 @@ export default function CharacterInventoryPanel({
 //------------------------------------------------------------------------------
 
 const labels = {
+  unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
   coins: { en: "Coins", it: "Monete" },
   empty: { en: "No currencies", it: "Nessuna moneta" },
   grouped: { en: "Group by container", it: "Raggruppa per contenitore" },

@@ -21,6 +21,8 @@ type InventoryItemRowProps = {
   handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
   onEdit: () => void;
+  onEquip: () => void;
+  onUnequip: () => void;
   onMove: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
@@ -107,6 +109,8 @@ function Row({
   handle,
   item,
   onEdit,
+  onEquip,
+  onUnequip,
   onMove,
   onQuantityChange,
   onRemove,
@@ -123,6 +127,7 @@ function Row({
       : resource?.kind === "weapon"
         ? resource.damage.value
         : "";
+  const locked = item.occupied || item.equipped_slots.length > 0;
   const expandable = !!(resource || notes);
   return (
     <>
@@ -143,10 +148,10 @@ function Row({
           px={0}
           py={2}
           textAlign="center"
-          cursor={item.occupied ? "default" : "text"}
+          cursor={locked ? "default" : "text"}
           onClick={(event) => event.stopPropagation()}
         >
-          {item.occupied ? (
+          {locked ? (
             quantity
           ) : (
             <SheetNumberInput
@@ -172,12 +177,24 @@ function Row({
           ) : (
             label
           )}
+          {item.active_slots.length > 0 && (
+            <Span ms={2} fontSize="xs" color="fg.muted" fontWeight="normal">
+              {t("equipped")}
+            </Span>
+          )}
         </chakra.td>
         <chakra.td px={3} py={2} textAlign="end" whiteSpace="nowrap" w="1%">
           {weight_g === null ? "—" : formatWeight(weight_g)}
         </chakra.td>
         <chakra.td w="1%" pe={2} cursor="default" onClick={(event) => event.stopPropagation()}>
-          <InventoryItemMenu label={label} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
+          <InventoryItemMenu
+            label={label}
+            onEquip={item.quantity > 0 ? onEquip : undefined}
+            onUnequip={item.equipped_slots.length ? onUnequip : undefined}
+            onEdit={onEdit}
+            onMove={onMove}
+            onRemove={onRemove}
+          />
         </chakra.td>
       </chakra.tr>
       {open && expandable && (
@@ -258,5 +275,6 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 
 const labels = {
   ac: { en: "AC", it: "CA" },
+  equipped: { en: "Equipped", it: "Equipaggiato" },
   quantity: { en: "Quantity", it: "Quantità" },
 };

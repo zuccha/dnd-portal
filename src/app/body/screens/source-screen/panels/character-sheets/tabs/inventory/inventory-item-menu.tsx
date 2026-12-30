@@ -9,6 +9,8 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 type InventoryItemMenuProps = {
   label: string;
   onEdit: () => void;
+  onEquip?: () => void;
+  onUnequip?: () => void;
   onMove?: () => void;
   onRemove: () => void;
 };
@@ -20,6 +22,8 @@ type InventoryItemMenuProps = {
 export default function InventoryItemMenu({
   label,
   onEdit,
+  onEquip,
+  onUnequip,
   onMove,
   onRemove,
 }: InventoryItemMenuProps) {
@@ -42,6 +46,16 @@ export default function InventoryItemMenu({
             <Menu.Item cursor="pointer" value="edit" onSelect={onEdit}>
               {t("edit")}
             </Menu.Item>
+            {onEquip && (
+              <Menu.Item cursor="pointer" value="equip" onSelect={onEquip}>
+                {t(onUnequip ? "change" : "equip")}
+              </Menu.Item>
+            )}
+            {onUnequip && (
+              <Menu.Item cursor="pointer" value="unequip" onSelect={onUnequip}>
+                {t("unequip")}
+              </Menu.Item>
+            )}
             {onMove && (
               <Menu.Item cursor="pointer" value="move" onSelect={onMove}>
                 {t("move")}
@@ -63,7 +77,10 @@ export default function InventoryItemMenu({
 
 const labels = {
   actions: { en: "Actions", it: "Azioni" },
+  change: { en: "Change equipment slots", it: "Modifica equipaggiamento" },
   edit: { en: "Edit", it: "Modifica" },
+  equip: { en: "Equip", it: "Equipaggia" },
   move: { en: "Move", it: "Sposta" },
   remove: { en: "Remove", it: "Rimuovi" },
+  unequip: { en: "Unequip", it: "Disequipaggia" },
 };

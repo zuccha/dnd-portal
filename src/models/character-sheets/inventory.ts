@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { equipmentSlotSchema, type EquipmentSlot } from "./contributions/equipment-slots";
 import type { CharacterSheet } from "./character-sheet";
 import type { SheetCatalogue } from "./choices/resources";
 
@@ -6,14 +7,23 @@ import type { SheetCatalogue } from "./choices/resources";
 // Inventory Item
 //------------------------------------------------------------------------------
 
-export const inventoryItemSchema = z.object({
-  container_id: z.uuid().nullable().default(null),
-  equipment_id: z.uuid(),
-  id: z.uuid(),
-  name: z.string().trim().nullable().default(null),
-  notes: z.string().default(""),
-  quantity: z.number().int().nonnegative().default(1),
-});
+export const inventoryItemSchema = z
+  .object({
+    container_id: z.uuid().nullable().default(null),
+    equipment_id: z.uuid(),
+    equipped_slots: z.array(equipmentSlotSchema.shape.id).default([]),
+    id: z.uuid(),
+    name: z.string().trim().nullable().default(null),
+    notes: z.string().default(""),
+    quantity: z.number().int().nonnegative().default(1),
+  })
+  .refine(
+    (item) =>
+      !item.equipped_slots.length ||
+      (item.quantity === 1 &&
+        item.container_id === null &&
+        new Set(item.equipped_slots).size === item.equipped_slots.length),
+  );
 type InventoryItem = z.infer<typeof inventoryItemSchema>;
 
 //------------------------------------------------------------------------------
@@ -31,7 +41,7 @@ export function mergeInventoryItems(
   const stacks = new Map<string, number>();
   const result: InventoryItem[] = [];
   for (const item of items) {
-    if (occupied.has(item.id)) {
+    if (occupied.has(item.id) || item.equipped_slots.length) {
       result.push(item);
       continue;
     }
@@ -78,6 +88,33 @@ export function editInventoryItem(
         : { ...item, ...changes },
   );
   if (split) updated.push({ ...item, ...changes, id: splitId, quantity });
+  return mergeInventoryItems(updated, items);
+}
+
+//------------------------------------------------------------------------------
+// Equip Inventory Item
+//------------------------------------------------------------------------------
+
+export function setEquippedSlots(
+  items: InventoryItem[],
+  id: string,
+  slots: string[],
+  splitId: string,
+): InventoryItem[] {
+  const item = items.find((entry) => entry.id === id);
+  if (!item || !item.quantity || (!slots.length && !item.equipped_slots.length)) return items;
+  const split = item.quantity > 1;
+  const equipped = {
+    ...item,
+    container_id: null,
+    equipped_slots: [...new Set(slots)],
+    id: split ? splitId : id,
+    quantity: 1,
+  };
+  const updated = items.map((entry) =>
+    entry !== item ? entry : split ? { ...item, quantity: item.quantity - 1 } : equipped,
+  );
+  if (split) updated.push(equipped);
   return mergeInventoryItems(updated, items);
 }
 
@@ -151,7 +188,9 @@ export function moveInventoryItem(
   const splitSource = source && source.quantity > 1;
   const items = inventory.items.map((item) => {
     if (item.id === id)
-      return splitSource ? { ...item, quantity: item.quantity - 1 } : { ...item, container_id };
+      return splitSource
+        ? { ...item, quantity: item.quantity - 1 }
+        : { ...item, container_id, equipped_slots: [] };
     if (split && item === destination) return { ...item, quantity: item.quantity - 1 };
     return item;
   });
@@ -183,12 +222,15 @@ export function removeInventoryEntry(inventory: CharacterSheet["inventory"], id:
 export function computeInventoryItems(
   inventory: CharacterSheet["inventory"],
   catalogue?: SheetCatalogue,
+  slots: EquipmentSlot[] = [],
 ) {
+  const available = new Set(slots.map((slot) => slot.id));
   const occupied = new Set(inventory.items.map((item) => item.container_id));
   const items = inventory.items.map((item) => {
     const resource = equipment(item.equipment_id, catalogue);
     return {
       ...item,
+      active_slots: item.equipped_slots.filter((id) => available.has(id)),
       occupied: occupied.has(item.id),
       resource,
       weight_g: resource?.weight == null ? null : resource.weight * item.quantity,

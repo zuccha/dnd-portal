@@ -13,6 +13,7 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
+  setEquippedSlots,
 } from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
@@ -471,6 +472,74 @@ test("turning off coin weight persists on the sheet and preserves balances and v
   assert.equal(inventory.weight_g, 0);
   restored.inventory.track_coin_weight = true;
   assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
+});
+
+test("equipment splits a single unit, supports shared slots and merges on unequip", () => {
+  const stack = inventoryItemSchema.parse({
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+    quantity: 3,
+  });
+  const id = crypto.randomUUID();
+  const slots = ["main_hand", "off_hand"];
+  const items = setEquippedSlots([stack], stack.id, slots, id);
+  assert.deepEqual(items, [
+    { ...stack, quantity: 2 },
+    { ...stack, equipped_slots: slots, id, quantity: 1 },
+  ]);
+  const second = setEquippedSlots(items, stack.id, ["main_hand"], crypto.randomUUID());
+  assert.equal(second.length, 3);
+  assert.deepEqual(setEquippedSlots(items, id, [], crypto.randomUUID()), [stack]);
+  assert.equal(inventoryItemSchema.safeParse({ ...stack, equipped_slots: slots }).success, false);
+  const zero = { ...stack, quantity: 0 };
+  assert.deepEqual(setEquippedSlots([zero], stack.id, slots, id), [zero]);
+});
+
+test("equipping from storage moves one unit to root and returning it clears its assignments", () => {
+  const cart = { carried: false, id: crypto.randomUUID(), name: "Cart" };
+  const stack = inventoryItemSchema.parse({
+    container_id: cart.id,
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+    quantity: 2,
+  });
+  const id = crypto.randomUUID();
+  const items = setEquippedSlots([stack], stack.id, ["back"], id);
+  assert.equal(items[1]?.container_id, null);
+  const { inventory } = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { containers: [cart], items },
+  });
+  const moved = moveInventoryItem(
+    inventory,
+    {} as Parameters<typeof moveInventoryItem>[1],
+    id,
+    cart.id,
+    crypto.randomUUID(),
+  );
+  assert.deepEqual(moved.items, [stack]);
+});
+
+test("revoking slots suppresses only the corresponding active assignments until restored", () => {
+  const equipped_slots = ["main_hand", "off_hand"];
+  const items = [{ equipment_id: crypto.randomUUID(), id: crypto.randomUUID(), equipped_slots }];
+  const custom = equipped_slots.map((value) => ({
+    id: crypto.randomUUID(),
+    operation: "revoke",
+    target: "equipment_slots",
+    value,
+  }));
+  const character = characterSheetSchema.parse({ ...sheet, custom, inventory: { items } });
+  const current = computeCharacterSheet(character).inventory.items[0]!;
+  assert.deepEqual(current.active_slots, []);
+  assert.deepEqual(current.equipped_slots, equipped_slots);
+  character.custom.pop();
+  assert.deepEqual(computeCharacterSheet(character).inventory.items[0]?.active_slots, ["off_hand"]);
+  character.custom.pop();
+  assert.deepEqual(
+    computeCharacterSheet(character).inventory.items[0]?.active_slots,
+    equipped_slots,
+  );
 });
 
 test("identical inventory stacks merge, split on partial edits and rejoin the destination", () => {

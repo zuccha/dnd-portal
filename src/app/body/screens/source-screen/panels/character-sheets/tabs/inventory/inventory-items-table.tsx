@@ -25,6 +25,9 @@ type InventoryItemsTableProps = {
   onAdd: () => void;
   onContainer: (id: string) => void;
   onMove: (id: string, target: string | null, single?: boolean) => void;
+  names: Map<string, string>;
+  onEquip: (id: string) => void;
+  onUnequip: (id: string) => void;
   onEdit: (id: string) => void;
   onQuantityChange: (id: string, quantity: number) => void;
   onRemove: (id: string) => void;
@@ -42,6 +45,9 @@ export default function InventoryItemsTable({
   onMove,
   inventory,
   onAdd,
+  names,
+  onEquip,
+  onUnequip,
   onEdit,
   onQuantityChange,
   onRemove,
@@ -57,30 +63,10 @@ export default function InventoryItemsTable({
     .map((item) => ({
       ...item,
       kind: item.resource?.kind ?? "missing",
-      label:
-        item.name ||
-        item.resource?.name[lang] ||
-        (item.resource ? t("unnamed") : item.equipment_id),
+      label: names.get(item.id)!,
     }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
-  const names = new Map(entries.map((item) => [item.id, item.label]));
-  const virtualIds = new Set<string>();
-  for (const group of inventory.groups) {
-    if (group.id && group.name) {
-      names.set(group.id, group.name);
-      virtualIds.add(group.id);
-    }
-  }
-  const duplicates = new Map<string, string[]>();
-  for (const entry of entries) {
-    if (!entry.resource?.container || !entry.quantity) continue;
-    const siblings = duplicates.get(entry.label) ?? [];
-    siblings.push(entry.id);
-    duplicates.set(entry.label, siblings);
-  }
-  for (const [label, ids] of duplicates) {
-    if (ids.length > 1) ids.forEach((id, i) => names.set(id, `${label} (${i + 1})`));
-  }
+  const virtualIds = new Set(inventory.groups.flatMap((g) => (g.name && g.id ? [g.id] : [])));
   const targets = moving
     ? Array.from(destinations(moving), ([id, path]) => ({
         id,
@@ -253,7 +239,9 @@ export default function InventoryItemsTable({
               {rows.map((item) => (
                 <InventoryItemRow
                   key={item.id}
-                  item={{ ...item, label: names.get(item.id)! }}
+                  item={item}
+                  onEquip={() => onEquip(item.id)}
+                  onUnequip={() => onUnequip(item.id)}
                   handle={
                     byContainer ? (
                       <SortableListHandle
@@ -382,7 +370,6 @@ const labels = {
   stored: { en: "Not carried", it: "Non trasportato" },
   tool: { en: "Tools", it: "Strumenti" },
   total: { en: "Carried weight", it: "Peso trasportato" },
-  unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
   virtual: { en: "Virtual container", it: "Contenitore virtuale" },
   weapon: { en: "Weapons", it: "Armi" },
   weight: { en: "Weight", it: "Peso" },

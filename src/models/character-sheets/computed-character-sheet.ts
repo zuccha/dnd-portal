@@ -150,6 +150,7 @@ function buildComputedCharacterSheet(
   const activeFeats = evaluateConditions(feats, values).filter(
     (grant) => grant.status === "applied",
   );
+  const equipmentSlots = computeEquipmentSlots(equipment_slots, values);
   const computedTraits = computeTraits(traits, values);
 
   return {
@@ -176,9 +177,9 @@ function buildComputedCharacterSheet(
     })),
     height_cm: resultFor("height_cm"),
     inventory: {
-      equipment_slots: computeEquipmentSlots(equipment_slots, values),
+      equipment_slots: equipmentSlots,
       ...computeCurrencies(currencies, values, sheet.inventory),
-      ...computeInventoryItems(sheet.inventory, catalogue),
+      ...computeInventoryItems(sheet.inventory, catalogue, equipmentSlots.slots),
     },
     hit_points: {
       maximum: resultFor("hit_points.maximum"),
