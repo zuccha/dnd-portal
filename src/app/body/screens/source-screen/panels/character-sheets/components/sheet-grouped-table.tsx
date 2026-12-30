@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 type SheetGroupedTableProps = {
   children: ReactNode;
-  empty: string;
+  empty: ReactNode;
   footer?: ReactNode;
   title: string;
 };

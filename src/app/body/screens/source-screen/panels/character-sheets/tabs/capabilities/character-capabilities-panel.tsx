@@ -1,4 +1,4 @@
-import { Accordion, Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import type { ActiveSourceCatalogue } from "~/models/catalogue/catalogue";
@@ -8,10 +8,10 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import { featCategories, useTranslateFeatCategory } from "~/models/types/feat-category";
 import type { Palette } from "~/utils/palette";
 import SheetBenefits from "../../components/sheet-benefits";
-import SheetBox from "../../components/sheet-box";
 import SheetDescription from "../../components/sheet-description";
 import SheetResourceName from "../../components/sheet-resource-name";
 import { useChoiceText } from "../../use-choice-text";
+import CapabilitiesTable from "./capabilities-table";
 
 //------------------------------------------------------------------------------
 // Character Capabilities Panel Props
@@ -48,109 +48,69 @@ export default function CharacterCapabilitiesPanel({
       return { feat, grant, name };
     })
     .sort((a, b) => a.name.localeCompare(b.name, lang));
-  const groups = [...featCategories, null]
-    .map((category) => ({
-      category,
-      items: rows.filter(({ feat }) => (feat?.category ?? null) === category),
-    }))
-    .filter((group) => group.items.length);
-
+  const groups = [...featCategories, null].map((category) => ({
+    id: category ?? "other",
+    label: !category ? t("other") : category === "origin" ? t("origin") : categoryName(category),
+    rows: rows
+      .filter(({ feat }) => (feat?.category ?? null) === category)
+      .map(({ feat, grant, name }) => {
+        const { origin, path } = grant;
+        const description = interpolate(
+          localizeResourceText(feat?.description, { lang, system }),
+          grant.choices,
+        );
+        return {
+          details: grant.error ? (
+            <Text p={3} color="fg.muted">
+              {t(grant.error)}
+            </Text>
+          ) : (
+            <VStack align="stretch" gap={0} divideY="thin">
+              {description && <SheetDescription text={description} />}
+              <SheetBenefits
+                entries={feat?.benefits ?? []}
+                benefits={grant.benefits}
+                choices={grant.choices}
+                activatableBenefits={computed.activatable_benefits}
+                grantPath={path}
+                onChange={onChange}
+                palette={palette}
+              />
+              {!description && !feat?.benefits.length && <Text p={3}>—</Text>}
+            </VStack>
+          ),
+          id: path,
+          level: grant.acquired_level,
+          name,
+          source:
+            origin.kind === "species" ||
+            origin.kind === "background" ||
+            origin.kind === "feat" ||
+            origin.kind === "feature" ? (
+              <SheetResourceName resource={catalogue[origin.kind].get(origin.id)} />
+            ) : origin.kind === "level" ? (
+              <SheetResourceName resource={catalogue.character_class.get(origin.class_id)} />
+            ) : (
+              t(origin.kind)
+            ),
+        };
+      }),
+  }));
   return (
     <VStack align="stretch" gap={2}>
-      {!groups.length && (
-        <SheetBox title={t("feats")}>
-          <Text p={3} color="fg.muted" fontSize="sm">
-            {t("empty")}
-          </Text>
-        </SheetBox>
-      )}
-      {groups.map(({ category, items }) => (
-        <SheetBox
-          key={category ?? "other"}
-          title={`${t("feats")}: ${!category ? t("other") : category === "origin" ? t("origin") : categoryName(category)}`}
-        >
-          <Accordion.Root collapsible lazyMount size="sm" unmountOnExit variant="plain">
-            {items.map(({ feat, grant, name }) => {
-              const { origin, path } = grant;
-              const description = interpolate(
-                localizeResourceText(feat?.description, { lang, system }),
-                grant.choices,
-              );
-              return (
-                <Accordion.Item
-                  key={path}
-                  value={path}
-                  borderTopWidth="thin"
-                  _first={{ borderTopWidth: 0 }}
-                >
-                  <HStack px={3} gap={3} fontSize="sm">
-                    <Accordion.ItemTrigger
-                      flex={1}
-                      minW={0}
-                      py={2}
-                      cursor="pointer"
-                      fontWeight="bold"
-                      color={{ base: palette[800], _dark: palette[100] }}
-                    >
-                      <Accordion.ItemIndicator />
-                      <Box as="span" overflowWrap="anywhere">
-                        {name}
-                      </Box>
-                    </Accordion.ItemTrigger>
-                    <Box color="fg.muted" maxW="40%" overflowWrap="anywhere">
-                      {origin.kind === "species" ||
-                      origin.kind === "background" ||
-                      origin.kind === "feat" ||
-                      origin.kind === "feature" ? (
-                        <SheetResourceName resource={catalogue[origin.kind].get(origin.id)} />
-                      ) : origin.kind === "level" ? (
-                        <SheetResourceName
-                          resource={catalogue.character_class.get(origin.class_id)}
-                        />
-                      ) : (
-                        t(origin.kind)
-                      )}
-                    </Box>
-                    <Text color="fg.muted">
-                      {t("level")} {grant.acquired_level ?? "—"}
-                    </Text>
-                  </HStack>
-                  <Accordion.ItemContent>
-                    <Accordion.ItemBody p={0}>
-                      {grant.error ? (
-                        <Text p={3} color="fg.muted">
-                          {t(grant.error)}
-                        </Text>
-                      ) : (
-                        <VStack
-                          align="stretch"
-                          borderTopWidth="thin"
-                          borderTopStyle="solid"
-                          borderTopColor="border"
-                          gap={0}
-                          divideY="thin"
-                        >
-                          {description && <SheetDescription text={description} />}
-                          <SheetBenefits
-                            entries={feat?.benefits ?? []}
-                            benefits={grant.benefits}
-                            choices={grant.choices}
-                            activatableBenefits={computed.activatable_benefits}
-                            grantPath={path}
-                            onChange={onChange}
-                            palette={palette}
-                          />
-                          {!description && !feat?.benefits.length && <Text p={3}>—</Text>}
-                        </VStack>
-                      )}
-                    </Accordion.ItemBody>
-                  </Accordion.ItemContent>
-                </Accordion.Item>
-              );
-            })}
-          </Accordion.Root>
-        </SheetBox>
-      ))}
+      <CapabilitiesTable title={t("feats")} empty={t("empty")} groups={groups} palette={palette} />
+      <CapabilitiesTable
+        title={t("features")}
+        empty={t("emptyFeatures")}
+        groups={[]}
+        palette={palette}
+      />
+      <CapabilitiesTable
+        title={t("options")}
+        empty={t("emptyOptions")}
+        groups={[]}
+        palette={palette}
+      />
     </VStack>
   );
 }
@@ -164,10 +124,13 @@ const labels = {
   custom: { en: "Custom", it: "Personalizzato" },
   cycle: { en: "Circular feat grant.", it: "Riferimento ciclico tra talenti." },
   default: { en: "Default", it: "Predefinito" },
-  empty: { en: "No feats acquired.", it: "Nessun talento acquisito." },
+  empty: { en: "No feats", it: "Nessun talento" },
+  emptyFeatures: { en: "No features", it: "Nessun privilegio" },
+  emptyOptions: { en: "No options", it: "Nessuna opzione" },
   equipment: { en: "Equipment", it: "Equipaggiamento" },
   feats: { en: "Feats", it: "Talenti" },
-  level: { en: "Lvl.", it: "Liv." },
+  features: { en: "Features", it: "Privilegi" },
+  options: { en: "Options", it: "Opzioni" },
   missing: { en: "Unavailable", it: "Non disponibile" },
   option: { en: "Option", it: "Opzione" },
   origin: { en: "Origin", it: "Origine" },
