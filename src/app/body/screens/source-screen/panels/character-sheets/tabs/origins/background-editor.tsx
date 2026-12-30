@@ -90,11 +90,9 @@ export default function BackgroundEditor({
     { ...character, background: value },
     catalogue,
     "background",
-    valid,
   );
   return (
     <CharacterSheetWizard
-      size="lg"
       onClose={onClose}
       onSave={() => {
         if (value) onSave(value, featChoices);
@@ -212,7 +210,12 @@ export default function BackgroundEditor({
               )}
             </VStack>
           ),
+          emptyLabel: t("unselected"),
           id: "background",
+          resource:
+            background && value
+              ? { background, draft: value, kind: "background", chooseTool: !!tool?.is_abstract }
+              : undefined,
           title: t("edit"),
           valid,
         },
@@ -244,4 +247,5 @@ const labels = {
   equipment: { en: "Starting equipment", it: "Equipaggiamento iniziale" },
   tool: { en: "Tool", it: "Strumento" },
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
+  unselected: { en: "No background selected", it: "Nessun background selezionato" },
 };

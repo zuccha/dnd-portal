@@ -16,7 +16,7 @@ import { createRichTextTableBlockPattern } from "~/ui/rich-text-table-block-patt
 
 type SheetDescriptionProps = {
   unpadded?: boolean;
-  selections?: { key: string; value: string }[];
+  selections?: { key: string; value: string; complete?: boolean }[];
   text: string;
 };
 
@@ -32,7 +32,17 @@ export default function SheetDescription({ selections, text, unpadded }: SheetDe
         ...selections.map((selection) => ({
           regex: new RegExp(`(\\[\\[#${selection.key.replaceAll("*", "\\*")}\\]\\])`),
           render: () => (
-            <Span textDecoration="underline" textDecorationStyle="dashed">
+            <Span
+              textDecoration={selection.complete === undefined ? "underline" : undefined}
+              textDecorationStyle="dashed"
+              bg={
+                selection.complete === undefined
+                  ? undefined
+                  : selection.complete
+                    ? "green.subtle"
+                    : "yellow.subtle"
+              }
+            >
               <RichText patterns={links} text={selection.value} />
             </Span>
           ),

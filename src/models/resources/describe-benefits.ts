@@ -1,4 +1,4 @@
-import { groupBenefits } from "../character-sheets/benefits/list";
+import { groupBenefits, matchesOption } from "../character-sheets/benefits/list";
 import { explicitOptions } from "../character-sheets/choices/sources";
 import { interpolateChoices } from "../character-sheets/choices/text";
 import {
@@ -7,6 +7,7 @@ import {
   type ResourceLocalizationContext,
 } from "./localized-resource";
 import type { Benefit } from "../character-sheets/benefit";
+import type { ResolvedChoice } from "../character-sheets/choices/resolve";
 import type { Choice } from "../character-sheets/choices/schema";
 
 //------------------------------------------------------------------------------
@@ -20,6 +21,20 @@ export function describeBenefits(
   context: ResourceLocalizationContext,
 ) {
   if (!benefits.length) return description;
+  return interpolateChoices(formatBenefitText(description, benefits, choices, context));
+}
+
+//------------------------------------------------------------------------------
+// Format Benefit Text
+//------------------------------------------------------------------------------
+
+export function formatBenefitText(
+  description: string,
+  benefits: Benefit[],
+  choices: Choice[],
+  context: ResourceLocalizationContext,
+  answers: ResolvedChoice[] = [],
+) {
   function formatBenefit(benefit: Benefit) {
     const name = localizeResourceText(benefit.name, context);
     const level = benefit.minimum_level;
@@ -35,12 +50,18 @@ export function describeBenefits(
     const description = localizeResourceText(choice.description, context);
     const heading = [name && `**${name}.**`, description].filter(Boolean).join(" ");
 
-    const groups = explicitOptions(choice).map((o) => ({
-      benefits: benefits.filter(
-        (b) => b.group?.choice_id === choice.id && b.group.option_id === o.id,
-      ),
-      name: localizeResourceText(o.name, context) || o.key,
-    }));
+    const selected = answers.find((a) => a.choice.id === choice.id && a.status === "complete");
+    const groups = explicitOptions(choice)
+      .filter(
+        (o) =>
+          !selected || matchesOption({ group: { choice_id: choice.id, option_id: o.id } }, answers),
+      )
+      .map((o) => ({
+        benefits: benefits.filter(
+          (b) => b.group?.choice_id === choice.id && b.group.option_id === o.id,
+        ),
+        name: localizeResourceText(o.name, context) || o.key,
+      }));
     return [
       heading,
       ...groups.flatMap((g) => [
@@ -49,5 +70,5 @@ export function describeBenefits(
       ]),
     ];
   });
-  return interpolateChoices(formatDescription(description, ...entries));
+  return formatDescription(description, ...entries);
 }

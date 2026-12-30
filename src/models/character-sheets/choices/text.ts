@@ -16,12 +16,19 @@ type ChoiceTextContext = {
 };
 
 //------------------------------------------------------------------------------
+// Choice Reference Pattern
+//------------------------------------------------------------------------------
+
+export const choiceReferencePattern =
+  /\[\[#([a-zA-Z_]\w*)(?:\/([a-zA-Z_]\w*|\*))?(?::([a-zA-Z_]\w*))?(?:\|((?:\[\[[^\]]*\]\]|(?!\[\[|\]\])[\s\S])*))?\]\]/g;
+
+//------------------------------------------------------------------------------
 // Interpolate Localized Choice Text
 //------------------------------------------------------------------------------
 
 export function interpolateChoices(text: string, context?: ChoiceTextContext) {
   return text.replace(
-    /\[\[#([a-zA-Z_]\w*)(?:\/([a-zA-Z_]\w*|\*))?(?::([a-zA-Z_]\w*))?(?:\|((?:\[\[[^\]]*\]\]|(?!\[\[|\]\])[\s\S])*))?\]\]/g,
+    choiceReferencePattern,
     (_, key: string, sourceKey: string | undefined, field: string | undefined, fallback = "") => {
       if (!context) return fallback;
       const answer = context.answers.find((a) => a.choice.key === key && a.status === "complete");

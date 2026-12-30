@@ -16,22 +16,20 @@ export function useFeatSteps(
   character: CharacterSheet,
   catalogue: SheetCatalogue,
   kind: "background" | "species",
-  enabled: boolean,
 ) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
   const [draft, setDraft] = useState(character.feat_choices);
-  const feats = enabled
-    ? computeCharacterSheet({ ...character, feat_choices: draft }, catalogue).feats.flatMap(
-        (feat) => {
-          let source = feat.origin;
-          while (source.kind === "feat" && source.granted_by) source = source.granted_by;
-          if (source.kind !== kind) return [];
-          const choices = feat.choices.filter((answer) => answer.status !== "inactive");
-          return choices.length || feat.error ? [{ ...feat, choices }] : [];
-        },
-      )
-    : [];
+  const feats = computeCharacterSheet(
+    { ...character, feat_choices: draft },
+    catalogue,
+  ).feats.flatMap((feat) => {
+    let source = feat.origin;
+    while (source.kind === "feat" && source.granted_by) source = source.granted_by;
+    if (source.kind !== kind) return [];
+    const choices = feat.choices.filter((answer) => answer.status !== "inactive");
+    return choices.length || feat.error ? [{ ...feat, choices }] : [];
+  });
   const featChoices = { ...character.feat_choices };
   for (const { path, choices } of feats) {
     featChoices[path] = {
@@ -61,6 +59,7 @@ export function useFeatSteps(
       </VStack>
     ),
     id: path,
+    resource: { answers: choices, id, kind: "feat" },
     title: catalogue.feat.get(id)?.name[lang] || t("unnamed"),
     valid: !error && choices.every((answer) => answer.status === "complete"),
   }));

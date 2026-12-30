@@ -57,7 +57,6 @@ export default function SpeciesEditor({
     { ...character, species: origin },
     catalogue,
     "species",
-    valid,
   );
   return (
     <CharacterSheetWizard
@@ -117,7 +116,9 @@ export default function SpeciesEditor({
               )}
             </VStack>
           ),
+          emptyLabel: t("unselected"),
           id: "species",
+          resource: species ? { answers, kind: "species", species, size } : undefined,
           title: t("edit"),
           valid,
         },
@@ -170,4 +171,5 @@ const labels = {
   size: { en: "Size", it: "Taglia" },
   species: { en: "Species", it: "Specie" },
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
+  unselected: { en: "No species selected", it: "Nessuna specie selezionata" },
 };
