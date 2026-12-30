@@ -504,6 +504,23 @@ test("moving a stack into an empty bag splits one container and merges it back w
     compute(inventory).groups.map((g) => g.id),
     [null, cart.id],
   );
+  const singleId = crypto.randomUUID();
+  const one = moveInventoryItem(inventory, catalogue, torch.id, bag.id, split, singleId);
+  assert.equal(one.items.find((i) => i.id === torch.id)?.quantity, 4);
+  assert.deepEqual(
+    one.items.find((i) => i.id === singleId),
+    { ...torch, container_id: split, id: singleId, quantity: 1 },
+  );
+  const two = moveInventoryItem(
+    one,
+    catalogue,
+    torch.id,
+    split,
+    crypto.randomUUID(),
+    crypto.randomUUID(),
+  );
+  assert.equal(two.items.find((i) => i.id === singleId)?.quantity, 2);
+  assert.equal(two.items.find((i) => i.id === torch.id)?.quantity, 3);
   const packed = moveInventoryItem(inventory, catalogue, torch.id, bag.id, split);
   assert.deepEqual(
     compute(packed).groups.map((g) => g.id),

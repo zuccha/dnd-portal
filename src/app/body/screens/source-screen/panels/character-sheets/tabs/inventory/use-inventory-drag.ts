@@ -8,10 +8,14 @@ import type { chakra } from "@chakra-ui/react";
 
 export function useInventoryDrag(
   destinations: (id: string) => Map<string | null, string[]>,
-  move: (id: string, target: string | null) => void,
+  move: (id: string, target: string | null, single?: boolean) => void,
   open: (id: string) => void,
 ) {
-  const [drag, setDrag] = useState<{ id: string; targets: Map<string | null, string[]> }>();
+  const [drag, setDrag] = useState<{
+    id: string;
+    single: boolean;
+    targets: Map<string | null, string[]>;
+  }>();
   const [hover, setHover] = useState<string>();
   function end() {
     setDrag(undefined);
@@ -23,9 +27,9 @@ export function useInventoryDrag(
       label,
       onDragEnd: end,
       onDragStart: (event) => {
-        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.effectAllowed = "copyMove";
         event.dataTransfer.setData("text/plain", label);
-        setDrag({ id, targets: destinations(id) });
+        setDrag({ id, single: event.altKey, targets: destinations(id) });
       },
       onKeyDown: (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -44,13 +48,13 @@ export function useInventoryDrag(
       },
       onDragOver: (event) => {
         event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
+        event.dataTransfer.dropEffect = event.altKey ? "copy" : "move";
         setHover(key);
       },
       onDrop: (event) => {
         event.preventDefault();
         end();
-        move(drag.id, target);
+        move(drag.id, target, drag.single || event.altKey);
       },
     };
   }

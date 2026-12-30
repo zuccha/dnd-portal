@@ -63,11 +63,12 @@ export default function CharacterInventoryPanel({
   function removeItem(id: string) {
     onChange((sheet) => ({ ...sheet, inventory: removeInventoryEntry(sheet.inventory, id) }));
   }
-  function moveItem(id: string, target: string | null) {
+  function moveItem(id: string, target: string | null, single = false) {
+    const singleId = single ? createUuid() : undefined;
     const splitId = createUuid();
     onChange((sheet) => ({
       ...sheet,
-      inventory: moveInventoryItem(sheet.inventory, catalogue, id, target, splitId),
+      inventory: moveInventoryItem(sheet.inventory, catalogue, id, target, splitId, singleId),
     }));
   }
   function changeBalance(id: string, quantity: number) {

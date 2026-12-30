@@ -140,15 +140,22 @@ export function moveInventoryItem(
   id: string,
   target: string | null,
   splitId: string,
+  singleId?: string,
 ) {
   if (!inventoryDestinations(inventory, catalogue, id).has(target)) return inventory;
   const destination = inventory.items.find((item) => item.id === target);
   const split = destination && destination.quantity > 1;
+  const container_id = split ? splitId : target;
+  const source = singleId ? inventory.items.find((item) => item.id === id) : undefined;
+  if (source?.quantity === 0) return inventory;
+  const splitSource = source && source.quantity > 1;
   const items = inventory.items.map((item) => {
-    if (item.id === id) return { ...item, container_id: split ? splitId : target };
+    if (item.id === id)
+      return splitSource ? { ...item, quantity: item.quantity - 1 } : { ...item, container_id };
     if (split && item === destination) return { ...item, quantity: item.quantity - 1 };
     return item;
   });
+  if (splitSource && singleId) items.push({ ...source, container_id, id: singleId, quantity: 1 });
   if (split) items.push({ ...destination, id: splitId, quantity: 1 });
   return { ...inventory, items: mergeInventoryItems(items, inventory.items) };
 }

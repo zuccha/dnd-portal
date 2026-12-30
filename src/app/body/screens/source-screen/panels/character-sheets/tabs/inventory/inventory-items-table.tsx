@@ -24,7 +24,7 @@ type InventoryItemsTableProps = {
   inventory: ComputedCharacterSheet["inventory"];
   onAdd: () => void;
   onContainer: (id: string) => void;
-  onMove: (id: string, target: string | null) => void;
+  onMove: (id: string, target: string | null, single?: boolean) => void;
   onEdit: (id: string) => void;
   onQuantityChange: (id: string, quantity: number) => void;
   onRemove: (id: string) => void;
