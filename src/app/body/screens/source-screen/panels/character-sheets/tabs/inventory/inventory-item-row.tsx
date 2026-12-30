@@ -17,6 +17,7 @@ import SheetNumberInput from "../../components/sheet-number-input";
 
 type InventoryItemRowProps = {
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
+  onEdit: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
   onToggle: () => void;
@@ -97,7 +98,7 @@ type RowProps = InventoryItemRowProps & { resource?: LocalizedEquipment };
 // Row
 //------------------------------------------------------------------------------
 
-function Row({ item, onQuantityChange, onRemove, onToggle, open, resource }: RowProps) {
+function Row({ item, onEdit, onQuantityChange, onRemove, onToggle, open, resource }: RowProps) {
   const { t } = useI18nLangContext(labels);
   const formatWeight = useFormatGrams();
   const { label, notes, quantity, weight_g } = item;
@@ -165,6 +166,9 @@ function Row({ item, onQuantityChange, onRemove, onToggle, open, resource }: Row
             <Portal>
               <Menu.Positioner>
                 <Menu.Content>
+                  <Menu.Item cursor="pointer" value="edit" onSelect={onEdit}>
+                    {t("edit")}
+                  </Menu.Item>
                   <Menu.Item cursor="pointer" value="remove" onSelect={onRemove}>
                     {t("remove")}
                   </Menu.Item>
@@ -253,6 +257,7 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 const labels = {
   ac: { en: "AC", it: "CA" },
   actions: { en: "Actions", it: "Azioni" },
+  edit: { en: "Edit", it: "Modifica" },
   quantity: { en: "Quantity", it: "Quantità" },
   remove: { en: "Remove", it: "Rimuovi" },
 };

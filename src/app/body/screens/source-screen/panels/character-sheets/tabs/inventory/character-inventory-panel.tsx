@@ -15,6 +15,7 @@ import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
 import CurrencyEditor from "./currency-editor";
 import InventoryItemDialog from "./inventory-item-dialog";
+import InventoryItemEditor from "./inventory-item-editor";
 import InventoryItemsTable from "./inventory-items-table";
 
 //------------------------------------------------------------------------------
@@ -42,6 +43,8 @@ export default function CharacterInventoryPanel({
 }: CharacterInventoryPanelProps) {
   const { lang, t } = useI18nLangContext(labels);
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
+  const [editingItemId, setEditingItemId] = useState<string>();
+  const editingItem = inventory.items.find((item) => item.id === editingItemId);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
@@ -195,7 +198,25 @@ export default function CharacterInventoryPanel({
           }}
         />
       )}
+      {editingItem && (
+        <InventoryItemEditor
+          item={editingItem}
+          onClose={() => setEditingItemId(undefined)}
+          onSave={(name, notes) =>
+            onChange((sheet) => ({
+              ...sheet,
+              inventory: {
+                ...sheet.inventory,
+                items: sheet.inventory.items.map((item) =>
+                  item.id === editingItem.id ? { ...item, name, notes } : item,
+                ),
+              },
+            }))
+          }
+        />
+      )}
       <InventoryItemsTable
+        onEdit={setEditingItemId}
         onAdd={() => setAdding(true)}
         onQuantityChange={(id, quantity) =>
           onChange((sheet) => ({
