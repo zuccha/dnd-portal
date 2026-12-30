@@ -1,4 +1,13 @@
-import { Box, HStack, SimpleGrid, Switch, Text, useMediaQuery, VStack } from "@chakra-ui/react";
+import {
+  Box,
+  Grid,
+  HStack,
+  SimpleGrid,
+  Switch,
+  Text,
+  useMediaQuery,
+  VStack,
+} from "@chakra-ui/react";
 import { SettingsIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
@@ -20,8 +29,9 @@ import type { Palette } from "~/utils/palette";
 import { createUuid } from "~/utils/uuid";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
-import CurrencyEditor from "./currency-editor";
+import EquipmentSlotsBox from "./equipment-slots-box";
 import InventoryContainerEditor from "./inventory-container-editor";
+import InventoryDefinitionEditor from "./inventory-definition-editor";
 import InventoryItemDialog from "./inventory-item-dialog";
 import InventoryItemEditor from "./inventory-item-editor";
 import InventoryItemsTable from "./inventory-items-table";
@@ -56,7 +66,7 @@ export default function CharacterInventoryPanel({
   const [containerId, setContainerId] = useState<string>();
   const container = character.inventory.containers.find((c) => c.id === containerId);
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<"currencies" | "equipment_slots">();
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
@@ -80,11 +90,12 @@ export default function CharacterInventoryPanel({
   return (
     <VStack align="stretch">
       {editing && (
-        <CurrencyEditor
+        <InventoryDefinitionEditor
+          target={editing}
           catalogue={catalogue}
           character={character}
           onChange={onChange}
-          onClose={() => setEditing(false)}
+          onClose={() => setEditing(undefined)}
         />
       )}
       <SheetBox
@@ -102,7 +113,7 @@ export default function CharacterInventoryPanel({
             size="2xs"
             variant="ghost"
             cursor="pointer"
-            onClick={() => setEditing(true)}
+            onClick={() => setEditing("currencies")}
           />
         }
       >
@@ -186,91 +197,103 @@ export default function CharacterInventoryPanel({
         </Switch.Label>
         <Switch.Control _checked={{ bg: { base: palette[800], _dark: palette[100] } }} />
       </Switch.Root>
-      {adding && (
-        <InventoryItemDialog
-          onClose={() => setAdding(false)}
-          onSave={(equipment_id, quantity) => {
-            const item = {
-              container_id: null,
-              equipment_id,
-              id: createUuid(),
-              name: null,
-              notes: "",
-              quantity,
-            };
-            onChange((sheet) => ({
-              ...sheet,
-              inventory: {
-                ...sheet.inventory,
-                items: mergeInventoryItems([...sheet.inventory.items, item]),
-              },
-            }));
-            setAdding(false);
-          }}
+      <Grid
+        alignItems="start"
+        gap={2}
+        templateColumns={{ base: "minmax(0,1fr)", lg: "minmax(0,1fr) minmax(0,2fr)" }}
+      >
+        <EquipmentSlotsBox
+          slots={inventory.equipment_slots.slots}
+          onEdit={() => setEditing("equipment_slots")}
         />
-      )}
-      {editingItem && (
-        <InventoryItemEditor
-          item={editingItem}
-          onClose={() => setEditingItemId(undefined)}
-          onSave={(name, notes, quantity) => {
-            const splitId = createUuid();
-            onChange((sheet) => ({
-              ...sheet,
-              inventory: {
-                ...sheet.inventory,
-                items: editInventoryItem(
-                  sheet.inventory.items,
-                  editingItem.id,
-                  { name, notes },
+        <Box minW={0}>
+          {adding && (
+            <InventoryItemDialog
+              onClose={() => setAdding(false)}
+              onSave={(equipment_id, quantity) => {
+                const item = {
+                  container_id: null,
+                  equipment_id,
+                  id: createUuid(),
+                  name: null,
+                  notes: "",
                   quantity,
-                  splitId,
-                ),
-              },
-            }));
-          }}
-        />
-      )}
-      {containerId && (
-        <InventoryContainerEditor
-          container={container}
-          onClose={() => setContainerId(undefined)}
-          onSave={(name, carried) => {
-            const next = { carried, id: container?.id ?? createUuid(), name };
-            onChange((sheet) => ({
-              ...sheet,
-              inventory: {
-                ...sheet.inventory,
-                containers: container
-                  ? sheet.inventory.containers.map((c) => (c.id === container.id ? next : c))
-                  : [...sheet.inventory.containers, next],
-              },
-            }));
-          }}
-        />
-      )}
-      <InventoryItemsTable
-        destinations={(id) => inventoryDestinations(character.inventory, catalogue, id)}
-        onContainer={setContainerId}
-        onMove={moveItem}
-        onEdit={setEditingItemId}
-        onAdd={() => setAdding(true)}
-        onQuantityChange={(id, quantity) =>
-          onChange((sheet) => ({
-            ...sheet,
-            inventory: {
-              ...sheet.inventory,
-              items: sheet.inventory.items.map((item) =>
-                item.id === id ? { ...item, quantity } : item,
-              ),
-            },
-          }))
-        }
-        onRemove={removeItem}
-        byContainer={byContainer}
-        inventory={inventory}
-        palette={palette}
-      />
+                };
+                onChange((sheet) => ({
+                  ...sheet,
+                  inventory: {
+                    ...sheet.inventory,
+                    items: mergeInventoryItems([...sheet.inventory.items, item]),
+                  },
+                }));
+                setAdding(false);
+              }}
+            />
+          )}
+          {editingItem && (
+            <InventoryItemEditor
+              item={editingItem}
+              onClose={() => setEditingItemId(undefined)}
+              onSave={(name, notes, quantity) => {
+                const splitId = createUuid();
+                onChange((sheet) => ({
+                  ...sheet,
+                  inventory: {
+                    ...sheet.inventory,
+                    items: editInventoryItem(
+                      sheet.inventory.items,
+                      editingItem.id,
+                      { name, notes },
+                      quantity,
+                      splitId,
+                    ),
+                  },
+                }));
+              }}
+            />
+          )}
+          {containerId && (
+            <InventoryContainerEditor
+              container={container}
+              onClose={() => setContainerId(undefined)}
+              onSave={(name, carried) => {
+                const next = { carried, id: container?.id ?? createUuid(), name };
+                onChange((sheet) => ({
+                  ...sheet,
+                  inventory: {
+                    ...sheet.inventory,
+                    containers: container
+                      ? sheet.inventory.containers.map((c) => (c.id === container.id ? next : c))
+                      : [...sheet.inventory.containers, next],
+                  },
+                }));
+              }}
+            />
+          )}
+          <InventoryItemsTable
+            destinations={(id) => inventoryDestinations(character.inventory, catalogue, id)}
+            onContainer={setContainerId}
+            onMove={moveItem}
+            onEdit={setEditingItemId}
+            onAdd={() => setAdding(true)}
+            onQuantityChange={(id, quantity) =>
+              onChange((sheet) => ({
+                ...sheet,
+                inventory: {
+                  ...sheet.inventory,
+                  items: sheet.inventory.items.map((item) =>
+                    item.id === id ? { ...item, quantity } : item,
+                  ),
+                },
+              }))
+            }
+            onRemove={removeItem}
+            byContainer={byContainer}
+            inventory={inventory}
+            palette={palette}
+          />
+        </Box>
+      </Grid>{" "}
     </VStack>
   );
 }

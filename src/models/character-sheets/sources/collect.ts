@@ -1,6 +1,10 @@
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
+import {
+  standardEquipmentSlots,
+  type EquipmentSlotContribution,
+} from "../contributions/equipment-slots";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { collectBackground } from "./background";
@@ -59,6 +63,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const featUses: ReturnType<typeof applyBenefits> = [];
   const groups = defaultContributions();
   const spells: (SpellContribution & { origin: ContributionOrigin })[] = [];
+  const equipment_slots: (EquipmentSlotContribution & { origin: ContributionOrigin })[] = [];
   const currencies: (CurrencyContribution & { origin: ContributionOrigin })[] = [];
   const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
   const proficiencies: (ProficiencyContribution & { origin: ContributionOrigin })[] = [];
@@ -73,6 +78,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     if (!("value" in entry)) {
       const { target, ...definition } = entry;
       groups[statistics[target].variable]!.push({ ...definition, origin });
+    } else if (entry.target === "equipment_slots") {
+      equipment_slots.push({ ...entry, origin });
     } else if (entry.target === "currencies") {
       currencies.push({ ...entry, origin });
     } else if (entry.target === "damage_defenses" || entry.target === "condition_defenses") {
@@ -135,6 +142,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     }
   }
 
+  for (const value of standardEquipmentSlots)
+    apply({ operation: "grant", target: "equipment_slots", value }, { kind: "base" });
   for (const value of standardCurrencies)
     apply({ operation: "grant", target: "currencies", value }, { kind: "base" });
   // Resolve granted feats after their sources, independently of the grant's position.
@@ -168,6 +177,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     classes,
     currencies,
     defenses,
+    equipment_slots,
     feats,
     groups,
     proficiencies,

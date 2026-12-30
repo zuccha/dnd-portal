@@ -5,6 +5,7 @@ import { choiceIssues } from "./choices/issues";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeCurrencies } from "./contributions/currencies";
 import { computeDefenses } from "./contributions/defenses";
+import { computeEquipmentSlots } from "./contributions/equipment-slots";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeSpells } from "./contributions/spells";
 import { computeTraits } from "./contributions/traits";
@@ -56,7 +57,10 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
     benefits: ReturnType<typeof visibleBenefits>;
   })[];
   height_cm: ComputedStatistic;
-  inventory: ReturnType<typeof computeCurrencies> & ReturnType<typeof computeInventoryItems>;
+  inventory: ReturnType<typeof computeCurrencies> &
+    ReturnType<typeof computeInventoryItems> & {
+      equipment_slots: ReturnType<typeof computeEquipmentSlots>;
+    };
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -113,6 +117,7 @@ function buildComputedCharacterSheet(
     backgroundToolVariant,
     classes,
     currencies,
+    equipment_slots,
     defenses,
     feats,
     proficiencies,
@@ -171,6 +176,7 @@ function buildComputedCharacterSheet(
     })),
     height_cm: resultFor("height_cm"),
     inventory: {
+      equipment_slots: computeEquipmentSlots(equipment_slots, values),
       ...computeCurrencies(currencies, values, sheet.inventory),
       ...computeInventoryItems(sheet.inventory, catalogue),
     },

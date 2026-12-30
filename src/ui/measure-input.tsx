@@ -14,6 +14,7 @@ export type MeasureInputProps<U extends string> = Omit<InputGroupProps, "childre
   min?: number;
   onUnitChange: (unit: U) => void;
   onValueChange: (value: number) => void;
+  size?: "xs" | "sm" | "md" | "lg";
   unit: U;
   unitOptions: SelectNativeProps<U>["options"];
   value: number;
@@ -28,6 +29,7 @@ export default function MeasureInput<U extends string>({
 
   onUnitChange,
   onValueChange,
+  size,
   unit,
   unitOptions,
   value,
@@ -42,6 +44,7 @@ export default function MeasureInput<U extends string>({
           name={name ? `${name}-unit` : undefined}
           onValueChange={onUnitChange}
           options={unitOptions}
+          size={size}
           value={unit}
           variant="plain"
         />
@@ -57,6 +60,7 @@ export default function MeasureInput<U extends string>({
         min={min}
         name={name ? `${name}-value` : undefined}
         onValueChange={onValueChange}
+        size={size}
         value={value}
         w="full"
       />

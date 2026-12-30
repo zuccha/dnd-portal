@@ -63,6 +63,7 @@ export default function CurrencyForm({ currency, editorLang, onChange }: Currenc
       </SimpleGrid>
       <SimpleGrid columns={2} gap={3}>
         <CostInput
+          size="xs"
           w="full"
           aria-label={t("value")}
           aria-invalid={value <= 0}
@@ -70,6 +71,7 @@ export default function CurrencyForm({ currency, editorLang, onChange }: Currenc
           onValueChange={(cp) => onChange({ ...currency, value_gp: cpToCostValue(cp, "gp") })}
         />
         <WeightInput
+          size="xs"
           w="full"
           aria-label={t("weight")}
           aria-invalid={weight < 0}

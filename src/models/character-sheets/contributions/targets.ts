@@ -4,6 +4,7 @@ import { characterDefenseSchema, type ContributionWithTarget } from "../characte
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema, statistics } from "../statistics/definitions";
 import { standardCurrencies } from "./currencies";
+import { standardEquipmentSlots } from "./equipment-slots";
 
 //------------------------------------------------------------------------------
 // Value Targets
@@ -14,7 +15,10 @@ type ValueContribution =
       ContributionWithTarget,
       { target: "proficiencies.armor_text" | "proficiencies.weapon_text" }
     >
-  | Exclude<Extract<ContributionWithTarget, { value: string }>, { target: "currencies" }>;
+  | Exclude<
+      Extract<ContributionWithTarget, { value: string }>,
+      { target: "currencies" | "equipment_slots" }
+    >;
 
 //------------------------------------------------------------------------------
 // Initial Values
@@ -60,6 +64,7 @@ const initialValues = {
 
 export const contributionTargets = [
   "currencies" as const,
+  "equipment_slots" as const,
   "spells" as const,
   ...characterStatisticSchema.options,
   ...(Object.keys(initialValues) as ValueContribution["target"][]),
@@ -81,7 +86,7 @@ function isValueTarget(
 export function operationsFor(target: BenefitContribution["target"]): string[] {
   if (target === "size" || target === "carrying_capacity.size")
     return ["set", "increase", "decrease"];
-  if (target === "currencies") return ["grant", "revoke"];
+  if (target === "currencies" || target === "equipment_slots") return ["grant", "alter", "revoke"];
   if (target === "spells" || target === "feats") return ["grant"];
   if (isValueTarget(target)) {
     switch (initialValues[target].operation) {
@@ -118,8 +123,16 @@ export function withTarget(
 ): BenefitContribution {
   const { circumstance, condition } = entry;
   if (target === entry.target) return entry;
+  if (target === "equipment_slots")
+    return {
+      circumstance,
+      condition,
+      operation: "alter",
+      target,
+      value: standardEquipmentSlots[0]!,
+    };
   if (target === "currencies")
-    return { circumstance, condition, operation: "grant", target, value: standardCurrencies[0]! };
+    return { circumstance, condition, operation: "alter", target, value: standardCurrencies[0]! };
   if (target === "spells")
     return {
       circumstance,
@@ -152,13 +165,27 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       };
     return { ...initialValues[target], circumstance, condition };
   }
-  if (entry.target === "currencies") {
-    if (entry.operation === "grant")
-      return { ...entry, operation: "revoke", value: entry.value.id };
+  if (entry.target === "equipment_slots") {
+    if (entry.operation !== "revoke")
+      return operation === "revoke"
+        ? { ...entry, operation: "revoke", value: entry.value.id }
+        : { ...entry, operation: operation === "alter" ? "alter" : "grant" };
     const id = entry.value;
     return {
       ...entry,
-      operation: "grant",
+      operation: operation === "alter" ? "alter" : "grant",
+      value: standardEquipmentSlots.find((s) => s.id === id) ?? { id, name: { en: id, it: id } },
+    };
+  }
+  if (entry.target === "currencies") {
+    if (entry.operation !== "revoke")
+      return operation === "revoke"
+        ? { ...entry, operation: "revoke", value: entry.value.id }
+        : { ...entry, operation: operation === "alter" ? "alter" : "grant" };
+    const id = entry.value;
+    return {
+      ...entry,
+      operation: operation === "alter" ? "alter" : "grant",
       value: standardCurrencies.find((c) => c.id === id) ?? {
         ...standardCurrencies[0]!,
         id,

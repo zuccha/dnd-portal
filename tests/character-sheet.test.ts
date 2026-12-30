@@ -319,6 +319,79 @@ test("all defenses respect exclusions, conditions and later overrides", () => {
   assert.equal(result.defense_sources.damage_defenses[b!]?.value, b);
 });
 
+test("equipment slots support localized grants, overrides and conditional revocation", () => {
+  const slots = computeCharacterSheet(characterSheetSchema.parse(sheet)).inventory.equipment_slots;
+  assert.equal(slots.slots.length, 13);
+  assert.equal(slots.slots[0]?.id, "head");
+  assert.ok(slots.contributions.every((entry) => entry.origin.kind === "base"));
+  const head = { id: "head", name: { en: "Crown", it: "Corona" } };
+  const tail = { id: "tail", name: { en: "Tail", it: "Coda" } };
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    illumination: "darkness",
+    custom: [
+      { id: crypto.randomUUID(), operation: "alter", target: "equipment_slots", value: head },
+      { id: crypto.randomUUID(), operation: "grant", target: "equipment_slots", value: tail },
+      {
+        condition: "@darkness",
+        id: crypto.randomUUID(),
+        operation: "revoke",
+        target: "equipment_slots",
+        value: "feet",
+      },
+    ],
+  });
+  const restored = characterSheetSchema.parse(JSON.parse(JSON.stringify(character)));
+  const inventory = computeCharacterSheet(restored).inventory;
+  assert.deepEqual(inventory.equipment_slots.slots, [
+    head,
+    ...slots.slots.slice(1).filter((s) => s.id !== "feet"),
+    tail,
+  ]);
+  assert.equal(inventory.equipment_slots.contributions.at(-1)?.origin.kind, "custom");
+  assert.equal(inventory.currencies.length, 5);
+  assert.equal(
+    computeCharacterSheet({ ...restored, illumination: "bright_light" }).inventory.equipment_slots
+      .slots.length,
+    14,
+  );
+  assert.deepEqual(
+    computeCharacterSheet({ ...restored, custom: [] }).inventory.equipment_slots,
+    slots,
+  );
+});
+
+test("alter cannot grant missing or revoked inventory definitions", () => {
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    custom: [
+      { id: crypto.randomUUID(), operation: "revoke", target: "equipment_slots", value: "head" },
+      {
+        id: crypto.randomUUID(),
+        operation: "alter",
+        target: "equipment_slots",
+        value: { id: "head", name: { en: "Crown" } },
+      },
+      {
+        id: crypto.randomUUID(),
+        operation: "alter",
+        target: "currencies",
+        value: {
+          abbreviation: { en: "DS" },
+          color: "#e9ac33",
+          id: "dragon",
+          name: { en: "Dragon" },
+          value_gp: 5,
+          weight_g: 4,
+        },
+      },
+    ],
+  });
+  const inventory = computeCharacterSheet(character).inventory;
+  assert.ok(!inventory.equipment_slots.slots.some((slot) => slot.id === "head"));
+  assert.ok(!inventory.currencies.some((coin) => coin.id === "dragon"));
+});
+
 test("coins retain separate balances and revocation never destroys them", () => {
   const parsed = characterSheetSchema.parse({
     ...sheet,

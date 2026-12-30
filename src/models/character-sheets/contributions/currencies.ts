@@ -47,7 +47,7 @@ const currencyTarget = z.object({
 //------------------------------------------------------------------------------
 
 export const currencyContributionSchema = z.discriminatedUnion("operation", [
-  currencyTarget.extend({ operation: z.literal("grant"), value: currencySchema }),
+  currencyTarget.extend({ operation: z.enum(["grant", "alter"]), value: currencySchema }),
   currencyTarget.extend({
     operation: z.literal("revoke"),
     value: currencyId,
@@ -121,8 +121,9 @@ export function computeCurrencies(
   const definitions = new Map<string, Currency>();
   for (const entry of contributions) {
     if (entry.status !== "applied") continue;
-    if (entry.operation === "grant") definitions.set(entry.value.id, entry.value);
-    else definitions.delete(entry.value);
+    if (entry.operation === "revoke") definitions.delete(entry.value);
+    else if (entry.operation === "grant" || definitions.has(entry.value.id))
+      definitions.set(entry.value.id, entry.value);
   }
   const currencies = [...definitions.values()]
     .sort((a, b) => a.value_gp - b.value_gp)
