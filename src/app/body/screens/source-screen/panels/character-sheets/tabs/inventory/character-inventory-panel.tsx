@@ -47,6 +47,19 @@ export default function CharacterInventoryPanel({
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
+  function removeItem(id: string) {
+    onChange((sheet) => {
+      const { inventory } = sheet;
+      const removed = inventory.items.find((item) => item.id === id);
+      if (!removed) return sheet;
+      const items = inventory.items
+        .filter((item) => item.id !== id)
+        .map((item) =>
+          item.container_id === id ? { ...item, container_id: removed.container_id } : item,
+        );
+      return { ...sheet, inventory: { ...inventory, items } };
+    });
+  }
   function changeBalance(id: string, quantity: number) {
     onChange((sheet) => ({
       ...sheet,
@@ -184,6 +197,7 @@ export default function CharacterInventoryPanel({
       )}
       <InventoryItemsTable
         onAdd={() => setAdding(true)}
+        onRemove={removeItem}
         byContainer={byContainer}
         inventory={inventory}
         palette={palette}

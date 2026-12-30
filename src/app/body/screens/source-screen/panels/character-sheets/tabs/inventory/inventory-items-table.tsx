@@ -17,6 +17,7 @@ type InventoryItemsTableProps = {
   byContainer: boolean;
   inventory: ComputedCharacterSheet["inventory"];
   onAdd: () => void;
+  onRemove: (id: string) => void;
   palette: Palette;
 };
 
@@ -28,6 +29,7 @@ export default function InventoryItemsTable({
   byContainer,
   inventory,
   onAdd,
+  onRemove,
   palette,
 }: InventoryItemsTableProps) {
   const { lang, t } = useI18nLangContext(labels);
@@ -116,7 +118,7 @@ export default function InventoryItemsTable({
           <chakra.tbody key={key}>
             {index > 0 && (
               <chakra.tr aria-hidden="true">
-                <chakra.td colSpan={3} h={0.5} />
+                <chakra.td colSpan={4} h={0.5} />
               </chakra.tr>
             )}
             <chakra.tr
@@ -149,10 +151,11 @@ export default function InventoryItemsTable({
               >
                 {weight}
               </chakra.th>
+              <chakra.th aria-hidden="true" />
             </chakra.tr>
             {!rows.length && (
               <chakra.tr bg="bg.panel" borderWidth="thin">
-                <chakra.td colSpan={3} textAlign="center" color="fg.muted" py={2}>
+                <chakra.td colSpan={4} textAlign="center" color="fg.muted" py={2}>
                   —
                 </chakra.td>
               </chakra.tr>
@@ -161,6 +164,7 @@ export default function InventoryItemsTable({
               <InventoryItemRow
                 key={item.id}
                 item={item}
+                onRemove={() => onRemove(item.id)}
                 open={expanded === item.id}
                 onToggle={() => setExpanded(expanded === item.id ? undefined : item.id)}
               />
