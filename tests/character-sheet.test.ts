@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+  baseAbilityScores,
+  updateBaseAbilityScores,
+} from "../src/models/character-sheets/base-ability-scores.ts";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
@@ -560,4 +564,38 @@ test("a localized text proficiency can be revoked without changing other profici
     computeCharacterSheet({ ...parsed, custom: [] }).proficiencies.weapon_text[0]?.value["en"],
     "Elven weapons",
   );
+});
+
+test("editing base ability scores preserves conditional sets, bonuses and custom contributions", () => {
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "13", operation: "set", target: "abilities.strength.score" },
+      {
+        condition: "@level > 5",
+        formula: "18",
+        operation: "set",
+        target: "abilities.strength.score",
+      },
+      { formula: "1", operation: "add", target: "abilities.dexterity.score" },
+    ],
+    custom: [
+      {
+        formula: "2",
+        id: crypto.randomUUID(),
+        operation: "add",
+        target: "abilities.strength.score",
+      },
+    ],
+  });
+  assert.equal(
+    baseAbilityScores(character.base).find((s) => s.ability === "strength")?.value,
+    "13",
+  );
+  const base = updateBaseAbilityScores(character.base, { dexterity: 12, strength: 15 });
+  assert.deepEqual(base.slice(2), character.base.slice(1));
+  const result = computeCharacterSheet({ ...character, base });
+  assert.equal(result.abilities.strength.score.value, 17);
+  assert.equal(result.abilities.dexterity.score.value, 13);
+  assert.equal(character.base.length, 3);
 });

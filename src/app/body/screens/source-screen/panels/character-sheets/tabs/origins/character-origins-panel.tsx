@@ -5,6 +5,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useI18nSystem } from "~/i18n/i18n-system";
 import { useFormatCmWithUnit } from "~/measures/distance";
 import { useFormatGramsWithUnit } from "~/measures/weight";
+import { updateBaseAbilityScores } from "~/models/character-sheets/base-ability-scores";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -15,6 +16,7 @@ import SheetDescription from "../../components/sheet-description";
 import StatisticValue from "../../components/statistic-value";
 import TraitValue from "../../components/trait-value";
 import AbilityScoresBox from "./ability-scores-box";
+import AbilityScoresEditor from "./ability-scores-editor";
 import BackgroundBox from "./background-box";
 import BackgroundEditor from "./background-editor";
 import PersonalDetailBox from "./personal-detail-box";
@@ -49,6 +51,7 @@ export default function CharacterOriginsPanel({
   palette,
 }: CharacterOriginsPanelProps) {
   const { t, ti, tpi } = useI18nLangContext(i18nContext);
+  const [editingScores, setEditingScores] = useState(false);
   const [editingBackground, setEditingBackground] = useState(false);
   const [editingSpecies, setEditingSpecies] = useState(false);
   const [editing, setEditing] = useState<(typeof personalFields)[number]>();
@@ -131,7 +134,20 @@ export default function CharacterOriginsPanel({
           onSave={(background) => onChange((sheet) => ({ ...sheet, background }))}
         />
       )}
-      <AbilityScoresBox editor={editor} abilities={computed.abilities} />
+      <AbilityScoresBox
+        editor={editor}
+        abilities={computed.abilities}
+        onEdit={() => setEditingScores(true)}
+      />
+      {editingScores && (
+        <AbilityScoresEditor
+          base={character.base}
+          onClose={() => setEditingScores(false)}
+          onSave={(changes) =>
+            onChange((sheet) => ({ ...sheet, base: updateBaseAbilityScores(sheet.base, changes) }))
+          }
+        />
+      )}
       {personalFields.map((field) => (
         <SheetBox
           key={field}

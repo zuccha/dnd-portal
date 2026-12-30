@@ -1,8 +1,10 @@
-import { Box, chakra, Span } from "@chakra-ui/react";
+import { Box, chakra, Span, useMediaQuery } from "@chakra-ui/react";
+import { PencilIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { ComputedContribution } from "~/models/character-sheets/contribution";
 import { creatureAbilities, useTranslateCreatureAbility } from "~/models/types/creature-ability";
+import IconButton from "~/ui/icon-button";
 import SheetBox from "../../components/sheet-box";
 import StatisticValue from "../../components/statistic-value";
 import type { StatisticControls } from "../../components/statistic-value";
@@ -13,6 +15,7 @@ import type { StatisticControls } from "../../components/statistic-value";
 
 type AbilityScoresBoxProps = {
   editor: StatisticControls;
+  onEdit: () => void;
   abilities: ComputedCharacterSheet["abilities"];
 };
 
@@ -20,12 +23,31 @@ type AbilityScoresBoxProps = {
 // Ability Scores Box
 //------------------------------------------------------------------------------
 
-export default function AbilityScoresBox({ editor, abilities }: AbilityScoresBoxProps) {
+export default function AbilityScoresBox({ editor, abilities, onEdit }: AbilityScoresBoxProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const translateAbility = useTranslateCreatureAbility(lang);
 
   return (
-    <SheetBox title={t("scores")}>
+    <SheetBox
+      title={t("scores")}
+      actions={
+        <IconButton
+          Icon={PencilIcon}
+          label={t("edit")}
+          aria-label={t("edit")}
+          position="absolute"
+          insetEnd={1}
+          size="2xs"
+          variant="ghost"
+          cursor="pointer"
+          opacity={hover ? 0 : 1}
+          _groupHover={{ opacity: 1 }}
+          _groupFocusWithin={{ opacity: 1 }}
+          onClick={onEdit}
+        />
+      }
+    >
       <Box overflowX="auto">
         <chakra.table w="full" fontSize="sm" textAlign="center" aria-label={t("scores")}>
           <chakra.thead color="fg.muted" fontSize="xs">
@@ -125,6 +147,7 @@ const labels = {
   ability: { en: "Ability", it: "Caratteristica" },
   background: { en: "Background", it: "Background" },
   base: { en: "Base", it: "Base" },
+  edit: { en: "Edit base ability scores", it: "Modifica punteggi base" },
   other: { en: "Other", it: "Altro" },
   scores: { en: "Ability Scores", it: "Punteggi di Caratteristica" },
   total: { en: "Total", it: "Totale" },
