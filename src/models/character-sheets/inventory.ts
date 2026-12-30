@@ -82,6 +82,94 @@ export function editInventoryItem(
 }
 
 //------------------------------------------------------------------------------
+// Equipment Lookup
+//------------------------------------------------------------------------------
+
+function equipment(id: string, catalogue?: SheetCatalogue) {
+  return (
+    catalogue?.armor?.get(id) ??
+    catalogue?.weapon?.get(id) ??
+    catalogue?.item?.get(id) ??
+    catalogue?.tool?.get(id)
+  );
+}
+
+//------------------------------------------------------------------------------
+// Inventory Destinations
+//------------------------------------------------------------------------------
+
+export function inventoryDestinations(
+  inventory: CharacterSheet["inventory"],
+  catalogue: SheetCatalogue,
+  id: string,
+) {
+  const items = new Map(inventory.items.map((item) => [item.id, item]));
+  const source = items.get(id);
+  const targets = new Map<string | null, string[]>();
+  if (!source) return targets;
+  if (source.container_id !== null) targets.set(null, []);
+  for (const container of inventory.containers) {
+    if (container.id !== source.container_id) targets.set(container.id, [container.id]);
+  }
+  for (const item of inventory.items) {
+    if (
+      item.id === source.container_id ||
+      item.quantity === 0 ||
+      !equipment(item.equipment_id, catalogue)?.container
+    )
+      continue;
+    // Walk persisted parents, even when an intermediate resource is unavailable.
+    const path = [item.id];
+    let parent = item.container_id;
+    while (parent) {
+      path.unshift(parent);
+      parent = items.get(parent)?.container_id ?? null;
+    }
+    if (!path.includes(id)) targets.set(item.id, path);
+  }
+  return targets;
+}
+
+//------------------------------------------------------------------------------
+// Move Inventory Item
+//------------------------------------------------------------------------------
+
+export function moveInventoryItem(
+  inventory: CharacterSheet["inventory"],
+  catalogue: SheetCatalogue,
+  id: string,
+  target: string | null,
+  splitId: string,
+) {
+  if (!inventoryDestinations(inventory, catalogue, id).has(target)) return inventory;
+  const destination = inventory.items.find((item) => item.id === target);
+  const split = destination && destination.quantity > 1;
+  const items = inventory.items.map((item) => {
+    if (item.id === id) return { ...item, container_id: split ? splitId : target };
+    if (split && item === destination) return { ...item, quantity: item.quantity - 1 };
+    return item;
+  });
+  if (split) items.push({ ...destination, id: splitId, quantity: 1 });
+  return { ...inventory, items: mergeInventoryItems(items, inventory.items) };
+}
+
+//------------------------------------------------------------------------------
+// Remove Inventory Entry
+//------------------------------------------------------------------------------
+
+export function removeInventoryEntry(inventory: CharacterSheet["inventory"], id: string) {
+  const parent = inventory.items.find((item) => item.id === id)?.container_id ?? null;
+  const items = inventory.items
+    .filter((item) => item.id !== id)
+    .map((item) => (item.container_id === id ? { ...item, container_id: parent } : item));
+  return {
+    ...inventory,
+    containers: inventory.containers.filter((container) => container.id !== id),
+    items: mergeInventoryItems(items, inventory.items),
+  };
+}
+
+//------------------------------------------------------------------------------
 // Compute Inventory Items
 //------------------------------------------------------------------------------
 
@@ -89,15 +177,12 @@ export function computeInventoryItems(
   inventory: CharacterSheet["inventory"],
   catalogue?: SheetCatalogue,
 ) {
+  const occupied = new Set(inventory.items.map((item) => item.container_id));
   const items = inventory.items.map((item) => {
-    const id = item.equipment_id;
-    const resource =
-      catalogue?.armor?.get(id) ??
-      catalogue?.weapon?.get(id) ??
-      catalogue?.item?.get(id) ??
-      catalogue?.tool?.get(id);
+    const resource = equipment(item.equipment_id, catalogue);
     return {
       ...item,
+      occupied: occupied.has(item.id),
       resource,
       weight_g: resource?.weight == null ? null : resource.weight * item.quantity,
     };
@@ -105,7 +190,7 @@ export function computeInventoryItems(
 
   const containers = new Map(
     items.flatMap((item) =>
-      item.quantity === 1 && item.resource?.container
+      item.occupied && item.quantity === 1 && item.resource?.container
         ? [[item.id, item.resource.container] as const]
         : [],
     ),

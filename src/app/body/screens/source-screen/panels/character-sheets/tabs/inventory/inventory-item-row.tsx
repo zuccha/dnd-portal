@@ -1,5 +1,4 @@
-import { chakra, IconButton, Menu, Portal, Span, VStack } from "@chakra-ui/react";
-import { EllipsisIcon } from "lucide-react";
+import { chakra, Span, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -10,14 +9,19 @@ import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import SheetDescription from "../../components/sheet-description";
 import SheetNumberInput from "../../components/sheet-number-input";
+import InventoryItemMenu from "./inventory-item-menu";
+import type { ComponentProps, ReactNode } from "react";
 
 //------------------------------------------------------------------------------
 // Inventory Item Row Props
 //------------------------------------------------------------------------------
 
 type InventoryItemRowProps = {
+  drop?: ComponentProps<typeof chakra.tr>;
+  handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
   onEdit: () => void;
+  onMove: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
   onToggle: () => void;
@@ -98,7 +102,18 @@ type RowProps = InventoryItemRowProps & { resource?: LocalizedEquipment };
 // Row
 //------------------------------------------------------------------------------
 
-function Row({ item, onEdit, onQuantityChange, onRemove, onToggle, open, resource }: RowProps) {
+function Row({
+  drop,
+  handle,
+  item,
+  onEdit,
+  onMove,
+  onQuantityChange,
+  onRemove,
+  onToggle,
+  open,
+  resource,
+}: RowProps) {
   const { t } = useI18nLangContext(labels);
   const formatWeight = useFormatGrams();
   const { label, notes, quantity, weight_g } = item;
@@ -113,25 +128,35 @@ function Row({ item, onEdit, onQuantityChange, onRemove, onToggle, open, resourc
     <>
       <chakra.tr
         bg="bg.panel"
+        {...drop}
         borderWidth="thin"
         cursor={expandable ? "pointer" : undefined}
         onClick={expandable ? onToggle : undefined}
       >
+        {handle && (
+          <chakra.td w="1%" onClick={(e) => e.stopPropagation()}>
+            {handle}
+          </chakra.td>
+        )}
         <chakra.td
           w="1%"
           px={0}
           py={2}
           textAlign="center"
-          cursor="text"
+          cursor={item.occupied ? "default" : "text"}
           onClick={(event) => event.stopPropagation()}
         >
-          <SheetNumberInput
-            size="sm"
-            w="full"
-            label={`${t("quantity")}: ${label}`}
-            value={quantity}
-            onValueChange={onQuantityChange}
-          />
+          {item.occupied ? (
+            quantity
+          ) : (
+            <SheetNumberInput
+              size="sm"
+              w="full"
+              label={`${t("quantity")}: ${label}`}
+              value={quantity}
+              onValueChange={onQuantityChange}
+            />
+          )}
         </chakra.td>
         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
           {expandable ? (
@@ -152,35 +177,12 @@ function Row({ item, onEdit, onQuantityChange, onRemove, onToggle, open, resourc
           {weight_g === null ? "—" : formatWeight(weight_g)}
         </chakra.td>
         <chakra.td w="1%" pe={2} cursor="default" onClick={(event) => event.stopPropagation()}>
-          <Menu.Root lazyMount positioning={{ placement: "bottom-end" }}>
-            <Menu.Trigger asChild>
-              <IconButton
-                size="2xs"
-                variant="ghost"
-                cursor="pointer"
-                aria-label={`${t("actions")}: ${label}`}
-              >
-                <EllipsisIcon />
-              </IconButton>
-            </Menu.Trigger>
-            <Portal>
-              <Menu.Positioner>
-                <Menu.Content>
-                  <Menu.Item cursor="pointer" value="edit" onSelect={onEdit}>
-                    {t("edit")}
-                  </Menu.Item>
-                  <Menu.Item cursor="pointer" value="remove" onSelect={onRemove}>
-                    {t("remove")}
-                  </Menu.Item>
-                </Menu.Content>
-              </Menu.Positioner>
-            </Portal>
-          </Menu.Root>
+          <InventoryItemMenu label={label} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
         </chakra.td>
       </chakra.tr>
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
-          <chakra.td colSpan={4} px={4}>
+          <chakra.td colSpan={handle ? 5 : 4} px={4}>
             <VStack align="stretch" gap={3} p={3}>
               {resource && <SheetDescription unpadded text={equipmentDetails(resource)} />}
               {(resource?.description || notes) && (
@@ -256,8 +258,5 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 
 const labels = {
   ac: { en: "AC", it: "CA" },
-  actions: { en: "Actions", it: "Azioni" },
-  edit: { en: "Edit", it: "Modifica" },
   quantity: { en: "Quantity", it: "Quantità" },
-  remove: { en: "Remove", it: "Rimuovi" },
 };

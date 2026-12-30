@@ -7,7 +7,13 @@ import { useFormatGrams } from "~/measures/weight";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { editInventoryItem, mergeInventoryItems } from "~/models/character-sheets/inventory";
+import {
+  editInventoryItem,
+  inventoryDestinations,
+  mergeInventoryItems,
+  moveInventoryItem,
+  removeInventoryEntry,
+} from "~/models/character-sheets/inventory";
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
@@ -15,6 +21,7 @@ import { createUuid } from "~/utils/uuid";
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
 import CurrencyEditor from "./currency-editor";
+import InventoryContainerEditor from "./inventory-container-editor";
 import InventoryItemDialog from "./inventory-item-dialog";
 import InventoryItemEditor from "./inventory-item-editor";
 import InventoryItemsTable from "./inventory-items-table";
@@ -46,26 +53,22 @@ export default function CharacterInventoryPanel({
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const [editingItemId, setEditingItemId] = useState<string>();
   const editingItem = inventory.items.find((item) => item.id === editingItemId);
+  const [containerId, setContainerId] = useState<string>();
+  const container = character.inventory.containers.find((c) => c.id === containerId);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
   function removeItem(id: string) {
-    onChange((sheet) => {
-      const { inventory } = sheet;
-      const removed = inventory.items.find((item) => item.id === id);
-      if (!removed) return sheet;
-      const items = inventory.items
-        .filter((item) => item.id !== id)
-        .map((item) =>
-          item.container_id === id ? { ...item, container_id: removed.container_id } : item,
-        );
-      return {
-        ...sheet,
-        inventory: { ...inventory, items: mergeInventoryItems(items, inventory.items) },
-      };
-    });
+    onChange((sheet) => ({ ...sheet, inventory: removeInventoryEntry(sheet.inventory, id) }));
+  }
+  function moveItem(id: string, target: string | null) {
+    const splitId = createUuid();
+    onChange((sheet) => ({
+      ...sheet,
+      inventory: moveInventoryItem(sheet.inventory, catalogue, id, target, splitId),
+    }));
   }
   function changeBalance(id: string, quantity: number) {
     onChange((sheet) => ({
@@ -227,7 +230,28 @@ export default function CharacterInventoryPanel({
           }}
         />
       )}
+      {containerId && (
+        <InventoryContainerEditor
+          container={container}
+          onClose={() => setContainerId(undefined)}
+          onSave={(name, carried) => {
+            const next = { carried, id: container?.id ?? createUuid(), name };
+            onChange((sheet) => ({
+              ...sheet,
+              inventory: {
+                ...sheet.inventory,
+                containers: container
+                  ? sheet.inventory.containers.map((c) => (c.id === container.id ? next : c))
+                  : [...sheet.inventory.containers, next],
+              },
+            }));
+          }}
+        />
+      )}
       <InventoryItemsTable
+        destinations={(id) => inventoryDestinations(character.inventory, catalogue, id)}
+        onContainer={setContainerId}
+        onMove={moveItem}
         onEdit={setEditingItemId}
         onAdd={() => setAdding(true)}
         onQuantityChange={(id, quantity) =>

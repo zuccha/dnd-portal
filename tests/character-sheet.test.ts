@@ -8,8 +8,11 @@ import { characterSheetSchema } from "../src/models/character-sheets/character-s
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
 import {
   editInventoryItem,
+  inventoryDestinations,
   inventoryItemSchema,
   mergeInventoryItems,
+  moveInventoryItem,
+  removeInventoryEntry,
 } from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
@@ -472,6 +475,72 @@ test("inventory retains distinct instances, quantities and missing references", 
   assert.equal(updated[0]?.quantity, 0);
   assert.equal(updated[0]?.weight_g, 0);
   assert.equal(updated[1]?.quantity, 1);
+});
+
+test("moving a stack into an empty bag splits one container and merges it back when emptied", () => {
+  const equipment_id = crypto.randomUUID();
+  const bag = inventoryItemSchema.parse({ equipment_id, id: crypto.randomUUID(), quantity: 3 });
+  const torch = inventoryItemSchema.parse({
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+    quantity: 5,
+  });
+  const cart = { carried: false, id: crypto.randomUUID(), name: "Cart" };
+  const { inventory } = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { containers: [cart], items: [bag, torch] },
+  });
+  const catalogue = {
+    item: new Map([
+      [equipment_id, { container: { capacity: 1, weight_multiplier: 1 }, weight: 10 }],
+      [torch.equipment_id, { weight: 2 }],
+    ]),
+  } as unknown as Parameters<typeof moveInventoryItem>[1];
+  const compute = (value: typeof inventory) =>
+    computeCharacterSheet(characterSheetSchema.parse({ ...sheet, inventory: value }), catalogue)
+      .inventory;
+  const split = crypto.randomUUID();
+  assert.deepEqual(
+    compute(inventory).groups.map((g) => g.id),
+    [null, cart.id],
+  );
+  const packed = moveInventoryItem(inventory, catalogue, torch.id, bag.id, split);
+  assert.deepEqual(
+    compute(packed).groups.map((g) => g.id),
+    [null, split, cart.id],
+  );
+  assert.equal(packed.items.find((i) => i.id === bag.id)?.quantity, 2);
+  assert.equal(compute(packed).items.find((i) => i.id === split)?.occupied, true);
+  assert.equal(compute(packed).groups[1]?.weight_g, 10);
+  const stored = moveInventoryItem(packed, catalogue, split, cart.id, crypto.randomUUID());
+  assert.equal(compute(stored).carried_weight_g, 20);
+  const unpacked = moveInventoryItem(packed, catalogue, torch.id, null, crypto.randomUUID());
+  assert.deepEqual(unpacked, inventory);
+  assert.deepEqual(removeInventoryEntry(packed, torch.id).items, [bag]);
+  const removed = removeInventoryEntry(stored, cart.id);
+  assert.deepEqual(removed.items, packed.items);
+  assert.equal(removed.containers.length, 0);
+});
+
+test("container moves reject cycles, non-containers, zero quantities and the current parent", () => {
+  const equipment_id = crypto.randomUUID();
+  const outer = inventoryItemSchema.parse({ equipment_id, id: crypto.randomUUID() });
+  const inner = { ...outer, id: crypto.randomUUID(), container_id: outer.id };
+  const zero = { ...outer, id: crypto.randomUUID(), quantity: 0 };
+  const item = { ...outer, id: crypto.randomUUID(), equipment_id: crypto.randomUUID() };
+  const { inventory } = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items: [outer, inner, zero, item] },
+  });
+  const catalogue = {
+    item: new Map([[equipment_id, { container: { capacity: 100, weight_multiplier: 1 } }]]),
+  } as unknown as Parameters<typeof moveInventoryItem>[1];
+  assert.equal(inventoryDestinations(inventory, catalogue, outer.id).size, 0);
+  assert.deepEqual([...inventoryDestinations(inventory, catalogue, inner.id).keys()], [null]);
+  assert.equal(
+    moveInventoryItem(inventory, catalogue, outer.id, inner.id, crypto.randomUUID()),
+    inventory,
+  );
 });
 
 test("nested containers apply their multiplier only to their contents and exclude stored items", () => {
