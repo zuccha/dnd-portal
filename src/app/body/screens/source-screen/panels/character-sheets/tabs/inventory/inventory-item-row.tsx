@@ -136,7 +136,7 @@ function Row({ item, onToggle, open, resource }: RowProps) {
       </chakra.tr>
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
-          <chakra.td colSpan={3}>
+          <chakra.td colSpan={3} px={4}>
             <VStack align="stretch" gap={3} p={3}>
               {resource && <SheetDescription unpadded text={equipmentDetails(resource)} />}
               {(resource?.description || notes) && (

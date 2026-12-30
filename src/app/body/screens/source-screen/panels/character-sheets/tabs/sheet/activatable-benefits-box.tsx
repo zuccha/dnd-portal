@@ -140,7 +140,7 @@ export default function ActivatableBenefitsBox({
                       </chakra.tr>
                       {text && open && (
                         <chakra.tr bg="bg.panel" borderWidth="thin">
-                          <chakra.td colSpan={3}>
+                          <chakra.td colSpan={3} px={4}>
                             <SheetDescription text={text} />
                           </chakra.td>
                         </chakra.tr>
