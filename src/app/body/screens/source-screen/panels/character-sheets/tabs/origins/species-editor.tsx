@@ -3,21 +3,15 @@ import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
-import { resolveChoices, enumValues } from "~/models/character-sheets/choices/resolve";
-import {
-  matchesChoiceFilters,
-  type SheetCatalogue,
-} from "~/models/character-sheets/choices/resources";
-import type { Choice } from "~/models/character-sheets/choices/schema";
-import { selectionId } from "~/models/character-sheets/choices/sources";
-import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
+import { resolveChoices } from "~/models/character-sheets/choices/resolve";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
-import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 import Button from "~/ui/button";
 import Field from "~/ui/field";
 import Search from "~/ui/search";
 import Select from "~/ui/select";
 import { normalizeString } from "~/utils/string";
+import ChoiceFields from "../../components/choice-fields";
 
 //------------------------------------------------------------------------------
 // Species Editor Props
@@ -42,8 +36,6 @@ export default function SpeciesEditor({
 }: SpeciesEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
-  const skills = useCreatureSkillOptions();
-  const abilities = useCreatureAbilityOptions();
   const [draft, setDraft] = useState(character.species);
   const species = draft && catalogue.species.get(draft.id);
   const sizes = useCreatureSizeOptions().filter((o) => species?.sizes.includes(o.value));
@@ -67,32 +59,6 @@ export default function SpeciesEditor({
     .filter((r) => r.kind === "species" && !r.is_abstract)
     .map((r) => ({ label: r.name[lang] || t("unnamed"), value: r.id }))
     .sort(byName);
-
-  function optionsFor(choice: Choice) {
-    return choice.sources
-      .flatMap((source) => {
-        if (source.type === "explicit")
-          return source.options.map((o) => ({
-            label: o.name[lang] || o.key,
-            value: selectionId(source, o.id),
-          }));
-        if (source.type === "enum") {
-          const allowed = enumValues(source);
-          return (source.enum === "skill" ? skills : abilities)
-            .filter((o) => allowed.includes(o.value))
-            .map((o) => ({ label: o.label, value: selectionId(source, o.value) }));
-        }
-        return resources
-          .filter(
-            (r) =>
-              r.kind === source.kind &&
-              (!source.resource_ids.length || source.resource_ids.includes(r.id)) &&
-              matchesChoiceFilters(source, r.id, catalogue),
-          )
-          .map((r) => ({ label: r.name[lang] || t("unnamed"), value: selectionId(source, r.id) }));
-      })
-      .sort(byName);
-  }
 
   return (
     <Dialog.Root
@@ -146,48 +112,16 @@ export default function SpeciesEditor({
                     />
                   </Field>
                 )}
-                {draft &&
-                  answers.map(({ choice, selected, status }) => {
-                    const label = choice.name[lang] || choice.key;
-                    const options = optionsFor(choice);
-                    const change = (ids: string[]) =>
-                      setDraft({ ...draft, choices: { ...draft.choices, [choice.id]: ids } });
-                    return (
-                      <Field
-                        key={choice.id}
-                        label={
-                          choice.count > 1 ? `${label} (${selected.length}/${choice.count})` : label
-                        }
-                        error={status === "invalid" ? t("invalid") : undefined}
-                      >
-                        {choice.count > 1 ? (
-                          <Select.Enum
-                            withinDialog
-                            size="sm"
-                            aria-label={label}
-                            multiple
-                            options={options}
-                            value={selected}
-                            onValueChange={change}
-                          />
-                        ) : (
-                          <Search
-                            withinDialog
-                            size="sm"
-                            aria-label={label}
-                            options={options}
-                            emptyLabel={t("empty")}
-                            placeholder={label}
-                            onFilter={(o, q) =>
-                              normalizeString(o.label).includes(normalizeString(q))
-                            }
-                            value={selected[0]}
-                            onValueChange={(id) => change(id ? [id] : [])}
-                          />
-                        )}
-                      </Field>
-                    );
-                  })}
+                {draft && (
+                  <ChoiceFields
+                    answers={answers}
+                    catalogue={catalogue}
+                    resources={resources}
+                    onChange={(choiceId, selected) =>
+                      setDraft({ ...draft, choices: { ...draft.choices, [choiceId]: selected } })
+                    }
+                  />
+                )}
               </VStack>
             </Dialog.Body>
             <Dialog.Footer>
@@ -229,7 +163,6 @@ const labels = {
   cancel: { en: "Cancel", it: "Annulla" },
   edit: { en: "Edit species", it: "Modifica specie" },
   empty: { en: "No results", it: "Nessun risultato" },
-  invalid: { en: "Invalid selection", it: "Selezione non valida" },
   save: { en: "Save", it: "Salva" },
   size: { en: "Size", it: "Taglia" },
   species: { en: "Species", it: "Specie" },
