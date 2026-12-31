@@ -50,11 +50,11 @@ export default function AbilityBox({ editor, ability, children, palette, stats }
       <Grid
         alignItems="baseline"
         fontWeight="semibold"
-        gap={2.5}
+        // gap={2.5}
         py={1.5}
-        templateColumns="1fr auto 1fr"
+        templateColumns="2fr auto 1fr"
       >
-        <Text fontSize="3xl" textAlign="right">
+        <Text fontSize="3xl" textAlign="center">
           <StatisticValue
             editor={editor}
             target={`abilities.${ability}.modifier`}
@@ -71,7 +71,7 @@ export default function AbilityBox({ editor, ability, children, palette, stats }
           my={-1.5}
           transform="skewX(-17deg)"
         />
-        <Text color="fg.muted" fontSize="xl">
+        <Text color="fg.muted" fontSize="xl" textAlign="center">
           <StatisticValue
             editor={editor}
             target={`abilities.${ability}.score`}
