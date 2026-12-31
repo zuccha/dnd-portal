@@ -330,6 +330,36 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
   }
 });
 
+test("armor reduces walking speed once until all ability requirements are met", () => {
+  const id = crypto.randomUUID();
+  const equipment_id = crypto.randomUUID();
+  const armor = {
+    armor_class_modifier: 0,
+    base_armor_class: 16,
+    kind: "armor",
+    required_str: 15,
+    required_wis: 12,
+    type: "heavy",
+  };
+  const catalogue = { armor: new Map([[equipment_id, armor]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items: [{ equipment_id, equipped: true, id }] },
+  });
+  const walk = () => computeCharacterSheet(input, catalogue).speed.walk;
+  assert.equal(walk().value, 600);
+  assert.deepEqual(walk().contributions.at(-1)?.origin, { id, kind: "equipment" });
+  input.base.push({ formula: "15", operation: "set", target: "abilities.strength.score" });
+  assert.equal(walk().value, 600);
+  input.base.push({ formula: "12", operation: "set", target: "abilities.wisdom.score" });
+  assert.equal(walk().value, 900);
+  input.base.pop();
+  input.inventory.items[0]!.equipped = false;
+  assert.equal(walk().value, 900);
+});
+
 test("without training heavy armor sets AC but a shield grants no bonus", () => {
   const items = ["heavy", "shield"].map(() => ({
     equipment_id: crypto.randomUUID(),

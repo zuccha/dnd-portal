@@ -31,13 +31,32 @@ export function collectArmor(
       continue;
     }
     worn.push({ equipmentId: item.equipment_id, id: item.id, type: armor.type });
-    apply(
-      { formula: armorClassFormula(armor), operation: "set", target: "armor_class" },
-      { id: item.id, kind: "equipment" },
-    );
+    const origin = { id: item.id, kind: "equipment" } as const;
+    apply({ formula: armorClassFormula(armor), operation: "set", target: "armor_class" }, origin);
+    const requirements = armorAbilities.flatMap((ability) => {
+      const minimum = armor[`required_${ability}`];
+      return minimum > 0 ? [`@${ability} < ${minimum}`] : [];
+    });
+    if (requirements.length) {
+      apply(
+        {
+          condition: requirements.join(" || "),
+          formula: "-3m",
+          operation: "add",
+          target: "speed.walk",
+        },
+        origin,
+      );
+    }
   }
   return { shields, worn };
 }
+
+//------------------------------------------------------------------------------
+// Armor Ability Keys
+//------------------------------------------------------------------------------
+
+const armorAbilities = ["cha", "con", "dex", "int", "str", "wis"] as const;
 
 //------------------------------------------------------------------------------
 // Armor Class Formula
@@ -45,7 +64,7 @@ export function collectArmor(
 
 function armorClassFormula(armor: Armor) {
   const terms = [String(armor.base_armor_class + armor.armor_class_modifier)];
-  for (const ability of ["cha", "con", "dex", "int", "str", "wis"] as const) {
+  for (const ability of armorAbilities) {
     const limit = armor[`armor_class_max_${ability}_modifier`];
     const modifier = `@${ability}_mod`;
     if (limit == null) terms.push(modifier);
