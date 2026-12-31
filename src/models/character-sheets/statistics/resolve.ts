@@ -18,6 +18,7 @@ import {
   formulaDependencyOrder,
 } from "../formula";
 import { illuminationValues } from "../illumination";
+import { shieldBonus } from "../sources/shield";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
 import type { CreatureSize } from "../../types/creature-size";
 import type { CharacterSheet } from "../character-sheet";
@@ -89,7 +90,7 @@ function referencesFor(source: string, compiled: Map<string, CompiledFormula>) {
 
 export function resolveStatistics(
   sheet: CharacterSheet,
-  { groups, traits, proficiencies }: ReturnType<typeof collectContributions>,
+  { groups, traits, proficiencies, shields }: ReturnType<typeof collectContributions>,
   catalogue?: SheetCatalogue,
 ) {
   const compiled = new Map<string, CompiledFormula>();
@@ -104,15 +105,30 @@ export function resolveStatistics(
     return [...new Set(sources.flatMap((source) => referencesFor(source, compiled)))];
   }
 
+  const register: RegisterTarget = (key, conditions, resolve, extra = []) => {
+    graph[key] = { references: [...dependencies(conditions), ...extra], resolve };
+  };
+  const computedProficiencies = registerProficiencies(proficiencies, values, register, catalogue);
+
   for (const { maximum, variable } of Object.values(statistics)) {
     const contributions = groups[variable]!.map((entry) =>
       entry.operation === "add" && maximum !== undefined && entry.maximum === undefined
         ? { ...entry, maximum }
         : entry,
     );
+    const usesShield = variable === statistics.armor_class.variable && shields.length > 0;
+    const references = dependencies(contributions.flatMap(expressions));
+    if (usesShield) references.push("proficiencies.armor_types", "proficiencies.armor_ids");
     graph[variable] = {
-      references: dependencies(contributions.flatMap(expressions)),
+      references,
       resolve() {
+        if (usesShield) {
+          const bonus = shieldBonus(shields, computedProficiencies);
+          if (bonus) {
+            const index = contributions.findIndex((entry) => entry.origin.kind === "custom");
+            contributions.splice(index < 0 ? contributions.length : index, 0, bonus);
+          }
+        }
         const result = computeStatistic(
           { contributions },
           allowedStatisticReferences,
@@ -125,10 +141,6 @@ export function resolveStatistics(
     };
   }
 
-  const register: RegisterTarget = (key, conditions, resolve, extra = []) => {
-    graph[key] = { references: [...dependencies(conditions), ...extra], resolve };
-  };
-  const computedProficiencies = registerProficiencies(proficiencies, values, register, catalogue);
   const { contributions: evaluatedTraits, group } = conditionalGroups(
     [defaultCarryingSize, ...traits],
     values,

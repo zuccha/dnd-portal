@@ -449,6 +449,51 @@ test("reports invalid formulas while retaining valid overrides", () => {
   assert.equal(result.armor_class.value, 12);
 });
 
+test("shield AC follows equipment, specific training and custom revocations", () => {
+  const id = crypto.randomUUID();
+  const equipment_id = crypto.randomUUID();
+  const other = crypto.randomUUID();
+  const catalogue = {
+    armor: new Map([
+      [equipment_id, { armor_class_modifier: 3, kind: "armor", type: "shield" }],
+      [other, { armor_class_modifier: 2, kind: "armor", type: "shield" }],
+    ]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    custom: [{ formula: "1", id: crypto.randomUUID(), operation: "add", target: "armor_class" }],
+    inventory: {
+      items: [
+        { equipment_id, equipped: true, id },
+        { equipment_id: other, equipped: true, id: crypto.randomUUID() },
+      ],
+    },
+  });
+  const ac = () => computeCharacterSheet(input, catalogue).armor_class;
+  assert.equal(ac().value, 15);
+  input.base.push({ operation: "grant", target: "proficiencies.armor_ids", value: other });
+  assert.equal(ac().value, 17);
+  input.base.push({
+    condition: "@dex_mod > 0",
+    operation: "grant",
+    target: "proficiencies.armor_types",
+    value: "shield",
+  });
+  assert.equal(ac().value, 18);
+  assert.deepEqual(ac().contributions.at(-2)?.origin, { id, kind: "equipment" });
+  input.custom.push({
+    description: "",
+    id: crypto.randomUUID(),
+    operation: "revoke",
+    target: "proficiencies.armor_types",
+    value: "shield",
+  });
+  assert.equal(ac().value, 17);
+  input.inventory.items[1]!.equipped = false;
+  assert.equal(ac().value, 15);
+  assert.equal(computeCharacterSheet(input).armor_class.value, 15);
+});
+
 test("conditional proficiencies use final statistics and retain source order", () => {
   const armor = { operation: "grant", target: "proficiencies.armor_types", value: "shield" };
   const input = characterSheetSchema.parse({

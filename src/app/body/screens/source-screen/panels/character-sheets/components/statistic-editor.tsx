@@ -118,6 +118,12 @@ export default function StatisticEditor({
     !preview.contributions.some((c) => c.origin.kind === "custom" && c.status === "error");
 
   function source(origin: ContributionOrigin) {
+    if (origin.kind === "equipment") {
+      const item = character.inventory.items.find((item) => item.id === origin.id);
+      return (
+        item?.name || (item && catalogue.armor.get(item.equipment_id)?.name[lang]) || t("equipment")
+      );
+    }
     if (origin.kind === "level")
       return [
         catalogue.character_class.get(origin.class_id)?.name[lang],

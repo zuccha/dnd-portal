@@ -5,6 +5,7 @@ import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { collectBackground } from "./background";
 import { collectLevels } from "./levels";
+import { collectShields } from "./shield";
 import { collectSpecies } from "./species";
 import type {
   CharacterSheet,
@@ -169,6 +170,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     feats,
     groups,
     proficiencies,
+    shields: collectShields(sheet, catalogue),
     spells,
     traits,
   };
