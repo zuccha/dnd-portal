@@ -10,6 +10,7 @@ import {
   createSwitchField,
 } from "../../resource-editor-form";
 import { createEquipmentEditor } from "../equipment-editor";
+import { createEquipmentUsageEditor } from "../equipment-usage-editor";
 
 //------------------------------------------------------------------------------
 // Item Editor
@@ -25,6 +26,7 @@ export function createItemEditor(form: Form<ItemFormData>) {
   // Equipment Editor
   //----------------------------------------------------------------------------
 
+  const UsageEditor = createEquipmentUsageEditor(form);
   const EquipmentEditor = createEquipmentEditor(form, itemModifierStore);
 
   //----------------------------------------------------------------------------
@@ -70,6 +72,7 @@ export function createItemEditor(form: Form<ItemFormData>) {
             <ConsumableField defaultValue={resource.is_consumable} flex={1} />
           </VStack>
         </HStack>
+        <UsageEditor resource={resource} />
       </EquipmentEditor>
     );
   };

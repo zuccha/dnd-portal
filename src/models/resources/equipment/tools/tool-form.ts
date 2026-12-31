@@ -8,6 +8,7 @@ import {
   type ResourceFormOutput,
 } from "../../resource-form";
 import { equipmentFormDataSchema, equipmentFormDataToResource } from "../equipment-form";
+import { equipmentUsageSchema } from "../equipment-usage";
 import type { Tool } from "./tool";
 
 //------------------------------------------------------------------------------
@@ -15,6 +16,7 @@ import type { Tool } from "./tool";
 //------------------------------------------------------------------------------
 
 export const toolFormDataSchema = equipmentFormDataSchema.extend({
+  ...equipmentUsageSchema.shape,
   ability: creatureAbilitySchema.default("strength"),
   craft_ids: z.array(z.uuid()).default([]),
   type: toolTypeSchema.default("artisan"),
@@ -36,6 +38,8 @@ export function toolFormDataToResource(
     ...base.resource,
     ability: data.ability,
     craft_ids: data.craft_ids,
+    equipment_area: data.equipment_area,
+    equipment_cost: data.equipment_area === null ? 1 : data.equipment_cost,
     type: data.type,
     utilize: createResourceFormDataI18nValue(data.utilize, lang),
   });

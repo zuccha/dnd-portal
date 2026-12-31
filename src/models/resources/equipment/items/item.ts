@@ -1,6 +1,7 @@
 import z from "zod";
 import { itemTypeSchema } from "../../../types/item-type";
 import { defaultEquipment, equipmentSchema, equipmentTranslationFields } from "../equipment";
+import { equipmentUsageSchema } from "../equipment-usage";
 import type { TranslationFields } from "../../resource";
 
 //------------------------------------------------------------------------------
@@ -8,6 +9,7 @@ import type { TranslationFields } from "../../resource";
 //------------------------------------------------------------------------------
 
 export const itemSchema = equipmentSchema.extend({
+  ...equipmentUsageSchema.shape,
   charges: z.number().nullish(),
   is_consumable: z.boolean(),
   kind: z.literal("item"),
@@ -25,6 +27,7 @@ export const defaultItem: Item = {
 
   charges: 0,
   is_consumable: false,
+  ...equipmentUsageSchema.parse({}),
   kind: "item",
   type: "other",
 };

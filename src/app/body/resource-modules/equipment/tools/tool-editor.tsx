@@ -13,6 +13,7 @@ import {
 } from "../../resource-editor-form";
 import { useResourceEditorLang } from "../../resource-editor-language-context";
 import { createEquipmentEditor } from "../equipment-editor";
+import { createEquipmentUsageEditor } from "../equipment-usage-editor";
 
 //------------------------------------------------------------------------------
 // Tool Editor
@@ -28,6 +29,7 @@ export function createToolEditor(form: Form<ToolFormData>) {
   // Equipment Editor
   //----------------------------------------------------------------------------
 
+  const UsageEditor = createEquipmentUsageEditor(form);
   const EquipmentEditor = createEquipmentEditor(form, toolModifierStore);
 
   //------------------------------------------------------------------------------
@@ -93,6 +95,7 @@ export function createToolEditor(form: Form<ToolFormData>) {
 
         <UtilizeField defaultValue={resource.utilize[lang] ?? ""} />
         <CraftIdsField defaultValue={resource.craft_ids} sourceId={sourceId} />
+        <UsageEditor resource={resource} />
       </EquipmentEditor>
     );
   };
