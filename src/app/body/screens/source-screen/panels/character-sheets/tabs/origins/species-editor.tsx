@@ -5,6 +5,7 @@ import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue"
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { resolveChoices } from "~/models/character-sheets/choices/resolve";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
+import { collectArmor } from "~/models/character-sheets/sources/armor";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import Field from "~/ui/field";
 import Search from "~/ui/search";
@@ -147,6 +148,7 @@ function speciesStepState(sheet: CharacterSheet, catalogue: SheetCatalogue) {
     sheet.levels.length,
     catalogue,
     sheet.illumination,
+    collectArmor(sheet, catalogue),
   ).answers.filter((a) => a.status !== "inactive");
   const valid =
     !!species &&

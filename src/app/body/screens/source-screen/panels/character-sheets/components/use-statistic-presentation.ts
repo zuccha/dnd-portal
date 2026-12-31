@@ -2,6 +2,7 @@ import { useContributionTargets } from "~/app/body/resource-modules/benefits/use
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
+import { equipmentLabels } from "~/models/character-sheets/equipment-variables";
 import { FormulaError } from "~/models/character-sheets/formula";
 import { readMeasurement } from "~/models/character-sheets/formulas/parser";
 import { tokenize } from "~/models/character-sheets/formulas/tokenizer";
@@ -153,6 +154,7 @@ const delimiters = new Map<string, [string, string]>([
 //------------------------------------------------------------------------------
 
 const labels = {
+  ...equipmentLabels,
   ",": { en: ",", it: ";" },
   "!=": { en: "≠", it: "≠" },
   "&&": { en: "and", it: "e" },

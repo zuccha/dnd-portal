@@ -2,6 +2,7 @@ import { validChoiceCondition } from "./references";
 import { choiceConditionMet, resolveChoices } from "./resolve";
 import { replacementRuleSchema, type Answers, type Choice, type ReplacementRule } from "./schema";
 import type { Illumination } from "../illumination";
+import type { collectArmor } from "../sources/armor";
 import type { SheetCatalogue } from "./resources";
 
 //------------------------------------------------------------------------------
@@ -26,6 +27,7 @@ export function validateReplacementRules(rules: ReplacementRule[], choices: Choi
 
 type ReplacementRequest = {
   answers: Answers;
+  armor?: ReturnType<typeof collectArmor>;
   catalogue?: SheetCatalogue;
   choices: Choice[];
   illumination?: Illumination;
@@ -41,6 +43,7 @@ type ReplacementRequest = {
 
 export function replaceChoices({
   answers,
+  armor,
   catalogue,
   illumination,
   choices,
@@ -50,10 +53,10 @@ export function replaceChoices({
   trigger,
 }: ReplacementRequest): Answers | undefined {
   if (rule.trigger !== trigger || validateReplacementRules([rule], choices)) return;
-  const before = resolveChoices(choices, answers, level, catalogue, illumination);
-  if (!choiceConditionMet(rule.condition, before, level, illumination)) return;
+  const before = resolveChoices(choices, answers, level, catalogue, illumination, armor);
+  if (!choiceConditionMet(rule.condition, before, level, illumination, armor)) return;
   const next = { ...answers, ...replacements };
-  const after = resolveChoices(choices, next, level, catalogue, illumination);
+  const after = resolveChoices(choices, next, level, catalogue, illumination, armor);
   let count = 0;
   for (const id of Object.keys(replacements)) {
     if (!rule.choice_ids.includes(id)) return;

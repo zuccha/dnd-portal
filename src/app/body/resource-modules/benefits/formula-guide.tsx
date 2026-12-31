@@ -1,6 +1,7 @@
 import { Box, Button, Code, HStack, Text, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { equipmentLabels } from "~/models/character-sheets/equipment-variables";
 import Input from "~/ui/input";
 import { formulaVariables } from "./use-contribution-targets";
 
@@ -17,6 +18,7 @@ export default function FormulaGuide() {
     { label: t("bright_light"), variable: "@bright_light" },
     { label: t("dim_light"), variable: "@dim_light" },
     { label: t("darkness"), variable: "@darkness" },
+    ...Object.keys(equipmentLabels).map((variable) => ({ label: t(variable), variable })),
     ...formulaVariables().map(({ target, variable }) => ({ label: target, variable })),
   ];
   const matches = variables.filter(({ label, variable }) =>
@@ -67,6 +69,7 @@ export default function FormulaGuide() {
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  ...equipmentLabels,
   bright_light: { en: "Bright Light", it: "Luce Intensa" },
   darkness: { en: "Darkness", it: "Oscurità" },
   dim_light: { en: "Dim Light", it: "Luce Fioca" },

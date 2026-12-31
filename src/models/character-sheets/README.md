@@ -58,6 +58,17 @@ Le variabili booleane `@bright_light`, `@dim_light` e `@darkness` corrispondono 
 logica booleana: con `null`, `!@bright_light` è falso. Per indicare penombra o
 oscurità usare `@dim_light || @darkness`.
 
+Le variabili booleane dell'equipaggiamento dipendono dagli oggetti equipaggiati
+e riconosciuti nel catalogo, indipendentemente dalla competenza:
+
+- `@wearing_armor`: indossa un'armatura, esclusi gli scudi.
+- `@wearing_light_armor`, `@wearing_medium_armor`, `@wearing_heavy_armor`: indossa
+  un'armatura rispettivamente leggera, media o pesante.
+- `@holding_shield`: impugna uno scudo.
+
+Per un beneficio che richiede sia l'assenza di armatura sia le mani libere
+da scudi, usare `!@wearing_armor && !@holding_shield`.
+
 Nella scheda, `@level` è il numero di voci in `levels`, anche per un personaggio
 multiclasse. È un dato di sola lettura. `@max_hp` è il risultato della statistica
 `hit_points.maximum`. I PF attuali (`hit_points.current`) e temporanei

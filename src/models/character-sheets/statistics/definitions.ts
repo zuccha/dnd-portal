@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { creatureAbilities } from "../../types/creature-ability";
 import { creatureSkills, skillToAbility } from "../../types/creature-skill";
+import { equipmentReferences } from "../equipment-variables";
 import { illuminationReferences } from "../illumination";
 
 //------------------------------------------------------------------------------
@@ -138,6 +139,7 @@ export const rollTargetSchema = characterStatisticSchema.refine(
 //------------------------------------------------------------------------------
 
 export const allowedStatisticReferences = {
+  ...equipmentReferences,
   ...illuminationReferences,
   ...Object.fromEntries(
     [

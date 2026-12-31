@@ -363,6 +363,45 @@ test("intrinsic stealth disadvantage persists with training and does not stack w
   assert.equal(stealth().advantage, undefined);
 });
 
+test("equipment conditions distinguish armor categories and shields without training", () => {
+  const types = ["light", "medium", "heavy", "shield"];
+  const items = types.map(() => ({ equipment_id: crypto.randomUUID(), id: crypto.randomUUID() }));
+  const catalogue = {
+    armor: new Map(
+      items.map(({ equipment_id }, i) => [
+        equipment_id,
+        {
+          armor_class_modifier: 0,
+          base_armor_class: 12,
+          kind: "armor",
+          type: types[i],
+        },
+      ]),
+    ),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      "@wearing_armor",
+      "@wearing_light_armor",
+      "@wearing_medium_armor",
+      "@wearing_heavy_armor",
+      "@holding_shield",
+    ].map((condition) => ({ condition, formula: "1", operation: "add", target: "initiative" })),
+    inventory: { items },
+  });
+  const states = () =>
+    computeCharacterSheet(input, catalogue)
+      .initiative.contributions.filter((entry) => entry.origin.kind === "base")
+      .map((entry) => entry.status === "applied");
+  assert.deepEqual(states(), [false, false, false, false, false]);
+  for (const [index, item] of input.inventory.items.entries()) {
+    item.equipped = true;
+    assert.deepEqual(states(), [index !== 3, index === 0, index === 1, index === 2, index === 3]);
+    item.equipped = false;
+  }
+});
+
 test("armor reduces walking speed once until all ability requirements are met", () => {
   const id = crypto.randomUUID();
   const equipment_id = crypto.randomUUID();

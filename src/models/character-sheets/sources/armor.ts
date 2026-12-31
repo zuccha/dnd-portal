@@ -11,11 +11,7 @@ import type { ApplyContribution } from "./collect";
 // Equipped Armor and Shields
 //------------------------------------------------------------------------------
 
-export function collectArmor(
-  sheet: CharacterSheet,
-  apply: ApplyContribution,
-  catalogue?: SheetCatalogue,
-) {
+export function collectArmor(sheet: CharacterSheet, catalogue?: SheetCatalogue) {
   const worn = [];
   const shields = [];
   for (const item of sheet.inventory.items) {
@@ -30,8 +26,18 @@ export function collectArmor(
       });
       continue;
     }
-    worn.push({ equipmentId: item.equipment_id, id: item.id, type: armor.type });
-    const origin = { id: item.id, kind: "equipment" } as const;
+    worn.push({ armor, equipmentId: item.equipment_id, id: item.id, type: armor.type });
+  }
+  return { shields, worn };
+}
+
+//------------------------------------------------------------------------------
+// Armor Contributions
+//------------------------------------------------------------------------------
+
+export function applyArmor({ worn }: ReturnType<typeof collectArmor>, apply: ApplyContribution) {
+  for (const { armor, id } of worn) {
+    const origin = { id, kind: "equipment" } as const;
     apply({ formula: armorClassFormula(armor), operation: "set", target: "armor_class" }, origin);
     if (armor.imposes_stealth_disadvantage) {
       apply({ operation: "disadvantage", target: "skills.stealth.modifier" }, origin);
@@ -52,7 +58,6 @@ export function collectArmor(
       );
     }
   }
-  return { shields, worn };
 }
 
 //------------------------------------------------------------------------------

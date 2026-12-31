@@ -2,10 +2,12 @@ import { z } from "zod";
 import { creatureAbilities, creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkills, creatureSkillSchema } from "../../types/creature-skill";
 import { matchesOption } from "../benefits/list";
+import { equipmentReferences, equipmentValues } from "../equipment-variables";
 import { compileFormula } from "../formula";
 import { illuminationReferences, illuminationValues, type Illumination } from "../illumination";
 import { matchesChoiceFilters, type SheetCatalogue } from "./resources";
 import { sourceReference, selectionId, resolveSelection } from "./sources";
+import type { collectArmor } from "../sources/armor";
 import type { Answers, Choice, ChoiceField, ChoiceSource } from "./schema";
 
 //------------------------------------------------------------------------------
@@ -77,15 +79,18 @@ export function choiceConditionMet(
   scope: ChoiceScope,
   level: number,
   illumination: Illumination = null,
+  armor?: ReturnType<typeof collectArmor>,
 ) {
   if (!condition) return true;
   try {
     return (
       compileFormula(bindFormula(condition, scope)!, {
         ...illuminationReferences,
+        ...equipmentReferences,
         "@level": "number",
       }).evaluate({
         ...illuminationValues(illumination),
+        ...equipmentValues(armor),
         "@level": level,
       }) === true
     );
@@ -104,6 +109,7 @@ export function resolveChoices(
   level: number,
   catalogue?: SheetCatalogue,
   illumination: Illumination = null,
+  armor?: ReturnType<typeof collectArmor>,
 ) {
   const scope: ChoiceScope = { answers: [], bindings: new Map(), formulas: new Map() };
   for (const choice of choices) {
@@ -120,7 +126,7 @@ export function resolveChoices(
     );
     const status =
       !matchesOption({ group: choice.requires_option }, scope.answers) ||
-      !choiceConditionMet(choice.condition, scope, level, illumination)
+      !choiceConditionMet(choice.condition, scope, level, illumination, armor)
         ? "inactive"
         : selected.length > choice.count || new Set(selected).size !== selected.length || !valid
           ? "invalid"

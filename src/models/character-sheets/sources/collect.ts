@@ -3,7 +3,7 @@ import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
-import { collectArmor } from "./armor";
+import { applyArmor, collectArmor } from "./armor";
 import { collectBackground } from "./background";
 import { collectLevels } from "./levels";
 import { collectSpecies } from "./species";
@@ -49,6 +49,7 @@ export type ApplyContribution = (
 //------------------------------------------------------------------------------
 
 export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCatalogue) {
+  const armor = collectArmor(sheet, catalogue);
   const feats: GrantedFeat[] = [];
   const revoked = new Set(
     sheet.custom.flatMap((entry) =>
@@ -106,6 +107,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
         sheet.levels.length,
         catalogue,
         sheet.illumination,
+        armor,
       );
       grant.benefits = resolvedBenefits(feat.benefits, scope);
       grant.choices = scope.answers;
@@ -145,11 +147,11 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   };
   for (const entry of sheet.base) collect(entry, { kind: "base" });
 
-  const species = collectSpecies(sheet, collect, catalogue);
+  const species = collectSpecies(sheet, collect, armor, catalogue);
   const backgroundToolVariant = collectBackground(sheet, collect, catalogue);
   const classes = collectLevels(sheet, collect, catalogue);
   for (const grant of pendingFeats) apply(...grant);
-  const armor = collectArmor(sheet, apply, catalogue);
+  applyArmor(armor, apply);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {

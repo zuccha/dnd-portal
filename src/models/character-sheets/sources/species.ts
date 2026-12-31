@@ -2,6 +2,7 @@ import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices } from "../choices/resolve";
 import type { CharacterSheet } from "../character-sheet";
 import type { SheetCatalogue } from "../choices/resources";
+import type { collectArmor } from "./armor";
 import type { ApplyContribution } from "./collect";
 
 //------------------------------------------------------------------------------
@@ -11,6 +12,7 @@ import type { ApplyContribution } from "./collect";
 export function collectSpecies(
   sheet: CharacterSheet,
   apply: ApplyContribution,
+  armor: ReturnType<typeof collectArmor>,
   catalogue?: SheetCatalogue,
 ) {
   const id = sheet.species?.id;
@@ -33,6 +35,7 @@ export function collectSpecies(
     sheet.levels.length,
     catalogue,
     sheet.illumination,
+    armor,
   );
   return {
     activatableBenefits: applyBenefits(species.benefits, origin, apply, scope),

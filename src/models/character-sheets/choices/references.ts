@@ -1,3 +1,4 @@
+import { equipmentReferences } from "../equipment-variables";
 import { compileFormula } from "../formula";
 import { illuminationReferences } from "../illumination";
 import { enumValues, validField } from "./resolve";
@@ -138,6 +139,7 @@ export function validChoiceCondition(condition: string | undefined, choices: Cho
     return (
       compileFormula(condition, {
         ...illuminationReferences,
+        ...equipmentReferences,
         "@level": "number",
         ...choiceVariables(choices),
       }).type === "boolean"

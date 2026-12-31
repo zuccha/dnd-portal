@@ -12,6 +12,7 @@ import {
   resolveSize,
   resolveTraits,
 } from "../contributions/traits";
+import { equipmentValues } from "../equipment-variables";
 import {
   compileFormula,
   type CompiledFormula,
@@ -107,6 +108,7 @@ export function resolveStatistics(
   const results: Record<string, ComputedStatistic> = {};
   const values: Record<string, FormulaValue> = {
     ...illuminationValues(sheet.illumination),
+    ...equipmentValues(armor),
     "@level": sheet.levels.length,
   };
   const graph: Record<string, { references: string[]; resolve: () => void }> = {};
