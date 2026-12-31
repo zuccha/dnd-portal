@@ -4,6 +4,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Benefit } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { explicitOptions } from "~/models/character-sheets/choices/sources";
+import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { createUuid } from "~/utils/uuid";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import BenefitEditor from "./benefit-editor";
@@ -16,6 +17,7 @@ import { useEditorList } from "./use-editor-list";
 
 type BenefitsEditorProps = {
   choices: Choice[];
+  references?: FormulaReferences;
   error?: string;
   onChange: (next: Benefit[]) => void;
   value: Benefit[];
@@ -25,7 +27,13 @@ type BenefitsEditorProps = {
 // Benefits Editor
 //------------------------------------------------------------------------------
 
-export default function BenefitsEditor({ choices, error, value, onChange }: BenefitsEditorProps) {
+export default function BenefitsEditor({
+  choices,
+  references,
+  error,
+  value,
+  onChange,
+}: BenefitsEditorProps) {
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
   const { add, entryProps, replace } = useEditorList(value, onChange);
@@ -76,6 +84,7 @@ export default function BenefitsEditor({ choices, error, value, onChange }: Bene
             invalid={invalid}
           >
             <BenefitEditor
+              references={references}
               choices={choices}
               error={error}
               value={item}

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { benefitSchema } from "../src/models/character-sheets/benefit.ts";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
+import {
+  equipmentSelfReferences,
+  validateBenefitList,
+} from "../src/models/character-sheets/validate-benefits.ts";
 
 //------------------------------------------------------------------------------
 // Sheet Fixture
@@ -361,6 +366,103 @@ test("intrinsic stealth disadvantage persists with training and does not stack w
   assert.equal(stealth().advantage, "disadvantage");
   input.inventory.items[0]!.equipped = false;
   assert.equal(stealth().advantage, undefined);
+});
+
+test("two copies of the same equipment keep independent choices", () => {
+  const equipment_id = crypto.randomUUID();
+  const choice = {
+    count: 1,
+    id: crypto.randomUUID(),
+    key: "training",
+    name: { en: "Training" },
+    sources: [{ enum: "skill", type: "enum", values: [] }],
+  };
+  const benefit = benefitSchema.parse({
+    contributions: [
+      { formula: "1", operation: "alternative", target: "skills.#training.proficiency" },
+    ],
+    id: crypto.randomUUID(),
+    name: { en: "Training" },
+  });
+  const catalogue = {
+    item: new Map([[equipment_id, { benefits: [benefit], choices: [choice], kind: "item" }]]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: {
+      items: ["insight", "perception"].map((skill) => ({
+        choices: { [choice.id]: [skill] },
+        equipment_id,
+        id: crypto.randomUUID(),
+      })),
+    },
+  });
+  const computed = computeCharacterSheet(input, catalogue);
+  assert.equal(computed.inventory.items.length, 2);
+  assert.equal(computed.skills.insight.proficiency.value, 1);
+  assert.equal(computed.skills.perception.proficiency.value, 1);
+});
+
+test("equipment binds conditions and spent uses to the carried instance", () => {
+  const equipment_id = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const second = crypto.randomUUID();
+  const bag = crypto.randomUUID();
+  const warehouse = crypto.randomUUID();
+  const benefit = benefitSchema.parse({
+    activation: { type: "action" },
+    condition: "$self.attuned && $self.equipped",
+    contributions: [{ formula: "2", operation: "add", target: "armor_class" }],
+    id: crypto.randomUUID(),
+    name: { en: "Guard" },
+    uses: { maximum: "2", recharge: [] },
+  });
+  const passive = benefitSchema.parse({
+    contributions: [
+      { condition: "$self.attuned", formula: "1", operation: "add", target: "initiative" },
+    ],
+    id: crypto.randomUUID(),
+    name: { en: "Alert" },
+  });
+  const data = { benefits: [benefit, passive], choices: [] };
+  assert.equal(validateBenefitList(data, equipmentSelfReferences), undefined);
+  assert.equal(validateBenefitList(data), "invalid_benefit");
+  const catalogue = {
+    item: new Map([[equipment_id, { ...data, kind: "item", required_attunement_slots: 1 }]]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: {
+      containers: [{ carried: false, id: warehouse, name: "Warehouse" }],
+      items: [
+        { attuned: true, equipment_id, equipped: true, id },
+        { attuned: true, container_id: bag, equipment_id, id: second },
+        { container_id: warehouse, equipment_id: crypto.randomUUID(), id: bag },
+      ],
+    },
+    spent_uses: { [`${id}/${benefit.id}`]: 1 },
+  });
+  const compute = () => computeCharacterSheet(input, catalogue);
+  const stored = compute();
+  assert.equal(stored.armor_class.value, 16);
+  assert.equal(stored.initiative.value, 5);
+  assert.equal(stored.attunement.used, 2);
+  assert.equal(stored.activatable_benefits.length, 1);
+  input.inventory.containers[0]!.carried = true;
+  const carried = compute();
+  assert.equal(carried.initiative.value, 6);
+  assert.equal(carried.armor_class.value, 16);
+  assert.deepEqual(
+    carried.activatable_benefits.map((b) => [b.status, b.spent]),
+    [
+      ["applied", 1],
+      ["condition_not_met", 0],
+    ],
+  );
+  input.inventory.items[0]!.attuned = false;
+  assert.equal(compute().armor_class.value, 14);
+  input.inventory.items[1]!.quantity = 0;
+  assert.equal(compute().initiative.value, 4);
 });
 
 test("equipment conditions distinguish armor categories and shields without training", () => {

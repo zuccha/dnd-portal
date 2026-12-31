@@ -9,6 +9,15 @@ import type { BenefitContribution } from "./benefit";
 import type { Choice } from "./choices/schema";
 
 //------------------------------------------------------------------------------
+// Equipment Benefit Conditions
+//------------------------------------------------------------------------------
+
+export const equipmentSelfReferences = {
+  "$self.attuned": "boolean",
+  "$self.equipped": "boolean",
+} as const;
+
+//------------------------------------------------------------------------------
 // Validate Formula
 //------------------------------------------------------------------------------
 
@@ -59,7 +68,11 @@ export function hasValidFormula(entry: BenefitContribution, choices: Choice[] = 
 // Validate Benefits
 //------------------------------------------------------------------------------
 
-export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
+export function validateBenefits(
+  benefits: Benefit[],
+  choices: Choice[] = [],
+  references?: FormulaReferences,
+) {
   for (const benefit of benefits) {
     const requirement = benefit.group;
     if (
@@ -85,7 +98,7 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
           !validRechargeFormula(condition, "boolean", choices),
       ) ||
       !isValidFormula(benefit.uses?.maximum, "number", choices) ||
-      !isValidFormula(benefit.condition, "boolean", choices)
+      !isValidFormula(benefit.condition, "boolean", choices, references)
     )
       return "invalid_benefit";
     for (const entry of benefit.contributions) {
@@ -120,7 +133,8 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
         if (!kind || !choiceReferences(choices, "resource", kind).includes(entry.value))
           return "invalid_benefit";
       }
-      if (!isValidFormula(entry.condition, "boolean", choices)) return "invalid_benefit";
+      if (!isValidFormula(entry.condition, "boolean", choices, references))
+        return "invalid_benefit";
       if (entry.operation === "add" && !isValidFormula(entry.maximum, "number", choices))
         return "invalid_benefit";
       if (!hasValidFormula(entry, choices)) return "invalid_benefit";
@@ -133,11 +147,14 @@ export function validateBenefits(benefits: Benefit[], choices: Choice[] = []) {
 // Validate Benefit List
 //------------------------------------------------------------------------------
 
-export function validateBenefitList({ benefits, choices }: BenefitData) {
+export function validateBenefitList(
+  { benefits, choices }: BenefitData,
+  references?: FormulaReferences,
+) {
   if (
     [choices, benefits].some((list) => new Set(list.map((e) => e.id)).size !== list.length) ||
     !choices.every((c, i) => validChoice(c, choices.slice(0, i)))
   )
     return "invalid_choice";
-  return validateBenefits(benefits, choices);
+  return validateBenefits(benefits, choices, references);
 }

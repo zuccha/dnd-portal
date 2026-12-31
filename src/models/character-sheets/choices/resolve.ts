@@ -63,11 +63,14 @@ export function validField(field: ChoiceField, value: unknown) {
 //------------------------------------------------------------------------------
 
 export function bindFormula(source: string | undefined, scope: ChoiceScope) {
-  if (!source?.includes("#")) return source;
-  return source.replace(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?/g, (key) => {
-    const value = scope.formulas.get(key);
-    return value === undefined ? key : `(${value})`;
-  });
+  if (!source) return source;
+  return source.replace(
+    /\$self\.\w+|#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?/g,
+    (key) => {
+      const value = scope.formulas.get(key);
+      return value === undefined ? key : `(${value})`;
+    },
+  );
 }
 
 //------------------------------------------------------------------------------

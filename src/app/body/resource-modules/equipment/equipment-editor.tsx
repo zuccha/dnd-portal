@@ -1,7 +1,12 @@
 import { HStack } from "@chakra-ui/react";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import useBooleanOptions from "~/hooks/use-boolean-options";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { validateReplacementRules } from "~/models/character-sheets/choices/replacements";
+import {
+  equipmentSelfReferences,
+  validateBenefitList,
+} from "~/models/character-sheets/validate-benefits";
 import type { Equipment } from "~/models/resources/equipment/equipment";
 import type { EquipmentFormData } from "~/models/resources/equipment/equipment-form";
 import type { ResourceOption } from "~/models/resources/resource";
@@ -11,6 +16,9 @@ import NumberInput from "~/ui/number-input";
 import Select from "~/ui/select";
 import WeightInput from "~/ui/weight-input";
 import type { Form } from "~/utils/form";
+import BenefitsEditor from "../benefits/benefits-editor";
+import ChoicesEditor from "../benefits/choices-editor";
+import ReplacementRulesEditor from "../benefits/replacement-rules-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
   createInputField,
@@ -205,10 +213,28 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
   }
 
   //----------------------------------------------------------------------------
+  // Benefits
+  //----------------------------------------------------------------------------
+
+  const useChoices = form.createUseField("choices");
+
+  //----------------------------------------------------------------------------
   // Equipment Editor
   //----------------------------------------------------------------------------
 
   return function EquipmentEditor({ children, resource, sourceId }: EquipmentEditorProps) {
+    const choices = useChoices(resource.choices);
+    const validateRules = useCallback(
+      (rules: typeof resource.replacement_rules) => validateReplacementRules(rules, choices.value),
+      [choices.value],
+    );
+    const rules = form.useField("replacement_rules", resource.replacement_rules, validateRules);
+    const validate = useCallback(
+      (benefits: typeof resource.benefits) =>
+        validateBenefitList({ benefits, choices: choices.value }, equipmentSelfReferences),
+      [choices.value],
+    );
+    const benefits = form.useField("benefits", resource.benefits, validate);
     const { lang } = useResourceEditorLang();
     const { value: magic } = useMagicField(resource.is_magic);
     const { value: requiredAttunementSlots } = useRequiredAttunementSlotsField(
@@ -239,6 +265,19 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
         {children}
 
         <ResourceEditor.Description resource={resource} />
+        <ChoicesEditor value={choices.value} onChange={choices.onValueChange} />
+        <ReplacementRulesEditor
+          choices={choices.value}
+          value={rules.value}
+          onChange={rules.onValueChange}
+        />
+        <BenefitsEditor
+          references={equipmentSelfReferences}
+          choices={choices.value}
+          error={benefits.error}
+          onChange={benefits.onValueChange}
+          value={benefits.value}
+        />
         <ModifiersField defaultValue={resource.modifier_ids} sourceId={sourceId} w="full" />
       </ResourceEditor>
     );

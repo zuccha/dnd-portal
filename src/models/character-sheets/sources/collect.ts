@@ -5,6 +5,7 @@ import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { applyArmor, collectArmor } from "./armor";
 import { collectBackground } from "./background";
+import { collectEquipmentBenefits } from "./equipment";
 import { collectLevels } from "./levels";
 import { collectSpecies } from "./species";
 import type {
@@ -152,6 +153,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const classes = collectLevels(sheet, collect, catalogue);
   for (const grant of pendingFeats) apply(...grant);
   applyArmor(armor, apply);
+  const equipmentUses = collectEquipmentBenefits(sheet, armor, apply, catalogue);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {
@@ -165,7 +167,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
 
   return {
     ...species,
-    activatableBenefits: [...species.activatableBenefits, ...featUses],
+    activatableBenefits: [...species.activatableBenefits, ...featUses, ...equipmentUses],
     armor,
     backgroundToolVariant,
     classes,

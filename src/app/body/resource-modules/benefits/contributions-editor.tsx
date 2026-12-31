@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import type { FormulaReferences } from "~/models/character-sheets/formula";
 import IconButton from "~/ui/icon-button";
 import SortableListDropIndicator from "~/ui/sortable-list-drop-indicator";
 import SortableListHandle from "~/ui/sortable-list-handle";
@@ -15,6 +16,7 @@ import ContributionEditor from "./contribution-editor";
 
 type ContributionsEditorProps = {
   choices: Choice[];
+  references?: FormulaReferences;
   onChange: (next: BenefitContribution[]) => void;
   value: BenefitContribution[];
 };
@@ -25,6 +27,7 @@ type ContributionsEditorProps = {
 
 export default function ContributionsEditor({
   choices,
+  references,
   onChange,
   value,
 }: ContributionsEditorProps) {
@@ -68,6 +71,7 @@ export default function ContributionsEditor({
               {dropPosition && <SortableListDropIndicator gap={1.5} position={dropPosition} />}
               <SortableListHandle h={8} w={8} label={t("move")} {...dragHandleProps} />
               <ContributionEditor
+                references={references}
                 choices={choices}
                 value={entry}
                 onChange={(next) =>

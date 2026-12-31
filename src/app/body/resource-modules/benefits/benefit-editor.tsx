@@ -2,6 +2,7 @@ import { Input as NumberInput, HStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { Benefit } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
 import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
@@ -19,6 +20,7 @@ import FormulaInput from "./formula-input";
 
 type BenefitEditorProps = {
   choices: Choice[];
+  references?: FormulaReferences;
   error?: string;
   onChange: (value: Benefit) => void;
   value: Benefit;
@@ -28,7 +30,13 @@ type BenefitEditorProps = {
 // Benefit Editor
 //------------------------------------------------------------------------------
 
-export default function BenefitEditor({ choices, error, onChange, value }: BenefitEditorProps) {
+export default function BenefitEditor({
+  choices,
+  references,
+  error,
+  onChange,
+  value,
+}: BenefitEditorProps) {
   const { activation, condition, description, name, uses } = value;
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
@@ -91,7 +99,7 @@ export default function BenefitEditor({ choices, error, onChange, value }: Benef
       <FormulaInput
         resultType="boolean"
         aria-label={t("condition")}
-        aria-invalid={!isValidFormula(condition, "boolean", choices)}
+        aria-invalid={!isValidFormula(condition, "boolean", choices, references)}
         placeholder={t("condition")}
         size="xs"
         value={condition ?? ""}
@@ -107,6 +115,7 @@ export default function BenefitEditor({ choices, error, onChange, value }: Benef
         onChange={(description_variants) => update({ description_variants })}
       />
       <ContributionsEditor
+        references={references}
         choices={choices}
         value={value.contributions}
         onChange={(contributions) => update({ contributions })}

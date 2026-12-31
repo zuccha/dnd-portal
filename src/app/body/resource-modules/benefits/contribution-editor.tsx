@@ -9,6 +9,7 @@ import {
   withTarget,
   withOperation,
 } from "~/models/character-sheets/contributions/targets";
+import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
@@ -27,6 +28,7 @@ import { useContributionTargets } from "./use-contribution-targets";
 
 type ContributionEditorProps = {
   choices: Choice[];
+  references?: FormulaReferences;
   onChange: (value: BenefitContribution) => void;
   onRemove: () => void;
   value: BenefitContribution;
@@ -38,6 +40,7 @@ type ContributionEditorProps = {
 
 export default function ContributionEditor({
   choices,
+  references,
   onChange,
   onRemove,
   value,
@@ -164,7 +167,7 @@ export default function ContributionEditor({
             resultType="boolean"
             size="xs"
             aria-label={t("condition")}
-            aria-invalid={!!condition && !isValidFormula(condition, "boolean", choices)}
+            aria-invalid={!!condition && !isValidFormula(condition, "boolean", choices, references)}
             placeholder={t("condition")}
             value={condition ?? ""}
             onValueChange={(text) => onChange({ ...value, condition: text || undefined })}

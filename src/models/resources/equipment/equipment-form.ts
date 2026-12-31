@@ -25,11 +25,14 @@ export type EquipmentFormDataPatch = {
 
 export const equipmentFormDataSchema = resourceFormDataSchema.extend({
   attunement_notes: z.string().default(""),
+  benefits: equipmentSchema.shape.benefits,
+  choices: equipmentSchema.shape.choices,
   container: equipmentSchema.shape.container,
   cost: z.number().nullable().default(0),
   is_magic: z.boolean().default(false),
   modifier_ids: z.array(z.uuid()).default([]),
   rarity: equipmentRaritySchema.default("common"),
+  replacement_rules: equipmentSchema.shape.replacement_rules,
   required_attunement_slots: z.number().default(0),
   weight: z.number().nullable().default(0),
 });
@@ -47,11 +50,14 @@ export function equipmentFormDataToResource(
   const resource = createResourceFormDataPatch({
     ...resourceFormDataToResource(data, lang),
     attunement_notes: createResourceFormDataI18nValue(data.attunement_notes, lang),
+    benefits: data.benefits,
+    choices: data.choices,
     container: data.container,
     cost: data.cost,
     is_magic: data.is_magic,
     modifier_ids: data.modifier_ids,
     rarity: data.rarity,
+    replacement_rules: data.replacement_rules,
     required_attunement_slots: data.required_attunement_slots,
     weight: data.weight,
   });

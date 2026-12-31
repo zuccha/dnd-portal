@@ -69,6 +69,13 @@ e riconosciuti nel catalogo, indipendentemente dalla competenza:
 Per un beneficio che richiede sia l'assenza di armatura sia le mani libere
 da scudi, usare `!@wearing_armor && !@holding_shield`.
 
+Nelle condizioni dei benefici di equipaggiamento e dei loro contributi,
+`$self.equipped` e `$self.attuned` indicano lo stato del singolo esemplare.
+Per esempio, l'Anello di Protezione richiede `$self.equipped && $self.attuned`.
+Una condizione vuota richiede soltanto che l'oggetto sia trasportato.
+Le voci con quantità zero e gli oggetti in un contenitore non trasportato,
+anche annidati, non conferiscono benefici. Il deposito non interrompe la sintonia.
+
 Nella scheda, `@level` è il numero di voci in `levels`, anche per un personaggio
 multiclasse. È un dato di sola lettura. `@max_hp` è il risultato della statistica
 `hit_points.maximum`. I PF attuali (`hit_points.current`) e temporanei

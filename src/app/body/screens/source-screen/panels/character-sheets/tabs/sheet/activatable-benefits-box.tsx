@@ -39,7 +39,11 @@ export default function ActivatableBenefitsBox({
   const [expandedId, setExpandedId] = useState<string>();
   const interpolate = useChoiceText(lang);
   const active = activatableBenefits
-    .filter((row) => row.status === "applied")
+    .filter(
+      (row) =>
+        row.status === "applied" ||
+        (row.origin.kind === "equipment" && row.status === "condition_not_met"),
+    )
     .map(({ name, ...row }) => ({
       ...row,
       label: translate(name, lang, Object.values(name).find(Boolean) ?? t("unnamed")),
@@ -99,11 +103,13 @@ export default function ActivatableBenefitsBox({
                     </chakra.span>
                   );
                   const open = expandedId === id;
+                  const unavailable = row.status !== "applied";
                   return (
                     <Fragment key={id}>
                       <chakra.tr
                         bg="bg.panel"
                         borderWidth="thin"
+                        opacity={unavailable ? 0.55 : 1}
                         cursor={text ? "pointer" : undefined}
                         onClick={(event) => {
                           if (!text || (event.target as HTMLElement).closest("input")) return;
@@ -111,12 +117,14 @@ export default function ActivatableBenefitsBox({
                         }}
                       >
                         <chakra.td w="1%" whiteSpace="nowrap" px={3} py={2} textAlign="center">
-                          <BenefitUses
-                            benefit={row}
-                            label={label}
-                            onChange={onChange}
-                            palette={palette}
-                          />
+                          <chakra.fieldset disabled={unavailable} border="none" p={0} m={0}>
+                            <BenefitUses
+                              benefit={row}
+                              label={label}
+                              onChange={onChange}
+                              palette={palette}
+                            />
+                          </chakra.fieldset>
                         </chakra.td>
                         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
                           <Tooltip content={circumstance} disabled={!circumstance} showArrow>

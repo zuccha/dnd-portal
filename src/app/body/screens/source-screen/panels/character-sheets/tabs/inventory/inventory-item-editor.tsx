@@ -3,31 +3,56 @@ import { useState } from "react";
 import ResourceLinkSearchDialog from "~/app/body/resource-modules/resource-link-search-dialog";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import { resolveChoices } from "~/models/character-sheets/choices/resolve";
+import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
+import type { Answers } from "~/models/character-sheets/choices/schema";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { collectArmor } from "~/models/character-sheets/sources/armor";
 import { serializeResourceLink } from "~/models/resources/resource-link";
 import Button from "~/ui/button";
 import Field from "~/ui/field";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
+import ChoiceFields from "../../components/choice-fields";
 
 //------------------------------------------------------------------------------
 // Inventory Item Editor Props
 //------------------------------------------------------------------------------
 
 type InventoryItemEditorProps = {
+  catalogue: SheetCatalogue;
+  character: CharacterSheet;
   item: ComputedCharacterSheet["inventory"]["items"][number];
   onClose: () => void;
-  onSave: (name: string | null, notes: string, quantity: number) => void;
+  onSave: (name: string | null, notes: string, quantity: number, choices?: Answers) => void;
 };
 
 //------------------------------------------------------------------------------
 // Inventory Item Editor
 //------------------------------------------------------------------------------
 
-export default function InventoryItemEditor({ item, onClose, onSave }: InventoryItemEditorProps) {
+export default function InventoryItemEditor({
+  catalogue,
+  character,
+  item,
+  onClose,
+  onSave,
+}: InventoryItemEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const resources = useActiveSourceReferenceResources();
   const [name, setName] = useState(item.name ?? "");
   const [notes, setNotes] = useState(item.notes);
+  const [choices, setChoices] = useState(item.choices);
+  const answers = item.resource?.choices.length
+    ? resolveChoices(
+        item.resource.choices,
+        choices ?? {},
+        character.levels.length,
+        catalogue,
+        character.illumination,
+        collectArmor(character, catalogue),
+      ).answers
+    : [];
   const [amount, setAmount] = useState("1");
   const quantity = item.quantity > 1 ? Number(amount) : item.quantity;
   const valid =
@@ -82,6 +107,12 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
                     onChange={(e) => setName(e.target.value)}
                   />
                 </Field>
+                <ChoiceFields
+                  answers={answers}
+                  resources={resources}
+                  catalogue={catalogue}
+                  onChange={(key, selected) => setChoices({ ...choices, [key]: selected })}
+                />
                 <RichTextTextareaField
                   id="inventory-item-notes"
                   aria-label={t("notes")}
@@ -114,9 +145,13 @@ export default function InventoryItemEditor({ item, onClose, onSave }: Inventory
                 {t("cancel")}
               </Button>
               <Button
-                disabled={!valid || (customName === item.name && notes === item.notes)}
+                disabled={
+                  !valid ||
+                  answers.some((a) => a.status === "invalid" || a.status === "incomplete") ||
+                  (customName === item.name && notes === item.notes && choices === item.choices)
+                }
                 onClick={() => {
-                  onSave(customName, notes, quantity);
+                  onSave(customName, notes, quantity, choices);
                   onClose();
                 }}
               >

@@ -6,6 +6,7 @@ import { useFormatGrams } from "~/measures/weight";
 import { italic } from "~/ui/rich-text-page";
 import { formatNumber } from "~/utils/number";
 import { useTranslateEquipmentRarity } from "../../types/equipment-rarity";
+import { describeBenefits } from "../describe-benefits";
 import {
   type ResourceLocalizationContext,
   formatDescription,
@@ -116,7 +117,15 @@ export function localizeEquipment<E extends Equipment>(
 
   return {
     ...localizedResource,
-    description: formatDescription(attunement, localizedResource.description),
+    description: formatDescription(
+      attunement,
+      describeBenefits(
+        localizedResource.description,
+        equipment.benefits,
+        equipment.choices,
+        context,
+      ),
+    ),
 
     attunement: {
       label: context.t("attunement.label"),

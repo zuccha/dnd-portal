@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getEquipmentUsage } from "../resources/equipment/equipment-usage";
+import { answersSchema } from "./choices/schema";
 import type { CharacterSheet } from "./character-sheet";
 import type { SheetCatalogue } from "./choices/resources";
 
@@ -9,6 +10,7 @@ import type { SheetCatalogue } from "./choices/resources";
 
 export const inventoryItemSchema = z
   .object({
+    choices: answersSchema.removeDefault().optional(),
     attuned: z.boolean().default(false),
     container_id: z.uuid().nullable().default(null),
     equipment_id: z.uuid(),
@@ -37,7 +39,12 @@ export function mergeInventoryItems(
   const stacks = new Map<string, number>();
   const result: InventoryItem[] = [];
   for (const item of items) {
-    if (occupied.has(item.id) || item.attuned || item.equipped) {
+    if (
+      occupied.has(item.id) ||
+      item.attuned ||
+      item.equipped ||
+      (item.choices && Object.keys(item.choices).length)
+    ) {
       result.push(item);
       continue;
     }
@@ -62,7 +69,7 @@ export function mergeInventoryItems(
 export function editInventoryItem(
   items: InventoryItem[],
   id: string,
-  changes: Pick<InventoryItem, "name" | "notes">,
+  changes: Pick<InventoryItem, "choices" | "name" | "notes">,
   quantity: number,
   splitId: string,
 ): InventoryItem[] {
@@ -126,7 +133,7 @@ export function setInventoryItemState(
 // Equipment Lookup
 //------------------------------------------------------------------------------
 
-function equipment(id: string, catalogue?: SheetCatalogue) {
+export function equipment(id: string, catalogue?: SheetCatalogue) {
   return (
     catalogue?.armor?.get(id) ??
     catalogue?.weapon?.get(id) ??

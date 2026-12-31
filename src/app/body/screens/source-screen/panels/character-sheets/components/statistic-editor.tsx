@@ -31,6 +31,7 @@ import {
   sizeContributionOptions,
   withOperation,
 } from "~/models/character-sheets/contributions/targets";
+import { equipment } from "~/models/character-sheets/inventory";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
@@ -120,9 +121,11 @@ export default function StatisticEditor({
   function source(origin: ContributionOrigin) {
     if (origin.kind === "equipment") {
       const item = character.inventory.items.find((item) => item.id === origin.id);
-      return (
-        item?.name || (item && catalogue.armor.get(item.equipment_id)?.name[lang]) || t("equipment")
-      );
+      const resource = item && equipment(item.equipment_id, catalogue);
+      const benefit = resource?.benefits.find((b) => b.id === origin.benefit_id);
+      return [item?.name || resource?.name[lang] || t("equipment"), benefit?.name[lang]]
+        .filter(Boolean)
+        .join(" · ");
     }
     if (origin.kind === "level")
       return [
