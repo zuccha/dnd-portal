@@ -3,6 +3,7 @@ import {
   type ComputedStatistic,
   type StatisticContribution,
 } from "../contribution";
+import { computeTraits } from "../contributions/traits";
 import {
   compileFormula,
   type CompiledFormula,
@@ -11,7 +12,21 @@ import {
 } from "../formula";
 import { illuminationValues, type Illumination } from "../illumination";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
+import type { CreatureSize } from "../../types/creature-size";
 import type { FormulaValue } from "../formula";
+
+//------------------------------------------------------------------------------
+// Carrying Capacity in Grams per Strength Point
+//------------------------------------------------------------------------------
+
+const carryingMultipliers: Record<CreatureSize, number> = {
+  gargantuan: 60000,
+  huge: 30000,
+  large: 15000,
+  medium: 7500,
+  small: 7500,
+  tiny: 3750,
+};
 
 //------------------------------------------------------------------------------
 // Default Contributions
@@ -65,6 +80,7 @@ function referencesFor(source: string, compiled: Map<string, CompiledFormula>) {
 function collectDependencies(
   groups: Record<string, StatisticContribution[]>,
   compiled: Map<string, CompiledFormula>,
+  sizeTraits: Parameters<typeof computeTraits>[0],
 ) {
   const graph: Record<string, { references: string[] }> = {};
   for (const { maximum, variable } of Object.values(statistics)) {
@@ -78,6 +94,11 @@ function collectDependencies(
     graph[variable] = { references: [...dependencies] };
   }
 
+  graph["@carrying_multiplier"] = {
+    references: sizeTraits.flatMap((entry) =>
+      entry.condition ? referencesFor(entry.condition, compiled) : [],
+    ),
+  };
   return formulaDependencyOrder(graph);
 }
 
@@ -88,7 +109,8 @@ function collectDependencies(
 export function resolveStatistics(
   groups: Record<string, StatisticContribution[]>,
   level: number,
-  illumination: Illumination = null,
+  illumination: Illumination,
+  traits: Parameters<typeof computeTraits>[0],
 ) {
   const compiled = new Map<string, CompiledFormula>();
   const results: Record<string, ComputedStatistic> = {};
@@ -96,7 +118,13 @@ export function resolveStatistics(
     ...illuminationValues(illumination),
     "@level": level,
   };
-  for (const key of collectDependencies(groups, compiled)) {
+  const sizeTraits = traits.filter((entry) => entry.target !== "alignment");
+  for (const key of collectDependencies(groups, compiled, sizeTraits)) {
+    if (key === "@carrying_multiplier") {
+      const { size } = computeTraits(sizeTraits, values).carrying_capacity;
+      if (size) values[key] = carryingMultipliers[size];
+      continue;
+    }
     const result = computeStatistic(
       { contributions: groups[key]! },
       allowedStatisticReferences,

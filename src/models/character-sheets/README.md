@@ -398,6 +398,20 @@ dalla radice del progetto:
 npm test
 ```
 
+## Capacità di carico
+
+La taglia di trasporto (`carrying_capacity.size`) segue la taglia del personaggio
+salvo contributi specifici. Il DSL ne ricava `@carrying_multiplier`, il carico in grammi
+per punto di Forza: 3750 per Minuscola, 7500 per Piccola e Media, 15000 per
+Grande, 30000 per Enorme e 60000 per Mastodontica.
+Se la taglia di trasporto manca, il moltiplicatore non è disponibile.
+
+- `carrying_capacity.maximum` (`@carrying_capacity`): `@str * @carrying_multiplier`.
+- `carrying_capacity.drag_lift_push` (`@drag_lift_push`): `@str * @carrying_multiplier * 2`.
+
+I limiti sono indipendenti. Il peso trasportato è la somma del peso degli oggetti
+trasportati e, se abilitato, delle monete. Un peso nullo vale zero. Superare il limite non modifica la velocità.
+
 ## Capacità di equipaggiamento
 
 Ogni area ha una statistica numerica `equipment_capacity.<area>`, disponibile

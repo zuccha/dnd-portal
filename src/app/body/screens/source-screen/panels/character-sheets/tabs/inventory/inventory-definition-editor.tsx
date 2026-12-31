@@ -63,6 +63,7 @@ export default function InventoryDefinitionEditor({
     collected.groups,
     character.levels.length,
     character.illumination,
+    collected.traits,
   );
   const entries = evaluateConditions<(typeof collected)[typeof target][number]>(
     collected[target],

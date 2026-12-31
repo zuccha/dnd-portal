@@ -11,9 +11,12 @@ import type { StatisticControls } from "./statistic-value";
 //------------------------------------------------------------------------------
 
 type TraitValueProps = {
-  computed: Pick<ComputedCharacterSheet, "alignment" | "size" | "trait_contributions">;
+  computed: Pick<
+    ComputedCharacterSheet,
+    "alignment" | "size" | "trait_contributions" | "carrying_capacity"
+  >;
   editor: StatisticControls;
-  target: "alignment" | "size";
+  target: "alignment" | "size" | "carrying_capacity.size";
 };
 
 //------------------------------------------------------------------------------
@@ -31,10 +34,12 @@ export default function TraitValue({
   const custom = computed.trait_contributions.some(
     (c) => c.target === target && c.origin.kind === "custom",
   );
+  const selectedSize =
+    target === "carrying_capacity.size" ? computed.carrying_capacity.size : computed.size;
   const value =
-    target === "size"
-      ? computed.size && size(computed.size)
-      : computed.alignment && alignment(computed.alignment);
+    target === "alignment"
+      ? computed.alignment && alignment(computed.alignment)
+      : selectedSize && size(selectedSize);
   return (
     <Tooltip disabled={!custom} content={t("custom")} showArrow>
       <chakra.button
@@ -56,7 +61,8 @@ export default function TraitValue({
 //------------------------------------------------------------------------------
 
 const labels = {
-  alignment: { en: "Alignment", it: "Allineamento" },
-  custom: { en: "Custom contributions", it: "Contributi personalizzati" },
-  size: { en: "Size", it: "Taglia" },
+  "carrying_capacity.size": { en: "Carrying size", it: "Taglia per il trasporto" },
+  "alignment": { en: "Alignment", it: "Allineamento" },
+  "custom": { en: "Custom contributions", it: "Contributi personalizzati" },
+  "size": { en: "Size", it: "Taglia" },
 };

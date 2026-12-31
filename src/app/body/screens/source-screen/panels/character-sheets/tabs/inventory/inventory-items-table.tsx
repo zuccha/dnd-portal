@@ -64,7 +64,7 @@ export default function InventoryItemsTable({
   const [moving, setMoving] = useState<string>();
   const drag = useInventoryDrag(destinations, onMove, setMoving);
   const [expanded, setExpanded] = useState<string>();
-  const { items, carried_weight_g: totalWeight, partial_weight: partial } = inventory;
+  const { items, carried_weight_g: totalWeight } = inventory;
   const entries = items
     .map((item) => ({
       ...item,
@@ -113,7 +113,7 @@ export default function InventoryItemsTable({
               {!group.carried && ` · ${t("stored")}`}
             </Span>
           ),
-          weight: `${group.partial ? "≥ " : ""}${weight}${capacity ? ` / ${capacity}` : ""}`,
+          weight: `${weight}${capacity ? ` / ${capacity}` : ""}`,
         };
       })
     : categories
@@ -158,7 +158,7 @@ export default function InventoryItemsTable({
         empty={t("empty")}
         footer={
           <chakra.div textAlign="end" px={3} fontSize="sm" fontWeight="semibold">
-            {t(partial ? "partial" : "total")}: {formatWeight(totalWeight)}
+            {t("total")}: {formatWeight(totalWeight)}
           </chakra.div>
         }
       >
@@ -379,11 +379,10 @@ const labels = {
   noTargets: { en: "No available destinations", it: "Nessuna destinazione disponibile" },
   attunement: { en: "Attunement", it: "Sintonia" },
   equipment: { en: "Equipment", it: "Equipaggiamento" },
-  partial: { en: "Partial weight", it: "Peso parziale" },
   quantity: { en: "Qty", it: "Qtà" },
   stored: { en: "Not carried", it: "Non trasportato" },
   tool: { en: "Tools", it: "Strumenti" },
-  total: { en: "Carried weight", it: "Peso trasportato" },
+  total: { en: "Carried items", it: "Peso degli oggetti trasportati" },
   virtual: { en: "Virtual container", it: "Contenitore virtuale" },
   weapon: { en: "Weapons", it: "Armi" },
   weight: { en: "Weight", it: "Peso" },

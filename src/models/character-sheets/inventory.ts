@@ -236,7 +236,7 @@ export function computeInventoryItems(
       attunement_cost: Math.max(0, resource?.required_attunement_slots ?? 0),
       occupied: occupied.has(item.id),
       resource,
-      weight_g: resource?.weight == null ? null : resource.weight * item.quantity,
+      weight_g: (resource?.weight ?? 0) * item.quantity,
     };
   });
 
@@ -261,35 +261,30 @@ export function computeInventoryItems(
       carried,
       id,
       name,
-      partial: false,
       path,
       weight_g: 0,
     };
     groups.push(group);
     for (const item of items) {
       if (item.container_id !== id) continue;
-      group.weight_g += item.weight_g ?? 0;
-      if (item.weight_g === null) group.partial = true;
+      group.weight_g += item.weight_g;
       const container = containers.get(item.id);
       if (!container) continue;
       const contents = visit(item.id, null, carried, [...path, item.id]);
       group.weight_g += contents.weight_g * container.weight_multiplier;
-      if (contents.partial && container.weight_multiplier !== 0) group.partial = true;
     }
     return group;
   }
 
   const root = visit(null, null, true, []);
   let carried_weight_g = root.weight_g;
-  let partial_weight = root.partial;
   for (const container of inventory.containers) {
     const group = visit(container.id, container.name, container.carried, [container.id]);
     if (container.carried) {
       carried_weight_g += group.weight_g;
-      partial_weight ||= group.partial;
     }
   }
-  return { carried_weight_g, groups, items, partial_weight };
+  return { carried_weight_g, groups, items };
 }
 
 //------------------------------------------------------------------------------
@@ -301,7 +296,6 @@ type InventoryGroup = {
   carried: boolean;
   id: string | null;
   name: string | null;
-  partial: boolean;
   path: string[];
   weight_g: number;
 };

@@ -46,6 +46,11 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   armor_class: ComputedStatistic;
   attunement: { maximum: ComputedStatistic; used: number };
   background_tool_variant_id: string | null;
+  carrying_capacity: {
+    current: number;
+    drag_lift_push: ComputedStatistic;
+    maximum: ComputedStatistic;
+  };
   choice_issues: ReturnType<typeof choiceIssues>;
   choices: ReturnType<typeof collectContributions>["choices"];
   classes: ComputedCharacterClass[];
@@ -99,7 +104,12 @@ export function computeCharacterSheet(
   catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   const contributions = collectContributions(sheet, catalogue);
-  const resolved = resolveStatistics(contributions.groups, sheet.levels.length, sheet.illumination);
+  const resolved = resolveStatistics(
+    contributions.groups,
+    sheet.levels.length,
+    sheet.illumination,
+    contributions.traits,
+  );
   return buildComputedCharacterSheet(sheet, contributions, resolved, catalogue);
 }
 
@@ -147,6 +157,7 @@ function buildComputedCharacterSheet(
   const activeFeats = evaluateConditions(feats, values).filter(
     (grant) => grant.status === "applied",
   );
+  const coins = computeCurrencies(currencies, values, sheet.inventory);
   const inventory = computeInventoryItems(sheet.inventory, catalogue);
   const computedTraits = computeTraits(traits, values);
 
@@ -172,6 +183,12 @@ function buildComputedCharacterSheet(
     classes,
     ...computeDefenses(defenses, values, catalogue),
     ...computedTraits,
+    carrying_capacity: {
+      ...computedTraits.carrying_capacity,
+      current: inventory.carried_weight_g + coins.weight_g,
+      drag_lift_push: resultFor("carrying_capacity.drag_lift_push"),
+      maximum: resultFor("carrying_capacity.maximum"),
+    },
     equipment_capacity: {
       accessory: resultFor("equipment_capacity.accessory"),
       armor: resultFor("equipment_capacity.armor"),
@@ -188,7 +205,7 @@ function buildComputedCharacterSheet(
     })),
     height_cm: resultFor("height_cm"),
     inventory: {
-      ...computeCurrencies(currencies, values, sheet.inventory),
+      ...coins,
       ...inventory,
     },
     hit_points: {

@@ -74,6 +74,16 @@ const definitions = {
   "age": { variable: "@age" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
   "attunement.maximum": { default: "3", variable: "@max_attunement" },
+  "carrying_capacity.drag_lift_push": {
+    default: "@str * @carrying_multiplier * 2",
+    measure: "weight",
+    variable: "@drag_lift_push",
+  },
+  "carrying_capacity.maximum": {
+    default: "@str * @carrying_multiplier",
+    measure: "weight",
+    variable: "@carrying_capacity",
+  },
   "equipment_capacity.accessory": { default: "-1", variable: "@accessory_capacity" },
   "equipment_capacity.armor": { default: "1", variable: "@armor_capacity" },
   "equipment_capacity.cloak": { default: "1", variable: "@cloak_capacity" },
@@ -130,9 +140,10 @@ export const rollTargetSchema = characterStatisticSchema.refine(
 export const allowedStatisticReferences = {
   ...illuminationReferences,
   ...Object.fromEntries(
-    [...Object.values(statistics), { variable: "@level" }].map(({ variable }) => [
-      variable,
-      "number" as const,
-    ]),
+    [
+      ...Object.values(statistics),
+      { variable: "@level" },
+      { variable: "@carrying_multiplier" },
+    ].map(({ variable }) => [variable, "number" as const]),
   ),
 };

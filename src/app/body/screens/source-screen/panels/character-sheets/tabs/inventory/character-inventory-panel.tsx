@@ -33,6 +33,7 @@ import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
 import { useEquipment } from "../../components/use-equipment";
 import AttunementBox from "./attunement-box";
+import CarryingCapacityBox from "./carrying-capacity-box";
 import EquipmentSlotsBox from "./equipment-slots-box";
 import InventoryContainerEditor from "./inventory-container-editor";
 import InventoryDefinitionEditor from "./inventory-definition-editor";
@@ -46,13 +47,11 @@ import type { StatisticControls } from "../../components/statistic-value";
 //------------------------------------------------------------------------------
 
 type CharacterInventoryPanelProps = {
-  attunement: ComputedCharacterSheet["attunement"];
-  capacities: ComputedCharacterSheet["equipment_capacity"];
+  computed: ComputedCharacterSheet;
   editor: StatisticControls;
   catalogue: SheetCatalogue;
   character: CharacterSheet;
   palette: Palette;
-  inventory: ComputedCharacterSheet["inventory"];
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
 };
 
@@ -61,15 +60,14 @@ type CharacterInventoryPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterInventoryPanel({
-  attunement,
-  capacities,
+  computed,
   editor,
   catalogue,
   character,
-  inventory,
   onChange,
   palette,
 }: CharacterInventoryPanelProps) {
+  const { attunement, equipment_capacity: capacities, inventory } = computed;
   const { lang, t } = useI18nLangContext(labels);
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const [editingItemId, setEditingItemId] = useState<string>();
@@ -270,6 +268,7 @@ export default function CharacterInventoryPanel({
             names={names}
             onEnd={(id) => attune(id, false)}
           />
+          <CarryingCapacityBox computed={computed} editor={editor} />
         </VStack>
         <Box minW={0}>
           {adding && (

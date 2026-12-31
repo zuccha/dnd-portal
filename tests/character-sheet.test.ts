@@ -614,7 +614,7 @@ test("inventory retains distinct instances, quantities and missing references", 
   const result = computeCharacterSheet(parsed, catalogue).inventory.items;
   assert.deepEqual(
     result.map((item) => item.weight_g),
-    [1500, 500, null],
+    [1500, 500, 0],
   );
   assert.equal(result[1]?.name, "Dawn");
   assert.equal(result[0]?.resource, weapon);
@@ -742,7 +742,7 @@ test("nested containers apply their multiplier only to their contents and exclud
     [600, 100, 3000, 1000],
   );
   const missing = computeCharacterSheet(parsed).inventory;
-  assert.equal(missing.partial_weight, true);
+  assert.equal(missing.carried_weight_g, 0);
   assert.equal(missing.items.filter((item) => item.container_id === null).length, 3);
   assert.equal(
     characterSheetSchema.safeParse({
@@ -810,6 +810,69 @@ test("only the last active contribution for each trait applies", () => {
   );
   assert.equal(computeCharacterSheet({ ...parsed, illumination: "darkness" }).size, "huge");
   assert.equal(computeCharacterSheet({ ...parsed, custom: [] }).size, "small");
+});
+
+test("carrying and lifting limits use Strength and each carrying size", () => {
+  const limits = {
+    tiny: 60000,
+    small: 120000,
+    medium: 120000,
+    large: 240000,
+    huge: 480000,
+    gargantuan: 960000,
+  };
+  for (const [value, limit] of Object.entries(limits)) {
+    const character = characterSheetSchema.parse({
+      ...sheet,
+      base: [
+        { operation: "set", target: "size", value },
+        { formula: "16", operation: "set", target: "abilities.strength.score" },
+      ],
+    });
+    const { carrying_capacity } = computeCharacterSheet(character);
+    assert.equal(carrying_capacity.maximum.value, limit, value);
+    assert.equal(carrying_capacity.drag_lift_push.value, limit * 2, value);
+  }
+  assert.equal(
+    computeCharacterSheet(characterSheetSchema.parse(sheet)).carrying_capacity.maximum.value,
+    undefined,
+  );
+});
+
+test("conditional carrying size and additional carrying weight do not alter actual size or lifting bonuses", () => {
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { operation: "set", target: "size", value: "medium" },
+      {
+        condition: "@str >= 16",
+        operation: "increase",
+        target: "carrying_capacity.size",
+        value: "1",
+      },
+      { formula: "16", operation: "set", target: "abilities.strength.score" },
+      { formula: "5kg", operation: "add", target: "carrying_capacity.maximum" },
+    ],
+  });
+  const result = computeCharacterSheet(character);
+  assert.equal(result.size, "medium");
+  assert.equal(result.carrying_capacity.size, "large");
+  assert.equal(result.carrying_capacity.maximum.value, 245000);
+  assert.equal(result.carrying_capacity.drag_lift_push.value, 480000);
+});
+
+test("carried weight includes tracked coins and treats missing weights as zero", () => {
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    inventory: {
+      currency: { gold: 100 },
+      items: [{ equipment_id: crypto.randomUUID(), id: crypto.randomUUID() }],
+    },
+  });
+  const { carrying_capacity } = computeCharacterSheet(character);
+  assert.equal(carrying_capacity.current, 1000);
+  character.inventory.track_coin_weight = false;
+  assert.equal(computeCharacterSheet(character).carrying_capacity.current, 0);
 });
 
 test("carrying size follows final size until explicitly set, and both respect size limits", () => {

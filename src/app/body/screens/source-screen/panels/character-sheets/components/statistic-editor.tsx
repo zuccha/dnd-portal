@@ -645,7 +645,7 @@ function previewStatistic(
 ) {
   const { defenses, groups, proficiencies, traits } = collectContributions(sheet, catalogue);
   try {
-    const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination);
+    const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination, traits);
     if (target === "defenses")
       return {
         advantage: undefined,

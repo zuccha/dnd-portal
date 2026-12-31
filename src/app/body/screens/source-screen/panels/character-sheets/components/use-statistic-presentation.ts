@@ -164,6 +164,7 @@ const labels = {
   ">=": { en: "≥", it: "≥" },
   "@ac": { en: "AC", it: "CA" },
   "@bright_light": { en: "Bright Light", it: "Luce Intensa" },
+  "@carrying_multiplier": { en: "Size multiplier", it: "Moltiplicatore di taglia" },
   "@darkness": { en: "Darkness", it: "Oscurità" },
   "@dim_light": { en: "Dim Light", it: "Luce Fioca" },
   "@level": { en: "Level", it: "Livello" },
