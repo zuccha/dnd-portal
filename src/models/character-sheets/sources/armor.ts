@@ -33,6 +33,9 @@ export function collectArmor(
     worn.push({ equipmentId: item.equipment_id, id: item.id, type: armor.type });
     const origin = { id: item.id, kind: "equipment" } as const;
     apply({ formula: armorClassFormula(armor), operation: "set", target: "armor_class" }, origin);
+    if (armor.imposes_stealth_disadvantage) {
+      apply({ operation: "disadvantage", target: "skills.stealth.modifier" }, origin);
+    }
     const requirements = armorAbilities.flatMap((ability) => {
       const minimum = armor[`required_${ability}`];
       return minimum > 0 ? [`@${ability} < ${minimum}`] : [];

@@ -330,6 +330,39 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
   }
 });
 
+test("intrinsic stealth disadvantage persists with training and does not stack without it", () => {
+  const id = crypto.randomUUID();
+  const equipment_id = crypto.randomUUID();
+  const armor = {
+    armor_class_modifier: 0,
+    base_armor_class: 16,
+    imposes_stealth_disadvantage: true,
+    kind: "armor",
+    type: "heavy",
+  };
+  const catalogue = { armor: new Map([[equipment_id, armor]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items: [{ equipment_id, equipped: true, id }] },
+  });
+  const stealth = () => computeCharacterSheet(input, catalogue).skills.stealth.modifier;
+  const penalties = () =>
+    stealth().contributions.filter((entry) => entry.operation === "disadvantage");
+  assert.equal(penalties().length, 2);
+  assert.equal(stealth().advantage, "disadvantage");
+  input.base.push({ operation: "advantage", target: "skills.stealth.modifier" });
+  assert.equal(stealth().advantage, undefined);
+  input.base.pop();
+  input.base.push({ operation: "grant", target: "proficiencies.armor_types", value: "heavy" });
+  assert.equal(penalties().length, 1);
+  assert.deepEqual(penalties()[0]?.origin, { id, kind: "equipment" });
+  assert.equal(stealth().advantage, "disadvantage");
+  input.inventory.items[0]!.equipped = false;
+  assert.equal(stealth().advantage, undefined);
+});
+
 test("armor reduces walking speed once until all ability requirements are met", () => {
   const id = crypto.randomUUID();
   const equipment_id = crypto.randomUUID();
