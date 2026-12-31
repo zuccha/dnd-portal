@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { setEquipped } from "~/models/character-sheets/inventory";
+import { setInventoryItemState } from "~/models/character-sheets/inventory";
 import { useEquipmentAreaOptions } from "~/models/types/equipment-area";
 import { createUuid } from "~/utils/uuid";
 
@@ -80,7 +80,14 @@ export function useEquipment(
       ...sheet,
       inventory: {
         ...sheet.inventory,
-        items: setEquipped(sheet.inventory.items, id, active, splitId, replace),
+        items: setInventoryItemState(
+          "equipped",
+          sheet.inventory.items,
+          id,
+          active,
+          splitId,
+          replace,
+        ),
       },
     }));
     setPending(undefined);
@@ -89,7 +96,7 @@ export function useEquipment(
   const dialog =
     pending && replacement
       ? {
-          items: replacement.area.assigned,
+          items: replacement.area.assigned.map((i) => ({ cost: i.equipment_cost, id: i.id })),
           names,
           needed: replacement.needed,
           onClose: () => setPending(undefined),

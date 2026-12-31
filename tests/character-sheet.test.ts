@@ -13,7 +13,7 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
-  setEquipped,
+  setInventoryItemState,
 } from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
@@ -450,6 +450,59 @@ test("turning off coin weight persists on the sheet and preserves balances and v
   assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
 });
 
+test("attunement isolates one copy in its container and ends independently of equipment", () => {
+  const stack = inventoryItemSchema.parse({
+    container_id: crypto.randomUUID(),
+    equipment_id: crypto.randomUUID(),
+    id: crypto.randomUUID(),
+    quantity: 3,
+  });
+  const id = crypto.randomUUID();
+  const items = setInventoryItemState("attuned", [stack], stack.id, true, id);
+  assert.deepEqual(items, [
+    { ...stack, quantity: 2 },
+    { ...stack, attuned: true, id, quantity: 1 },
+  ]);
+  assert.deepEqual(setInventoryItemState("attuned", items, id, false, crypto.randomUUID()), [
+    stack,
+  ]);
+  assert.equal(inventoryItemSchema.safeParse({ ...stack, attuned: true }).success, false);
+  const equipped = setInventoryItemState("equipped", items, id, true, crypto.randomUUID());
+  const removed = setInventoryItemState("equipped", equipped, id, false, crypto.randomUUID());
+  assert.equal(removed.find((i) => i.id === id)?.attuned, true);
+  const replaced = setInventoryItemState("attuned", equipped, stack.id, true, crypto.randomUUID(), [
+    id,
+  ]);
+  assert.equal(replaced.find((i) => i.id === id)?.equipped, true);
+  assert.equal(replaced.find((i) => i.id === id)?.attuned, false);
+  assert.equal(replaced.filter((i) => i.attuned).length, 1);
+});
+
+test("attunement uses the resource cost and a configurable maximum", () => {
+  const equipment_id = crypto.randomUUID();
+  const items = [true, false].map((attuned) => ({
+    attuned,
+    equipment_id,
+    id: crypto.randomUUID(),
+  }));
+  const catalogue = {
+    item: new Map([
+      [equipment_id, { id: equipment_id, kind: "item", required_attunement_slots: 2 }],
+    ]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const parsed = characterSheetSchema.parse({ ...sheet, inventory: { items } });
+  const result = computeCharacterSheet(parsed, catalogue);
+  assert.equal(result.attunement.maximum.value, 3);
+  assert.equal(result.attunement.used, 2);
+  const changed = characterSheetSchema.parse({
+    ...parsed,
+    custom: [
+      { formula: "1", id: crypto.randomUUID(), operation: "add", target: "attunement.maximum" },
+    ],
+  });
+  assert.equal(computeCharacterSheet(changed, catalogue).attunement.maximum.value, 4);
+});
+
 test("equipment splits a single unit, replaces equipped items and merges on unequip", () => {
   const stack = inventoryItemSchema.parse({
     equipment_id: crypto.randomUUID(),
@@ -457,18 +510,22 @@ test("equipment splits a single unit, replaces equipped items and merges on uneq
     quantity: 3,
   });
   const id = crypto.randomUUID();
-  const items = setEquipped([stack], stack.id, true, id);
+  const items = setInventoryItemState("equipped", [stack], stack.id, true, id);
   assert.deepEqual(items, [
     { ...stack, quantity: 2 },
     { ...stack, equipped: true, id, quantity: 1 },
   ]);
-  const second = setEquipped(items, stack.id, true, crypto.randomUUID(), [id]);
+  const second = setInventoryItemState("equipped", items, stack.id, true, crypto.randomUUID(), [
+    id,
+  ]);
   assert.equal(second.length, 2);
   assert.equal(second.filter((x) => x.equipped).length, 1);
-  assert.deepEqual(setEquipped(items, id, false, crypto.randomUUID()), [stack]);
+  assert.deepEqual(setInventoryItemState("equipped", items, id, false, crypto.randomUUID()), [
+    stack,
+  ]);
   assert.equal(inventoryItemSchema.safeParse({ ...stack, equipped: true }).success, false);
   const zero = { ...stack, quantity: 0 };
-  assert.deepEqual(setEquipped([zero], stack.id, true, id), [zero]);
+  assert.deepEqual(setInventoryItemState("equipped", [zero], stack.id, true, id), [zero]);
 });
 
 test("equipping from storage moves one unit to root and returning it clears its assignments", () => {
@@ -480,7 +537,7 @@ test("equipping from storage moves one unit to root and returning it clears its 
     quantity: 2,
   });
   const id = crypto.randomUUID();
-  const items = setEquipped([stack], stack.id, true, id);
+  const items = setInventoryItemState("equipped", [stack], stack.id, true, id);
   assert.equal(items[1]?.container_id, null);
   const { inventory } = characterSheetSchema.parse({
     ...sheet,

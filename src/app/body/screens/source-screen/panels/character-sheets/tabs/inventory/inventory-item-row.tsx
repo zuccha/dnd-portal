@@ -1,4 +1,5 @@
 import { chakra, Span, VStack } from "@chakra-ui/react";
+import { LinkIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
@@ -25,6 +26,8 @@ type InventoryItemRowProps = {
   handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
   onEdit: () => void;
+  canAttune: boolean;
+  onAttune: (active: boolean) => void;
   canEquip: boolean;
   onEquip: () => void;
   onUnequip: () => void;
@@ -115,6 +118,8 @@ function Row({
   handle,
   item,
   onEdit,
+  canAttune,
+  onAttune,
   canEquip,
   onEquip,
   onUnequip,
@@ -137,7 +142,7 @@ function Row({
       : resource?.kind === "weapon"
         ? resource.damage.value
         : "";
-  const locked = item.occupied || item.equipped;
+  const locked = item.attuned || item.occupied || item.equipped;
   const expandable = !!(resource || notes);
   return (
     <>
@@ -192,6 +197,25 @@ function Row({
           cursor="default"
           onClick={(event) => event.stopPropagation()}
         >
+          {(item.attunement_cost > 0 || item.attuned) && (
+            <SheetIconCheckbox
+              checked={item.attuned}
+              disabled={!item.attuned && (!canAttune || !quantity)}
+              icon={LinkIcon}
+              label={item.attuned ? t("endAttunement") : `${t("attune")} (${item.attunement_cost})`}
+              palette={palette}
+              size="xs"
+              onCheckedChange={onAttune}
+            />
+          )}
+        </chakra.td>
+        <chakra.td
+          w="1%"
+          ps={2}
+          textAlign="center"
+          cursor="default"
+          onClick={(e) => e.stopPropagation()}
+        >
           {(item.equipped || item.equipment_area) && (
             <SheetIconCheckbox
               checked={item.equipped}
@@ -222,7 +246,7 @@ function Row({
       </chakra.tr>
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
-          <chakra.td colSpan={handle ? 6 : 5} px={4}>
+          <chakra.td colSpan={handle ? 7 : 6} px={4}>
             <VStack align="stretch" gap={3} p={3}>
               {resource && <SheetDescription unpadded text={equipmentDetails(resource)} />}
               {(resource?.description || notes) && (
@@ -298,6 +322,8 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 
 const labels = {
   ac: { en: "AC", it: "CA" },
+  attune: { en: "Attune", it: "Entra in sintonia" },
+  endAttunement: { en: "End attunement", it: "Interrompi sintonia" },
   equip: { en: "Equip", it: "Equipaggia" },
   unequip: { en: "Unequip", it: "Disequipaggia" },
   quantity: { en: "Quantity", it: "Quantità" },

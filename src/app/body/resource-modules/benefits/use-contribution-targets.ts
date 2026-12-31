@@ -21,6 +21,7 @@ type Target = BenefitContribution["target"];
 const paths = {
   "age": ["personal", "age"],
   "alignment": ["personal", "alignment"],
+  "attunement.maximum": ["attunement", "maximum"],
   "armor_class": ["armor_class", "score"],
   "carrying_capacity.size": ["carrying_capacity", "size"],
   "condition_defenses": ["defenses", "condition"],
@@ -147,6 +148,7 @@ const i18nContext = {
   armor_specific: { en: "Armor (Specific)", it: "Armatura (Specifica)" },
   blindsight: { en: "Blindsight", it: "Vista Cieca" },
   burrow: { en: "Burrow", it: "Scavo" },
+  attunement: { en: "Attunement", it: "Sintonia" },
   carrying_capacity: { en: "Carrying Capacity", it: "Capacità di Trasporto" },
   climb: { en: "Climb", it: "Scalata" },
   condition: { en: "Condition", it: "Condizione" },

@@ -44,6 +44,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  attunement: { maximum: ComputedStatistic; used: number };
   background_tool_variant_id: string | null;
   choice_issues: ReturnType<typeof choiceIssues>;
   choices: ReturnType<typeof collectContributions>["choices"];
@@ -146,6 +147,7 @@ function buildComputedCharacterSheet(
   const activeFeats = evaluateConditions(feats, values).filter(
     (grant) => grant.status === "applied",
   );
+  const inventory = computeInventoryItems(sheet.inventory, catalogue);
   const computedTraits = computeTraits(traits, values);
 
   return {
@@ -160,6 +162,10 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    attunement: {
+      maximum: resultFor("attunement.maximum"),
+      used: inventory.items.reduce((n, i) => (i.attuned ? n + i.attunement_cost : n), 0),
+    },
     background_tool_variant_id: backgroundToolVariant ?? null,
     choice_issues: choiceIssues(sheet, catalogue, choices, backgroundToolVariant, activeFeats),
     choices,
@@ -183,7 +189,7 @@ function buildComputedCharacterSheet(
     height_cm: resultFor("height_cm"),
     inventory: {
       ...computeCurrencies(currencies, values, sheet.inventory),
-      ...computeInventoryItems(sheet.inventory, catalogue),
+      ...inventory,
     },
     hit_points: {
       maximum: resultFor("hit_points.maximum"),

@@ -415,6 +415,12 @@ Per concedere due posti aggiuntivi agli impugnabili:
 { formula: "2", operation: "add", target: "equipment_capacity.held" }
 ```
 
+## Sintonia
+
+La statistica `attunement.maximum` (`@max_attunement`) parte da 3 posti.
+Ogni copia in sintonia occupa i posti indicati da `required_attunement_slots`
+anche quando non è equipaggiata. Ridurre il massimo non interrompe le sintonie esistenti.
+
 ## Monete
 
 Il target `currencies` definisce le valute disponibili. Le cinque definizioni base

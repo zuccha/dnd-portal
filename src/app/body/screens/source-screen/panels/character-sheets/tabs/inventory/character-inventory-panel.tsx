@@ -22,6 +22,7 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
+  setInventoryItemState,
 } from "~/models/character-sheets/inventory";
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
@@ -31,6 +32,7 @@ import EquipmentAssignmentDialog from "../../components/equipment-assignment-dia
 import SheetBox from "../../components/sheet-box";
 import SheetNumberInput from "../../components/sheet-number-input";
 import { useEquipment } from "../../components/use-equipment";
+import AttunementBox from "./attunement-box";
 import EquipmentSlotsBox from "./equipment-slots-box";
 import InventoryContainerEditor from "./inventory-container-editor";
 import InventoryDefinitionEditor from "./inventory-definition-editor";
@@ -44,6 +46,7 @@ import type { StatisticControls } from "../../components/statistic-value";
 //------------------------------------------------------------------------------
 
 type CharacterInventoryPanelProps = {
+  attunement: ComputedCharacterSheet["attunement"];
   capacities: ComputedCharacterSheet["equipment_capacity"];
   editor: StatisticControls;
   catalogue: SheetCatalogue;
@@ -58,6 +61,7 @@ type CharacterInventoryPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterInventoryPanel({
+  attunement,
   capacities,
   editor,
   catalogue,
@@ -73,6 +77,36 @@ export default function CharacterInventoryPanel({
   const [containerId, setContainerId] = useState<string>();
   const container = character.inventory.containers.find((c) => c.id === containerId);
   const { areas, canEquip, dialog, equip, names } = useEquipment(inventory, capacities, onChange);
+  const [pendingId, setPendingId] = useState<string>();
+  const pending = inventory.items.find((item) => item.id === pendingId);
+  const attuned = inventory.items.filter((item) => item.attuned);
+  const limit = Math.floor(attunement.maximum.value ?? 0);
+  function attune(id: string, active: boolean, replace: string[] = []) {
+    if (active) {
+      const item = inventory.items.find((i) => i.id === id);
+      if (!item?.attunement_cost || item.attunement_cost > limit) return;
+      if (!replace.length && attunement.used + item.attunement_cost > limit) {
+        setPendingId(id);
+        return;
+      }
+    }
+    const splitId = createUuid();
+    onChange((sheet) => ({
+      ...sheet,
+      inventory: {
+        ...sheet.inventory,
+        items: setInventoryItemState(
+          "attuned",
+          sheet.inventory.items,
+          id,
+          active,
+          splitId,
+          replace,
+        ),
+      },
+    }));
+    setPendingId(undefined);
+  }
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
@@ -97,6 +131,18 @@ export default function CharacterInventoryPanel({
   }
   return (
     <VStack align="stretch">
+      {pending && (
+        <EquipmentAssignmentDialog
+          attunement
+          items={attuned
+            .filter((i) => i.attunement_cost > 0)
+            .map((i) => ({ cost: i.attunement_cost, id: i.id }))}
+          names={names}
+          needed={attunement.used + pending.attunement_cost - limit}
+          onClose={() => setPendingId(undefined)}
+          onSave={(ids) => attune(pending.id, true, ids)}
+        />
+      )}
       {dialog && <EquipmentAssignmentDialog {...dialog} />}
       {editing && (
         <InventoryDefinitionEditor
@@ -210,18 +256,28 @@ export default function CharacterInventoryPanel({
         gap={2}
         templateColumns={{ base: "minmax(0,1fr)", lg: "minmax(0,1fr) minmax(0,2fr)" }}
       >
-        <EquipmentSlotsBox
-          areas={areas}
-          names={names}
-          editor={editor}
-          onUnequip={(id) => equip(id, false)}
-        />
+        <VStack align="stretch" gap={2}>
+          <EquipmentSlotsBox
+            areas={areas}
+            names={names}
+            editor={editor}
+            onUnequip={(id) => equip(id, false)}
+          />
+          <AttunementBox
+            attunement={attunement}
+            editor={editor}
+            items={attuned}
+            names={names}
+            onEnd={(id) => attune(id, false)}
+          />
+        </VStack>
         <Box minW={0}>
           {adding && (
             <InventoryItemDialog
               onClose={() => setAdding(false)}
               onSave={(equipment_id, quantity) => {
                 const item = {
+                  attuned: false,
                   container_id: null,
                   equipment_id,
                   equipped: false,
@@ -282,6 +338,8 @@ export default function CharacterInventoryPanel({
             />
           )}
           <InventoryItemsTable
+            attunementLimit={limit}
+            onAttune={attune}
             canEquip={canEquip}
             names={names}
             onEquip={(itemId) => equip(itemId, true)}

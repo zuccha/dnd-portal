@@ -73,6 +73,7 @@ const definitions = {
   }),
   "age": { variable: "@age" },
   "armor_class": { default: "10 + @dex_mod", variable: "@ac" },
+  "attunement.maximum": { default: "3", variable: "@max_attunement" },
   "equipment_capacity.accessory": { default: "-1", variable: "@accessory_capacity" },
   "equipment_capacity.armor": { default: "1", variable: "@armor_capacity" },
   "equipment_capacity.cloak": { default: "1", variable: "@cloak_capacity" },

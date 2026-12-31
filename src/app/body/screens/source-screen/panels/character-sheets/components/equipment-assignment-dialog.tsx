@@ -1,7 +1,6 @@
 import { Checkbox, Dialog, Portal, Text, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import Button from "~/ui/button";
 
 //------------------------------------------------------------------------------
@@ -9,7 +8,8 @@ import Button from "~/ui/button";
 //------------------------------------------------------------------------------
 
 type EquipmentAssignmentDialogProps = {
-  items: ComputedCharacterSheet["inventory"]["items"];
+  attunement?: boolean;
+  items: { cost: number; id: string }[];
   names: Map<string, string>;
   needed: number;
   onClose: () => void;
@@ -21,6 +21,7 @@ type EquipmentAssignmentDialogProps = {
 //------------------------------------------------------------------------------
 
 export default function EquipmentAssignmentDialog({
+  attunement = false,
   items,
   names,
   needed,
@@ -28,18 +29,11 @@ export default function EquipmentAssignmentDialog({
   onSave,
 }: EquipmentAssignmentDialogProps) {
   const { t } = useI18nLangContext(labels);
+  const total = items.reduce((sum, i) => sum + i.cost, 0);
   const [selected, setSelected] = useState(() =>
-    items
-      .filter(
-        (item) =>
-          items.reduce((sum, i) => sum + i.equipment_cost, 0) - item.equipment_cost < needed,
-      )
-      .map((i) => i.id),
+    items.filter((item) => total - item.cost < needed).map((i) => i.id),
   );
-  const freed = items.reduce(
-    (sum, i) => (selected.includes(i.id) ? sum + i.equipment_cost : sum),
-    0,
-  );
+  const freed = items.reduce((sum, i) => (selected.includes(i.id) ? sum + i.cost : sum), 0);
   return (
     <Dialog.Root
       open
@@ -55,7 +49,7 @@ export default function EquipmentAssignmentDialog({
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>{t("title")}</Dialog.Title>
+              <Dialog.Title>{t(attunement ? "replaceAttunement" : "title")}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
               <VStack align="stretch">
@@ -78,7 +72,7 @@ export default function EquipmentAssignmentDialog({
                       <Checkbox.Indicator />
                     </Checkbox.Control>
                     <Checkbox.Label>
-                      {names.get(item.id)} ({item.equipment_cost})
+                      {names.get(item.id)} ({item.cost})
                     </Checkbox.Label>
                   </Checkbox.Root>
                 ))}
@@ -89,7 +83,7 @@ export default function EquipmentAssignmentDialog({
                 {t("cancel")}
               </Button>
               <Button disabled={freed < needed} onClick={() => onSave(selected)}>
-                {t("equip")}
+                {t(attunement ? "attune" : "equip")}
               </Button>
             </Dialog.Footer>
           </Dialog.Content>
@@ -104,6 +98,8 @@ export default function EquipmentAssignmentDialog({
 //------------------------------------------------------------------------------
 
 const labels = {
+  attune: { en: "Attune", it: "Entra in sintonia" },
+  replaceAttunement: { en: "Choose attunements to end", it: "Scegli quali sintonie interrompere" },
   cancel: { en: "Cancel", it: "Annulla" },
   equip: { en: "Equip", it: "Equipaggia" },
   required: { en: "Slots to free", it: "Posti da liberare" },

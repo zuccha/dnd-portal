@@ -26,6 +26,8 @@ type InventoryItemsTableProps = {
   onContainer: (id: string) => void;
   onMove: (id: string, target: string | null, single?: boolean) => void;
   names: Map<string, string>;
+  attunementLimit: number;
+  onAttune: (id: string, active: boolean) => void;
   canEquip: (id: string) => boolean;
   onEquip: (id: string) => void;
   onUnequip: (id: string) => void;
@@ -47,6 +49,8 @@ export default function InventoryItemsTable({
   inventory,
   onAdd,
   names,
+  attunementLimit,
+  onAttune,
   canEquip,
   onEquip,
   onUnequip,
@@ -163,7 +167,7 @@ export default function InventoryItemsTable({
             <chakra.tbody key={key}>
               {index > 0 && (
                 <chakra.tr aria-hidden="true">
-                  <chakra.td colSpan={byContainer ? 6 : 5} h={0.5} />
+                  <chakra.td colSpan={byContainer ? 7 : 6} h={0.5} />
                 </chakra.tr>
               )}
               <chakra.tr
@@ -202,6 +206,7 @@ export default function InventoryItemsTable({
                 >
                   {title}
                 </chakra.th>
+                <chakra.th scope="col" aria-label={t("attunement")} />
                 <chakra.th scope="col" aria-label={t("equipment")} />
                 <chakra.th
                   scope="col"
@@ -228,7 +233,7 @@ export default function InventoryItemsTable({
                 <chakra.tr bg="bg.panel" borderWidth="thin">
                   {byContainer && <chakra.td />}
                   <chakra.td
-                    colSpan={5}
+                    colSpan={6}
                     px={3}
                     textAlign="start"
                     color="fg.muted"
@@ -244,6 +249,8 @@ export default function InventoryItemsTable({
                   palette={palette}
                   key={item.id}
                   item={item}
+                  canAttune={item.attunement_cost <= attunementLimit}
+                  onAttune={(active) => onAttune(item.id, active)}
                   canEquip={canEquip(item.id)}
                   onEquip={() => onEquip(item.id)}
                   onUnequip={() => onUnequip(item.id)}
@@ -370,6 +377,7 @@ const labels = {
   move: { en: "Move", it: "Sposta" },
   noItems: { en: "No items", it: "Nessun elemento" },
   noTargets: { en: "No available destinations", it: "Nessuna destinazione disponibile" },
+  attunement: { en: "Attunement", it: "Sintonia" },
   equipment: { en: "Equipment", it: "Equipaggiamento" },
   partial: { en: "Partial weight", it: "Peso parziale" },
   quantity: { en: "Qty", it: "Qtà" },

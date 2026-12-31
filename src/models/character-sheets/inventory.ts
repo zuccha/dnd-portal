@@ -9,6 +9,7 @@ import type { SheetCatalogue } from "./choices/resources";
 
 export const inventoryItemSchema = z
   .object({
+    attuned: z.boolean().default(false),
     container_id: z.uuid().nullable().default(null),
     equipment_id: z.uuid(),
     equipped: z.boolean().default(false),
@@ -17,6 +18,7 @@ export const inventoryItemSchema = z
     notes: z.string().default(""),
     quantity: z.number().int().nonnegative().default(1),
   })
+  .refine((item) => !item.attuned || item.quantity === 1)
   .refine((item) => !item.equipped || (item.quantity === 1 && item.container_id === null));
 type InventoryItem = z.infer<typeof inventoryItemSchema>;
 
@@ -35,7 +37,7 @@ export function mergeInventoryItems(
   const stacks = new Map<string, number>();
   const result: InventoryItem[] = [];
   for (const item of items) {
-    if (occupied.has(item.id) || item.equipped) {
+    if (occupied.has(item.id) || item.attuned || item.equipped) {
       result.push(item);
       continue;
     }
@@ -86,10 +88,11 @@ export function editInventoryItem(
 }
 
 //------------------------------------------------------------------------------
-// Equip Inventory Item
+// Equip or Attune One Inventory Item
 //------------------------------------------------------------------------------
 
-export function setEquipped(
+export function setInventoryItemState(
+  state: "equipped" | "attuned",
   items: InventoryItem[],
   id: string,
   active: boolean,
@@ -97,25 +100,25 @@ export function setEquipped(
   replace: readonly string[] = [],
 ): InventoryItem[] {
   const item = items.find((entry) => entry.id === id);
-  if (!item || !item.quantity || active === item.equipped) return items;
+  if (!item || !item.quantity || active === item[state]) return items;
   const split = item.quantity > 1;
-  const equipped = {
+  const instance = {
     ...item,
-    container_id: null,
-    equipped: active,
+    [state]: active,
+    container_id: state === "equipped" ? null : item.container_id,
     id: split ? splitId : id,
     quantity: 1,
   };
   const updated = items.map((entry) =>
     active && replace.includes(entry.id)
-      ? { ...entry, equipped: false }
+      ? { ...entry, [state]: false }
       : entry !== item
         ? entry
         : split
           ? { ...item, quantity: item.quantity - 1 }
-          : equipped,
+          : instance,
   );
-  if (split) updated.push(equipped);
+  if (split) updated.push(instance);
   return mergeInventoryItems(updated, items);
 }
 
@@ -230,6 +233,7 @@ export function computeInventoryItems(
     return {
       ...item,
       ...(resource ? getEquipmentUsage(resource) : { equipment_area: null, equipment_cost: 1 }),
+      attunement_cost: Math.max(0, resource?.required_attunement_slots ?? 0),
       occupied: occupied.has(item.id),
       resource,
       weight_g: resource?.weight == null ? null : resource.weight * item.quantity,
