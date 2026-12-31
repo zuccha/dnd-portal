@@ -25,14 +25,7 @@ export default function HeroicInspirationBox({
 }: HeroicInspirationBoxProps) {
   const { t } = useI18nLangContext(labels);
   return (
-    <VStack
-      bgColor="bg.panel"
-      borderColor="border.emphasized"
-      borderWidth="thin"
-      rounded="md"
-      gap={1.5}
-      py={2}
-    >
+    <VStack bgColor="bg.panel" borderWidth="thin" rounded="md" gap={1.5} py={2}>
       <Text
         color="fg.muted"
         fontSize="2xs"
