@@ -1,8 +1,10 @@
+import { creatureSkills, skillToAbility } from "../../types/creature-skill";
 import type { Armor } from "../../resources/equipment/armors/armor";
 import type { CharacterSheet } from "../character-sheet";
 import type { SheetCatalogue } from "../choices/resources";
 import type { StatisticContribution } from "../contribution";
 import type { registerProficiencies } from "../contributions/proficiencies";
+import type { CharacterStatistic } from "../statistics/definitions";
 import type { ApplyContribution } from "./collect";
 
 //------------------------------------------------------------------------------
@@ -14,6 +16,7 @@ export function collectArmor(
   apply: ApplyContribution,
   catalogue?: SheetCatalogue,
 ) {
+  const worn = [];
   const shields = [];
   for (const item of sheet.inventory.items) {
     if (!item.equipped) continue;
@@ -27,12 +30,13 @@ export function collectArmor(
       });
       continue;
     }
+    worn.push({ equipmentId: item.equipment_id, id: item.id, type: armor.type });
     apply(
       { formula: armorClassFormula(armor), operation: "set", target: "armor_class" },
       { id: item.id, kind: "equipment" },
     );
   }
-  return shields;
+  return { shields, worn };
 }
 
 //------------------------------------------------------------------------------
@@ -55,7 +59,7 @@ function armorClassFormula(armor: Armor) {
 //------------------------------------------------------------------------------
 
 export function shieldBonus(
-  shields: ReturnType<typeof collectArmor>,
+  shields: ReturnType<typeof collectArmor>["shields"],
   proficiencies: ReturnType<typeof registerProficiencies>,
 ): StatisticContribution | undefined {
   const trained = proficiencies.armor_types.some(({ value }) => value === "shield");
@@ -71,4 +75,43 @@ export function shieldBonus(
     operation: "add",
     origin: { id: best.id, kind: "equipment" },
   };
+}
+
+//------------------------------------------------------------------------------
+// Untrained Armor Rolls
+//------------------------------------------------------------------------------
+
+const untrainedRolls: CharacterStatistic[] = [
+  "abilities.strength.modifier",
+  "abilities.strength.save",
+  "abilities.dexterity.modifier",
+  "abilities.dexterity.save",
+  "initiative",
+  ...creatureSkills
+    .filter(
+      (skill) => skillToAbility[skill] === "strength" || skillToAbility[skill] === "dexterity",
+    )
+    .map((skill) => `skills.${skill}.modifier` as const),
+];
+
+//------------------------------------------------------------------------------
+// Armor Training Penalties
+//------------------------------------------------------------------------------
+
+export function armorPenalties(
+  worn: ReturnType<typeof collectArmor>["worn"],
+  proficiencies: ReturnType<typeof registerProficiencies>,
+) {
+  const penalties = worn
+    .filter(
+      (item) =>
+        !proficiencies.armor_types.some(({ value }) => value === item.type) &&
+        !proficiencies.armors.some(({ value }) => value === item.equipmentId),
+    )
+    .map(({ id }) => ({
+      operation: "disadvantage" as const,
+      origin: { id, kind: "equipment" as const },
+      status: "applied" as const,
+    }));
+  return { penalties, targets: untrainedRolls };
 }

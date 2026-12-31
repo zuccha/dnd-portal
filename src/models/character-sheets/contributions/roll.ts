@@ -11,7 +11,7 @@ export function resolveRoll(
   let advantage = false;
   let disadvantage = false;
   for (const entry of entries) {
-    if (entry.status !== "superseded") continue;
+    if (entry.status !== "superseded" && entry.status !== "applied") continue;
     switch (entry.operation) {
       case "advantage":
         advantage = true;

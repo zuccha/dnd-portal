@@ -362,6 +362,49 @@ test("without training heavy armor sets AC but a shield grants no bonus", () => 
     [true, true],
   );
   assert.equal(result.armor_class.value, 16);
+  assert.equal(result.abilities.strength.modifier.advantage, "disadvantage");
+  assert.equal(result.abilities.dexterity.modifier.advantage, "disadvantage");
+  assert.equal(result.abilities.strength.save.advantage, "disadvantage");
+  assert.equal(result.abilities.dexterity.save.advantage, "disadvantage");
+  assert.equal(result.initiative.advantage, "disadvantage");
+  assert.equal(result.skills.athletics.modifier.advantage, "disadvantage");
+  assert.equal(result.skills.stealth.modifier.advantage, "disadvantage");
+  assert.equal(result.skills.perception.modifier.advantage, undefined);
+  assert.equal(result.abilities.constitution.save.advantage, undefined);
+  assert.equal(result.skills.stealth.modifier.value, 4);
+
+  const [heavy] = items;
+  assert.deepEqual(result.initiative.contributions.at(-1)?.origin, {
+    id: heavy!.id,
+    kind: "equipment",
+  });
+  equipped.custom.push({
+    description: "",
+    id: crypto.randomUUID(),
+    operation: "advantage",
+    target: "initiative",
+  });
+  assert.equal(computeCharacterSheet(equipped, catalogue).initiative.advantage, undefined);
+  equipped.base.push({
+    condition: "@dex_mod > 0",
+    operation: "grant",
+    target: "proficiencies.armor_types",
+    value: "heavy",
+  });
+  assert.equal(computeCharacterSheet(equipped, catalogue).initiative.advantage, "advantage");
+  equipped.base.pop();
+  equipped.base.push({
+    operation: "grant",
+    target: "proficiencies.armor_ids",
+    value: heavy!.equipment_id,
+  });
+  assert.equal(
+    computeCharacterSheet(equipped, catalogue).skills.stealth.modifier.advantage,
+    undefined,
+  );
+  equipped.base.pop();
+  equipped.inventory.items[0]!.equipped = false;
+  assert.equal(computeCharacterSheet(equipped, catalogue).initiative.advantage, "advantage");
 });
 
 test("base scores replace defaults before calculating modifiers and AC", () => {

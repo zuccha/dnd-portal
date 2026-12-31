@@ -5,6 +5,7 @@ import {
 } from "../contribution";
 import { conditionalGroups, type RegisterTarget } from "../contributions/conditions";
 import { registerProficiencies } from "../contributions/proficiencies";
+import { resolveRoll } from "../contributions/roll";
 import {
   computeAlignment,
   defaultCarryingSize,
@@ -18,7 +19,7 @@ import {
   formulaDependencyOrder,
 } from "../formula";
 import { illuminationValues } from "../illumination";
-import { shieldBonus } from "../sources/armor";
+import { armorPenalties, shieldBonus } from "../sources/armor";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
 import type { CreatureSize } from "../../types/creature-size";
 import type { CharacterSheet } from "../character-sheet";
@@ -85,12 +86,21 @@ function referencesFor(source: string, compiled: Map<string, CompiledFormula>) {
 }
 
 //------------------------------------------------------------------------------
+// Equipment Precedes Custom Contributions
+//------------------------------------------------------------------------------
+
+function insertEquipment<T extends StatisticContribution>(entries: T[], additions: T[]) {
+  const index = entries.findIndex((entry) => entry.origin.kind === "custom");
+  entries.splice(index < 0 ? entries.length : index, 0, ...additions);
+}
+
+//------------------------------------------------------------------------------
 // Resolve Statistics
 //------------------------------------------------------------------------------
 
 export function resolveStatistics(
   sheet: CharacterSheet,
-  { groups, traits, proficiencies, shields }: ReturnType<typeof collectContributions>,
+  { groups, traits, proficiencies, armor }: ReturnType<typeof collectContributions>,
   catalogue?: SheetCatalogue,
 ) {
   const compiled = new Map<string, CompiledFormula>();
@@ -116,18 +126,15 @@ export function resolveStatistics(
         ? { ...entry, maximum }
         : entry,
     );
-    const usesShield = variable === statistics.armor_class.variable && shields.length > 0;
+    const usesShield = variable === statistics.armor_class.variable && armor.shields.length > 0;
     const references = dependencies(contributions.flatMap(expressions));
     if (usesShield) references.push("proficiencies.armor_types", "proficiencies.armor_ids");
     graph[variable] = {
       references,
       resolve() {
         if (usesShield) {
-          const bonus = shieldBonus(shields, computedProficiencies);
-          if (bonus) {
-            const index = contributions.findIndex((entry) => entry.origin.kind === "custom");
-            contributions.splice(index < 0 ? contributions.length : index, 0, bonus);
-          }
+          const bonus = shieldBonus(armor.shields, computedProficiencies);
+          if (bonus) insertEquipment(contributions, [bonus]);
         }
         const result = computeStatistic(
           { contributions },
@@ -176,6 +183,16 @@ export function resolveStatistics(
 
   function resultFor(target: CharacterStatistic) {
     return results[statistics[target].variable]!;
+  }
+
+  // Roll effects do not change numeric values used by training conditions.
+  const { penalties, targets } = armorPenalties(armor.worn, computedProficiencies);
+  if (penalties.length) {
+    for (const target of targets) {
+      const result = resultFor(target);
+      insertEquipment(result.contributions, penalties);
+      result.advantage = resolveRoll(result.contributions).advantage;
+    }
   }
 
   const trait_contributions = resolveTraits(evaluatedTraits);
