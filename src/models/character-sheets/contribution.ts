@@ -75,6 +75,7 @@ export type ContributionOrigin =
       benefit_id?: string;
       circumstance?: I18nString;
       choice_id?: string;
+      condition_formula?: string;
       grant_path?: string;
       granted_by?: ContributionOrigin;
       option_id?: string;

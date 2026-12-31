@@ -164,6 +164,8 @@ const labels = {
   "<=": { en: "≤", it: "≤" },
   "==": { en: "=", it: "=" },
   ">=": { en: "≥", it: "≥" },
+  "$self.attuned": { en: "Attuned", it: "In sintonia" },
+  "$self.equipped": { en: "Equipped", it: "Equipaggiato" },
   "@ac": { en: "AC", it: "CA" },
   "@bright_light": { en: "Bright Light", it: "Luce Intensa" },
   "@carrying_multiplier": { en: "Size multiplier", it: "Moltiplicatore di taglia" },

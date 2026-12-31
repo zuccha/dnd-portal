@@ -445,6 +445,9 @@ test("equipment binds conditions and spent uses to the carried instance", () => 
   const compute = () => computeCharacterSheet(input, catalogue);
   const stored = compute();
   assert.equal(stored.armor_class.value, 16);
+  const origin = stored.armor_class.contributions.at(-1)!.origin;
+  assert.ok(origin.kind === "equipment");
+  assert.equal(origin.condition_formula, "$self.attuned && $self.equipped");
   assert.equal(stored.initiative.value, 5);
   assert.equal(stored.attunement.used, 2);
   assert.equal(stored.activatable_benefits.length, 1);

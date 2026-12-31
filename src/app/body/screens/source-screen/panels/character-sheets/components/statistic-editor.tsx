@@ -105,7 +105,13 @@ export default function StatisticEditor({
       : [];
   });
   const preview = previewStatistic({ ...character, custom }, catalogue, target);
-  const inherited = preview?.contributions.filter((c) => c.origin.kind !== "custom");
+  const inherited = preview?.contributions
+    .filter((c) => c.origin.kind !== "custom")
+    .map((entry) =>
+      "condition_formula" in entry.origin
+        ? { ...entry, condition: entry.origin.condition_formula }
+        : entry,
+    );
   const parsed = customContributionSchema.array().safeParse(custom);
   const valid =
     parsed.success &&
@@ -265,7 +271,7 @@ export default function StatisticEditor({
             <Dialog.Body>
               <VStack align="stretch" gap={3}>
                 {!preview && <Text color="fg.error">{t("cycle")}</Text>}
-                <Table.Root size="sm" tableLayout="fixed" overflowWrap="anywhere">
+                <Table.Root size="sm" tableLayout="auto" overflowWrap="anywhere">
                   <Table.Header>
                     <Table.Row>
                       <Table.ColumnHeader w={9} px={0} />

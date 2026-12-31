@@ -21,7 +21,7 @@ export function applyBenefits(
   const activatableBenefits = [];
   for (const benefit of benefits) {
     if (!matchesOption(benefit, scope.answers)) continue;
-    const extra = bindFormula(benefit.condition, scope);
+    const extra = benefit.condition;
     const level = benefit.minimum_level;
     const local = level ? `@level >= ${level}${extra ? ` && (${extra})` : ""}` : extra;
     const condition = inherited && local ? `(${inherited}) && (${local})` : (inherited ?? local);
@@ -30,7 +30,7 @@ export function applyBenefits(
       activatableBenefits.push({
         ...benefit,
         activation: benefit.activation,
-        condition,
+        condition: bindFormula(condition, scope),
         choices: scope.answers,
         description_variants: bindVariants(benefit, scope),
         id: source.grant_path ? `${source.grant_path}/${benefit.id}` : benefit.id,
@@ -47,13 +47,14 @@ export function applyBenefits(
       });
     for (const entry of benefit.contributions) {
       for (const { definition, selection } of expand(entry, scope)) {
-        const when = bindFormula(definition.condition, scope);
+        const when = definition.condition;
         const combined = condition && when ? `(${condition}) && (${when})` : (condition ?? when);
         apply(
-          { ...definition, condition: combined },
+          { ...definition, condition: bindFormula(combined, scope) },
           {
             ...origin,
             ...selection,
+            ...(combined?.includes("$self.") ? { condition_formula: combined } : {}),
             ...(benefit.circumstance || entry.circumstance
               ? { circumstance: { ...benefit.circumstance, ...entry.circumstance } }
               : {}),
