@@ -18,7 +18,7 @@ import {
   formulaDependencyOrder,
 } from "../formula";
 import { illuminationValues } from "../illumination";
-import { shieldBonus } from "../sources/shield";
+import { shieldBonus } from "../sources/armor";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
 import type { CreatureSize } from "../../types/creature-size";
 import type { CharacterSheet } from "../character-sheet";

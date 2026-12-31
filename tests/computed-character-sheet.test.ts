@@ -330,7 +330,7 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
   }
 });
 
-test("equipping armor and a shield does not implicitly modify AC", () => {
+test("without training heavy armor sets AC but a shield grants no bonus", () => {
   const items = ["heavy", "shield"].map(() => ({
     equipment_id: crypto.randomUUID(),
     equipped: true,
@@ -340,6 +340,12 @@ test("equipping armor and a shield does not implicitly modify AC", () => {
     items.map((item, index) => [
       item.equipment_id,
       {
+        armor_class_max_cha_modifier: 0,
+        armor_class_max_con_modifier: 0,
+        armor_class_max_dex_modifier: 0,
+        armor_class_max_int_modifier: 0,
+        armor_class_max_str_modifier: 0,
+        armor_class_max_wis_modifier: 0,
         armor_class_modifier: index ? 2 : 0,
         base_armor_class: index ? 0 : 16,
         id: item.equipment_id,
@@ -355,7 +361,7 @@ test("equipping armor and a shield does not implicitly modify AC", () => {
     result.inventory.items.map((i) => i.equipped),
     [true, true],
   );
-  assert.equal(result.armor_class.value, computeCharacterSheet(sheet).armor_class.value);
+  assert.equal(result.armor_class.value, 16);
 });
 
 test("base scores replace defaults before calculating modifiers and AC", () => {
@@ -447,6 +453,55 @@ test("reports invalid formulas while retaining valid overrides", () => {
   const result = computeCharacterSheet(input);
   assert.equal(result.abilities.dexterity.score.contributions.at(-1)?.status, "error");
   assert.equal(result.armor_class.value, 12);
+});
+
+test("armor sets AC before shield and custom bonuses, with separate limits per ability", () => {
+  const equipment_id = crypto.randomUUID();
+  const shield = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const armor = {
+    armor_class_max_cha_modifier: 0,
+    armor_class_max_con_modifier: 0,
+    armor_class_max_dex_modifier: null as number | null,
+    armor_class_max_int_modifier: 0,
+    armor_class_max_str_modifier: 0,
+    armor_class_max_wis_modifier: 0,
+    armor_class_modifier: 1,
+    base_armor_class: 12,
+    kind: "armor",
+    type: "light",
+  };
+  const catalogue = {
+    armor: new Map([
+      [equipment_id, armor],
+      [shield, { ...armor, armor_class_modifier: 2, type: "shield" }],
+    ]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      ...sheet.base,
+      { operation: "grant", target: "proficiencies.armor_types", value: "shield" },
+    ],
+    custom: [{ formula: "1", id: crypto.randomUUID(), operation: "add", target: "armor_class" }],
+    inventory: {
+      items: [
+        { equipment_id, equipped: true, id },
+        { equipment_id: shield, equipped: true, id: crypto.randomUUID() },
+      ],
+    },
+  });
+  const ac = () => computeCharacterSheet(input, catalogue).armor_class;
+  assert.equal(ac().value, 20);
+  assert.deepEqual(ac().contributions[1]?.origin, { id, kind: "equipment" });
+  armor.armor_class_max_dex_modifier = 2;
+  assert.equal(ac().value, 18);
+  armor.armor_class_max_dex_modifier = 0;
+  assert.equal(ac().value, 16);
+  armor.armor_class_max_wis_modifier = 2;
+  assert.equal(ac().value, 15);
+  input.inventory.items[0]!.equipped = false;
+  assert.equal(ac().value, 17);
 });
 
 test("shield AC follows equipment, specific training and custom revocations", () => {

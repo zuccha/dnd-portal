@@ -3,9 +3,9 @@ import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
+import { collectArmor } from "./armor";
 import { collectBackground } from "./background";
 import { collectLevels } from "./levels";
-import { collectShields } from "./shield";
 import { collectSpecies } from "./species";
 import type {
   CharacterSheet,
@@ -149,6 +149,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const backgroundToolVariant = collectBackground(sheet, collect, catalogue);
   const classes = collectLevels(sheet, collect, catalogue);
   for (const grant of pendingFeats) apply(...grant);
+  const shields = collectArmor(sheet, apply, catalogue);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {
@@ -170,7 +171,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     feats,
     groups,
     proficiencies,
-    shields: collectShields(sheet, catalogue),
+    shields,
     spells,
     traits,
   };
