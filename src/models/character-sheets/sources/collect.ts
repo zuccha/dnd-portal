@@ -4,7 +4,6 @@ import { standardCurrencies, type CurrencyContribution } from "../contributions/
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { collectBackground } from "./background";
-import { collectEquipment } from "./equipment";
 import { collectLevels } from "./levels";
 import { collectSpecies } from "./species";
 import type {
@@ -149,7 +148,6 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const backgroundToolVariant = collectBackground(sheet, collect, catalogue);
   const classes = collectLevels(sheet, collect, catalogue);
   for (const grant of pendingFeats) apply(...grant);
-  collectEquipment(sheet, apply);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {

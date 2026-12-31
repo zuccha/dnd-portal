@@ -9,10 +9,10 @@ import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import { useTranslateEquipmentArea } from "~/models/types/equipment-area";
 import type { Palette } from "~/utils/palette";
+import { equipmentIcon } from "../../components/equipment-area-icons";
 import SheetDescription from "../../components/sheet-description";
 import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import SheetNumberInput from "../../components/sheet-number-input";
-import { equipmentIcon } from "./equipment-area-icons";
 import InventoryItemMenu from "./inventory-item-menu";
 import type { ComponentProps, ReactNode } from "react";
 

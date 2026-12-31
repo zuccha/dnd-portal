@@ -80,13 +80,10 @@ export default function HealthBox({
           wrap="wrap"
         >
           <ArmorClassSection
-            armorClass={computed.armor_class}
+            computed={computed}
             editor={editor}
-            onShieldChange={(shield_equipped) =>
-              onChange((sheet) => ({ ...sheet, shield_equipped }))
-            }
+            onChange={onChange}
             palette={palette}
-            shieldEquipped={character.shield_equipped}
           />
           <CurrentHitPointsSection
             editor={editor}

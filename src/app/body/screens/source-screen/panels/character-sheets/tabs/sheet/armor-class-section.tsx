@@ -1,11 +1,12 @@
-import { Box, Button, Flex, HStack, Icon, Text, VStack } from "@chakra-ui/react";
-import { ShieldIcon } from "lucide-react";
+import { Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import { shieldBonus } from "~/models/character-sheets/computed-character-sheet";
-import type { ComputedStatistic } from "~/models/character-sheets/contribution";
-import { formatSigned } from "~/utils/number";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
+import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
+import EquipmentAssignmentDialog from "../../components/equipment-assignment-dialog";
 import StatisticValue from "../../components/statistic-value";
+import { useEquipment } from "../../components/use-equipment";
+import ArmorToggle from "./armor-toggle";
 import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
@@ -13,11 +14,10 @@ import type { StatisticControls } from "../../components/statistic-value";
 //------------------------------------------------------------------------------
 
 type ArmorClassSectionProps = {
-  armorClass: ComputedStatistic;
+  computed: ComputedCharacterSheet;
   editor: StatisticControls;
-  onShieldChange: (equipped: boolean) => void;
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
-  shieldEquipped: boolean;
 };
 
 //------------------------------------------------------------------------------
@@ -25,14 +25,19 @@ type ArmorClassSectionProps = {
 //------------------------------------------------------------------------------
 
 export default function ArmorClassSection({
-  armorClass,
+  computed,
   editor,
-  onShieldChange,
+  onChange,
   palette,
-  shieldEquipped,
 }: ArmorClassSectionProps) {
-  const { t, ti } = useI18nLangContext(i18nContext);
-  const accent = { base: palette[800], _dark: palette[100] };
+  const { t } = useI18nLangContext(i18nContext);
+  const { inventory, equipment_capacity } = computed;
+  const { dialog, equip, names, canEquip } = useEquipment(inventory, equipment_capacity, onChange);
+  const options = inventory.items.filter(
+    (item) =>
+      item.resource?.kind === "armor" && item.quantity > 0 && (item.equipped || canEquip(item.id)),
+  );
+  const controls = { equip, names, palette };
   return (
     <VStack flex={{ sm: 1 }} gap={0.5} py={2}>
       <Text
@@ -45,36 +50,30 @@ export default function ArmorClassSection({
         {t("armor_class")}
       </Text>
       <HStack w="full" gap={2.5}>
-        <Box flex={1} />
+        <Flex flex={1} justify="end">
+          <ArmorToggle
+            {...controls}
+            kind="armor"
+            items={options.filter((i) => i.equipment_area === "armor")}
+          />
+        </Flex>
         <Text fontSize="4xl" fontWeight="semibold" lineHeight={1}>
           <StatisticValue
             editor={editor}
             target="armor_class"
             label={t("armor_class")}
-            statistic={armorClass}
+            statistic={computed.armor_class}
           />
         </Text>
-        <Flex flex={1} minW={0} position="relative">
-          <Button
-            type="button"
-            size="2xs"
-            variant="outline"
-            aria-label={ti("shield", formatSigned(shieldBonus))}
-            aria-pressed={shieldEquipped}
-            cursor="pointer"
-            gap={0.5}
-            px={1}
-            borderColor={accent}
-            bg={shieldEquipped ? accent : "transparent"}
-            color={shieldEquipped ? "bg.panel" : accent}
-            _hover={{ opacity: 0.8 }}
-            onClick={() => onShieldChange(!shieldEquipped)}
-          >
-            <Icon as={ShieldIcon} boxSize={3.5} />
-            {formatSigned(shieldBonus)}
-          </Button>
+        <Flex flex={1}>
+          <ArmorToggle
+            {...controls}
+            kind="shield"
+            items={options.filter((i) => i.equipment_area === "held")}
+          />
         </Flex>
       </HStack>
+      {dialog && <EquipmentAssignmentDialog {...dialog} />}
     </VStack>
   );
 }
@@ -85,5 +84,4 @@ export default function ArmorClassSection({
 
 const i18nContext = {
   armor_class: { en: "Armor Class", it: "Classe Armatura" },
-  shield: { en: "<1> Shield", it: "<1> Scudo" },
 };

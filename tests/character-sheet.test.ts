@@ -49,7 +49,6 @@ test("an incomplete sheet does not invent scores or store derived values", () =>
     illumination: null,
     inspiration: { bardic: null, heroic: false },
     inventory: { containers: [], currency: {}, items: [], track_coin_weight: true },
-    shield_equipped: false,
     species: null,
     feat_choices: {},
     spent_uses: {},

@@ -106,7 +106,12 @@ const brunilde = characterSheetSchema.parse({
         id: inventoryIds.pouch,
       },
       { equipment_id: "b9dbb1de-e5cf-4567-8cf4-2d2ed936d99e", id: createUuid(), quantity: 1 },
-      { equipment_id: "4f9c298f-8c19-4fea-ab5c-cb86601e02a7", id: createUuid(), quantity: 1 },
+      {
+        equipment_id: "4f9c298f-8c19-4fea-ab5c-cb86601e02a7",
+        equipped: true,
+        id: createUuid(),
+        quantity: 1,
+      },
       { equipment_id: "2f827c40-2bca-438c-82af-d985480eeaee", id: createUuid(), quantity: 1 },
       { equipment_id: "25dde4fe-6950-4e1b-a148-c23d10a1f70f", id: createUuid(), quantity: 4 },
       {
@@ -143,7 +148,6 @@ const brunilde = characterSheetSchema.parse({
     { class_id: fighterId, hit_points: 6, hit_points_method: "average" },
   ],
   name: "Brunilde Ferrodiroccia",
-  shield_equipped: true,
   source_id: "3bfdf6f7-780e-4d78-8db5-b0d5d05ab6f6",
   species: { id: "fc31c7cf-3aac-42dd-9296-381fdce2e317" },
 });

@@ -330,16 +330,32 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
   }
 });
 
-test("equipping a shield adds two to AC without persisting extra contributions", () => {
-  const equipped = characterSheetSchema.parse(
-    JSON.parse(JSON.stringify({ ...sheet, shield_equipped: true })),
+test("equipping armor and a shield does not implicitly modify AC", () => {
+  const items = ["heavy", "shield"].map(() => ({
+    equipment_id: crypto.randomUUID(),
+    equipped: true,
+    id: crypto.randomUUID(),
+  }));
+  const armor = new Map(
+    items.map((item, index) => [
+      item.equipment_id,
+      {
+        armor_class_modifier: index ? 2 : 0,
+        base_armor_class: index ? 0 : 16,
+        id: item.equipment_id,
+        kind: "armor",
+        type: index ? "shield" : "heavy",
+      },
+    ]),
   );
-  assert.equal(computeCharacterSheet(equipped).armor_class.value, 16);
-  assert.equal(
-    computeCharacterSheet({ ...equipped, shield_equipped: false }).armor_class.value,
-    14,
+  const catalogue = { armor } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const equipped = characterSheetSchema.parse({ ...sheet, inventory: { items } });
+  const result = computeCharacterSheet(equipped, catalogue);
+  assert.deepEqual(
+    result.inventory.items.map((i) => i.equipped),
+    [true, true],
   );
-  assert.deepEqual(equipped.custom, []);
+  assert.equal(result.armor_class.value, computeCharacterSheet(sheet).armor_class.value);
 });
 
 test("base scores replace defaults before calculating modifiers and AC", () => {

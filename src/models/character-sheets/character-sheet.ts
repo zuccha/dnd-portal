@@ -318,9 +318,6 @@ export const characterSheetSchema = z.object({
     .transform((inventory) => ({ ...inventory, items: mergeInventoryItems(inventory.items) }))
     .prefault({}),
 
-  // Equipment
-  shield_equipped: z.boolean().default(false),
-
   // Hit points
   hit_points: z
     .object({

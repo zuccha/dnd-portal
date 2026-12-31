@@ -2,9 +2,9 @@ import { chakra, HStack, Icon, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { EquipmentArea } from "~/models/types/equipment-area";
+import { areaIcons } from "../../components/equipment-area-icons";
 import SheetBox from "../../components/sheet-box";
 import StatisticValue, { type StatisticControls } from "../../components/statistic-value";
-import { areaIcons } from "./equipment-area-icons";
 
 //------------------------------------------------------------------------------
 // Equipment Slots Box Props

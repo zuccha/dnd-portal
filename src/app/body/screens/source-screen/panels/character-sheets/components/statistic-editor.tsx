@@ -127,7 +127,6 @@ export default function StatisticEditor({
       ]
         .filter(Boolean)
         .join(" · ");
-    if (origin.kind === "equipment" && origin.id === "shield") return t("shield");
     if (origin.kind === "species" || origin.kind === "feat") {
       const resource = catalogue[origin.kind].get(origin.id);
       const benefit = resource?.benefits.find((b) => b.id === origin.benefit_id);
@@ -738,7 +737,6 @@ const labels = {
   decrease: { en: "Decrease", it: "Decrementa" },
   increase: { en: "Increase", it: "Incrementa" },
   set: { en: "Set", it: "Imposta" },
-  shield: { en: "Shield", it: "Scudo" },
   species: { en: "Species", it: "Specie" },
   subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
   superseded: { en: "Superseded", it: "Sovrascritto" },

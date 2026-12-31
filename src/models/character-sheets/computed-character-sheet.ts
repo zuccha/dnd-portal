@@ -24,7 +24,6 @@ import type { ComputedCharacterClass } from "./sources/levels";
 //------------------------------------------------------------------------------
 
 export type { ComputedCharacterClass };
-export { shieldBonus } from "./sources/equipment";
 export { statistics, allowedStatisticReferences } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
