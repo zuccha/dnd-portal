@@ -231,7 +231,7 @@ function Row({
           )}
         </chakra.td>
         <chakra.td px={3} py={2} textAlign="end" whiteSpace="nowrap" w="1%">
-          {formatWeight(weight_g)}
+          {item.resource?.weight == null ? "—" : formatWeight(weight_g)}
         </chakra.td>
         <chakra.td
           w="1%"
