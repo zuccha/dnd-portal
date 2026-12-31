@@ -1,4 +1,4 @@
-import { Checkbox, Icon } from "@chakra-ui/react";
+import { Checkbox, Icon, type createIcon } from "@chakra-ui/react";
 import type { Palette } from "~/utils/palette";
 import { sheetIconCheckboxSizes } from "./sheet-icon-checkbox-sizes";
 import type { LucideIcon } from "lucide-react";
@@ -9,7 +9,8 @@ import type { LucideIcon } from "lucide-react";
 
 type SheetIconCheckboxProps = {
   checked: boolean;
-  icon: LucideIcon | null;
+  disabled?: boolean;
+  icon: LucideIcon | ReturnType<typeof createIcon> | null;
   iconFilled?: boolean;
   inactiveBg?: string;
   label: string;
@@ -24,6 +25,7 @@ type SheetIconCheckboxProps = {
 
 export default function SheetIconCheckbox({
   checked,
+  disabled = false,
   icon,
   iconFilled = false,
   inactiveBg = "transparent",
@@ -38,7 +40,8 @@ export default function SheetIconCheckbox({
   return (
     <Checkbox.Root
       checked={checked}
-      cursor="pointer"
+      disabled={disabled}
+      cursor={disabled ? "not-allowed" : "pointer"}
       onCheckedChange={(details) => onCheckedChange(details.checked === true)}
       title={label}
     >
@@ -48,7 +51,7 @@ export default function SheetIconCheckbox({
         borderColor={accent}
         boxSize={dimensions.control}
         color={checked ? "bg.panel" : accent}
-        cursor="pointer"
+        cursor={disabled ? "not-allowed" : "pointer"}
         rounded="sm"
       >
         {icon && (

@@ -398,6 +398,23 @@ dalla radice del progetto:
 npm test
 ```
 
+## Capacità di equipaggiamento
+
+Ogni area ha una statistica numerica `equipment_capacity.<area>`, disponibile
+nelle formule come `@<area>_capacity`. Un risultato negativo indica posti
+illimitati, zero impedisce di equipaggiare nuovi oggetti. I posti frazionari
+si arrotondano per difetto. Ridurre il limite non rimuove gli oggetti già equipaggiati.
+
+- `armor`, `cloak`, `clothing`, `footwear`, `gloves`, `headwear`: 1 posto.
+- `held`: 2 posti. Un'arma a due mani li occupa entrambi.
+- `accessory`: -1 (illimitati). Usare `set` per impostare un limite finito.
+
+Per concedere due posti aggiuntivi agli impugnabili:
+
+```ts
+{ formula: "2", operation: "add", target: "equipment_capacity.held" }
+```
+
 ## Monete
 
 Il target `currencies` definisce le valute disponibili. Le cinque definizioni base

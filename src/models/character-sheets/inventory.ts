@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { equipmentSlotSchema, type EquipmentSlot } from "./contributions/equipment-slots";
+import { getEquipmentUsage } from "../resources/equipment/equipment-usage";
 import type { CharacterSheet } from "./character-sheet";
 import type { SheetCatalogue } from "./choices/resources";
 
@@ -11,19 +11,13 @@ export const inventoryItemSchema = z
   .object({
     container_id: z.uuid().nullable().default(null),
     equipment_id: z.uuid(),
-    equipped_slots: z.array(equipmentSlotSchema.shape.id).default([]),
+    equipped: z.boolean().default(false),
     id: z.uuid(),
     name: z.string().trim().nullable().default(null),
     notes: z.string().default(""),
     quantity: z.number().int().nonnegative().default(1),
   })
-  .refine(
-    (item) =>
-      !item.equipped_slots.length ||
-      (item.quantity === 1 &&
-        item.container_id === null &&
-        new Set(item.equipped_slots).size === item.equipped_slots.length),
-  );
+  .refine((item) => !item.equipped || (item.quantity === 1 && item.container_id === null));
 type InventoryItem = z.infer<typeof inventoryItemSchema>;
 
 //------------------------------------------------------------------------------
@@ -41,7 +35,7 @@ export function mergeInventoryItems(
   const stacks = new Map<string, number>();
   const result: InventoryItem[] = [];
   for (const item of items) {
-    if (occupied.has(item.id) || item.equipped_slots.length) {
+    if (occupied.has(item.id) || item.equipped) {
       result.push(item);
       continue;
     }
@@ -95,24 +89,31 @@ export function editInventoryItem(
 // Equip Inventory Item
 //------------------------------------------------------------------------------
 
-export function setEquippedSlots(
+export function setEquipped(
   items: InventoryItem[],
   id: string,
-  slots: string[],
+  active: boolean,
   splitId: string,
+  replace: readonly string[] = [],
 ): InventoryItem[] {
   const item = items.find((entry) => entry.id === id);
-  if (!item || !item.quantity || (!slots.length && !item.equipped_slots.length)) return items;
+  if (!item || !item.quantity || active === item.equipped) return items;
   const split = item.quantity > 1;
   const equipped = {
     ...item,
     container_id: null,
-    equipped_slots: [...new Set(slots)],
+    equipped: active,
     id: split ? splitId : id,
     quantity: 1,
   };
   const updated = items.map((entry) =>
-    entry !== item ? entry : split ? { ...item, quantity: item.quantity - 1 } : equipped,
+    active && replace.includes(entry.id)
+      ? { ...entry, equipped: false }
+      : entry !== item
+        ? entry
+        : split
+          ? { ...item, quantity: item.quantity - 1 }
+          : equipped,
   );
   if (split) updated.push(equipped);
   return mergeInventoryItems(updated, items);
@@ -190,7 +191,7 @@ export function moveInventoryItem(
     if (item.id === id)
       return splitSource
         ? { ...item, quantity: item.quantity - 1 }
-        : { ...item, container_id, equipped_slots: [] };
+        : { ...item, container_id, equipped: false };
     if (split && item === destination) return { ...item, quantity: item.quantity - 1 };
     return item;
   });
@@ -222,15 +223,13 @@ export function removeInventoryEntry(inventory: CharacterSheet["inventory"], id:
 export function computeInventoryItems(
   inventory: CharacterSheet["inventory"],
   catalogue?: SheetCatalogue,
-  slots: EquipmentSlot[] = [],
 ) {
-  const available = new Set(slots.map((slot) => slot.id));
   const occupied = new Set(inventory.items.map((item) => item.container_id));
   const items = inventory.items.map((item) => {
     const resource = equipment(item.equipment_id, catalogue);
     return {
       ...item,
-      active_slots: item.equipped_slots.filter((id) => available.has(id)),
+      ...(resource ? getEquipmentUsage(resource) : { equipment_area: null, equipment_cost: 1 }),
       occupied: occupied.has(item.id),
       resource,
       weight_g: resource?.weight == null ? null : resource.weight * item.quantity,

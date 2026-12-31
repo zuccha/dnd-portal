@@ -6,6 +6,7 @@ import { contributionTargets } from "~/models/character-sheets/contributions/tar
 import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
+import { useEquipmentAreaOptions } from "~/models/types/equipment-area";
 
 //------------------------------------------------------------------------------
 // Contribution Target
@@ -24,7 +25,6 @@ const paths = {
   "carrying_capacity.size": ["carrying_capacity", "size"],
   "condition_defenses": ["defenses", "condition"],
   "currencies": ["inventory", "currency"],
-  "equipment_slots": ["inventory", "slot"],
   "damage_defenses": ["defenses", "damage"],
   "height_cm": ["personal", "height_cm"],
   "hit_points.maximum": ["hit_points", "maximum"],
@@ -43,7 +43,10 @@ const paths = {
   "spells": ["spell", "grant"],
   "weight_g": ["personal", "weight_g"],
 } satisfies Record<
-  Exclude<Target, `${"abilities" | "skills" | "speed" | "senses"}.${string}`>,
+  Exclude<
+    Target,
+    `${"abilities" | "skills" | "speed" | "senses" | "equipment_capacity"}.${string}`
+  >,
   [string, string]
 >;
 
@@ -68,7 +71,10 @@ export function useContributionTargets(choices: Choice[], current: Target) {
   const abilities = useCreatureAbilityOptions();
   const skills = useCreatureSkillOptions();
   const names = new Map<string, string>(
-    [...abilities, ...skills].map(({ label, value }) => [value, label]),
+    [...abilities, ...skills, ...useEquipmentAreaOptions()].map(({ label, value }) => [
+      value,
+      label,
+    ]),
   );
   const targets = new Set<Target>(contributionTargets);
   targets.add(current);
@@ -144,7 +150,7 @@ const i18nContext = {
   carrying_capacity: { en: "Carrying Capacity", it: "Capacità di Trasporto" },
   climb: { en: "Climb", it: "Scalata" },
   condition: { en: "Condition", it: "Condizione" },
-  slot: { en: "Equipment slot", it: "Area di equipaggiamento" },
+  equipment_capacity: { en: "Equipment capacity", it: "Capacità di equipaggiamento" },
   currency: { en: "Currency", it: "Moneta" },
   inventory: { en: "Inventory", it: "Inventario" },
   damage: { en: "Damage", it: "Danno" },

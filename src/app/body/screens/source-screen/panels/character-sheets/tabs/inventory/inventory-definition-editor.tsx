@@ -12,10 +12,6 @@ import {
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import { evaluateConditions } from "~/models/character-sheets/contributions/conditions";
 import type { Currency } from "~/models/character-sheets/contributions/currencies";
-import {
-  equipmentSlotSchema,
-  type EquipmentSlot,
-} from "~/models/character-sheets/contributions/equipment-slots";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
 import { langOptions } from "~/models/lang";
@@ -36,7 +32,6 @@ type InventoryDefinitionEditorProps = {
   character: CharacterSheet;
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   onClose: () => void;
-  target: "currencies" | "equipment_slots";
 };
 
 //------------------------------------------------------------------------------
@@ -48,7 +43,6 @@ export default function InventoryDefinitionEditor({
   character,
   onChange,
   onClose,
-  target,
 }: InventoryDefinitionEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const [editorLang, setEditorLang] = useState(lang);
@@ -56,12 +50,10 @@ export default function InventoryDefinitionEditor({
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
   const [custom, setCustom] = useState(character.custom);
   const [expanded, setExpanded] = useState<string>();
-  const slots = target === "equipment_slots";
-  const typeLabel = t(slots ? "slot" : "coin");
-  const newLabel = t(slots ? "newSlot" : "new");
-  const columns = slots
-    ? (["origin", "operation", "slot"] as const)
-    : (["origin", "operation", "coin", "value", "weight"] as const);
+  const target = "currencies" as const;
+  const typeLabel = t("coin");
+  const newLabel = t("new");
+  const columns = ["origin", "operation", "coin", "value", "weight"] as const;
   const rows = custom.filter(
     (entry): entry is Extract<CustomContribution, { target: typeof target }> =>
       entry.target === target,
@@ -92,14 +84,11 @@ export default function InventoryDefinitionEditor({
   function define(
     row: { id: string; description: string; condition?: string },
     operation: "grant" | "alter",
-    definition?: Currency | EquipmentSlot,
+    definition?: Currency,
   ): CustomContribution {
     const freshId = operation === "grant" ? createUuid() : "";
-    const value =
-      definition ?? (slots ? { id: freshId, name: labels.newSlot } : newCurrency(freshId));
-    return isCurrency(value)
-      ? { ...row, operation, target: "currencies", value }
-      : { ...row, operation, target: "equipment_slots", value };
+    const value = definition ?? newCurrency(freshId);
+    return { ...row, operation, target, value };
   }
   function add() {
     const id = createUuid();
@@ -109,10 +98,10 @@ export default function InventoryDefinitionEditor({
   function update(next: CustomContribution) {
     setCustom(custom.map((c) => (c.id === next.id ? next : c)));
   }
-  function name(c: EquipmentSlot) {
+  function name(c: Currency) {
     return c.name[editorLang] || Object.values(c.name).find(Boolean) || newLabel;
   }
-  const definitions = new Map<string, Currency | EquipmentSlot>();
+  const definitions = new Map<string, Currency>();
   const last = new Map<string, number>();
   entries.forEach((e, i) => {
     if (e.status !== "applied") return;
@@ -140,7 +129,7 @@ export default function InventoryDefinitionEditor({
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header alignItems="center">
-              <Dialog.Title flex={1}>{t(slots ? "manageSlots" : "manage")}</Dialog.Title>
+              <Dialog.Title flex={1}>{t("manage")}</Dialog.Title>
               <Select.Enum
                 aria-label={t("language")}
                 options={langOptions}
@@ -184,7 +173,7 @@ export default function InventoryDefinitionEditor({
                       else if (e.operation === "grant" || available.has(definitionId))
                         definitions.set(definitionId, e.value);
                     }
-                    const currency = definition && isCurrency(definition) ? definition : undefined;
+                    const currency = definition;
                     const abbreviation =
                       currency?.abbreviation[editorLang] ||
                       Object.values(currency?.abbreviation ?? {}).find(Boolean);
@@ -231,20 +220,17 @@ export default function InventoryDefinitionEditor({
                               {abbreviation && ` (${abbreviation})`}
                             </HStack>
                           </Table.Cell>
-                          {!slots && (
-                            <>
-                              <Table.Cell>
-                                {e.operation !== "revoke" && currency
-                                  ? `${formatGold(currency.value_gp)} ${t("gold")}`
-                                  : "—"}
-                              </Table.Cell>
-                              <Table.Cell>
-                                {e.operation !== "revoke" && currency
-                                  ? formatWeight(currency.weight_g)
-                                  : "—"}
-                              </Table.Cell>
-                            </>
-                          )}
+
+                          <Table.Cell>
+                            {e.operation !== "revoke" && currency
+                              ? `${formatGold(currency.value_gp)} ${t("gold")}`
+                              : "—"}
+                          </Table.Cell>
+                          <Table.Cell>
+                            {e.operation !== "revoke" && currency
+                              ? formatWeight(currency.weight_g)
+                              : "—"}
+                          </Table.Cell>
                         </Table.Row>
                         {row && expanded === id && (
                           <Table.Row>
@@ -317,33 +303,6 @@ export default function InventoryDefinitionEditor({
                                 </HStack>
                                 {row.operation !== "revoke" &&
                                   definitionId &&
-                                  row.target === "equipment_slots" && (
-                                    <Input
-                                      size="xs"
-                                      bgColor="bg.info"
-                                      placeholder={typeLabel}
-                                      aria-label={typeLabel}
-                                      aria-invalid={
-                                        !equipmentSlotSchema.shape.name.safeParse(row.value.name)
-                                          .success
-                                      }
-                                      value={row.value.name[editorLang] ?? ""}
-                                      onChange={(e) =>
-                                        update({
-                                          ...row,
-                                          value: {
-                                            ...row.value,
-                                            name: {
-                                              ...row.value.name,
-                                              [editorLang]: e.target.value,
-                                            },
-                                          },
-                                        })
-                                      }
-                                    />
-                                  )}
-                                {row.operation !== "revoke" &&
-                                  definitionId &&
                                   row.target === "currencies" && (
                                     <CurrencyForm
                                       editorLang={editorLang}
@@ -398,14 +357,6 @@ export default function InventoryDefinitionEditor({
 }
 
 //------------------------------------------------------------------------------
-// Currency Definition
-//------------------------------------------------------------------------------
-
-function isCurrency(value: Currency | EquipmentSlot): value is Currency {
-  return "abbreviation" in value;
-}
-
-//------------------------------------------------------------------------------
 // New Currency
 //------------------------------------------------------------------------------
 
@@ -436,16 +387,13 @@ const labels = {
   grant: { en: "Add", it: "Aggiungi" },
   language: { en: "Language", it: "Lingua" },
   manage: { en: "Currencies", it: "Monete" },
-  manageSlots: { en: "Equipment slots", it: "Aree di equipaggiamento" },
   move: { en: "Move contribution", it: "Sposta contributo" },
   new: { en: "New currency", it: "Nuova moneta" },
-  newSlot: { en: "New slot", it: "Nuova area" },
   operation: { en: "Operation", it: "Operazione" },
   origin: { en: "Source", it: "Provenienza" },
   remove: { en: "Remove contribution", it: "Rimuovi contributo" },
   revoke: { en: "Revoke", it: "Revoca" },
   save: { en: "Save", it: "Salva" },
   value: { en: "Value", it: "Valore" },
-  slot: { en: "Slot", it: "Area" },
   weight: { en: "Weight", it: "Peso" },
 };

@@ -22,8 +22,9 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
-  setEquippedSlots,
+  setEquipped,
 } from "~/models/character-sheets/inventory";
+import { useEquipmentAreaOptions } from "~/models/types/equipment-area";
 import { createLocalStore } from "~/store/local-store";
 import IconButton from "~/ui/icon-button";
 import type { Palette } from "~/utils/palette";
@@ -37,12 +38,15 @@ import InventoryDefinitionEditor from "./inventory-definition-editor";
 import InventoryItemDialog from "./inventory-item-dialog";
 import InventoryItemEditor from "./inventory-item-editor";
 import InventoryItemsTable from "./inventory-items-table";
+import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Inventory Panel Props
 //------------------------------------------------------------------------------
 
 type CharacterInventoryPanelProps = {
+  capacities: ComputedCharacterSheet["equipment_capacity"];
+  editor: StatisticControls;
   catalogue: SheetCatalogue;
   character: CharacterSheet;
   palette: Palette;
@@ -55,6 +59,8 @@ type CharacterInventoryPanelProps = {
 //------------------------------------------------------------------------------
 
 export default function CharacterInventoryPanel({
+  capacities,
+  editor,
   catalogue,
   character,
   inventory,
@@ -67,7 +73,7 @@ export default function CharacterInventoryPanel({
   const editingItem = inventory.items.find((item) => item.id === editingItemId);
   const [containerId, setContainerId] = useState<string>();
   const container = character.inventory.containers.find((c) => c.id === containerId);
-  const [assignment, setAssignment] = useState<{ itemId: string } | { slotId: string }>();
+  const [pending, setPending] = useState<string>();
   const names = new Map(
     inventory.items.map((item) => [
       item.id,
@@ -92,22 +98,52 @@ export default function CharacterInventoryPanel({
     if (ids.length > 1) ids.forEach((id, i) => names.set(id, `${label} (${i + 1})`));
   }
 
-  const slots = inventory.equipment_slots.slots
-    .map(({ id, name }) => ({ id, label: name[lang] || Object.values(name).find(Boolean) || id }))
-    .sort((a, b) => a.label.localeCompare(b.label, lang));
-  function equip(id: string, slots: string[]) {
+  const areas = useEquipmentAreaOptions().map((option) => {
+    const assigned = inventory.items.filter(
+      (item) => item.equipped && item.equipment_area === option.value,
+    );
+    const used = assigned.reduce((n, item) => n + item.equipment_cost, 0);
+    const statistic = capacities[option.value];
+    const capacity = statistic.value ?? 0;
+    return {
+      ...option,
+      assigned,
+      limit: capacity < 0 ? Infinity : Math.floor(capacity),
+      statistic,
+      used,
+    };
+  });
+  function plan(id: string) {
+    const item = inventory.items.find((entry) => entry.id === id);
+    const area = areas.find((a) => a.value === item?.equipment_area);
+    if (!area || !item || item.equipment_cost > area.limit) return;
+    return { area, needed: area.used + item.equipment_cost - area.limit };
+  }
+  const replacement = pending && plan(pending);
+  function equip(id: string, active: boolean, replace: string[] = []) {
+    if (active) {
+      const next = plan(id);
+      if (!next) return;
+      if (next.needed > 0) {
+        if (next.area.limit === 1) replace = next.area.assigned.map((i) => i.id);
+        else if (!replace.length) {
+          setPending(id);
+          return;
+        }
+      }
+    }
     const splitId = createUuid();
     onChange((sheet) => ({
       ...sheet,
       inventory: {
         ...sheet.inventory,
-        items: setEquippedSlots(sheet.inventory.items, id, slots, splitId),
+        items: setEquipped(sheet.inventory.items, id, active, splitId, replace),
       },
     }));
-    setAssignment(undefined);
+    setPending(undefined);
   }
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<"currencies" | "equipment_slots">();
+  const [editing, setEditing] = useState(false);
   const [byContainer, setByContainer] = useGroupedInventory();
   const formatWeight = useFormatGrams();
   const formatGold = new Intl.NumberFormat(lang, { maximumFractionDigits: 10 }).format;
@@ -130,23 +166,21 @@ export default function CharacterInventoryPanel({
   }
   return (
     <VStack align="stretch">
-      {assignment && (
+      {pending && replacement && (
         <EquipmentAssignmentDialog
-          assignment={assignment}
-          inventory={inventory}
+          items={replacement.area.assigned}
           names={names}
-          slots={slots}
-          onSave={equip}
-          onClose={() => setAssignment(undefined)}
+          needed={replacement.needed}
+          onSave={(ids) => equip(pending, true, ids)}
+          onClose={() => setPending(undefined)}
         />
       )}
       {editing && (
         <InventoryDefinitionEditor
-          target={editing}
           catalogue={catalogue}
           character={character}
           onChange={onChange}
-          onClose={() => setEditing(undefined)}
+          onClose={() => setEditing(false)}
         />
       )}
       <SheetBox
@@ -164,7 +198,7 @@ export default function CharacterInventoryPanel({
             size="2xs"
             variant="ghost"
             cursor="pointer"
-            onClick={() => setEditing("currencies")}
+            onClick={() => setEditing(true)}
           />
         }
       >
@@ -254,12 +288,10 @@ export default function CharacterInventoryPanel({
         templateColumns={{ base: "minmax(0,1fr)", lg: "minmax(0,1fr) minmax(0,2fr)" }}
       >
         <EquipmentSlotsBox
-          items={inventory.items}
-          slots={slots}
+          areas={areas}
           names={names}
-          onItem={(itemId) => setAssignment({ itemId })}
-          onSlot={(slotId) => setAssignment({ slotId })}
-          onEdit={() => setEditing("equipment_slots")}
+          editor={editor}
+          onUnequip={(id) => equip(id, false)}
         />
         <Box minW={0}>
           {adding && (
@@ -269,7 +301,7 @@ export default function CharacterInventoryPanel({
                 const item = {
                   container_id: null,
                   equipment_id,
-                  equipped_slots: [],
+                  equipped: false,
                   id: createUuid(),
                   name: null,
                   notes: "",
@@ -327,9 +359,10 @@ export default function CharacterInventoryPanel({
             />
           )}
           <InventoryItemsTable
+            canEquip={(id) => !!plan(id)}
             names={names}
-            onEquip={(itemId) => setAssignment({ itemId })}
-            onUnequip={(itemId) => equip(itemId, [])}
+            onEquip={(itemId) => equip(itemId, true)}
+            onUnequip={(itemId) => equip(itemId, false)}
             destinations={(id) => inventoryDestinations(character.inventory, catalogue, id)}
             onContainer={setContainerId}
             onMove={moveItem}

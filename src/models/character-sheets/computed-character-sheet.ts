@@ -1,3 +1,4 @@
+import type { EquipmentArea } from "~/models/types/equipment-area";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
 import { resolveBenefitDescription } from "./benefits/resolve";
 import { computeActivatableBenefits } from "./benefits/usage";
@@ -5,7 +6,6 @@ import { choiceIssues } from "./choices/issues";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeCurrencies } from "./contributions/currencies";
 import { computeDefenses } from "./contributions/defenses";
-import { computeEquipmentSlots } from "./contributions/equipment-slots";
 import { computeProficiencies } from "./contributions/proficiencies";
 import { computeSpells } from "./contributions/spells";
 import { computeTraits } from "./contributions/traits";
@@ -53,14 +53,12 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   damage_defenses: Record<string, CharacterDefense>;
   defense_contributions: ReturnType<typeof computeDefenses>["defense_contributions"];
   defense_sources: ReturnType<typeof computeDefenses>["defense_sources"];
+  equipment_capacity: Record<EquipmentArea, ComputedStatistic>;
   feats: (Omit<ReturnType<typeof collectContributions>["feats"][number], "benefits"> & {
     benefits: ReturnType<typeof visibleBenefits>;
   })[];
   height_cm: ComputedStatistic;
-  inventory: ReturnType<typeof computeCurrencies> &
-    ReturnType<typeof computeInventoryItems> & {
-      equipment_slots: ReturnType<typeof computeEquipmentSlots>;
-    };
+  inventory: ReturnType<typeof computeCurrencies> & ReturnType<typeof computeInventoryItems>;
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
@@ -117,7 +115,6 @@ function buildComputedCharacterSheet(
     backgroundToolVariant,
     classes,
     currencies,
-    equipment_slots,
     defenses,
     feats,
     proficiencies,
@@ -150,7 +147,6 @@ function buildComputedCharacterSheet(
   const activeFeats = evaluateConditions(feats, values).filter(
     (grant) => grant.status === "applied",
   );
-  const equipmentSlots = computeEquipmentSlots(equipment_slots, values);
   const computedTraits = computeTraits(traits, values);
 
   return {
@@ -171,15 +167,24 @@ function buildComputedCharacterSheet(
     classes,
     ...computeDefenses(defenses, values, catalogue),
     ...computedTraits,
+    equipment_capacity: {
+      accessory: resultFor("equipment_capacity.accessory"),
+      armor: resultFor("equipment_capacity.armor"),
+      cloak: resultFor("equipment_capacity.cloak"),
+      clothing: resultFor("equipment_capacity.clothing"),
+      footwear: resultFor("equipment_capacity.footwear"),
+      gloves: resultFor("equipment_capacity.gloves"),
+      headwear: resultFor("equipment_capacity.headwear"),
+      held: resultFor("equipment_capacity.held"),
+    },
     feats: activeFeats.map((grant) => ({
       ...grant,
       benefits: visibleBenefits(grant.benefits, values),
     })),
     height_cm: resultFor("height_cm"),
     inventory: {
-      equipment_slots: equipmentSlots,
       ...computeCurrencies(currencies, values, sheet.inventory),
-      ...computeInventoryItems(sheet.inventory, catalogue, equipmentSlots.slots),
+      ...computeInventoryItems(sheet.inventory, catalogue),
     },
     hit_points: {
       maximum: resultFor("hit_points.maximum"),

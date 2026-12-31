@@ -7,8 +7,12 @@ import { itemStore } from "~/models/resources/equipment/items/item-store";
 import { toolStore } from "~/models/resources/equipment/tools/tool-store";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
+import { useTranslateEquipmentArea } from "~/models/types/equipment-area";
+import type { Palette } from "~/utils/palette";
 import SheetDescription from "../../components/sheet-description";
+import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import SheetNumberInput from "../../components/sheet-number-input";
+import { equipmentIcon } from "./equipment-area-icons";
 import InventoryItemMenu from "./inventory-item-menu";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -21,6 +25,7 @@ type InventoryItemRowProps = {
   handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
   onEdit: () => void;
+  canEquip: boolean;
   onEquip: () => void;
   onUnequip: () => void;
   onMove: () => void;
@@ -28,6 +33,7 @@ type InventoryItemRowProps = {
   onRemove: () => void;
   onToggle: () => void;
   open: boolean;
+  palette: Palette;
 };
 
 //------------------------------------------------------------------------------
@@ -109,6 +115,7 @@ function Row({
   handle,
   item,
   onEdit,
+  canEquip,
   onEquip,
   onUnequip,
   onMove,
@@ -116,9 +123,12 @@ function Row({
   onRemove,
   onToggle,
   open,
+  palette,
   resource,
 }: RowProps) {
-  const { t } = useI18nLangContext(labels);
+  const { lang, t } = useI18nLangContext(labels);
+  const translateArea = useTranslateEquipmentArea(lang);
+  const action = t(item.equipped ? "unequip" : "equip");
   const formatWeight = useFormatGrams();
   const { label, notes, quantity, weight_g } = item;
   const summary =
@@ -127,7 +137,7 @@ function Row({
       : resource?.kind === "weapon"
         ? resource.damage.value
         : "";
-  const locked = item.occupied || item.equipped_slots.length > 0;
+  const locked = item.occupied || item.equipped;
   const expandable = !!(resource || notes);
   return (
     <>
@@ -151,17 +161,14 @@ function Row({
           cursor={locked ? "default" : "text"}
           onClick={(event) => event.stopPropagation()}
         >
-          {locked ? (
-            quantity
-          ) : (
-            <SheetNumberInput
-              size="sm"
-              w="full"
-              label={`${t("quantity")}: ${label}`}
-              value={quantity}
-              onValueChange={onQuantityChange}
-            />
-          )}
+          <SheetNumberInput
+            size="sm"
+            w="full"
+            label={`${t("quantity")}: ${label}`}
+            readOnly={locked}
+            value={quantity}
+            onValueChange={onQuantityChange}
+          />
         </chakra.td>
         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
           {expandable ? (
@@ -177,29 +184,45 @@ function Row({
           ) : (
             label
           )}
-          {item.active_slots.length > 0 && (
-            <Span ms={2} fontSize="xs" color="fg.muted" fontWeight="normal">
-              {t("equipped")}
-            </Span>
+        </chakra.td>
+        <chakra.td
+          w="1%"
+          ps={2}
+          textAlign="center"
+          cursor="default"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {(item.equipped || item.equipment_area) && (
+            <SheetIconCheckbox
+              checked={item.equipped}
+              disabled={!item.equipped && (!canEquip || !quantity)}
+              icon={equipmentIcon(item.equipment_area)}
+              label={
+                item.equipment_area ? `${action} · ${translateArea(item.equipment_area)}` : action
+              }
+              palette={palette}
+              size="xs"
+              onCheckedChange={(checked) => (checked ? onEquip() : onUnequip())}
+            />
           )}
         </chakra.td>
         <chakra.td px={3} py={2} textAlign="end" whiteSpace="nowrap" w="1%">
           {weight_g === null ? "—" : formatWeight(weight_g)}
         </chakra.td>
-        <chakra.td w="1%" pe={2} cursor="default" onClick={(event) => event.stopPropagation()}>
-          <InventoryItemMenu
-            label={label}
-            onEquip={item.quantity > 0 ? onEquip : undefined}
-            onUnequip={item.equipped_slots.length ? onUnequip : undefined}
-            onEdit={onEdit}
-            onMove={onMove}
-            onRemove={onRemove}
-          />
+        <chakra.td
+          w="1%"
+          textAlign="end"
+          whiteSpace="nowrap"
+          pe={2}
+          cursor="default"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <InventoryItemMenu label={label} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
         </chakra.td>
       </chakra.tr>
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
-          <chakra.td colSpan={handle ? 5 : 4} px={4}>
+          <chakra.td colSpan={handle ? 6 : 5} px={4}>
             <VStack align="stretch" gap={3} p={3}>
               {resource && <SheetDescription unpadded text={equipmentDetails(resource)} />}
               {(resource?.description || notes) && (
@@ -275,6 +298,7 @@ const { useLocalizedResource: useWeapon } = weaponStore;
 
 const labels = {
   ac: { en: "AC", it: "CA" },
-  equipped: { en: "Equipped", it: "Equipaggiato" },
+  equip: { en: "Equip", it: "Equipaggia" },
+  unequip: { en: "Unequip", it: "Disequipaggia" },
   quantity: { en: "Quantity", it: "Quantità" },
 };

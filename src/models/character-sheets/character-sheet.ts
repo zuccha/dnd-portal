@@ -10,7 +10,6 @@ import { weaponTypeSchema } from "../types/weapon-type";
 import { answersSchema } from "./choices/schema";
 import { contributionSchema, rollOperationSchema } from "./contribution.ts";
 import { currencyBalancesSchema, currencyContributionSchema } from "./contributions/currencies";
-import { equipmentSlotContributionSchema } from "./contributions/equipment-slots";
 import { spellContributionSchema } from "./contributions/spells";
 import { illuminationSchema } from "./illumination";
 import { inventoryItemSchema, mergeInventoryItems } from "./inventory";
@@ -184,7 +183,6 @@ export type FeatContribution = z.infer<typeof featContributionSchema>;
 export const contributionWithTargetSchema = z.union([
   currencyContributionSchema,
   defenseContributionSchema,
-  equipmentSlotContributionSchema,
   featContributionSchema,
   proficiencyContributionSchema,
   spellContributionSchema,

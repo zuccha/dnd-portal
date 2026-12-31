@@ -26,6 +26,7 @@ type InventoryItemsTableProps = {
   onContainer: (id: string) => void;
   onMove: (id: string, target: string | null, single?: boolean) => void;
   names: Map<string, string>;
+  canEquip: (id: string) => boolean;
   onEquip: (id: string) => void;
   onUnequip: (id: string) => void;
   onEdit: (id: string) => void;
@@ -46,6 +47,7 @@ export default function InventoryItemsTable({
   inventory,
   onAdd,
   names,
+  canEquip,
   onEquip,
   onUnequip,
   onEdit,
@@ -161,7 +163,7 @@ export default function InventoryItemsTable({
             <chakra.tbody key={key}>
               {index > 0 && (
                 <chakra.tr aria-hidden="true">
-                  <chakra.td colSpan={byContainer ? 5 : 4} h={0.5} />
+                  <chakra.td colSpan={byContainer ? 6 : 5} h={0.5} />
                 </chakra.tr>
               )}
               <chakra.tr
@@ -200,6 +202,7 @@ export default function InventoryItemsTable({
                 >
                   {title}
                 </chakra.th>
+                <chakra.th scope="col" aria-label={t("equipment")} />
                 <chakra.th
                   scope="col"
                   px={3}
@@ -211,7 +214,7 @@ export default function InventoryItemsTable({
                 >
                   {weight}
                 </chakra.th>
-                <chakra.th pe={2}>
+                <chakra.th pe={2} textAlign="end">
                   {virtual && (
                     <InventoryItemMenu
                       label={virtual}
@@ -225,7 +228,7 @@ export default function InventoryItemsTable({
                 <chakra.tr bg="bg.panel" borderWidth="thin">
                   {byContainer && <chakra.td />}
                   <chakra.td
-                    colSpan={4}
+                    colSpan={5}
                     px={3}
                     textAlign="start"
                     color="fg.muted"
@@ -238,8 +241,10 @@ export default function InventoryItemsTable({
               )}
               {rows.map((item) => (
                 <InventoryItemRow
+                  palette={palette}
                   key={item.id}
                   item={item}
+                  canEquip={canEquip(item.id)}
                   onEquip={() => onEquip(item.id)}
                   onUnequip={() => onUnequip(item.id)}
                   handle={
@@ -365,6 +370,7 @@ const labels = {
   move: { en: "Move", it: "Sposta" },
   noItems: { en: "No items", it: "Nessun elemento" },
   noTargets: { en: "No available destinations", it: "Nessuna destinazione disponibile" },
+  equipment: { en: "Equipment", it: "Equipaggiamento" },
   partial: { en: "Partial weight", it: "Peso parziale" },
   quantity: { en: "Qty", it: "Qtà" },
   stored: { en: "Not carried", it: "Non trasportato" },

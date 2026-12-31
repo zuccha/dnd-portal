@@ -12,6 +12,7 @@ type SheetNumberInputProps = {
   label: string;
   max?: number;
   onValueChange?: (value: number) => void;
+  readOnly?: boolean;
   size?: "sm" | "lg";
   value: number;
   w?: InputProps["w"];
@@ -28,6 +29,7 @@ export default function SheetNumberInput({
   label,
   max,
   onValueChange = () => {},
+  readOnly = false,
   size = "lg",
   value,
   w,
@@ -75,11 +77,15 @@ export default function SheetNumberInput({
         event.currentTarget.select();
       }}
       onKeyDown={(event) => {
+        if (readOnly) return;
         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
         event.preventDefault();
         changeBy(event.key === "ArrowUp" ? 1 : -1);
       }}
       p={0}
+      readOnly={readOnly}
+      pointerEvents={readOnly ? "none" : undefined}
+      tabIndex={readOnly ? -1 : undefined}
       rounded="sm"
       textAlign="center"
       unstyled

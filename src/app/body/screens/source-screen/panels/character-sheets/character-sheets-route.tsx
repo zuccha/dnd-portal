@@ -93,6 +93,8 @@ export default function CharacterSheetsRoute() {
                 catalogue={sheetCatalogue}
                 character={character}
                 key={selected}
+                capacities={computed.equipment_capacity}
+                editor={editor}
                 inventory={computed.inventory}
                 palette={palette}
                 onChange={setCharacter}

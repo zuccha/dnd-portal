@@ -13,7 +13,7 @@ import {
   mergeInventoryItems,
   moveInventoryItem,
   removeInventoryEntry,
-  setEquippedSlots,
+  setEquipped,
 } from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
 
@@ -320,59 +320,37 @@ test("all defenses respect exclusions, conditions and later overrides", () => {
   assert.equal(result.defense_sources.damage_defenses[b!]?.value, b);
 });
 
-test("equipment slots support localized grants, overrides and conditional revocation", () => {
-  const slots = computeCharacterSheet(characterSheetSchema.parse(sheet)).inventory.equipment_slots;
-  assert.equal(slots.slots.length, 13);
-  assert.equal(slots.slots[0]?.id, "head");
-  assert.ok(slots.contributions.every((entry) => entry.origin.kind === "base"));
-  const head = { id: "head", name: { en: "Crown", it: "Corona" } };
-  const tail = { id: "tail", name: { en: "Tail", it: "Coda" } };
-  const character = characterSheetSchema.parse({
+test("equipment capacities are numerical statistics including unlimited accessories", () => {
+  const { equipment_capacity: base } = computeCharacterSheet(characterSheetSchema.parse(sheet));
+  assert.equal(base.accessory.value, -1);
+  assert.equal(base.held.value, 2);
+  assert.equal(base.clothing.value, 1);
+  const updated = characterSheetSchema.parse({
     ...sheet,
-    illumination: "darkness",
     custom: [
-      { id: crypto.randomUUID(), operation: "alter", target: "equipment_slots", value: head },
-      { id: crypto.randomUUID(), operation: "grant", target: "equipment_slots", value: tail },
       {
-        condition: "@darkness",
+        formula: "2",
         id: crypto.randomUUID(),
-        operation: "revoke",
-        target: "equipment_slots",
-        value: "feet",
+        operation: "add",
+        target: "equipment_capacity.held",
+      },
+      {
+        formula: "@held_capacity",
+        id: crypto.randomUUID(),
+        operation: "set",
+        target: "equipment_capacity.gloves",
       },
     ],
   });
-  const restored = characterSheetSchema.parse(JSON.parse(JSON.stringify(character)));
-  const inventory = computeCharacterSheet(restored).inventory;
-  assert.deepEqual(inventory.equipment_slots.slots, [
-    head,
-    ...slots.slots.slice(1).filter((s) => s.id !== "feet"),
-    tail,
-  ]);
-  assert.equal(inventory.equipment_slots.contributions.at(-1)?.origin.kind, "custom");
-  assert.equal(inventory.currencies.length, 5);
-  assert.equal(
-    computeCharacterSheet({ ...restored, illumination: "bright_light" }).inventory.equipment_slots
-      .slots.length,
-    14,
-  );
-  assert.deepEqual(
-    computeCharacterSheet({ ...restored, custom: [] }).inventory.equipment_slots,
-    slots,
-  );
+  const { equipment_capacity } = computeCharacterSheet(updated);
+  assert.equal(equipment_capacity.held.value, 4);
+  assert.equal(equipment_capacity.gloves.value, 4);
 });
 
 test("alter cannot grant missing or revoked inventory definitions", () => {
   const character = characterSheetSchema.parse({
     ...sheet,
     custom: [
-      { id: crypto.randomUUID(), operation: "revoke", target: "equipment_slots", value: "head" },
-      {
-        id: crypto.randomUUID(),
-        operation: "alter",
-        target: "equipment_slots",
-        value: { id: "head", name: { en: "Crown" } },
-      },
       {
         id: crypto.randomUUID(),
         operation: "alter",
@@ -389,7 +367,6 @@ test("alter cannot grant missing or revoked inventory definitions", () => {
     ],
   });
   const inventory = computeCharacterSheet(character).inventory;
-  assert.ok(!inventory.equipment_slots.slots.some((slot) => slot.id === "head"));
   assert.ok(!inventory.currencies.some((coin) => coin.id === "dragon"));
 });
 
@@ -474,25 +451,25 @@ test("turning off coin weight persists on the sheet and preserves balances and v
   assert.equal(computeCharacterSheet(restored).inventory.weight_g, 70);
 });
 
-test("equipment splits a single unit, supports shared slots and merges on unequip", () => {
+test("equipment splits a single unit, replaces equipped items and merges on unequip", () => {
   const stack = inventoryItemSchema.parse({
     equipment_id: crypto.randomUUID(),
     id: crypto.randomUUID(),
     quantity: 3,
   });
   const id = crypto.randomUUID();
-  const slots = ["main_hand", "off_hand"];
-  const items = setEquippedSlots([stack], stack.id, slots, id);
+  const items = setEquipped([stack], stack.id, true, id);
   assert.deepEqual(items, [
     { ...stack, quantity: 2 },
-    { ...stack, equipped_slots: slots, id, quantity: 1 },
+    { ...stack, equipped: true, id, quantity: 1 },
   ]);
-  const second = setEquippedSlots(items, stack.id, ["main_hand"], crypto.randomUUID());
-  assert.equal(second.length, 3);
-  assert.deepEqual(setEquippedSlots(items, id, [], crypto.randomUUID()), [stack]);
-  assert.equal(inventoryItemSchema.safeParse({ ...stack, equipped_slots: slots }).success, false);
+  const second = setEquipped(items, stack.id, true, crypto.randomUUID(), [id]);
+  assert.equal(second.length, 2);
+  assert.equal(second.filter((x) => x.equipped).length, 1);
+  assert.deepEqual(setEquipped(items, id, false, crypto.randomUUID()), [stack]);
+  assert.equal(inventoryItemSchema.safeParse({ ...stack, equipped: true }).success, false);
   const zero = { ...stack, quantity: 0 };
-  assert.deepEqual(setEquippedSlots([zero], stack.id, slots, id), [zero]);
+  assert.deepEqual(setEquipped([zero], stack.id, true, id), [zero]);
 });
 
 test("equipping from storage moves one unit to root and returning it clears its assignments", () => {
@@ -504,7 +481,7 @@ test("equipping from storage moves one unit to root and returning it clears its 
     quantity: 2,
   });
   const id = crypto.randomUUID();
-  const items = setEquippedSlots([stack], stack.id, ["back"], id);
+  const items = setEquipped([stack], stack.id, true, id);
   assert.equal(items[1]?.container_id, null);
   const { inventory } = characterSheetSchema.parse({
     ...sheet,
@@ -518,28 +495,6 @@ test("equipping from storage moves one unit to root and returning it clears its 
     crypto.randomUUID(),
   );
   assert.deepEqual(moved.items, [stack]);
-});
-
-test("revoking slots suppresses only the corresponding active assignments until restored", () => {
-  const equipped_slots = ["main_hand", "off_hand"];
-  const items = [{ equipment_id: crypto.randomUUID(), id: crypto.randomUUID(), equipped_slots }];
-  const custom = equipped_slots.map((value) => ({
-    id: crypto.randomUUID(),
-    operation: "revoke",
-    target: "equipment_slots",
-    value,
-  }));
-  const character = characterSheetSchema.parse({ ...sheet, custom, inventory: { items } });
-  const current = computeCharacterSheet(character).inventory.items[0]!;
-  assert.deepEqual(current.active_slots, []);
-  assert.deepEqual(current.equipped_slots, equipped_slots);
-  character.custom.pop();
-  assert.deepEqual(computeCharacterSheet(character).inventory.items[0]?.active_slots, ["off_hand"]);
-  character.custom.pop();
-  assert.deepEqual(
-    computeCharacterSheet(character).inventory.items[0]?.active_slots,
-    equipped_slots,
-  );
 });
 
 test("identical inventory stacks merge, split on partial edits and rejoin the destination", () => {
@@ -596,7 +551,7 @@ test("inventory retains distinct instances, quantities and missing references", 
     { equipment_id: missing, id: crypto.randomUUID() },
   ];
   const parsed = characterSheetSchema.parse({ ...sheet, inventory: { items } });
-  const weapon = { id: equipment_id, kind: "weapon", weight: 500 };
+  const weapon = { id: equipment_id, kind: "weapon", properties: ["two-handed"], weight: 500 };
   const catalogue = { weapon: new Map([[equipment_id, weapon]]) } as unknown as Parameters<
     typeof computeCharacterSheet
   >[1];
@@ -607,6 +562,8 @@ test("inventory retains distinct instances, quantities and missing references", 
   );
   assert.equal(result[1]?.name, "Dawn");
   assert.equal(result[0]?.resource, weapon);
+  assert.equal(result[0]?.equipment_area, "held");
+  assert.equal(result[0]?.equipment_cost, 2);
   assert.equal(result[2]?.equipment_id, missing);
   assert.equal(result[2]?.resource, undefined);
   assert.equal(computeCharacterSheet(parsed).inventory.items.length, 3);

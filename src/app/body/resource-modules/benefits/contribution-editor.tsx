@@ -4,7 +4,6 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import { proficiencyTextSchema } from "~/models/character-sheets/character-sheet";
 import type { Choice } from "~/models/character-sheets/choices/schema";
-import { equipmentSlotSchema } from "~/models/character-sheets/contributions/equipment-slots";
 import {
   operationsFor,
   withTarget,
@@ -100,11 +99,7 @@ export default function ContributionEditor({
               size="xs"
               minW={0}
               options={operations.map((op) => ({
-                label: t(
-                  op === "grant" && (target === "equipment_slots" || target === "currencies")
-                    ? "add"
-                    : op,
-                ),
+                label: t(op === "grant" && target === "currencies" ? "add" : op),
                 value: op,
               }))}
               aria-label={t("operation")}
@@ -124,46 +119,6 @@ export default function ContributionEditor({
                   onChange({ ...value, value: { ...value.value, [lang]: text } })
                 }
               />
-            ) : value.target === "equipment_slots" ? (
-              <>
-                <Input
-                  size="xs"
-                  aria-label={t("slot_id")}
-                  placeholder={t("slot_id")}
-                  value={value.operation !== "revoke" ? value.value.id : value.value}
-                  aria-invalid={
-                    !equipmentSlotSchema.shape.id.safeParse(
-                      value.operation !== "revoke" ? value.value.id : value.value,
-                    ).success
-                  }
-                  onValueChange={(id) =>
-                    onChange(
-                      value.operation !== "revoke"
-                        ? { ...value, value: { ...value.value, id } }
-                        : { ...value, value: id },
-                    )
-                  }
-                />
-                {value.operation !== "revoke" && (
-                  <Input
-                    gridColumn="1 / -1"
-                    size="xs"
-                    bgColor="bg.info"
-                    aria-label={t("slot_name")}
-                    placeholder={t("slot_name")}
-                    value={value.value.name[lang] ?? ""}
-                    aria-invalid={
-                      !equipmentSlotSchema.shape.name.safeParse(value.value.name).success
-                    }
-                    onValueChange={(name) =>
-                      onChange({
-                        ...value,
-                        value: { ...value.value, name: { ...value.value.name, [lang]: name } },
-                      })
-                    }
-                  />
-                )}
-              </>
             ) : value.target === "currencies" ? (
               <>
                 <Input
@@ -245,8 +200,6 @@ const i18nContext = {
   advantage: { en: "Advantage", it: "Vantaggio" },
   alternative: { en: "Set if better", it: "Imposta se migliore" },
   category: { en: "Category", it: "Categoria" },
-  slot_id: { en: "Equipment slot ID", it: "ID area di equipaggiamento" },
-  slot_name: { en: "Slot name", it: "Nome area" },
   currency_id: { en: "Currency ID", it: "ID moneta" },
   condition: { en: "Condition", it: "Condizione" },
   property: { en: "Property", it: "Proprietà" },
