@@ -59,12 +59,7 @@ export default function InventoryDefinitionEditor({
       entry.target === target,
   );
   const collected = collectContributions({ ...character, custom }, catalogue);
-  const { values } = resolveStatistics(
-    collected.groups,
-    character.levels.length,
-    character.illumination,
-    collected.traits,
-  );
+  const { values } = resolveStatistics(character, collected, catalogue);
   const entries = evaluateConditions<(typeof collected)[typeof target][number]>(
     collected[target],
     values,

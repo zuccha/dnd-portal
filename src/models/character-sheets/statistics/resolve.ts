@@ -3,17 +3,27 @@ import {
   type ComputedStatistic,
   type StatisticContribution,
 } from "../contribution";
-import { computeTraits } from "../contributions/traits";
+import { conditionalGroups, type RegisterTarget } from "../contributions/conditions";
+import { registerProficiencies } from "../contributions/proficiencies";
+import {
+  computeAlignment,
+  defaultCarryingSize,
+  resolveSize,
+  resolveTraits,
+} from "../contributions/traits";
 import {
   compileFormula,
   type CompiledFormula,
   FormulaError,
   formulaDependencyOrder,
 } from "../formula";
-import { illuminationValues, type Illumination } from "../illumination";
+import { illuminationValues } from "../illumination";
 import { allowedStatisticReferences, statistics, type CharacterStatistic } from "./definitions";
 import type { CreatureSize } from "../../types/creature-size";
+import type { CharacterSheet } from "../character-sheet";
+import type { SheetCatalogue } from "../choices/resources";
 import type { FormulaValue } from "../formula";
+import type { collectContributions } from "../sources/collect";
 
 //------------------------------------------------------------------------------
 // Carrying Capacity in Grams per Strength Point
@@ -74,70 +84,98 @@ function referencesFor(source: string, compiled: Map<string, CompiledFormula>) {
 }
 
 //------------------------------------------------------------------------------
-// Statistic Dependencies
-//------------------------------------------------------------------------------
-
-function collectDependencies(
-  groups: Record<string, StatisticContribution[]>,
-  compiled: Map<string, CompiledFormula>,
-  sizeTraits: Parameters<typeof computeTraits>[0],
-) {
-  const graph: Record<string, { references: string[] }> = {};
-  for (const { maximum, variable } of Object.values(statistics)) {
-    const dependencies = new Set<string>();
-    for (const entry of groups[variable]!) {
-      if (entry.operation === "add" && maximum !== undefined) entry.maximum ??= maximum;
-      for (const source of expressions(entry)) {
-        for (const ref of referencesFor(source, compiled)) dependencies.add(ref);
-      }
-    }
-    graph[variable] = { references: [...dependencies] };
-  }
-
-  graph["@carrying_multiplier"] = {
-    references: sizeTraits.flatMap((entry) =>
-      entry.condition ? referencesFor(entry.condition, compiled) : [],
-    ),
-  };
-  return formulaDependencyOrder(graph);
-}
-
-//------------------------------------------------------------------------------
 // Resolve Statistics
 //------------------------------------------------------------------------------
 
 export function resolveStatistics(
-  groups: Record<string, StatisticContribution[]>,
-  level: number,
-  illumination: Illumination,
-  traits: Parameters<typeof computeTraits>[0],
+  sheet: CharacterSheet,
+  { groups, traits, proficiencies }: ReturnType<typeof collectContributions>,
+  catalogue?: SheetCatalogue,
 ) {
   const compiled = new Map<string, CompiledFormula>();
   const results: Record<string, ComputedStatistic> = {};
   const values: Record<string, FormulaValue> = {
-    ...illuminationValues(illumination),
-    "@level": level,
+    ...illuminationValues(sheet.illumination),
+    "@level": sheet.levels.length,
   };
-  const sizeTraits = traits.filter((entry) => entry.target !== "alignment");
-  for (const key of collectDependencies(groups, compiled, sizeTraits)) {
-    if (key === "@carrying_multiplier") {
-      const { size } = computeTraits(sizeTraits, values).carrying_capacity;
-      if (size) values[key] = carryingMultipliers[size];
-      continue;
-    }
-    const result = computeStatistic(
-      { contributions: groups[key]! },
-      allowedStatisticReferences,
-      values,
-      compiled,
-    );
-    results[key] = result;
-    if (result.value !== undefined) values[key] = result.value;
+  const graph: Record<string, { references: string[]; resolve: () => void }> = {};
+
+  function dependencies(sources: string[]) {
+    return [...new Set(sources.flatMap((source) => referencesFor(source, compiled)))];
   }
+
+  for (const { maximum, variable } of Object.values(statistics)) {
+    const contributions = groups[variable]!.map((entry) =>
+      entry.operation === "add" && maximum !== undefined && entry.maximum === undefined
+        ? { ...entry, maximum }
+        : entry,
+    );
+    graph[variable] = {
+      references: dependencies(contributions.flatMap(expressions)),
+      resolve() {
+        const result = computeStatistic(
+          { contributions },
+          allowedStatisticReferences,
+          values,
+          compiled,
+        );
+        results[variable] = result;
+        if (result.value !== undefined) values[variable] = result.value;
+      },
+    };
+  }
+
+  const register: RegisterTarget = (key, conditions, resolve, extra = []) => {
+    graph[key] = { references: [...dependencies(conditions), ...extra], resolve };
+  };
+  const computedProficiencies = registerProficiencies(proficiencies, values, register, catalogue);
+  const { contributions: evaluatedTraits, group } = conditionalGroups(
+    [defaultCarryingSize, ...traits],
+    values,
+    register,
+  );
+  const resolvedTraits: {
+    alignment: ReturnType<typeof computeAlignment>;
+    size: CreatureSize | null;
+    carrying: CreatureSize | null;
+  } = { alignment: null, carrying: null, size: null };
+  group("alignment", (entries) => {
+    resolvedTraits.alignment = computeAlignment(entries);
+  });
+  group("size", (entries) => {
+    resolvedTraits.size = resolveSize(entries, "size", null);
+  });
+  group(
+    "carrying_capacity.size",
+    (entries) => {
+      resolvedTraits.carrying = resolveSize(entries, "carrying_capacity.size", resolvedTraits.size);
+    },
+    ["size"],
+  );
+  graph["@carrying_multiplier"] = {
+    references: ["carrying_capacity.size"],
+    resolve() {
+      if (resolvedTraits.carrying)
+        values["@carrying_multiplier"] = carryingMultipliers[resolvedTraits.carrying];
+    },
+  };
+
+  for (const key of formulaDependencyOrder(graph)) graph[key]!.resolve();
 
   function resultFor(target: CharacterStatistic) {
     return results[statistics[target].variable]!;
   }
 
-  return { resultFor, values };
+  const trait_contributions = resolveTraits(evaluatedTraits);
+  return {
+    proficiencies: computedProficiencies,
+    resultFor,
+    traits: {
+      alignment: resolvedTraits.alignment,
+      carrying_capacity: { size: resolvedTraits.carrying },
+      size: resolvedTraits.size,
+      trait_contributions,
+    },
+    values,
+  };
 }

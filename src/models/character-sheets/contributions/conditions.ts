@@ -22,3 +22,56 @@ export function evaluateConditions<T extends { condition?: string }>(
     }
   });
 }
+
+//------------------------------------------------------------------------------
+// Conditional Target Registration
+//------------------------------------------------------------------------------
+
+export type RegisterTarget = (
+  key: string,
+  conditions: string[],
+  resolve: () => void,
+  dependencies?: string[],
+) => void;
+
+//------------------------------------------------------------------------------
+// Conditional Contribution Groups
+//------------------------------------------------------------------------------
+
+export function conditionalGroups<T extends { condition?: string; target: string }>(
+  entries: T[],
+  values: Record<string, FormulaValue>,
+  register: RegisterTarget,
+) {
+  const contributions: ReturnType<typeof evaluateConditions<T>> = [];
+  const positions = new Map<string, number[]>();
+  entries.forEach(({ target }, i) => {
+    if (!positions.has(target)) positions.set(target, []);
+    positions.get(target)!.push(i);
+  });
+
+  function group(
+    target: T["target"],
+    apply: (evaluated: typeof contributions) => void,
+    dependencies?: string[],
+  ) {
+    const indices = positions.get(target) ?? [];
+    const items = indices.map((i) => entries[i]!);
+    const conditions = items.flatMap((entry) => (entry.condition ? [entry.condition] : []));
+    register(
+      target,
+      conditions,
+      () => {
+        const evaluated = evaluateConditions(items, values);
+        // Resolution order varies; the editor must retain source order.
+        evaluated.forEach((entry, i) => {
+          contributions[indices[i]!] = entry;
+        });
+        apply(evaluated);
+      },
+      dependencies,
+    );
+  }
+
+  return { contributions, group };
+}

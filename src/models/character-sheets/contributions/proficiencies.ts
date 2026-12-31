@@ -1,19 +1,35 @@
 import type { I18nString } from "~/i18n/i18n-string";
-import { evaluateConditions } from "./conditions";
+import { conditionalGroups, type RegisterTarget } from "./conditions";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { ProficiencyContribution } from "../character-sheet";
 import type { ContributionOrigin } from "../contribution";
 import type { FormulaValue } from "../formula";
+
 //------------------------------------------------------------------------------
-// Compute Proficiencies
+// Register Proficiency Dependencies
 //------------------------------------------------------------------------------
 
-export function computeProficiencies(
+export function registerProficiencies(
   entries: SourcedProficiency[],
   values: Record<string, FormulaValue>,
+  register: RegisterTarget,
   catalogue?: ActiveSourceCatalogue,
 ) {
-  const contributions = evaluateConditions(entries, values);
+  const { contributions, group: registerGroup } = conditionalGroups(entries, values, register);
+
+  function group<K extends SourcedProficiency["target"], R>(
+    target: K,
+    compute: (active: Extract<SourcedProficiency, { target: K }>[]) => R[],
+  ) {
+    const result: R[] = [];
+    registerGroup(target, (evaluated) => {
+      const active = evaluated
+        .filter((entry) => entry.status === "applied")
+        .filter((entry): entry is Extract<typeof entry, { target: K }> => entry.target === target);
+      result.push(...compute(active));
+    });
+    return result;
+  }
 
   function collect<T extends string>(
     items: { operation: "grant" | "revoke"; origin: ContributionOrigin; value: T }[],
@@ -26,36 +42,35 @@ export function computeProficiencies(
     return Array.from(active, ([value, origins]) => ({ origins, value }));
   }
 
-  const applied = contributions.filter((entry) => entry.status === "applied");
   return {
-    armor_text: collectText(applied.filter((e) => e.target === "proficiencies.armor_text")),
-    armor_types: collect(applied.filter((entry) => entry.target === "proficiencies.armor_types")),
-    armors: collect(applied.filter((entry) => entry.target === "proficiencies.armor_ids")).map(
-      (entry) => ({
+    armor_text: group("proficiencies.armor_text", collectText),
+    armor_types: group("proficiencies.armor_types", (items) => collect(items)),
+    armors: group("proficiencies.armor_ids", (items) =>
+      collect(items).map((entry) => ({
         ...entry,
         resource: catalogue?.armor.get(entry.value),
-      }),
+      })),
     ),
     contributions,
-    languages: collect(
-      applied.filter((entry) => entry.target === "proficiencies.language_ids"),
-    ).map((entry) => ({
-      ...entry,
-      resource: catalogue?.language.get(entry.value),
-    })),
-    tools: collect(applied.filter((entry) => entry.target === "proficiencies.tool_ids")).map(
-      (entry) => ({
+    languages: group("proficiencies.language_ids", (items) =>
+      collect(items).map((entry) => ({
+        ...entry,
+        resource: catalogue?.language.get(entry.value),
+      })),
+    ),
+    tools: group("proficiencies.tool_ids", (items) =>
+      collect(items).map((entry) => ({
         ...entry,
         resource: catalogue?.tool.get(entry.value),
-      }),
+      })),
     ),
-    weapon_text: collectText(applied.filter((e) => e.target === "proficiencies.weapon_text")),
-    weapon_types: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_types")),
-    weapons: collect(applied.filter((entry) => entry.target === "proficiencies.weapon_ids")).map(
-      (entry) => ({
+    weapon_text: group("proficiencies.weapon_text", collectText),
+    weapon_types: group("proficiencies.weapon_types", (items) => collect(items)),
+    weapons: group("proficiencies.weapon_ids", (items) =>
+      collect(items).map((entry) => ({
         ...entry,
         resource: catalogue?.weapon.get(entry.value),
-      }),
+      })),
     ),
   };
 }

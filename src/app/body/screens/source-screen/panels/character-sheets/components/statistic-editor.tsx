@@ -26,13 +26,11 @@ import type { SheetCatalogue } from "~/models/character-sheets/choices/resources
 import type { ContributionOrigin } from "~/models/character-sheets/contribution";
 import { computeDefenses } from "~/models/character-sheets/contributions/defenses";
 import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
-import { computeProficiencies } from "~/models/character-sheets/contributions/proficiencies";
 import {
   operationsFor,
   sizeContributionOptions,
   withOperation,
 } from "~/models/character-sheets/contributions/targets";
-import { computeTraits } from "~/models/character-sheets/contributions/traits";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
@@ -643,18 +641,19 @@ function previewStatistic(
   catalogue: SheetCatalogue,
   target: EditableStatistic,
 ) {
-  const { defenses, groups, proficiencies, traits } = collectContributions(sheet, catalogue);
+  const collected = collectContributions(sheet, catalogue);
   try {
-    const resolved = resolveStatistics(groups, sheet.levels.length, sheet.illumination, traits);
+    const resolved = resolveStatistics(sheet, collected, catalogue);
     if (target === "defenses")
       return {
         advantage: undefined,
-        contributions: computeDefenses(defenses, resolved.values, catalogue).defense_contributions,
+        contributions: computeDefenses(collected.defenses, resolved.values, catalogue)
+          .defense_contributions,
         dice: "",
         value: undefined,
       };
     if (isProficiencyCategory(target)) {
-      const computed = computeProficiencies(proficiencies, resolved.values, catalogue);
+      const computed = resolved.proficiencies;
       return {
         advantage: undefined,
         contributions: computed.contributions.filter((c) =>
@@ -665,7 +664,7 @@ function previewStatistic(
       };
     }
     if (target === "size" || target === "carrying_capacity.size" || target === "alignment") {
-      const computed = computeTraits(traits, resolved.values);
+      const computed = resolved.traits;
       return {
         advantage: undefined,
         contributions: computed.trait_contributions.filter((c) => c.target === target),

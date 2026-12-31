@@ -449,6 +449,51 @@ test("reports invalid formulas while retaining valid overrides", () => {
   assert.equal(result.armor_class.value, 12);
 });
 
+test("conditional proficiencies use final statistics and retain source order", () => {
+  const armor = { operation: "grant", target: "proficiencies.armor_types", value: "shield" };
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      ...sheet.base,
+      {
+        condition: "@ac > 12",
+        operation: "grant",
+        target: "proficiencies.language_ids",
+        value: crypto.randomUUID(),
+      },
+      armor,
+    ],
+    custom: [
+      { ...armor, condition: "@ac > 12", id: crypto.randomUUID(), operation: "revoke" },
+      { formula: "12", id: crypto.randomUUID(), operation: "override", target: "armor_class" },
+    ],
+  });
+  const { proficiencies } = computeCharacterSheet(input);
+  assert.deepEqual(
+    proficiencies.armor_types.map((entry) => entry.value),
+    ["shield"],
+  );
+  assert.deepEqual(
+    proficiencies.contributions.map((entry) => entry.status),
+    ["condition_not_met", "applied", "condition_not_met"],
+  );
+  input.custom.pop();
+  assert.equal(computeCharacterSheet(input).proficiencies.armor_types.length, 0);
+});
+
+test("detects cycles through carrying size and its numeric multiplier", () => {
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { condition: "@carrying_capacity > 0", operation: "set", target: "size", value: "large" },
+    ],
+  });
+  assert.throws(
+    () => computeCharacterSheet(input),
+    /Circular dependency: .*@carrying_multiplier.*size/,
+  );
+});
+
 test("detects cycles across custom and default formulas", () => {
   const input = characterSheetSchema.parse({
     ...sheet,

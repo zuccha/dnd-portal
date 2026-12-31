@@ -6,9 +6,7 @@ import { choiceIssues } from "./choices/issues";
 import { evaluateConditions } from "./contributions/conditions";
 import { computeCurrencies } from "./contributions/currencies";
 import { computeDefenses } from "./contributions/defenses";
-import { computeProficiencies } from "./contributions/proficiencies";
 import { computeSpells } from "./contributions/spells";
-import { computeTraits } from "./contributions/traits";
 import { computeInventoryItems } from "./inventory";
 import { collectContributions } from "./sources/collect";
 import { resolveStatistics } from "./statistics/resolve";
@@ -30,7 +28,7 @@ export { statistics, allowedStatisticReferences } from "./statistics/definitions
 // Computed Character Sheet
 //------------------------------------------------------------------------------
 
-export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
+export type ComputedCharacterSheet = ReturnType<typeof resolveStatistics>["traits"] & {
   abilities: Record<
     CreatureAbility,
     {
@@ -67,7 +65,7 @@ export type ComputedCharacterSheet = ReturnType<typeof computeTraits> & {
   hit_points: { maximum: ComputedStatistic };
   initiative: ComputedStatistic;
   level: number;
-  proficiencies: ReturnType<typeof computeProficiencies>;
+  proficiencies: ReturnType<typeof resolveStatistics>["proficiencies"];
   spells: ReturnType<typeof computeSpells>;
   proficiency_bonus: ComputedStatistic;
   senses: {
@@ -104,12 +102,7 @@ export function computeCharacterSheet(
   catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   const contributions = collectContributions(sheet, catalogue);
-  const resolved = resolveStatistics(
-    contributions.groups,
-    sheet.levels.length,
-    sheet.illumination,
-    contributions.traits,
-  );
+  const resolved = resolveStatistics(sheet, contributions, catalogue);
   return buildComputedCharacterSheet(sheet, contributions, resolved, catalogue);
 }
 
@@ -127,12 +120,15 @@ function buildComputedCharacterSheet(
     currencies,
     defenses,
     feats,
-    proficiencies,
     spells,
     activatableBenefits,
-    traits,
   }: ReturnType<typeof collectContributions>,
-  { resultFor, values }: ReturnType<typeof resolveStatistics>,
+  {
+    proficiencies,
+    resultFor,
+    traits: computedTraits,
+    values,
+  }: ReturnType<typeof resolveStatistics>,
   catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
   function ability(name: CreatureAbility) {
@@ -159,7 +155,6 @@ function buildComputedCharacterSheet(
   );
   const coins = computeCurrencies(currencies, values, sheet.inventory);
   const inventory = computeInventoryItems(sheet.inventory, catalogue);
-  const computedTraits = computeTraits(traits, values);
 
   return {
     abilities: {
@@ -213,7 +208,7 @@ function buildComputedCharacterSheet(
     },
     initiative: resultFor("initiative"),
     level: sheet.levels.length,
-    proficiencies: computeProficiencies(proficiencies, values, catalogue),
+    proficiencies,
     proficiency_bonus: resultFor("proficiency_bonus"),
     senses: {
       blindsight: resultFor("senses.blindsight"),
