@@ -31,8 +31,15 @@ export default function SizeBox({ editor, computed }: SizeBoxProps) {
         <StatisticMenu
           editor={editor}
           title={t("size")}
-
           items={[
+            {
+              label: t("size"),
+              statistic: {
+                contributions: computed.trait_contributions.filter((c) => c.target === "size"),
+                value: computed.size ? translate(computed.size) : undefined,
+              },
+              target: "size",
+            },
             {
               label: t("carry"),
               statistic: {
