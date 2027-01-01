@@ -19,14 +19,53 @@ export { formulaDependencyOrder } from "./formulas/dependencies";
 export { FormulaError, type FormulaReferences, type CompiledFormula, type FormulaValue };
 
 //------------------------------------------------------------------------------
+// Compile Recharge Amount
+//------------------------------------------------------------------------------
+
+export function compileRechargeAmount(
+  source: string,
+  allowed: FormulaReferences,
+  rollDie = (sides: number) => Math.floor(Math.random() * sides) + 1,
+) {
+  return compileExpression(source, allowed, rollDie);
+}
+
+//------------------------------------------------------------------------------
 // Compile Formula
 //------------------------------------------------------------------------------
 
 export function compileFormula(source: string, allowed: FormulaReferences = {}): CompiledFormula {
+  return compileExpression(source, allowed);
+}
+
+//------------------------------------------------------------------------------
+// Compile Expression Tree
+//------------------------------------------------------------------------------
+
+function compileExpression(
+  source: string,
+  allowed: FormulaReferences,
+  rollDie?: (sides: number) => number,
+): CompiledFormula {
   const references = new Set<string>();
+  let diceCount = 0;
   function compile(node: Node): Expression {
     const { position } = node;
     switch (node.kind) {
+      case "dice": {
+        if (!rollDie) throw new FormulaError("Dice not allowed here", position);
+        diceCount += node.count;
+        if (diceCount > 512 || !Number.isSafeInteger(node.count * node.sides))
+          throw new FormulaError("Invalid dice range", position);
+        return {
+          evaluate: () => {
+            let sum = 0;
+            for (let i = 0; i < node.count; i++) sum += rollDie(node.sides);
+            return sum;
+          },
+          type: "number",
+        };
+      }
       case "number": {
         const value = finite(node.value, position);
         return { evaluate: () => value, type: "number" };

@@ -15,6 +15,7 @@ import { useChoiceText } from "../use-choice-text";
 import BenefitUses from "./benefit-uses";
 import ChoiceDescription from "./choice-description";
 import SheetDescription from "./sheet-description";
+import { useFormatRecharge } from "./use-format-recharge";
 
 //------------------------------------------------------------------------------
 // Sheet Benefits Props
@@ -42,7 +43,8 @@ export default function SheetBenefits({
   onChange,
   palette,
 }: SheetBenefitsProps) {
-  const { lang, t, ti } = useI18nLangContext(labels);
+  const { lang, ti } = useI18nLangContext(labels);
+  const formatRecharge = useFormatRecharge();
   const [system] = useI18nSystem();
   const context = { lang, system };
   const interpolate = useChoiceText(lang);
@@ -94,7 +96,7 @@ export default function SheetBenefits({
             )}
             {benefit && benefit.recharge.length > 0 && (
               <Text fontSize="sm" color="fg.muted">
-                [{benefit.recharge.map(({ event }) => t(event)).join(", ")}]
+                [{formatRecharge(benefit.recharge)}]
               </Text>
             )}
           </HStack>

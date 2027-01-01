@@ -3,7 +3,7 @@ import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
 import { explicitOptions } from "./choices/sources";
 import { diceFormulaSchema } from "./contribution";
-import { compileFormula, type FormulaReferences } from "./formula";
+import { compileFormula, compileRechargeAmount, type FormulaReferences } from "./formula";
 import { allowedStatisticReferences } from "./statistics/definitions";
 import type { BenefitContribution } from "./benefit";
 import type { Choice } from "./choices/schema";
@@ -50,7 +50,20 @@ export function validRechargeFormula(
   type: "number" | "boolean",
   choices: Choice[],
 ) {
-  return !source?.trim() || isValidFormula(source, type, choices, { "@remaining": "number" });
+  if (!source?.trim()) return true;
+  const references = { "@remaining": "number" } as const;
+  if (type === "boolean") return isValidFormula(source, type, choices, references);
+  try {
+    return (
+      compileRechargeAmount(source, {
+        ...allowedStatisticReferences,
+        ...choiceVariables(choices),
+        ...references,
+      }).type === "number"
+    );
+  } catch {
+    return false;
+  }
 }
 
 //------------------------------------------------------------------------------

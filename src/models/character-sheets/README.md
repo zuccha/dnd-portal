@@ -213,12 +213,20 @@ solo se ne rimangono meno di due. Un Riposo Lungo li recupera tutti.
 - `condition` vuota o assente vale sempre. Altrimenti deve essere booleana.
 - `amount` vuoto o assente recupera tutti gli utilizzi spesi. Una formula
   numerica deve restituire un intero positivo per recuperare utilizzi.
+  Solo in `amount` sono ammessi anche dadi, per esempio `1d3`, `1d6 + 1`
+  o `2d4 + @pb` (massimo 512 dadi per formula). Il tiro avviene solo
+  all'evento di ricarica, se la condizione è soddisfatta e ci sono utilizzi
+  spesi. Non si recuperano più utilizzi di quelli spesi.
 - Solo in questi due campi, `@remaining` indica gli utilizzi disponibili prima
   dell'evento. Senza massimo, le formule che richiedono questo valore non
   possono essere valutate e non producono recupero.
 - `long_rest` attiva anche `short_rest`; `own_turn_start` attiva anche
   `turn_start`. Se più regole sono applicabili, vale il recupero più alto.
   `initiative` e `dawn` sono eventi indipendenti.
+- `{ event: "interval", interval: 604800 }` indica una ricarica dopo 7 giorni.
+  Solo questo evento richiede il campo `interval` (secondi interi positivi).
+  Come per gli altri eventi sono disponibili `amount` e `condition`. Il tempo
+  trascorso non viene tracciato: il giocatore ripristina gli utilizzi manualmente.
 
 ## Scelte
 

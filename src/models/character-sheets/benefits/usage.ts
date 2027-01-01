@@ -1,5 +1,5 @@
 import { evaluateConditions } from "../contributions/conditions";
-import { compileFormula } from "../formula";
+import { compileFormula, compileRechargeAmount } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
 import { resolveBenefitDescription } from "./resolve";
 import type { Recharge, RechargeEvent } from "../benefit";
@@ -51,7 +51,9 @@ export function computeActivatableBenefits(
         recharge:
           uses?.recharge.map((rule) => ({
             event: rule.event,
-            recover: (spent: number) => recoveryAmount(rule, maximum, spent, values),
+            interval: rule.interval,
+            recover: (spent: number, rollDie?: (sides: number) => number) =>
+              recoveryAmount(rule, maximum, spent, values, rollDie),
           })) ?? [],
         spent: typeof saved === "number" ? saved : saved.filter(Boolean).length,
         status,
@@ -84,6 +86,7 @@ function recoveryAmount(
   maximum: number | undefined,
   spent: number,
   values: Record<string, FormulaValue>,
+  rollDie?: (sides: number) => number,
 ) {
   const references = { ...allowedStatisticReferences, "@remaining": "number" as const };
   const context =
@@ -95,7 +98,7 @@ function recoveryAmount(
     )
       return 0;
     if (!rule.amount?.trim()) return spent;
-    const amount = compileFormula(rule.amount, references).evaluate(context);
+    const amount = compileRechargeAmount(rule.amount, references, rollDie).evaluate(context);
     return typeof amount === "number" && Number.isSafeInteger(amount) && amount > 0
       ? Math.min(amount, spent)
       : 0;
@@ -108,7 +111,7 @@ function recoveryAmount(
 // Recharge Event Matching
 //------------------------------------------------------------------------------
 
-function matchesEvent(trigger: RechargeEvent, event: RechargeEvent) {
+function matchesEvent(trigger: RechargeEvent, event: Exclude<RechargeEvent, "interval">) {
   return (
     trigger === event ||
     (event === "long_rest" && trigger === "short_rest") ||
@@ -123,17 +126,19 @@ function matchesEvent(trigger: RechargeEvent, event: RechargeEvent) {
 export function rechargeBenefits(
   spent: CharacterSheet["spent_uses"],
   entries: ReturnType<typeof computeActivatableBenefits>,
-  event: RechargeEvent,
+  event: Exclude<RechargeEvent, "interval">,
+  rollDie?: (sides: number) => number,
 ) {
   const next = { ...spent };
   for (const { id, recharge, status, invalidLimit } of entries) {
     const saved = spent[id];
     if (saved === undefined || status !== "applied" || invalidLimit) continue;
     const used = typeof saved === "number" ? saved : saved.filter(Boolean).length;
+    if (!used) continue;
     // Overlapping events grant the best applicable recovery, not their sum.
     let amount = 0;
     for (const rule of recharge) {
-      if (matchesEvent(rule.event, event)) amount = Math.max(amount, rule.recover(used));
+      if (matchesEvent(rule.event, event)) amount = Math.max(amount, rule.recover(used, rollDie));
     }
     if (!amount) continue;
     if (amount >= used) delete next[id];

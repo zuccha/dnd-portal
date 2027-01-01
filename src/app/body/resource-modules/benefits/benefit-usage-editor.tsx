@@ -1,5 +1,6 @@
 import { Grid, HStack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
+import { secondsToTime } from "~/measures/time";
 import {
   activationTypeSchema,
   rechargeEventSchema,
@@ -10,6 +11,7 @@ import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { isValidFormula, validRechargeFormula } from "~/models/character-sheets/validate-benefits";
 import Select from "~/ui/select";
+import TimeInput from "~/ui/time-input";
 import FormulaInput from "./formula-input";
 
 //------------------------------------------------------------------------------
@@ -89,7 +91,11 @@ export default function BenefitUsageEditor({
             onValueChange={(events) =>
               updateUses(
                 uses?.maximum,
-                events.map((event) => rules.find((rule) => rule.event === event) ?? { event }),
+                events.map(
+                  (event) =>
+                    rules.find((rule) => rule.event === event) ??
+                    (event === "interval" ? { event, interval: 86400 } : { event }),
+                ),
               )
             }
           />
@@ -97,12 +103,26 @@ export default function BenefitUsageEditor({
       </HStack>
       {rules.length > 0 && (
         <Grid templateColumns="max-content repeat(2, minmax(0, 1fr))" alignItems="center" gap={1}>
-          {rules.flatMap(({ amount, condition, event }, index) => [
-            <Text key={event} fontSize="xs">
-              {t(event)}
-            </Text>,
+          {rules.flatMap(({ amount, condition, event, interval }, index) => [
+            event === "interval" ? (
+              <TimeInput
+                key={event}
+                aria-label={t(event)}
+                size="xs"
+                w={32}
+                initialUnit={secondsToTime(interval ?? 0).unit}
+                value={interval ?? 0}
+                aria-invalid={!interval || interval < 1}
+                onValueChange={(value) => updateRule(index, { interval: value })}
+              />
+            ) : (
+              <Text key={event} fontSize="xs">
+                {t(event)}
+              </Text>
+            ),
             <FormulaInput
               key={`${event}-amount`}
+              resultType="recharge"
               size="xs"
               minW={0}
               aria-label={`${t(event)}: ${t("amount")}`}

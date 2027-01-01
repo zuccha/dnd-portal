@@ -38,10 +38,10 @@ export function applyBenefits(
         uses: benefit.uses && {
           ...benefit.uses,
           maximum: bindFormula(benefit.uses.maximum, scope),
-          recharge: benefit.uses.recharge.map(({ amount, condition, event }) => ({
+          recharge: benefit.uses.recharge.map(({ amount, condition, ...trigger }) => ({
+            ...trigger,
             amount: bindFormula(amount, scope),
             condition: bindFormula(condition, scope),
-            event,
           })),
         },
       });

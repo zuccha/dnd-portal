@@ -8,6 +8,7 @@ export const benefitLabels = {
   dawn: { en: "Dawn", it: "Alba" },
   free: { en: "Free Action", it: "Azione Gratuita" },
   initiative: { en: "Initiative", it: "Iniziativa" },
+  interval: { en: "Interval", it: "Intervallo" },
   own_turn_start: { en: "Start of Your Turn", it: "Inizio del Proprio Turno" },
   turn_start: { en: "Start of Every Turn", it: "Inizio di Ogni Turno" },
   long_rest: { en: "Long Rest", it: "Riposo Lungo" },

@@ -28,6 +28,7 @@ export const rechargeEventSchema = z.enum([
   "short_rest",
   "long_rest",
   "dawn",
+  "interval",
 ]);
 export type RechargeEvent = z.infer<typeof rechargeEventSchema>;
 
@@ -35,11 +36,16 @@ export type RechargeEvent = z.infer<typeof rechargeEventSchema>;
 // Recharge Rule
 //------------------------------------------------------------------------------
 
-export const rechargeSchema = z.object({
-  amount: z.string().trim().optional(),
-  condition: z.string().trim().optional(),
-  event: rechargeEventSchema,
-});
+export const rechargeSchema = z
+  .object({
+    amount: z.string().trim().optional(),
+    condition: z.string().trim().optional(),
+    event: rechargeEventSchema,
+    interval: z.int().positive().optional(),
+  })
+  .refine(({ event, interval }) => (event === "interval") === (interval !== undefined), {
+    path: ["interval"],
+  });
 export type Recharge = z.infer<typeof rechargeSchema>;
 
 //------------------------------------------------------------------------------

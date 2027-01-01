@@ -16,6 +16,7 @@ export type TimeInputProps = Omit<
   "onUnitChange" | "onValueChange" | "onParse" | "unit" | "unitOptions" | "value"
 > & {
   id?: string;
+  initialUnit?: TimeUnit;
   name?: string;
   max?: number;
   min?: number;
@@ -23,8 +24,13 @@ export type TimeInputProps = Omit<
   value: number;
 };
 
-export default function TimeInput({ onValueChange, value, ...rest }: TimeInputProps) {
-  const [unit, setUnit] = useState<TimeUnit>("min");
+export default function TimeInput({
+  initialUnit = "min",
+  onValueChange,
+  value,
+  ...rest
+}: TimeInputProps) {
+  const [unit, setUnit] = useState<TimeUnit>(initialUnit);
 
   const unitOptions = useTimeUnitOptions();
 

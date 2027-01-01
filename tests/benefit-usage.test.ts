@@ -6,7 +6,83 @@ import {
   computeActivatableBenefits,
   rechargeBenefits,
 } from "../src/models/character-sheets/benefits/usage.ts";
-import { validateBenefits } from "../src/models/character-sheets/validate-benefits.ts";
+import {
+  isValidFormula,
+  validRechargeFormula,
+  validateBenefits,
+} from "../src/models/character-sheets/validate-benefits.ts";
+
+test("interval recharges retain their duration without triggering on rests or dawn", () => {
+  const id = crypto.randomUUID();
+  const rule = { event: "interval", interval: 604800 };
+  const data = {
+    activation: { type: "action" },
+    id,
+    name: {},
+    uses: { maximum: "1", recharge: [rule] },
+  };
+  for (const invalid of [
+    { event: "interval" },
+    { ...rule, interval: 0 },
+    { ...rule, interval: 1.5 },
+    { ...rule, event: "dawn" },
+  ]) {
+    assert.equal(
+      benefitSchema.safeParse({ ...data, uses: { ...data.uses, recharge: [invalid] } }).success,
+      false,
+    );
+  }
+  const entries = applyBenefits(
+    [benefitSchema.parse(data)],
+    { id: crypto.randomUUID(), kind: "equipment" },
+    () => {},
+  );
+  const spent = { [id]: 1 };
+  const rows = computeActivatableBenefits(entries, {}, spent);
+  assert.equal(rows[0]?.recharge[0]?.interval, rule.interval);
+  assert.deepEqual(rechargeBenefits(spent, rows, "long_rest"), spent);
+  assert.deepEqual(rechargeBenefits(spent, rows, "dawn"), spent);
+});
+
+test("dice are restricted to recharge amounts and rolled only on eligible events", () => {
+  assert.equal(validRechargeFormula("2d4 + @pb", "number", []), true);
+  assert.equal(validRechargeFormula("1d4 > 1", "boolean", []), false);
+  assert.equal(isValidFormula("1d4", "number"), false);
+  for (const invalid of ["1d0", "0d6", "1.5d6", "513d6", "1d6 +"]) {
+    assert.equal(validRechargeFormula(invalid, "number", []), false);
+  }
+  const id = crypto.randomUUID();
+  const benefit = benefitSchema.parse({
+    activation: { type: "action" },
+    id,
+    name: {},
+    uses: {
+      maximum: "7",
+      recharge: [{ amount: "2d4 + @pb", condition: "@remaining < 3", event: "dawn" }],
+    },
+  });
+  const entries = applyBenefits(
+    [benefit],
+    { id: crypto.randomUUID(), kind: "equipment" },
+    () => {},
+  );
+  const spent = { [id]: 7 };
+  const rows = computeActivatableBenefits(entries, { "@pb": 2 }, spent);
+  const rolls: number[] = [];
+  function roll(sides: number) {
+    rolls.push(sides);
+    return 2;
+  }
+  rechargeBenefits(spent, rows, "long_rest", roll);
+  rechargeBenefits({ [id]: 3 }, rows, "dawn", roll);
+  assert.equal(rolls.length, 0);
+  assert.deepEqual(rechargeBenefits(spent, rows, "dawn", roll), { [id]: 1 });
+  assert.deepEqual(rolls, [4, 4]);
+  assert.deepEqual(
+    rechargeBenefits(spent, rows, "dawn", () => 4),
+    {},
+  );
+});
 
 test("passive benefits are excluded and special activations track spent uses", () => {
   const base = { name: { en: "Benefit" } };

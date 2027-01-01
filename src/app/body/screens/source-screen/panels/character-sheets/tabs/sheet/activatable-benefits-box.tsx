@@ -17,6 +17,7 @@ import type { Palette } from "~/utils/palette";
 import BenefitUses from "../../components/benefit-uses";
 import SheetDescription from "../../components/sheet-description";
 import SheetGroupedTable from "../../components/sheet-grouped-table";
+import { useFormatRecharge } from "../../components/use-format-recharge";
 import { useChoiceText } from "../../use-choice-text";
 
 //------------------------------------------------------------------------------
@@ -43,6 +44,7 @@ export default function ActivatableBenefitsBox({
   palette,
 }: ActivatableBenefitsBoxProps) {
   const { lang, t } = useI18nLangContext(i18nContext);
+  const formatRecharge = useFormatRecharge();
   const [system] = useI18nSystem();
   const [expandedId, setExpandedId] = useState<string>();
   const interpolate = useChoiceText(lang);
@@ -202,7 +204,7 @@ export default function ActivatableBenefitsBox({
                           </Tooltip>
                         </chakra.td>
                         <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
-                          {recharge.map(({ event }) => t(event)).join(", ") || "—"}
+                          {formatRecharge(recharge) || "—"}
                         </chakra.td>
                       </chakra.tr>
                       {text && open && (

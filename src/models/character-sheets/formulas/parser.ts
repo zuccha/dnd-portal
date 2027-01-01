@@ -9,6 +9,7 @@ import type { Token } from "./tokenizer";
 
 export type Node = { position: number } & (
   | { kind: "number"; value: number }
+  | { kind: "dice"; count: number; sides: number }
   | { kind: "boolean"; value: boolean }
   | { kind: "reference"; name: string }
   | { kind: "unary"; op: string; operand: Node }
@@ -64,6 +65,11 @@ export function parse(tokens: Token[]): Node {
     if (["!", "-", "+"].includes(name))
       return { kind: "unary", op: name, operand: primary(), position };
     if (/^\d/.test(name)) {
+      const die = /^d([1-9]\d*)$/.exec(peek().text);
+      if (die && peek().position === position + name.length && /^[1-9]\d*$/.test(name)) {
+        index++;
+        return { count: Number(name), kind: "dice", position, sides: Number(die[1]) };
+      }
       const measurement = readMeasurement(tokens[index - 1]!, peek());
       if (measurement) index++;
       return { kind: "number", position, value: measurement?.value ?? Number(name) };

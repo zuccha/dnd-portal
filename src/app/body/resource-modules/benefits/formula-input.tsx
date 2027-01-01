@@ -10,7 +10,7 @@ import Tooltip from "~/ui/tooltip";
 //------------------------------------------------------------------------------
 
 type FormulaInputProps = Omit<InputProps, "groupProps"> & {
-  resultType?: "boolean" | "number";
+  resultType?: "boolean" | "number" | "recharge";
 };
 
 //------------------------------------------------------------------------------
@@ -85,4 +85,8 @@ const labels = {
   boolean: { en: "Supports boolean formulas", it: "Supporta formule booleane" },
   clear: { en: "Clear", it: "Cancella" },
   number: { en: "Supports numeric formulas", it: "Supporta formule numeriche" },
+  recharge: {
+    en: "Numeric formula or dice, e.g. 1d6 + 1",
+    it: "Formula numerica o dadi, es. 1d6 + 1",
+  },
 };
