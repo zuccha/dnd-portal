@@ -29,6 +29,7 @@ export const rechargeEventSchema = z.enum([
   "short_rest",
   "long_rest",
   "dawn",
+  "dusk",
   "interval",
   "random_interval",
 ]);

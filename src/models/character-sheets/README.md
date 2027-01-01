@@ -226,7 +226,7 @@ solo se ne rimangono meno di due. Un Riposo Lungo li recupera tutti.
   possono essere valutate e non producono recupero.
 - `long_rest` attiva anche `short_rest`; `own_turn_start` attiva anche
   `turn_start`. Se più regole sono applicabili, vale il recupero più alto.
-  `initiative` e `dawn` sono eventi indipendenti.
+  `initiative`, `dawn` (alba) e `dusk` (tramonto) sono eventi indipendenti.
 - `{ event: "interval", interval: 604800 }` indica una ricarica dopo 7 giorni.
   Solo questo evento richiede il campo `interval` (secondi interi positivi).
   Come per gli altri eventi sono disponibili `amount` e `condition`. Il tempo

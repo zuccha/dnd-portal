@@ -83,6 +83,7 @@ test("dice are restricted to recharge amounts and rolled only on eligible events
     return 2;
   }
   rechargeBenefits(spent, rows, "long_rest", roll);
+  assert.deepEqual(rechargeBenefits(spent, rows, "dusk", roll), spent);
   rechargeBenefits({ [id]: 3 }, rows, "dawn", roll);
   assert.equal(rolls.length, 0);
   assert.deepEqual(rechargeBenefits(spent, rows, "dawn", roll), { [id]: 1 });

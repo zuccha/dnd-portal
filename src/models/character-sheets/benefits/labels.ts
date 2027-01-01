@@ -6,6 +6,7 @@ export const benefitLabels = {
   action: { en: "Action", it: "Azione" },
   bonus_action: { en: "Bonus Action", it: "Azione Bonus" },
   dawn: { en: "Dawn", it: "Alba" },
+  dusk: { en: "Dusk", it: "Tramonto" },
   free: { en: "Free Action", it: "Azione Gratuita" },
   initiative: { en: "Initiative", it: "Iniziativa" },
   interval: { en: "Interval", it: "Intervallo" },
