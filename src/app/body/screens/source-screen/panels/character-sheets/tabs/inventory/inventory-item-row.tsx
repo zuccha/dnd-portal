@@ -3,24 +3,22 @@ import { LinkIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { formatBenefitText } from "~/models/resources/describe-benefits";
 import { armorStore } from "~/models/resources/equipment/armors/armor-store";
 import type { Equipment } from "~/models/resources/equipment/equipment";
 import { itemStore } from "~/models/resources/equipment/items/item-store";
 import { toolStore } from "~/models/resources/equipment/tools/tool-store";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
-import {
-  localizeResourceText,
-  type ResourceLocalizationContext,
-} from "~/models/resources/localized-resource";
+import type { ResourceLocalizationContext } from "~/models/resources/localized-resource";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import { useTranslateEquipmentArea } from "~/models/types/equipment-area";
 import type { Palette } from "~/utils/palette";
+import BenefitCounters from "../../components/benefit-counters";
+import ChoiceDescription from "../../components/choice-description";
 import { equipmentIcon } from "../../components/equipment-area-icons";
+import SheetBenefits from "../../components/sheet-benefits";
 import SheetDescription from "../../components/sheet-description";
 import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import SheetNumberInput from "../../components/sheet-number-input";
-import { useChoiceText } from "../../use-choice-text";
 import InventoryItemMenu from "./inventory-item-menu";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -29,6 +27,7 @@ import type { ComponentProps, ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type InventoryItemRowProps = {
+  onChange: ComponentProps<typeof SheetBenefits>["onChange"];
   drop?: ComponentProps<typeof chakra.tr>;
   handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
@@ -85,6 +84,7 @@ type RowProps = InventoryItemRowProps & { resource?: LocalizedEquipment };
 //------------------------------------------------------------------------------
 
 function Row({
+  onChange,
   drop,
   handle,
   item,
@@ -114,6 +114,7 @@ function Row({
         ? resource.damage.value
         : "";
   const locked = item.attuned || item.occupied || item.equipped;
+  const shared = open ? Array.from(item.counters.values()).filter((counter) => counter.shared) : [];
   const expandable = !!(resource || notes);
   return (
     <>
@@ -219,14 +220,27 @@ function Row({
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
           <chakra.td colSpan={handle ? 7 : 6} px={4}>
-            <VStack align="stretch" gap={3} p={3}>
-              {resource && <SheetDescription unpadded text={equipmentDetails(resource)} />}
-              {(resource?.description || notes) && (
-                <SheetDescription
-                  unpadded
-                  text={[resource?.description, notes].filter(Boolean).join("\n")}
+            <VStack align="stretch" gap={0} divideY="thin">
+              {resource && <SheetDescription text={equipmentDetails(resource)} />}
+              {resource?.description && (
+                <ChoiceDescription answers={item.answers} text={resource.description} />
+              )}
+              {shared.length > 0 && (
+                <chakra.div px={3}>
+                  <BenefitCounters counters={shared} onChange={onChange} palette={palette} />
+                </chakra.div>
+              )}
+              {item.benefits && (
+                <SheetBenefits
+                  entries={item.benefits}
+                  benefits={item.benefits}
+                  choices={item.answers}
+                  inventoryCounters={item.counters}
+                  onChange={onChange}
+                  palette={palette}
                 />
               )}
+              {notes && <SheetDescription text={notes} />}
             </VStack>
           </chakra.td>
         </chakra.tr>
@@ -292,22 +306,8 @@ function createEquipmentRow<E extends Equipment, C extends ResourceLocalizationC
 }) {
   return function EquipmentRow({ equipment, ...props }: InventoryItemRowProps & { equipment: E }) {
     const context = useLocalizationContext(equipment);
-    const interpolate = useChoiceText(context.lang);
-    const { answers, benefits } = props.item;
-    const benefitText =
-      props.open && benefits
-        ? interpolate(
-            formatBenefitText(
-              localizeResourceText(equipment.description, context),
-              benefits,
-              equipment.choices,
-              context,
-              answers,
-            ),
-            answers,
-          )
-        : undefined;
-    return <Row {...props} resource={localizeResource(equipment, { ...context, benefitText })} />;
+    const resource = localizeResource({ ...equipment, benefits: [] }, context);
+    return <Row {...props} resource={resource} />;
   };
 }
 

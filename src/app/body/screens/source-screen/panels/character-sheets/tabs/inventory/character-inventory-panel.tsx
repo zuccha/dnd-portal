@@ -336,6 +336,7 @@ export default function CharacterInventoryPanel({
             />
           )}
           <InventoryItemsTable
+            onChange={onChange}
             attunementLimit={limit}
             onAttune={attune}
             canEquip={canEquip}

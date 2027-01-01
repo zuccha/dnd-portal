@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { getEquipmentUsage } from "../resources/equipment/equipment-usage";
 import { resolveBenefitDescription } from "./benefits/description";
+import { matchesOption } from "./benefits/list";
+import { computeCounter } from "./benefits/usage";
 import { answersSchema } from "./choices/schema";
 import type { CharacterSheet } from "./character-sheet";
 import type { ChoiceScope } from "./choices/resolve";
@@ -241,11 +243,26 @@ export function computeInventoryItems(
   catalogue: SheetCatalogue | undefined,
   scopes: ReadonlyMap<string, ChoiceScope>,
   values: Record<string, FormulaValue>,
+  spent: CharacterSheet["spent_uses"],
 ) {
   const occupied = new Set(inventory.items.map((item) => item.container_id));
   const items = inventory.items.map((item) => {
     const resource = equipment(item.equipment_id, catalogue);
     const scope = scopes.get(item.id);
+    const benefits =
+      scope &&
+      resource?.benefits.filter((benefit) => {
+        const group = benefit.group;
+        if (!group) return true;
+        const answer = scope.answers.find((a) => a.choice.id === group.choice_id);
+        return answer?.status !== "complete" || matchesOption(benefit, scope.answers);
+      });
+    const counters = new Map<string, ReturnType<typeof computeCounter>>();
+    for (const [id, counter] of scope?.counters ?? []) {
+      const count = benefits?.filter((b) => b.counter_ids?.includes(id)).length;
+      if (count)
+        counters.set(id, computeCounter(counter, values, spent[counter.id] ?? 0, count > 1));
+    }
     return {
       ...item,
       ...(resource ? getEquipmentUsage(resource) : { equipment_area: null, equipment_cost: 1 }),
@@ -253,10 +270,15 @@ export function computeInventoryItems(
       attunement_cost: Math.max(0, resource?.required_attunement_slots ?? 0),
       benefits:
         scope &&
-        resource?.benefits.map((benefit) => ({
+        benefits?.map((benefit) => ({
           ...benefit,
           description: resolveBenefitDescription(benefit, values, scope),
+          unlock_level:
+            benefit.minimum_level && benefit.minimum_level > Number(values["@level"])
+              ? benefit.minimum_level
+              : null,
         })),
+      counters,
       occupied: occupied.has(item.id),
       resource,
       weight_g: (resource?.weight ?? 0) * item.quantity,

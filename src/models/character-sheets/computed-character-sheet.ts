@@ -162,7 +162,13 @@ function buildComputedCharacterSheet(
     (grant) => grant.status === "applied",
   );
   const coins = computeCurrencies(currencies, values, sheet.inventory);
-  const inventory = computeInventoryItems(sheet.inventory, catalogue, equipmentScopes, values);
+  const inventory = computeInventoryItems(
+    sheet.inventory,
+    catalogue,
+    equipmentScopes,
+    values,
+    sheet.spent_uses,
+  );
 
   return {
     abilities: {

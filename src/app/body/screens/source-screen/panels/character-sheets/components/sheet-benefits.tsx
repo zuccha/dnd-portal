@@ -23,10 +23,16 @@ import { useFormatRecharge } from "./use-format-recharge";
 //------------------------------------------------------------------------------
 
 type SheetBenefitsProps = {
-  benefits: ComputedCharacterSheet["species_benefits"];
+  benefits: (Pick<
+    Benefit,
+    "id" | "name" | "description" | "group" | "hide_name" | "circumstance"
+  > & {
+    unlock_level: number | null;
+  })[];
   choices: ComputedCharacterSheet["choices"];
   entries: Benefit[];
-  activatableBenefits: ComputedCharacterSheet["activatable_benefits"];
+  activatableBenefits?: ComputedCharacterSheet["activatable_benefits"];
+  inventoryCounters?: ComputedCharacterSheet["inventory"]["items"][number]["counters"];
   grantPath?: string;
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
@@ -40,6 +46,7 @@ export default function SheetBenefits({
   choices,
   entries,
   activatableBenefits,
+  inventoryCounters,
   grantPath,
   onChange,
   palette,
@@ -50,18 +57,24 @@ export default function SheetBenefits({
   const context = { lang, system };
   const interpolate = useChoiceText(lang);
 
-  function renderBenefit(id: string) {
+  function renderBenefit(entry: Benefit) {
+    const { id } = entry;
     const b = benefits.find((item) => item.id === id);
     if (!b) return null;
-    const benefit = activatableBenefits.find(
+    const benefit = activatableBenefits?.find(
       (item) =>
         item.status === "applied" &&
         (grantPath ? item.origin.grant_path === grantPath : item.origin.kind === "species") &&
         item.origin.benefit_id === id,
     );
-    const counter = benefit?.counters.length === 1 ? benefit.counters[0] : undefined;
+    const counters =
+      inventoryCounters && entry.activation
+        ? (entry.counter_ids ?? []).flatMap((key) => inventoryCounters.get(key) ?? [])
+        : benefit?.counters;
+    const individual = inventoryCounters ? counters?.filter((c) => !c.shared) : counters;
+    const counter = individual?.length === 1 ? individual[0] : undefined;
     const circumstance = grantPath ? undefined : b.circumstance?.[lang];
-    const name = b.hide_name ? "" : localizeResourceText(b.name, context);
+    const name = b.hide_name && !inventoryCounters ? "" : localizeResourceText(b.name, context);
     const title =
       b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`.trim();
     const body = contextualBenefitText(localizeResourceText(b.description, context), "description");
@@ -72,7 +85,7 @@ export default function SheetBenefits({
         py={3}
         opacity={b.unlock_level === null ? undefined : 0.6}
       >
-        {(title || benefit) && (
+        {(title || counters) && (
           <HStack wrap="wrap" mb={body ? 1 : 0}>
             {title && (
               <Tooltip content={circumstance} disabled={!circumstance} showArrow>
@@ -85,7 +98,7 @@ export default function SheetBenefits({
                 </Text>
               </Tooltip>
             )}
-            {benefit && benefit.counters.length <= 1 && (
+            {(counter || counters?.length === 0) && (
               <Box alignSelf="center">
                 <BenefitUses
                   checkboxSize={3}
@@ -103,8 +116,8 @@ export default function SheetBenefits({
             )}
           </HStack>
         )}
-        {benefit && benefit.counters.length > 1 && (
-          <BenefitCounters counters={benefit.counters} onChange={onChange} palette={palette} />
+        {individual && individual.length > 1 && (
+          <BenefitCounters counters={individual} onChange={onChange} palette={palette} />
         )}
         {body && <ChoiceDescription unpadded answers={choices} text={body} />}
       </Box>
@@ -116,7 +129,7 @@ export default function SheetBenefits({
         entries,
         choices.map((a) => a.choice),
       ).map((entry) => {
-        if (!("sources" in entry)) return renderBenefit(entry.id);
+        if (!("sources" in entry)) return renderBenefit(entry);
         const resolved = choices.find((answer) => answer.choice.id === entry.id);
         if (!resolved) return null;
         const { choice, status } = resolved;
@@ -154,7 +167,7 @@ export default function SheetBenefits({
           ...explicitOptions(entry).flatMap((o) =>
             entries
               .filter((b) => b.group?.choice_id === choice.id && b.group.option_id === o.id)
-              .map((b) => renderBenefit(b.id)),
+              .map(renderBenefit),
           ),
         ];
       })}

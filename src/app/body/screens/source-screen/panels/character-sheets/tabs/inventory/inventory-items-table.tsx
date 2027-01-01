@@ -3,6 +3,7 @@ import { FolderIcon, FolderPlusIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
+import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import Button from "~/ui/button";
 import IconButton from "~/ui/icon-button";
@@ -19,6 +20,7 @@ import { useInventoryDrag } from "./use-inventory-drag";
 //------------------------------------------------------------------------------
 
 type InventoryItemsTableProps = {
+  onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   byContainer: boolean;
   destinations: (id: string) => Map<string | null, string[]>;
   inventory: ComputedCharacterSheet["inventory"];
@@ -42,6 +44,7 @@ type InventoryItemsTableProps = {
 //------------------------------------------------------------------------------
 
 export default function InventoryItemsTable({
+  onChange,
   byContainer,
   destinations,
   onContainer,
@@ -246,6 +249,7 @@ export default function InventoryItemsTable({
               )}
               {rows.map((item) => (
                 <InventoryItemRow
+                  onChange={onChange}
                   palette={palette}
                   key={item.id}
                   item={item}

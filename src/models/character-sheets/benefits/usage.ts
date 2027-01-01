@@ -55,7 +55,7 @@ function visibleIfEquipped(
 // Compute Counter
 //------------------------------------------------------------------------------
 
-function computeCounter(
+export function computeCounter(
   counter: Counter,
   values: Record<string, FormulaValue>,
   saved: number | boolean[],
