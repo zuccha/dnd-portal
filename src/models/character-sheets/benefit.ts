@@ -92,6 +92,7 @@ export const benefitContributionSchema = z
     ),
     z.object({
       condition: z.string().optional(),
+      is_situational: z.boolean().optional(),
       operation: z.enum(["resistance", "immunity", "vulnerability", "revoke"]),
       target: z.enum(["condition_defenses", "damage_defenses"]),
       value: choiceReferenceSchema,

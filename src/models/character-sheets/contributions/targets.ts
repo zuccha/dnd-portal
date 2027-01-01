@@ -188,11 +188,17 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       ? ({ ...entry, operation } as BenefitContribution)
       : entry;
   }
-  const { circumstance, condition, target } = entry;
+  const { circumstance, condition, is_situational, target } = entry;
   switch (operation) {
     case "advantage":
     case "disadvantage":
-      return benefitContributionSchema.parse({ circumstance, condition, operation, target });
+      return benefitContributionSchema.parse({
+        circumstance,
+        condition,
+        is_situational,
+        operation,
+        target,
+      });
     case "add_dice":
     case "subtract_dice": {
       const formula =
@@ -203,6 +209,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         circumstance,
         condition,
         formula,
+        is_situational,
         operation,
         target,
       });
@@ -220,6 +227,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         circumstance,
         condition: condition?.trim() || undefined,
         formula,
+        is_situational,
         operation,
         target,
       });

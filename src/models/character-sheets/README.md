@@ -181,6 +181,10 @@ Il calcolo li applica dopo `base`, registrando `origin.id` (specie) e
 `condition`, devono risultare vere entrambe.
 
 `circumstance` è una nota localizzata facoltativa per il tooltip, non una formula.
+`is_situational: true` esclude un contributo numerico, di tiro o di difesa
+dal valore ordinario e dai riferimenti del DSL. Se `condition` è soddisfatta
+o assente, la scheda mostra l'effetto situazionale e la relativa circostanza.
+Ogni anteprima viene calcolata separatamente, includendo i contributi ordinari.
 Il contributo eredita la nota del beneficio nelle lingue per cui non ne specifica
 una propria. La nota non modifica la valutazione di `condition`.
 

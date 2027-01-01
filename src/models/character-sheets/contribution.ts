@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { I18nString } from "~/i18n/i18n-string";
+import { i18nStringSchema, type I18nString } from "~/i18n/i18n-string";
 import { resolveNumeric } from "./contributions/numeric";
 import { resolveRoll } from "./contributions/roll";
 import {
@@ -14,7 +14,9 @@ import {
 //------------------------------------------------------------------------------
 
 const conditionalSchema = z.object({
+  circumstance: i18nStringSchema.optional(),
   condition: z.string().trim().min(1).optional(),
+  is_situational: z.boolean().optional(),
 });
 
 const expressionSchema = conditionalSchema.extend({
@@ -100,7 +102,8 @@ export type ComputedContribution = Contribution & {
   applied_amount?: number;
   error?: string;
   origin: ContributionOrigin;
-  status: "applied" | "condition_not_met" | "error" | "overridden" | "superseded";
+  preview?: Omit<ComputedStatistic, "contributions">;
+  status: "applied" | "condition_not_met" | "error" | "overridden" | "situational" | "superseded";
   value?: number;
 };
 
@@ -177,6 +180,25 @@ export function computeStatistic(
     }
   }
 
+  for (const entry of contributions) {
+    if (entry.is_situational && entry.status === "superseded") entry.status = "situational";
+  }
+  // The resolvers mutate statuses. Preview each situation independently of the others.
+  for (const entry of contributions) {
+    if (entry.status !== "situational") continue;
+    const copies = contributions.map((c) => ({ ...c }));
+    const previewLimits = new Map<ComputedContribution, number>();
+    contributions.forEach((c, index) => {
+      const copy = copies[index]!;
+      if (c === entry) copy.status = "superseded";
+      const limit = limits.get(c);
+      if (limit !== undefined) previewLimits.set(copy, limit);
+    });
+    entry.preview = {
+      ...resolveRoll(copies),
+      value: resolveNumeric(copies, statistic.best_value, previewLimits),
+    };
+  }
   const roll = resolveRoll(contributions);
   return {
     ...roll,

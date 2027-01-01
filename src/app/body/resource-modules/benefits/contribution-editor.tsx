@@ -11,6 +11,7 @@ import {
 } from "~/models/character-sheets/contributions/targets";
 import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
+import Checkbox from "~/ui/checkbox";
 import IconButton from "~/ui/icon-button";
 import Input from "~/ui/input";
 import Select from "~/ui/select";
@@ -187,6 +188,18 @@ export default function ContributionEditor({
           value={value.circumstance}
           onChange={(circumstance) => onChange({ ...value, circumstance })}
         />
+        {(!("value" in value) ||
+          value.target === "damage_defenses" ||
+          value.target === "condition_defenses") && (
+          <Checkbox
+            label={t("situational")}
+            value={value.is_situational ?? false}
+            onValueChange={(checked) =>
+              onChange({ ...value, is_situational: checked || undefined })
+            }
+            size="xs"
+          />
+        )}
       </VStack>
       <IconButton Icon={XIcon} label={t("remove")} onClick={onRemove} variant="ghost" size="xs" />
     </HStack>
@@ -214,6 +227,7 @@ const i18nContext = {
   maximum: { en: "Maximum", it: "Massimo" },
   operation: { en: "Operation", it: "Operazione" },
   remove: { en: "Remove contribution", it: "Rimuovi contributo" },
+  situational: { en: "Situational", it: "Situazionale" },
   resistance: { en: "Resistance", it: "Resistenza" },
   revoke: { en: "Revoke", it: "Revoca" },
   decrease: { en: "Decrease", it: "Decrementa" },

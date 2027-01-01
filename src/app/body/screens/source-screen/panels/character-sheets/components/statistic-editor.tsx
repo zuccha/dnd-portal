@@ -39,6 +39,7 @@ import { hasValidFormula, isValidFormula } from "~/models/character-sheets/valid
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import Button from "~/ui/button";
+import Checkbox from "~/ui/checkbox";
 import IconButton from "~/ui/icon-button";
 import Select from "~/ui/select";
 import SortableListHandle from "~/ui/sortable-list-handle";
@@ -539,6 +540,36 @@ export default function StatisticEditor({
                                       />
                                     )}
                                   </Grid>
+                                  {(!("value" in entry) ||
+                                    entry.target === "damage_defenses" ||
+                                    entry.target === "condition_defenses") && (
+                                    <VStack align="stretch" gap={1}>
+                                      {!("value" in entry) && (
+                                        <Input
+                                          size="xs"
+                                          aria-label={t("circumstance")}
+                                          placeholder={t("circumstance")}
+                                          value={entry.circumstance?.[lang] ?? ""}
+                                          onChange={(event) =>
+                                            update({
+                                              ...entry,
+                                              circumstance: {
+                                                ...entry.circumstance,
+                                                [lang]: event.target.value || undefined,
+                                              },
+                                            })
+                                          }
+                                        />
+                                      )}
+                                      <Checkbox
+                                        label={t("situational")}
+                                        value={entry.is_situational ?? false}
+                                        onValueChange={(checked) =>
+                                          update({ ...entry, is_situational: checked || undefined })
+                                        }
+                                      />
+                                    </VStack>
+                                  )}
                                 </VStack>
                               </Table.Cell>
                             </Table.Row>
@@ -717,6 +748,7 @@ const labels = {
   computed: { en: "Value", it: "Valore" },
   condition: { en: "Condition", it: "Condizione" },
   condition_not_met: { en: "Condition not met", it: "Condizione non soddisfatta" },
+  circumstance: { en: "Circumstance (optional)", it: "Circostanza (facoltativa)" },
   custom: { en: "Custom contributions", it: "Contributi personalizzati" },
   cycle: { en: "Circular dependency in formulas", it: "Dipendenza circolare nelle formule" },
   default: { en: "Default rule", it: "Regola di base" },
@@ -756,5 +788,6 @@ const labels = {
   species: { en: "Species", it: "Specie" },
   subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
   superseded: { en: "Superseded", it: "Sovrascritto" },
+  situational: { en: "Situational", it: "Situazionale" },
   type: { en: "Type", it: "Tipo" },
 };

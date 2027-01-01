@@ -5,6 +5,48 @@ import {
   contributionSchema,
   type StatisticContribution,
 } from "../src/models/character-sheets/contribution.ts";
+import { computeDefenses } from "../src/models/character-sheets/contributions/defenses.ts";
+
+test("situational previews are independent and respect limits and conditions", () => {
+  const origin = { kind: "base" } as const;
+  const situational = { is_situational: true, origin };
+  const result = computeStatistic({
+    contributions: [
+      { formula: "4", operation: "set_base", origin },
+      { ...situational, formula: "5", maximum: "8", operation: "add" },
+      { ...situational, operation: "advantage" },
+      { ...situational, formula: "1d4", operation: "add_dice" },
+      { ...situational, condition: "false", operation: "disadvantage" },
+    ],
+  });
+  assert.equal(result.value, 4);
+  assert.equal(result.advantage, undefined);
+  assert.equal(result.dice, "");
+  const [, bonus, advantage, dice, inactive] = result.contributions;
+  assert.equal(bonus?.preview?.value, 8);
+  assert.equal(advantage?.preview?.value, 4);
+  assert.equal(advantage?.preview?.advantage, "advantage");
+  assert.equal(dice?.preview?.dice, "+ 1d4");
+  assert.equal(inactive?.status, "condition_not_met");
+  assert.equal(inactive?.preview, undefined);
+});
+
+test("situational defenses preserve the ordinary defense", () => {
+  const entry = {
+    origin: { kind: "base" },
+    target: "damage_defenses",
+    value: crypto.randomUUID(),
+  } as const;
+  const result = computeDefenses(
+    [
+      { ...entry, operation: "resistance" },
+      { ...entry, is_situational: true, operation: "immunity" },
+    ],
+    {},
+  );
+  assert.equal(result.damage_defenses[entry.value], "resistance");
+  assert.equal(result.defense_contributions[1]?.status, "situational");
+});
 
 test("selects the best eligible armor formula, then adds bonuses", () => {
   const contributions: StatisticContribution[] = [

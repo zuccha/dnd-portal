@@ -12,7 +12,11 @@ export function computeDefenses(
   values: Record<string, FormulaValue>,
   catalogue?: SheetCatalogue,
 ) {
-  const defense_contributions = evaluateConditions(entries, values);
+  const defense_contributions = evaluateConditions(entries, values).map((entry) =>
+    entry.status === "applied" && entry.is_situational
+      ? { ...entry, status: "situational" as const }
+      : entry,
+  );
   const result: Record<DefenseContribution["target"], Record<string, CharacterDefense>> = {
     condition_defenses: {},
     damage_defenses: {},

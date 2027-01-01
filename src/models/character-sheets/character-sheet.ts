@@ -60,6 +60,7 @@ const defenseOperation = z.object({
   circumstance: i18nStringSchema.optional(),
   condition: z.string().trim().min(1).optional(),
   except: z.array(z.uuid()).optional(),
+  is_situational: z.boolean().optional(),
   operation: characterDefenseSchema.or(z.literal("revoke")),
   value: z.uuid().or(z.literal("all")),
 });

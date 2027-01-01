@@ -102,7 +102,11 @@ export default function HealthBox({
           />
         </Stack>
         <Separator w="full" />
-        <DefenseSummary onEdit={() => editor.open("defenses")} sources={computed.defense_sources} />
+        <DefenseSummary
+          onEdit={() => editor.open("defenses")}
+          sources={computed.defense_sources}
+          contributions={computed.defense_contributions}
+        />
         {maximum.value !== undefined && (
           <Flex aria-hidden bg="border" h={1.5}>
             <Box bg={{ base: palette[800], _dark: palette[100] }} flex={Math.min(current, limit)} />

@@ -15,6 +15,7 @@ import DefenseMarker from "./defense-marker";
 //------------------------------------------------------------------------------
 
 type DefenseSummaryProps = {
+  contributions: ComputedCharacterSheet["defense_contributions"];
   onEdit: () => void;
   sources: ComputedCharacterSheet["defense_sources"];
 };
@@ -23,23 +24,31 @@ type DefenseSummaryProps = {
 // Defense Summary
 //------------------------------------------------------------------------------
 
-export default function DefenseSummary({ onEdit, sources }: DefenseSummaryProps) {
+export default function DefenseSummary({ contributions, onEdit, sources }: DefenseSummaryProps) {
   const { lang, t } = useI18nLangContext(labels);
   const [hover] = useMediaQuery(["(hover: hover)"], { fallback: [false] });
   const damageOptions = useDamageTypeOptions();
   const conditionOptions = useConditionOptions();
+  const situational = contributions.filter(
+    (entry) => entry.status === "situational" && entry.operation !== "revoke",
+  );
 
-  function names(
-    defense: CharacterDefense,
-    entries: DefenseSummaryProps["sources"]["damage_defenses"],
-    options: { label: string; value: string }[],
-    all: string,
-  ) {
+  function names(defense: CharacterDefense, target: keyof DefenseSummaryProps["sources"]) {
+    const entries = sources[target];
+    const options = target === "damage_defenses" ? damageOptions : conditionOptions;
+    const all = target === "damage_defenses" ? t("all") : t("conditions");
     const matches = new Set(Object.values(entries).filter((entry) => entry.operation === defense));
+    for (const entry of situational) {
+      if (entry.target === target && entry.operation === defense) matches.add(entry);
+    }
     return Array.from(matches, (entry) => {
       const excluded =
         entry.value === "all"
-          ? options.filter((o) => entries[o.value] !== entry).map((o) => o.label)
+          ? options
+              .filter((o) =>
+                entry.is_situational ? entry.except?.includes(o.value) : entries[o.value] !== entry,
+              )
+              .map((o) => o.label)
           : [];
       const list = new Intl.ListFormat(lang).format(excluded);
       const short = excluded.length > 3;
@@ -49,23 +58,31 @@ export default function DefenseSummary({ onEdit, sources }: DefenseSummaryProps)
           : excluded.length
             ? `${all} ${t("except")} ${short ? excluded.length : list}`
             : all;
-      return { entry, list, short, text };
+      const note =
+        ("circumstance" in entry.origin && entry.origin.circumstance?.[lang]) ||
+        entry.circumstance?.[lang];
+      const circumstance = entry.is_situational
+        ? [t("situational"), note].filter(Boolean).join(" · ")
+        : note;
+      return { circumstance, entry, list, short, text };
     })
       .sort((a, b) => a.text.localeCompare(b.text, lang))
-      .map(({ entry, list, short, text }, i) => (
-        <Fragment key={entry.value}>
+      .map(({ circumstance, entry, list, short, text }, i) => (
+        <Fragment key={`${entry.value}:${i}`}>
           {i > 0 && ", "}
           <DefenseLabel
-            circumstance={"circumstance" in entry.origin ? entry.origin.circumstance : undefined}
+            circumstance={circumstance ? { [lang]: circumstance } : undefined}
             exclusions={short ? list : undefined}
           >
-            {text}
+            {entry.is_situational ? <i>{text}</i> : text}
           </DefenseLabel>
         </Fragment>
       ));
   }
   const empty =
-    !Object.keys(sources.damage_defenses).length && !Object.keys(sources.condition_defenses).length;
+    !situational.length &&
+    !Object.keys(sources.damage_defenses).length &&
+    !Object.keys(sources.condition_defenses).length;
   return (
     <HStack
       justify="center"
@@ -95,13 +112,8 @@ export default function DefenseSummary({ onEdit, sources }: DefenseSummaryProps)
         _groupFocusWithin={{ opacity: 1 }}
       />
       {(["vulnerability", "resistance", "immunity"] as const).map((defense) => {
-        const damages = names(defense, sources.damage_defenses, damageOptions, t("all"));
-        const conditions = names(
-          defense,
-          sources.condition_defenses,
-          conditionOptions,
-          t("conditions"),
-        );
+        const damages = names(defense, "damage_defenses");
+        const conditions = names(defense, "condition_defenses");
         if (!damages.length && !conditions.length) return null;
         return (
           <HStack key={defense} gap={1} minW={0}>
@@ -141,4 +153,5 @@ const labels = {
   empty: { en: "No Defenses", it: "Nessuna Difesa" },
   except: { en: "except", it: "tranne" },
   missing: { en: "Unavailable", it: "Non disponibile" },
+  situational: { en: "Situational", it: "Situazionale" },
 };

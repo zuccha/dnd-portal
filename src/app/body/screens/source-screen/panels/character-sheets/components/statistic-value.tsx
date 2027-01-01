@@ -45,17 +45,23 @@ export default function StatisticValue({
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
   const number = value === undefined ? "—" : formatValue(value);
-  const result = dice ? `${number} ${dice}` : number;
+  function describe(roll: Omit<ComputedStatistic, "contributions">) {
+    const base = roll.value === undefined ? "—" : formatValue(roll.value);
+    const result = roll.dice ? `${base} ${roll.dice}` : base;
+    return roll.advantage ? ti(roll.advantage, result) : result;
+  }
 
   const circumstances = new Set<string>();
-  for (const { origin, status } of statistic.contributions) {
-    if (status !== "applied" || !("circumstance" in origin)) continue;
-    const text = origin.circumstance?.[lang];
-    if (text) circumstances.add(text);
+  const situations: string[] = [];
+  for (const { circumstance, origin, preview, status } of statistic.contributions) {
+    const text = ("circumstance" in origin && origin.circumstance?.[lang]) || circumstance?.[lang];
+    if (preview) situations.push(`${describe(preview)} · ${text || t("situational")}`);
+    if (status === "applied" && text) circumstances.add(text);
   }
-  const details = advantage || dice || circumstances.size;
-  const summary = [advantage ? ti(advantage, result) : result, ...circumstances].join(" · ");
-  const lines = [...(details ? [summary] : []), ...(custom ? [t("custom")] : [])];
+  const annotated = dice || circumstances.size || situations.length;
+  const details = advantage || annotated;
+  const summary = [describe(statistic), ...circumstances].join(" · ");
+  const lines = [...(details ? [summary] : []), ...situations, ...(custom ? [t("custom")] : [])];
 
   return (
     <Tooltip
@@ -75,7 +81,7 @@ export default function StatisticValue({
         gap="0.16em"
         me={advantage ? "-0.83em" : undefined}
         whiteSpace="nowrap"
-        textDecoration={dice || circumstances.size ? "underline dotted" : "none"}
+        textDecoration={annotated ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
         onClick={() => open(target)}
         type="button"
@@ -104,6 +110,7 @@ const i18nContext = {
   advantage: { en: "<1> with Advantage", it: "<1> con Vantaggio" },
   custom: { en: "Custom contributions", it: "Contributi personalizzati" },
   disadvantage: { en: "<1> with Disadvantage", it: "<1> con Svantaggio" },
+  situational: { en: "Situational", it: "Situazionale" },
 };
 
 //------------------------------------------------------------------------------
