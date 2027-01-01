@@ -36,6 +36,7 @@ async function main() {
     ),
   );
   const alwaysLowercase = new Set(["componente", "componenti", "d", "dell", "senz"]);
+  const titleMinorWords = new Set([...minorWords, "come", "senza"]);
   const glossaryGroups = new Map();
   const guide = await readFile("docs/localized-text-capitalization.md", "utf8");
 
@@ -60,6 +61,7 @@ async function main() {
     const stats = {
       glossaryChanges: 0,
       headingChanges: 0,
+      nameChanges: 0,
       richTextValues: 0,
       unmatchedTermCounts: 0,
     };
@@ -411,12 +413,49 @@ async function main() {
         .join("");
     }
 
+    function normalizeNames(resource, fieldName) {
+      const entries = resource[fieldName];
+      if (!Array.isArray(entries)) return;
+      for (const entry of entries) {
+        const originalName = entry.name?.it;
+        if (!originalName?.trim()) continue;
+        let first = true;
+        const name = originalName.replace(/\p{L}[\p{L}\p{M}]*/gu, (word) => {
+          const lower = word.toLocaleLowerCase("it");
+          const minor = !first && titleMinorWords.has(lower);
+          first = false;
+          return minor ? lower : upperFirstLetter(word);
+        });
+        if (originalName === name) continue;
+        entry.name.it = name;
+        stats.nameChanges++;
+
+        // Hidden titles may be repeated verbatim in the description's formatted lists.
+        if (fieldName !== "benefits") continue;
+        const heading = new RegExp(`\\*\\*${escapeRegExp(originalName)}(?=[.:]?\\*\\*)`, "gu");
+        const descriptions = [
+          resource.description,
+          entry.description,
+          ...(entry.description_variants ?? []).map((variant) => variant.description),
+        ];
+        for (const field of descriptions) {
+          if (!field?.it) continue;
+          field.it = field.it.replace(heading, () => {
+            stats.headingChanges++;
+            return `**${name}`;
+          });
+        }
+      }
+    }
+
     function visit(value, path = []) {
       if (!value || typeof value !== "object") return;
       if (Array.isArray(value)) {
         value.forEach((entry, index) => visit(entry, [...path, index]));
         return;
       }
+      normalizeNames(value, "benefits");
+      normalizeNames(value, "counters");
       for (const [key, child] of Object.entries(value)) {
         if (
           richTextFields.has(key) &&
