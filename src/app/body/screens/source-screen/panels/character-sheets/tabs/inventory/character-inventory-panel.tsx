@@ -37,7 +37,6 @@ import CarryingCapacityBox from "./carrying-capacity-box";
 import EquipmentSlotsBox from "./equipment-slots-box";
 import InventoryContainerEditor from "./inventory-container-editor";
 import InventoryDefinitionEditor from "./inventory-definition-editor";
-import InventoryItemDialog from "./inventory-item-dialog";
 import InventoryItemEditor from "./inventory-item-editor";
 import InventoryItemsTable from "./inventory-items-table";
 import type { StatisticControls } from "../../components/statistic-value";
@@ -272,18 +271,17 @@ export default function CharacterInventoryPanel({
         </VStack>
         <Box minW={0}>
           {adding && (
-            <InventoryItemDialog
+            <InventoryItemEditor
+              catalogue={catalogue}
+              character={character}
               onClose={() => setAdding(false)}
-              onSave={(equipment_id, quantity) => {
+              onSave={(values) => {
                 const item = {
+                  ...values,
                   attuned: false,
                   container_id: null,
-                  equipment_id,
                   equipped: false,
                   id: createUuid(),
-                  name: null,
-                  notes: "",
-                  quantity,
                 };
                 onChange((sheet) => ({
                   ...sheet,
@@ -292,7 +290,6 @@ export default function CharacterInventoryPanel({
                     items: mergeInventoryItems([...sheet.inventory.items, item]),
                   },
                 }));
-                setAdding(false);
               }}
             />
           )}
@@ -302,7 +299,7 @@ export default function CharacterInventoryPanel({
               character={character}
               item={editingItem}
               onClose={() => setEditingItemId(undefined)}
-              onSave={(name, notes, quantity, choices) => {
+              onSave={({ name, notes, quantity, choices }) => {
                 const splitId = createUuid();
                 onChange((sheet) => ({
                   ...sheet,
