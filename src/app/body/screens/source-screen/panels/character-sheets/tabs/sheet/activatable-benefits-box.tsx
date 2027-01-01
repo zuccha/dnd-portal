@@ -88,11 +88,7 @@ export default function ActivatableBenefitsBox({
   }
 
   const active = activatableBenefits
-    .filter(
-      (row) =>
-        row.status === "applied" ||
-        (row.origin.kind === "equipment" && row.status === "condition_not_met"),
-    )
+    .filter((row) => row.visible)
     .map(({ name, ...row }) => ({
       ...row,
       label: [originName(row.origin) || t("unnamed"), localized(name)].filter(Boolean).join(" · "),

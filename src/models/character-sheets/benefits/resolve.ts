@@ -36,6 +36,15 @@ export function applyBenefits(
         description_variants: bindVariants(benefit, scope),
         id: source.grant_path ? `${source.grant_path}/${benefit.id}` : benefit.id,
         origin,
+        conditionIfEquipped:
+          source.kind === "equipment" && condition
+            ? () => {
+                const formulas = new Map(scope.formulas);
+                formulas.set("$self.equipped", true);
+                formulas.set("$self.attuned", true);
+                return bindFormula(condition, { ...scope, formulas });
+              }
+            : undefined,
         counters: (benefit.counter_ids ?? []).flatMap((id) => scope.counters?.get(id) ?? []),
       });
     for (const entry of benefit.contributions) {

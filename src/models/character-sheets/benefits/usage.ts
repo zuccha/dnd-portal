@@ -32,7 +32,23 @@ export function computeActivatableBenefits(
     name: entry.name,
     origin: entry.origin,
     status: entry.status,
+    visible:
+      entry.status === "applied" ||
+      (entry.status === "condition_not_met" && visibleIfEquipped(entry, values)),
   }));
+}
+
+//------------------------------------------------------------------------------
+// Visibility When Equipped and Attuned
+//------------------------------------------------------------------------------
+
+function visibleIfEquipped(
+  entry: ReturnType<typeof applyBenefits>[number],
+  values: Record<string, FormulaValue>,
+) {
+  const condition = entry.conditionIfEquipped?.();
+  if (!condition || condition === entry.condition) return false;
+  return evaluateConditions([{ condition }], values)[0]?.status === "applied";
 }
 
 //------------------------------------------------------------------------------
