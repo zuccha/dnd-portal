@@ -127,6 +127,25 @@ export const benefitContributionSchema = z
   .and(z.object({ circumstance: i18nStringSchema.optional() }));
 
 //------------------------------------------------------------------------------
+// Resource Counters
+//------------------------------------------------------------------------------
+
+export const counterSchema = z.object({
+  id: z.uuid(),
+  key: z.string().regex(/^[a-zA-Z_]\w*$/),
+  maximum: z.string().trim().min(1).optional(),
+  name: i18nStringSchema,
+  recharge: z.array(rechargeSchema).default([]),
+});
+export type Counter = z.infer<typeof counterSchema>;
+
+//------------------------------------------------------------------------------
+// Counter List
+//------------------------------------------------------------------------------
+
+export const counterListSchema = z.array(counterSchema).default([]);
+
+//------------------------------------------------------------------------------
 // Benefit
 //------------------------------------------------------------------------------
 
@@ -145,16 +164,11 @@ export const benefitSchema = z
       .array(z.object({ condition: z.string().trim().min(1), description: i18nStringSchema }))
       .optional(),
     group: optionRequirementSchema.optional(),
-    uses: z
-      .object({
-        maximum: z.string().trim().min(1).optional(),
-        recharge: z.array(rechargeSchema).default([]),
-      })
-      .optional(),
+    counter_ids: z.array(z.uuid()).optional(),
   })
-  .refine(({ activation, uses }) => !uses || !!activation, {
+  .refine(({ activation, counter_ids }) => !counter_ids?.length || !!activation, {
     path: ["activation"],
-    message: "Limited uses require an activation type",
+    message: "Counters require an activation type",
   });
 
 export type Benefit = z.infer<typeof benefitSchema>;
@@ -183,5 +197,6 @@ export const choiceListSchema = z.array(choiceSchema).default([]);
 export const benefitDataSchema = z.object({
   benefits: benefitListSchema,
   choices: choiceListSchema,
+  counters: counterListSchema,
 });
 export type BenefitData = z.infer<typeof benefitDataSchema>;

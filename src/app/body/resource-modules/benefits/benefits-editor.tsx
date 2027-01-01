@@ -1,7 +1,8 @@
 import { Button, HStack, Text, VStack } from "@chakra-ui/react";
 import { PlusIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { Benefit } from "~/models/character-sheets/benefit";
+import type { Benefit, Counter } from "~/models/character-sheets/benefit";
+import { counterReferences } from "~/models/character-sheets/benefits/counters";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import type { FormulaReferences } from "~/models/character-sheets/formula";
@@ -17,6 +18,7 @@ import { useEditorList } from "./use-editor-list";
 
 type BenefitsEditorProps = {
   choices: Choice[];
+  counters: Counter[];
   references?: FormulaReferences;
   onChange: (next: Benefit[]) => void;
   value: Benefit[];
@@ -28,6 +30,7 @@ type BenefitsEditorProps = {
 
 export default function BenefitsEditor({
   choices,
+  counters,
   references,
   value,
   onChange,
@@ -62,7 +65,7 @@ export default function BenefitsEditor({
           item.name[lang] ||
           Object.values(item.name).find(Boolean) ||
           `${t("benefit")} ${index + 1}`;
-        const { activation, contributions, group, uses } = item;
+        const { activation, contributions, group } = item;
         const parent = choices.find((c) => c.id === group?.choice_id);
         const option = parent
           ? explicitOptions(parent).find((o) => o.id === group?.option_id)
@@ -73,7 +76,7 @@ export default function BenefitsEditor({
             ? `${parent.name[lang] || Object.values(parent.name).find(Boolean) || parent.key}: ${option.name[lang] || Object.values(option.name).find(Boolean) || option.key}`
             : contributions.length
               ? `${t("effects")}: ${contributions.length}`
-              : activation || uses
+              : activation
                 ? t("usable")
                 : t("text_only");
         return (
@@ -85,7 +88,8 @@ export default function BenefitsEditor({
             invalid={invalid}
           >
             <BenefitEditor
-              references={references}
+              references={counterReferences(counters, references)}
+              counters={counters}
               choices={choices}
               value={item}
               onChange={(next) => replace(index, next)}

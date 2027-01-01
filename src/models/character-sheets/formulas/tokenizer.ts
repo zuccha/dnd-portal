@@ -12,7 +12,7 @@ export type Token = { position: number; text: string };
 
 export function tokenize(source: string) {
   const token =
-    /#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?|(?:@|\$self\.)?[a-zA-Z_]\w*|\d+(?:\.\d+)?|&&|\|\||==|!=|<=|>=|[()+*/%,!<>-]/y;
+    /remaining\(\s*(["'])([a-zA-Z_]\w*)\1\s*\)|#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?|(?:@|\$self\.)?[a-zA-Z_]\w*|\d+(?:\.\d+)?|&&|\|\||==|!=|<=|>=|[()+*/%,!<>-]/y;
 
   const tokens: Token[] = [];
   let position = 0;
@@ -25,7 +25,7 @@ export function tokenize(source: string) {
     token.lastIndex = position;
     const match = token.exec(source);
     if (!match) throw new FormulaError("Unexpected character", position);
-    tokens.push({ position, text: match[0] });
+    tokens.push({ position, text: match[2] ? `remaining("${match[2]}")` : match[0] });
     position = token.lastIndex;
   }
   tokens.push({ position, text: "" });

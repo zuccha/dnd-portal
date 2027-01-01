@@ -56,14 +56,14 @@ export default function InventoryItemEditor({
   const resource = id ? equipment(id, catalogue) : undefined;
   const [rolls, setRolls] = useState<Record<string, string>>({});
   const limits =
-    resource?.benefits.flatMap((benefit) => {
-      const limit = initialUses(benefit.uses?.maximum);
-      if (!limit || item?.initial_uses?.[benefit.id] !== undefined) return [];
-      const value = rolls[benefit.id] ?? "";
+    resource?.counters.flatMap((counter) => {
+      const limit = initialUses(counter.maximum);
+      if (!limit || item?.initial_uses?.[counter.id] !== undefined) return [];
+      const value = rolls[counter.id] ?? "";
       const valid =
         /^\d+$/.test(value) && Number(value) >= limit.minimum && Number(value) <= limit.maximum;
       return [
-        { ...limit, id: benefit.id, name: benefit.name[lang] || resource.name[lang], valid, value },
+        { ...limit, id: counter.id, name: counter.name[lang] || resource.name[lang], valid, value },
       ];
     }) ?? [];
   const answers = resource?.choices.length

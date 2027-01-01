@@ -1,3 +1,4 @@
+import { bindCounters } from "../benefits/counters";
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices } from "../choices/resolve";
 import type { CharacterSheet } from "../character-sheet";
@@ -37,6 +38,7 @@ export function collectSpecies(
     sheet.illumination,
     armor,
   );
+  bindCounters(scope, species.counters, sheet.spent_uses);
   return {
     activatableBenefits: applyBenefits(species.benefits, origin, apply, scope),
     choices: scope.answers,

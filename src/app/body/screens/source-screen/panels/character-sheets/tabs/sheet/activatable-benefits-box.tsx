@@ -14,6 +14,7 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import { useTranslateCreatureAbilityShort } from "~/models/types/creature-ability";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
+import BenefitCounters from "../../components/benefit-counters";
 import BenefitUses from "../../components/benefit-uses";
 import SheetDescription from "../../components/sheet-description";
 import SheetGroupedTable from "../../components/sheet-grouped-table";
@@ -136,7 +137,8 @@ export default function ActivatableBenefitsBox({
                   </chakra.th>
                 </chakra.tr>
                 {rows.map((row) => {
-                  const { choices, description, id, label, recharge } = row;
+                  const { choices, description, id, label, counters } = row;
+                  const multiple = counters.length > 1;
                   const descriptionText = interpolate(
                     contextualBenefitText(
                       localizeResourceText(description, { lang, system }),
@@ -154,6 +156,7 @@ export default function ActivatableBenefitsBox({
                   const text = [descriptionText, ...granted.map(spellText)]
                     .filter(Boolean)
                     .join("\n");
+                  const expandable = !!text || multiple;
                   const circumstance = row.circumstance?.[lang];
                   const name = (
                     <chakra.span
@@ -171,25 +174,29 @@ export default function ActivatableBenefitsBox({
                         bg="bg.panel"
                         borderWidth="thin"
                         opacity={unavailable ? 0.55 : 1}
-                        cursor={text ? "pointer" : undefined}
+                        cursor={expandable ? "pointer" : undefined}
                         onClick={(event) => {
-                          if (!text || (event.target as HTMLElement).closest("input")) return;
+                          if (!expandable || (event.target as HTMLElement).closest("input")) return;
                           setExpandedId(open ? undefined : id);
                         }}
                       >
                         <chakra.td w="1%" whiteSpace="nowrap" px={3} py={2} textAlign="center">
                           <chakra.fieldset disabled={unavailable} border="none" p={0} m={0}>
-                            <BenefitUses
-                              benefit={row}
-                              label={label}
-                              onChange={onChange}
-                              palette={palette}
-                            />
+                            {multiple ? (
+                              t("multiple")
+                            ) : (
+                              <BenefitUses
+                                counter={counters[0]}
+                                label={label}
+                                onChange={onChange}
+                                palette={palette}
+                              />
+                            )}
                           </chakra.fieldset>
                         </chakra.td>
                         <chakra.td py={2} fontWeight="semibold" overflowWrap="anywhere">
                           <Tooltip content={circumstance} disabled={!circumstance} showArrow>
-                            {text ? (
+                            {expandable ? (
                               <chakra.button
                                 type="button"
                                 textAlign="start"
@@ -204,13 +211,22 @@ export default function ActivatableBenefitsBox({
                           </Tooltip>
                         </chakra.td>
                         <chakra.td px={3} py={2} textAlign="end" color="fg.muted">
-                          {formatRecharge(recharge) || "—"}
+                          {(!multiple && formatRecharge(counters[0]?.recharge ?? [])) || "—"}
                         </chakra.td>
                       </chakra.tr>
-                      {text && open && (
+                      {expandable && open && (
                         <chakra.tr bg="bg.panel" borderWidth="thin">
                           <chakra.td colSpan={3} px={4}>
-                            <SheetDescription text={text} />
+                            {multiple && (
+                              <chakra.fieldset disabled={unavailable}>
+                                <BenefitCounters
+                                  counters={counters}
+                                  palette={palette}
+                                  onChange={onChange}
+                                />
+                              </chakra.fieldset>
+                            )}
+                            {text && <SheetDescription text={text} />}
                           </chakra.td>
                         </chakra.tr>
                       )}
@@ -238,6 +254,7 @@ const i18nContext = {
   empty: { en: "No active capabilities", it: "Nessuna capacità attivabile" },
   free: { en: "Free Actions", it: "Azioni Gratuite" },
   reaction: { en: "Reactions", it: "Reazioni" },
+  multiple: { en: "Counters", it: "Contatori" },
   recharge: { en: "Recharge", it: "Ricarica" },
   special: { en: "Special Activations", it: "Attivazioni Speciali" },
   unnamed: { en: "Unnamed", it: "Senza nome" },

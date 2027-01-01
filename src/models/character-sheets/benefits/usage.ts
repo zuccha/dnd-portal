@@ -2,7 +2,7 @@ import { evaluateConditions } from "../contributions/conditions";
 import { compileFormula, compileRechargeAmount } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
 import { resolveBenefitDescription } from "./resolve";
-import type { Recharge, RechargeEvent } from "../benefit";
+import type { Counter, Recharge, RechargeEvent } from "../benefit";
 import type { CharacterSheet } from "../character-sheet";
 import type { FormulaValue } from "../formula";
 import type { applyBenefits } from "./resolve";
@@ -16,52 +16,59 @@ export function computeActivatableBenefits(
   values: Record<string, FormulaValue>,
   spent: CharacterSheet["spent_uses"],
 ) {
-  return evaluateConditions(entries, values).map(
-    ({
-      activation,
-      circumstance,
-      choices,
-      description,
-      description_variants,
-      id,
-      name,
-      origin,
-      status,
-      uses,
-    }) => {
-      const maximum = uses?.maximum ? evaluateMaximum(uses.maximum, values) : undefined;
-      const saved = spent[id] ?? 0;
-      const checked =
-        maximum && maximum <= 5
-          ? Array.from({ length: maximum }, (_, i) =>
-              typeof saved === "number" ? i < saved : (saved[i] ?? false),
-            )
-          : undefined;
-      return {
-        activation: activation.type,
-        circumstance,
-        checked,
-        choices,
-        description: resolveBenefitDescription({ description, description_variants }, values),
-        id,
-        invalidLimit: !!uses?.maximum && maximum === undefined,
-        maximum,
-        name,
-        origin,
-        recharge:
-          uses?.recharge.map((rule) => ({
-            dice: rule.dice,
-            event: rule.event,
-            interval: rule.interval,
-            recover: (spent: number, rollDie?: (sides: number) => number) =>
-              recoveryAmount(rule, maximum, spent, values, rollDie),
-            unit: rule.unit,
-          })) ?? [],
-        spent: typeof saved === "number" ? saved : saved.filter(Boolean).length,
-        status,
-      };
-    },
-  );
+  const counts = new Map<string, number>();
+  for (const entry of entries)
+    for (const { id } of entry.counters) counts.set(id, (counts.get(id) ?? 0) + 1);
+
+  return evaluateConditions(entries, values).map((entry) => ({
+    activation: entry.activation.type,
+    choices: entry.choices,
+    circumstance: entry.circumstance,
+    counters: entry.counters.map((counter) =>
+      computeCounter(counter, values, spent[counter.id] ?? 0, counts.get(counter.id)! > 1),
+    ),
+    description: resolveBenefitDescription(entry, values),
+    id: entry.id,
+    name: entry.name,
+    origin: entry.origin,
+    status: entry.status,
+  }));
+}
+
+//------------------------------------------------------------------------------
+// Compute Counter
+//------------------------------------------------------------------------------
+
+function computeCounter(
+  counter: Counter,
+  values: Record<string, FormulaValue>,
+  saved: number | boolean[],
+  shared: boolean,
+) {
+  const maximum = counter.maximum ? evaluateMaximum(counter.maximum, values) : undefined;
+  const checked =
+    maximum && maximum <= 5
+      ? Array.from({ length: maximum }, (_, i) =>
+          typeof saved === "number" ? i < saved : (saved[i] ?? false),
+        )
+      : undefined;
+  return {
+    checked,
+    id: counter.id,
+    invalidLimit: !!counter.maximum && maximum === undefined,
+    maximum,
+    name: counter.name,
+    recharge: counter.recharge.map((rule) => ({
+      dice: rule.dice,
+      event: rule.event,
+      interval: rule.interval,
+      recover: (spent: number, rollDie?: (sides: number) => number) =>
+        recoveryAmount(rule, maximum, spent, values, rollDie),
+      unit: rule.unit,
+    })),
+    shared,
+    spent: typeof saved === "number" ? saved : saved.filter(Boolean).length,
+  };
 }
 
 //------------------------------------------------------------------------------
@@ -138,9 +145,14 @@ export function rechargeBenefits(
   rollDie?: (sides: number) => number,
 ) {
   const next = { ...spent };
-  for (const { id, recharge, status, invalidLimit } of entries) {
+  const active = new Map(
+    entries
+      .filter((entry) => entry.status === "applied")
+      .flatMap((entry) => entry.counters.map((counter) => [counter.id, counter] as const)),
+  );
+  for (const { id, recharge, invalidLimit } of active.values()) {
     const saved = spent[id];
-    if (saved === undefined || status !== "applied" || invalidLimit) continue;
+    if (saved === undefined || invalidLimit) continue;
     const used = typeof saved === "number" ? saved : saved.filter(Boolean).length;
     if (!used) continue;
     // Overlapping events grant the best applicable recovery, not their sum.

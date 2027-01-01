@@ -7,6 +7,7 @@ import { compileFormula } from "../formula";
 import { illuminationReferences, illuminationValues, type Illumination } from "../illumination";
 import { matchesChoiceFilters, type SheetCatalogue } from "./resources";
 import { sourceReference, selectionId, resolveSelection } from "./sources";
+import type { Counter } from "../benefit";
 import type { collectArmor } from "../sources/armor";
 import type { Answers, Choice, ChoiceField, ChoiceSource } from "./schema";
 
@@ -27,7 +28,8 @@ export type ResolvedChoice = {
 export type ChoiceScope = {
   answers: ResolvedChoice[];
   bindings: Map<string, { choice_id: string; option_id: string; value: string }[]>;
-  formulas: Map<string, boolean | number>;
+  counters?: Map<string, Counter>;
+  formulas: Map<string, boolean | number | string>;
 };
 
 //------------------------------------------------------------------------------
@@ -65,9 +67,9 @@ export function validField(field: ChoiceField, value: unknown) {
 export function bindFormula(source: string | undefined, scope: ChoiceScope) {
   if (!source) return source;
   return source.replace(
-    /\$self\.\w+|#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?/g,
-    (key) => {
-      const value = scope.formulas.get(key);
+    /\bremaining\(\s*(["'])([a-zA-Z_]\w*)\1\s*\)|\$self\.\w+|#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?:[.:][a-zA-Z_]\w*)?/g,
+    (key, _quote, counter) => {
+      const value = scope.formulas.get(counter ? `remaining("${counter}")` : key);
       return value === undefined ? key : `(${value})`;
     },
   );

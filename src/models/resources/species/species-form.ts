@@ -1,6 +1,10 @@
 import z from "zod";
 import { createForm } from "~/utils/form";
-import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
+import {
+  benefitListSchema,
+  choiceListSchema,
+  counterListSchema,
+} from "../../character-sheets/benefit";
 import { replacementRulesSchema } from "../../character-sheets/choices/schema";
 import { creatureSizeSchema } from "../../types/creature-size";
 import { creatureTypeSchema } from "../../types/creature-type";
@@ -19,6 +23,7 @@ import type { Species } from "./species";
 export const speciesFormDataSchema = resourceFormDataSchema.extend({
   benefits: benefitListSchema,
   choices: choiceListSchema,
+  counters: counterListSchema,
   replacement_rules: replacementRulesSchema,
   sizes: z.array(creatureSizeSchema).min(1).default(["medium"]),
   speed: z.number().default(30),
@@ -39,6 +44,7 @@ export function speciesFormDataToResource(
     ...resourceFormDataToResource(data, lang),
     benefits: data.benefits,
     choices: data.choices,
+    counters: data.counters,
     replacement_rules: data.replacement_rules,
     sizes: data.sizes,
     speed: data.speed,

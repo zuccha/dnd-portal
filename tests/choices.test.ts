@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { benefitSchema } from "../src/models/character-sheets/benefit.ts";
+import { bindCounters } from "../src/models/character-sheets/benefits/counters.ts";
 import { applyBenefits } from "../src/models/character-sheets/benefits/resolve.ts";
 import { computeActivatableBenefits } from "../src/models/character-sheets/benefits/usage.ts";
 import { validChoice } from "../src/models/character-sheets/choices/references.ts";
@@ -96,6 +97,13 @@ test("spell grants keep their casting ability, level gate and shared benefit cou
     name,
     sources: [{ enum: "ability", type: "enum", values: [] }],
   });
+  const counter = {
+    id: crypto.randomUUID(),
+    key: "casting",
+    maximum: "1",
+    name,
+    recharge: [{ event: "long_rest" as const }],
+  };
   const benefit = benefitSchema.parse({
     activation: { type: "special" },
     condition: "@level >= 3",
@@ -106,10 +114,10 @@ test("spell grants keep their casting ability, level gate and shared benefit cou
     })),
     id: crypto.randomUUID(),
     name,
-    uses: { maximum: "1", recharge: [{ event: "long_rest" }] },
+    counter_ids: [counter.id],
   });
-  assert.equal(validateBenefits([benefit], []), "invalid_benefit");
-  assert.equal(validateBenefits([benefit], [choice]), undefined);
+  assert.equal(validateBenefits([benefit], [], undefined, [counter]), "invalid_benefit");
+  assert.equal(validateBenefits([benefit], [choice], undefined, [counter]), undefined);
   const grants: (SpellContribution & { origin: ContributionOrigin })[] = [];
   const active = applyBenefits(
     [benefit],
@@ -117,14 +125,14 @@ test("spell grants keep their casting ability, level gate and shared benefit cou
     (entry, origin) => {
       if (entry.target === "spells") grants.push({ ...entry, origin });
     },
-    resolveChoices([choice], { [choice.id]: ["constitution"] }, 3),
+    bindCounters(resolveChoices([choice], { [choice.id]: ["constitution"] }, 3), [counter]),
   );
   assert.equal(computeSpells(grants, { "@level": 2 }).length, 0);
   const spells = computeSpells(grants, { "@level": 3 });
   assert.equal(spells.length, 2);
-  const counters = computeActivatableBenefits(active, { "@level": 3 }, { [benefit.id]: 1 });
+  const counters = computeActivatableBenefits(active, { "@level": 3 }, { [counter.id]: 1 });
   assert.equal(counters.length, 1);
-  assert.equal(counters[0]?.spent, 1);
+  assert.equal(counters[0]?.counters[0]?.spent, 1);
   for (const spell of spells) {
     assert.equal(spell.ability, "constitution");
     assert.equal(spell.cast_with_slots, true);

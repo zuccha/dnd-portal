@@ -470,13 +470,14 @@ test("equipment binds conditions and spent uses to the carried instance", () => 
   const second = crypto.randomUUID();
   const bag = crypto.randomUUID();
   const warehouse = crypto.randomUUID();
+  const counterId = crypto.randomUUID();
   const benefit = benefitSchema.parse({
     activation: { type: "action" },
     condition: "$self.attuned && $self.equipped",
     contributions: [{ formula: "2", operation: "add", target: "armor_class" }],
     id: crypto.randomUUID(),
     name: { en: "Guard" },
-    uses: { maximum: "2", recharge: [] },
+    counter_ids: [counterId],
   });
   const passive = benefitSchema.parse({
     contributions: [
@@ -485,7 +486,11 @@ test("equipment binds conditions and spent uses to the carried instance", () => 
     id: crypto.randomUUID(),
     name: { en: "Alert" },
   });
-  const data = { benefits: [benefit, passive], choices: [] };
+  const data = {
+    benefits: [benefit, passive],
+    choices: [],
+    counters: [{ id: counterId, key: "guard", name: {}, maximum: "2", recharge: [] }],
+  };
   assert.equal(validateBenefitList(data, equipmentSelfReferences), undefined);
   assert.equal(validateBenefitList(data), "invalid_benefit");
   const catalogue = {
@@ -501,7 +506,7 @@ test("equipment binds conditions and spent uses to the carried instance", () => 
         { container_id: warehouse, equipment_id: crypto.randomUUID(), id: bag },
       ],
     },
-    spent_uses: { [`${id}/${benefit.id}`]: 1 },
+    spent_uses: { [`${id}/${counterId}`]: 1 },
   });
   const compute = () => computeCharacterSheet(input, catalogue);
   const stored = compute();
@@ -517,7 +522,7 @@ test("equipment binds conditions and spent uses to the carried instance", () => 
   assert.equal(carried.initiative.value, 6);
   assert.equal(carried.armor_class.value, 16);
   assert.deepEqual(
-    carried.activatable_benefits.map((b) => [b.status, b.spent]),
+    carried.activatable_benefits.map((b) => [b.status, b.counters[0]?.spent]),
     [
       ["applied", 1],
       ["condition_not_met", 0],
@@ -976,9 +981,13 @@ test("equipment use rolls survive serialization and stay separate per copy", () 
     contributions: [],
     id,
     name: { en: "Dust" },
-    uses: { maximum, recharge: [] },
+    counter_ids: [id],
   });
-  const data = { benefits: [benefit], choices: [] };
+  const data = {
+    benefits: [benefit],
+    choices: [],
+    counters: [{ id, key: "dust", name: {}, maximum, recharge: [] }],
+  };
   assert.equal(validateBenefitList(data, equipmentSelfReferences), undefined);
   assert.equal(validateBenefitList(data), "invalid_benefit");
   const catalogue = {
@@ -998,7 +1007,7 @@ test("equipment use rolls survive serialization and stay separate per copy", () 
   for (const copy of [input, characterSheetSchema.parse(JSON.parse(JSON.stringify(input)))]) {
     const result = computeCharacterSheet(copy, catalogue);
     assert.deepEqual(
-      result.activatable_benefits.map((b) => [b.maximum, b.spent]),
+      result.activatable_benefits.map((b) => [b.counters[0]?.maximum, b.counters[0]?.spent]),
       [
         [rolled, 2],
         [7, 0],

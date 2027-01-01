@@ -65,7 +65,7 @@ test("structured option, level and DSL requirements apply together", () => {
       group: { choice_id: id, option_id: option },
     },
   ]);
-  assert.equal(validateBenefitList({ benefits, choices }), undefined);
+  assert.equal(validateBenefitList({ benefits, counters: [], choices }), undefined);
   assert.deepEqual(groupBenefits(benefits, choices), [benefits[0], choices[0]]);
   const benefit = benefits[1]!;
   function active(selected: string[], level: number) {
@@ -77,5 +77,5 @@ test("structured option, level and DSL requirements apply together", () => {
   assert.equal(active([option], 2), "condition_not_met");
   assert.equal(active([option], 3), "applied");
   assert.equal(active([option], 4), "condition_not_met");
-  assert.equal(validateBenefitList({ benefits, choices: [] }), "invalid_benefit");
+  assert.equal(validateBenefitList({ benefits, counters: [], choices: [] }), "invalid_benefit");
 });

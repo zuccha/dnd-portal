@@ -37,15 +37,7 @@ export function applyBenefits(
         description_variants: bindVariants(benefit, scope),
         id: source.grant_path ? `${source.grant_path}/${benefit.id}` : benefit.id,
         origin,
-        uses: benefit.uses && {
-          ...benefit.uses,
-          maximum: bindFormula(benefit.uses.maximum, scope),
-          recharge: benefit.uses.recharge.map(({ amount, condition, ...trigger }) => ({
-            ...trigger,
-            amount: bindFormula(amount, scope),
-            condition: bindFormula(condition, scope),
-          })),
-        },
+        counters: (benefit.counter_ids ?? []).flatMap((id) => scope.counters?.get(id) ?? []),
       });
     for (const entry of benefit.contributions) {
       for (const { definition, selection } of expand(entry, scope)) {
@@ -56,7 +48,9 @@ export function applyBenefits(
           {
             ...origin,
             ...selection,
-            ...(combined?.includes("$self.") ? { condition_formula: combined } : {}),
+            ...(combined?.includes("$self.") || combined?.includes("remaining(")
+              ? { condition_formula: combined }
+              : {}),
             ...(benefit.circumstance || entry.circumstance
               ? { circumstance: { ...benefit.circumstance, ...entry.circumstance } }
               : {}),

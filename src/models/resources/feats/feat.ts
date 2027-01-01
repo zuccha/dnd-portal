@@ -1,6 +1,10 @@
 import z from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
-import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
+import {
+  benefitListSchema,
+  choiceListSchema,
+  counterListSchema,
+} from "../../character-sheets/benefit";
 import { replacementRulesSchema } from "../../character-sheets/choices/schema";
 import { characterLevelSchema } from "../../types/character-level";
 import { featCategorySchema } from "../../types/feat-category";
@@ -18,6 +22,7 @@ import {
 export const featSchema = resourceSchema.extend({
   benefits: benefitListSchema,
   choices: choiceListSchema,
+  counters: counterListSchema,
   replacement_rules: replacementRulesSchema,
   category: featCategorySchema,
   is_repeatable: z.boolean().default(false),
@@ -36,6 +41,7 @@ export const defaultFeat: Feat = {
   ...defaultResource,
   benefits: [],
   choices: [],
+  counters: [],
   replacement_rules: [],
   category: "general",
   is_repeatable: false,

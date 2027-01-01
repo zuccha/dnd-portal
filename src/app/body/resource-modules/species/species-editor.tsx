@@ -9,6 +9,7 @@ import { useCreatureTypeOptions } from "~/models/types/creature-type";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
 import ChoicesEditor from "../benefits/choices-editor";
+import CountersEditor from "../benefits/counters-editor";
 import ReplacementRulesEditor from "../benefits/replacement-rules-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
@@ -85,10 +86,11 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
       [choices.value],
     );
     const rules = form.useField("replacement_rules", resource.replacement_rules, validateRules);
+    const counters = form.useField("counters", resource.counters);
     const validate = useCallback(
       (benefits: typeof resource.benefits) =>
-        validateBenefitList({ benefits, choices: choices.value }),
-      [choices.value],
+        validateBenefitList({ benefits, choices: choices.value, counters: counters.value }),
+      [choices.value, counters.value],
     );
     const benefits = form.useField("benefits", resource.benefits, validate);
     return (
@@ -105,7 +107,15 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
           value={rules.value}
           onChange={rules.onValueChange}
         />
+        <CountersEditor
+          benefits={benefits.value}
+          choices={choices.value}
+          onBenefitsChange={benefits.onValueChange}
+          onChange={counters.onValueChange}
+          value={counters.value}
+        />
         <BenefitsEditor
+          counters={counters.value}
           choices={choices.value}
           onChange={benefits.onValueChange}
           value={benefits.value}

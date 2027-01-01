@@ -1,3 +1,4 @@
+import { bindCounters } from "../benefits/counters";
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
@@ -114,6 +115,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
         sheet.illumination,
         armor,
       );
+      bindCounters(scope, feat.counters, sheet.spent_uses, path);
       grant.benefits = resolvedBenefits(feat.benefits, scope);
       grant.choices = scope.answers;
       if (grant.revoked) return;

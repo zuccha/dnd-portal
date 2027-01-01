@@ -157,8 +157,9 @@ di un `set_final`. Non si propagano alle statistiche dipendenti: per esempio,
 
 ## Benefici della specie
 
-Specie e talenti dichiarano due liste ordinate indipendenti: `choices` per le
-domande e `benefits` per gli effetti e il testo della risorsa. Solo i benefici
+Specie, talenti ed equipaggiamento dichiarano tre liste ordinate indipendenti:
+`choices` per le domande, `counters` per gli utilizzi e `benefits` per gli effetti
+e il testo della risorsa. Solo i benefici
 contengono contributi. Una scelta può alimentare più benefici.
 
 Nei target dei benefici, `all` al posto del nome di una caratteristica o abilità
@@ -208,18 +209,33 @@ precedenti per questi ID restano invariate. Le operazioni sono `resistance`, `vu
 Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 `custom`. Rimuovendolo torna a valere la difesa precedente.
 
+## Contatori
+
+Ogni contatore ha un `id` stabile, una `key` univoca nella risorsa, un nome
+localizzato, un eventuale `maximum` e le regole di ricarica. Un beneficio
+attivabile elenca in `counter_ids` gli UUID dei contatori da mostrare.
+Più benefici possono controllare lo stesso contatore: gli utilizzi spesi sono
+comuni e ogni evento lo ricarica una sola volta. Il consumo è manuale.
+
+Nelle condizioni di benefici e contributi, `remaining("ruby") > 0` verifica
+se resta almeno un utilizzo del contatore con chiave `ruby` nella stessa
+istanza della risorsa. Il contatore deve avere un massimo. Il riferimento
+non implica consumo né aggiunge il contatore a quelli mostrati.
+Le chiavi iniziano con una lettera ASCII o un trattino basso e possono
+contenere anche cifre. Se si cambia una chiave, vanno aggiornate le formule.
+
 ## Utilizzi iniziali dell'equipaggiamento
 
-Solo per l'equipaggiamento, `uses.maximum` accetta anche `NdM` con un eventuale
+Solo per l'equipaggiamento, `maximum` del contatore accetta anche `NdM` con un eventuale
 bonus o malus intero (es. `1d6 + 4`, minimo possibile 1). Il giocatore tira
 o inserisce il totale quando aggiunge la copia. Il risultato è salvato in
-`initial_uses[benefit_id]` sulla voce d'inventario, separato dagli utilizzi
+`initial_uses[counter_id]` sulla voce d'inventario, separato dagli utilizzi
 spesi. Queste copie non vengono aggregate. Le formule senza dadi continuano
 a essere ricalcolate normalmente.
 
 ## Ricarica dei benefici
 
-`uses.recharge` elenca gli eventi che recuperano utilizzi. Una lista vuota
+`recharge` del contatore elenca gli eventi che recuperano utilizzi. Una lista vuota
 non prevede alcun recupero automatico.
 
 ```ts
@@ -322,7 +338,7 @@ il talento selezionato. Il valore può anche essere un UUID. Una scelta di tipo
 Ogni concessione espone in `computed.feats` un `path` composto dagli ID della
 fonte, del beneficio o scelta e del talento, separati da slash. I talenti
 successivi estendono il percorso. Le risposte sono in `feat_choices[path]`;
-gli utilizzi in `spent_uses[path + "/" + benefit_id]`. Un talento già presente
+gli utilizzi in `spent_uses[path + "/" + counter_id]`. Un talento già presente
 nel ramo corrente interrompe quel ramo con `error: "cycle"`. Un riferimento
 non disponibile produce `error: "missing"`.
 

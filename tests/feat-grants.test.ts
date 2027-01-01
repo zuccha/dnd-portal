@@ -15,19 +15,29 @@ test("a feat cycle stops locally and independent grants retain their choices and
   const choice = crypto.randomUUID();
   const name = { en: "Example" };
   const grant = (value: string) => ({ operation: "grant", target: "feats", value });
+  const counters = [
+    {
+      id: crypto.randomUUID(),
+      key: "example",
+      maximum: "1",
+      name,
+      recharge: [{ event: "long_rest" }],
+    },
+  ];
   const benefit = (value: string) => ({
     activation: { type: "special" },
     contributions: [grant(value), { formula: "1", operation: "add", target: "initiative" }],
     id: crypto.randomUUID(),
     name,
-    uses: { maximum: "1", recharge: [{ event: "long_rest" }] },
+    counter_ids: [counters[0]!.id],
   });
   const catalogue = {
     feat: new Map([
-      [a, { choices: [], benefits: benefitListSchema.parse([benefit(b)]) }],
+      [a, { choices: [], counters, benefits: benefitListSchema.parse([benefit(b)]) }],
       [
         b,
         {
+          counters,
           benefits: benefitListSchema.parse([
             benefit(a),
             {
@@ -67,11 +77,11 @@ test("a feat cycle stops locally and independent grants retain their choices and
   const paths = initial.feats.filter((f) => f.id === b).map((f) => f.path);
   sheet.feat_choices[paths[0]!] = { [choice]: ["stealth"] };
   sheet.feat_choices[paths[1]!] = { [choice]: ["insight"] };
-  sheet.spent_uses[initial.activatable_benefits[0]!.id] = 1;
+  sheet.spent_uses[initial.activatable_benefits[0]!.counters[0]!.id] = 1;
   const result = computeCharacterSheet(sheet, catalogue);
   assert.equal(result.skills.stealth.proficiency.value, 1);
   assert.equal(result.skills.insight.proficiency.value, 1);
-  assert.equal(result.activatable_benefits.filter((b) => b.spent === 1).length, 1);
+  assert.equal(result.activatable_benefits.filter((b) => b.counters[0]?.spent === 1).length, 1);
   const target = result.feats.find((f) => f.path === paths[0])!;
   const revoke = characterSheetSchema.parse({
     ...sheet,
@@ -97,8 +107,8 @@ test("a feat cycle stops locally and independent grants retain their choices and
   const restored = computeCharacterSheet(revoke, catalogue);
   assert.deepEqual(restored.feats, result.feats);
   assert.deepEqual(
-    restored.activatable_benefits.map(({ id, spent }) => [id, spent]),
-    result.activatable_benefits.map(({ id, spent }) => [id, spent]),
+    restored.activatable_benefits.map(({ id, counters }) => [id, counters[0]?.spent]),
+    result.activatable_benefits.map(({ id, counters }) => [id, counters[0]?.spent]),
   );
   sheet.custom.shift();
   const remaining = computeCharacterSheet(sheet, catalogue);

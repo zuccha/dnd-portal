@@ -18,6 +18,7 @@ import WeightInput from "~/ui/weight-input";
 import type { Form } from "~/utils/form";
 import BenefitsEditor from "../benefits/benefits-editor";
 import ChoicesEditor from "../benefits/choices-editor";
+import CountersEditor from "../benefits/counters-editor";
 import ReplacementRulesEditor from "../benefits/replacement-rules-editor";
 import { createResourceEditor } from "../resource-editor";
 import {
@@ -229,10 +230,14 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
       [choices.value],
     );
     const rules = form.useField("replacement_rules", resource.replacement_rules, validateRules);
+    const counters = form.useField("counters", resource.counters);
     const validate = useCallback(
       (benefits: typeof resource.benefits) =>
-        validateBenefitList({ benefits, choices: choices.value }, equipmentSelfReferences),
-      [choices.value],
+        validateBenefitList(
+          { benefits, choices: choices.value, counters: counters.value },
+          equipmentSelfReferences,
+        ),
+      [choices.value, counters.value],
     );
     const benefits = form.useField("benefits", resource.benefits, validate);
     const { lang } = useResourceEditorLang();
@@ -271,7 +276,16 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
           value={rules.value}
           onChange={rules.onValueChange}
         />
+        <CountersEditor
+          benefits={benefits.value}
+          choices={choices.value}
+          onBenefitsChange={benefits.onValueChange}
+          onChange={counters.onValueChange}
+          references={equipmentSelfReferences}
+          value={counters.value}
+        />
         <BenefitsEditor
+          counters={counters.value}
           references={equipmentSelfReferences}
           choices={choices.value}
           onChange={benefits.onValueChange}

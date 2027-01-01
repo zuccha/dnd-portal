@@ -1,6 +1,10 @@
 import z from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
-import { benefitListSchema, choiceListSchema } from "../../character-sheets/benefit";
+import {
+  benefitListSchema,
+  choiceListSchema,
+  counterListSchema,
+} from "../../character-sheets/benefit";
 import { replacementRulesSchema } from "../../character-sheets/choices/schema";
 import { equipmentRaritySchema } from "../../types/equipment-rarity";
 import {
@@ -18,6 +22,7 @@ export const equipmentSchema = resourceSchema.extend({
   attunement_notes: i18nStringSchema,
   benefits: benefitListSchema,
   choices: choiceListSchema,
+  counters: counterListSchema,
   container: z
     .object({
       capacity: z.union([z.enum(["unspecified", "unlimited"]), z.number().positive()]),
@@ -48,6 +53,7 @@ export const defaultEquipment: Omit<Equipment, "kind"> = {
   attunement_notes: {},
   benefits: [],
   choices: [],
+  counters: [],
   container: null,
   cost: 0,
   is_magic: false,

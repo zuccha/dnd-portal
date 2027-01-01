@@ -1,6 +1,6 @@
 import { Input as NumberInput, HStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { Benefit } from "~/models/character-sheets/benefit";
+import type { Benefit, Counter } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
@@ -21,6 +21,7 @@ import FormulaInput from "./formula-input";
 
 type BenefitEditorProps = {
   choices: Choice[];
+  counters: Counter[];
   references?: FormulaReferences;
   onChange: (value: Benefit) => void;
   value: Benefit;
@@ -32,11 +33,12 @@ type BenefitEditorProps = {
 
 export default function BenefitEditor({
   choices,
+  counters,
   references,
   onChange,
   value,
 }: BenefitEditorProps) {
-  const { activation, condition, description, name, uses } = value;
+  const { activation, condition, description, name, counter_ids } = value;
   const { lang } = useResourceEditorLang();
   const { t } = useI18nLangContext(i18nContext);
   function update(patch: Partial<Benefit>) {
@@ -98,10 +100,9 @@ export default function BenefitEditor({
       />
 
       <BenefitUsageEditor
-        references={references}
-        choices={choices}
+        counters={counters}
         activation={activation}
-        uses={uses}
+        counter_ids={counter_ids}
         onChange={(patch) => update(patch)}
       />
       <FormulaInput

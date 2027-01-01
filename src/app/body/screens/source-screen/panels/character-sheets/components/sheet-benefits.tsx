@@ -12,6 +12,7 @@ import { localizeResourceText } from "~/models/resources/localized-resource";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import { useChoiceText } from "../use-choice-text";
+import BenefitCounters from "./benefit-counters";
 import BenefitUses from "./benefit-uses";
 import ChoiceDescription from "./choice-description";
 import SheetDescription from "./sheet-description";
@@ -58,6 +59,7 @@ export default function SheetBenefits({
         (grantPath ? item.origin.grant_path === grantPath : item.origin.kind === "species") &&
         item.origin.benefit_id === id,
     );
+    const counter = benefit?.counters.length === 1 ? benefit.counters[0] : undefined;
     const circumstance = grantPath ? undefined : b.circumstance?.[lang];
     const name = b.hide_name ? "" : localizeResourceText(b.name, context);
     const title =
@@ -83,23 +85,26 @@ export default function SheetBenefits({
                 </Text>
               </Tooltip>
             )}
-            {benefit && (
+            {benefit && benefit.counters.length <= 1 && (
               <Box alignSelf="center">
                 <BenefitUses
                   checkboxSize={3}
-                  benefit={benefit}
+                  counter={counter}
                   label={title || localizeResourceText(b.name, context)}
                   palette={palette}
                   onChange={onChange}
                 />
               </Box>
             )}
-            {benefit && benefit.recharge.length > 0 && (
+            {counter && counter.recharge.length > 0 && (
               <Text fontSize="sm" color="fg.muted">
-                [{formatRecharge(benefit.recharge)}]
+                [{formatRecharge(counter.recharge)}]
               </Text>
             )}
           </HStack>
+        )}
+        {benefit && benefit.counters.length > 1 && (
+          <BenefitCounters counters={benefit.counters} onChange={onChange} palette={palette} />
         )}
         {body && <ChoiceDescription unpadded answers={choices} text={body} />}
       </Box>

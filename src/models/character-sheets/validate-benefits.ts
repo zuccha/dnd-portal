@@ -1,4 +1,11 @@
-import { benefitSchema, type BenefitData, type Benefit } from "./benefit";
+import {
+  counterSchema,
+  type Counter,
+  benefitSchema,
+  type BenefitData,
+  type Benefit,
+} from "./benefit";
+import { counterReferences } from "./benefits/counters";
 import { initialUses } from "./benefits/initial-uses";
 import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
@@ -101,7 +108,24 @@ export function validateBenefits(
   benefits: Benefit[],
   choices: Choice[] = [],
   references?: FormulaReferences,
+  counters: Counter[] = [],
 ) {
+  const ids = new Set(counters.map((c) => c.id));
+  if (ids.size !== counters.length || new Set(counters.map((c) => c.key)).size !== counters.length)
+    return "invalid_benefit";
+  for (const counter of counters) {
+    if (
+      !counterSchema.safeParse(counter).success ||
+      !validMaximumUses(counter.maximum, choices, references) ||
+      counter.recharge.some(
+        ({ amount, condition }) =>
+          !validRechargeFormula(amount, "number", choices) ||
+          !validRechargeFormula(condition, "boolean", choices),
+      )
+    )
+      return "invalid_benefit";
+  }
+  const allowed = counterReferences(counters, references);
   for (const benefit of benefits) {
     const requirement = benefit.group;
     if (
@@ -120,13 +144,9 @@ export function validateBenefits(
           !Object.values(v.description).some((t) => t?.trim()),
       ) ||
       !benefitSchema.safeParse(benefit).success ||
-      benefit.uses?.recharge.some(
-        ({ amount, condition }) =>
-          !validRechargeFormula(amount, "number", choices) ||
-          !validRechargeFormula(condition, "boolean", choices),
-      ) ||
-      !validMaximumUses(benefit.uses?.maximum, choices, references) ||
-      !isValidFormula(benefit.condition, "boolean", choices, references)
+      benefit.counter_ids?.some((id) => !ids.has(id)) ||
+      new Set(benefit.counter_ids).size !== (benefit.counter_ids?.length ?? 0) ||
+      !isValidFormula(benefit.condition, "boolean", choices, allowed)
     )
       return "invalid_benefit";
     for (const entry of benefit.contributions) {
@@ -161,8 +181,7 @@ export function validateBenefits(
         if (!kind || !choiceReferences(choices, "resource", kind).includes(entry.value))
           return "invalid_benefit";
       }
-      if (!isValidFormula(entry.condition, "boolean", choices, references))
-        return "invalid_benefit";
+      if (!isValidFormula(entry.condition, "boolean", choices, allowed)) return "invalid_benefit";
       if (entry.operation === "add" && !isValidFormula(entry.maximum, "number", choices))
         return "invalid_benefit";
       if (!hasValidFormula(entry, choices)) return "invalid_benefit";
@@ -176,7 +195,7 @@ export function validateBenefits(
 //------------------------------------------------------------------------------
 
 export function validateBenefitList(
-  { benefits, choices }: BenefitData,
+  { benefits, choices, counters }: BenefitData,
   references?: FormulaReferences,
 ) {
   if (
@@ -184,5 +203,5 @@ export function validateBenefitList(
     !choices.every((c, i) => validChoice(c, choices.slice(0, i)))
   )
     return "invalid_choice";
-  return validateBenefits(benefits, choices, references);
+  return validateBenefits(benefits, choices, references, counters);
 }
