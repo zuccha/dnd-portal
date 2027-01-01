@@ -107,7 +107,6 @@ export function createSpeciesEditor(form: Form<SpeciesFormData>) {
         />
         <BenefitsEditor
           choices={choices.value}
-          error={benefits.error}
           onChange={benefits.onValueChange}
           value={benefits.value}
         />

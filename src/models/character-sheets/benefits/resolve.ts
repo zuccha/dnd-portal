@@ -132,6 +132,7 @@ export function resolvedBenefits(entries: Benefit[], scope: ChoiceScope) {
       circumstance: b.circumstance,
       condition: bindFormula(b.condition, scope),
       description: b.description,
+      hide_name: b.hide_name,
       id: b.id,
       name: b.name,
     }));

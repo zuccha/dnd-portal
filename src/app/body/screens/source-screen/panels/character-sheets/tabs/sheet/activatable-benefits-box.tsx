@@ -1,12 +1,15 @@
 import { chakra } from "@chakra-ui/react";
 import { Fragment, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import { translate } from "~/i18n/i18n-string";
+import type { I18nString } from "~/i18n/i18n-string";
 import { useI18nSystem } from "~/i18n/i18n-system";
+import { useActiveSourceCatalogue } from "~/models/catalogue/catalogue";
 import { activationTypeSchema } from "~/models/character-sheets/benefit";
 import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { equipment } from "~/models/character-sheets/inventory";
+import { contextualBenefitText } from "~/models/resources/describe-benefits";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
@@ -20,6 +23,7 @@ import { useChoiceText } from "../../use-choice-text";
 //------------------------------------------------------------------------------
 
 type ActivatableBenefitsBoxProps = {
+  inventory: CharacterSheet["inventory"];
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
   activatableBenefits: ComputedCharacterSheet["activatable_benefits"];
@@ -31,6 +35,7 @@ type ActivatableBenefitsBoxProps = {
 
 export default function ActivatableBenefitsBox({
   activatableBenefits,
+  inventory,
   onChange,
   palette,
 }: ActivatableBenefitsBoxProps) {
@@ -38,6 +43,28 @@ export default function ActivatableBenefitsBox({
   const [system] = useI18nSystem();
   const [expandedId, setExpandedId] = useState<string>();
   const interpolate = useChoiceText(lang);
+  const catalogue = useActiveSourceCatalogue();
+  function localized(name?: I18nString) {
+    return (
+      name?.[lang]?.trim() ||
+      Object.values(name ?? {})
+        .find((value) => value?.trim())
+        ?.trim()
+    );
+  }
+
+  function originName(
+    origin: ActivatableBenefitsBoxProps["activatableBenefits"][number]["origin"],
+  ) {
+    if (origin.kind === "equipment") {
+      const item = inventory.items.find((entry) => entry.id === origin.id);
+      return item && (item.name || localized(equipment(item.equipment_id, catalogue)?.name));
+    }
+    if (origin.kind === "custom") return undefined;
+    const kind = origin.kind === "option" ? "character_option" : origin.kind;
+    return localized(catalogue[kind].get(origin.id)?.name);
+  }
+
   const active = activatableBenefits
     .filter(
       (row) =>
@@ -46,7 +73,7 @@ export default function ActivatableBenefitsBox({
     )
     .map(({ name, ...row }) => ({
       ...row,
-      label: translate(name, lang, Object.values(name).find(Boolean) ?? t("unnamed")),
+      label: [originName(row.origin) || t("unnamed"), localized(name)].filter(Boolean).join(" · "),
     }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
 
@@ -90,7 +117,10 @@ export default function ActivatableBenefitsBox({
                 {rows.map((row) => {
                   const { choices, description, id, label, recharge } = row;
                   const text = interpolate(
-                    localizeResourceText(description, { lang, system }),
+                    contextualBenefitText(
+                      localizeResourceText(description, { lang, system }),
+                      "benefit",
+                    ),
                     choices,
                   );
                   const circumstance = row.circumstance?.[lang];

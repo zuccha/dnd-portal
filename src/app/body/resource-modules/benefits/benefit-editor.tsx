@@ -4,6 +4,7 @@ import type { Benefit } from "~/models/character-sheets/benefit";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import type { FormulaReferences } from "~/models/character-sheets/formula";
 import { isValidFormula } from "~/models/character-sheets/validate-benefits";
+import Checkbox from "~/ui/checkbox";
 import Input from "~/ui/input";
 import RichTextTextareaField from "~/ui/rich-text-textarea-field";
 import { useResourceEditorLang } from "../resource-editor-language-context";
@@ -21,7 +22,6 @@ import FormulaInput from "./formula-input";
 type BenefitEditorProps = {
   choices: Choice[];
   references?: FormulaReferences;
-  error?: string;
   onChange: (value: Benefit) => void;
   value: Benefit;
 };
@@ -33,7 +33,6 @@ type BenefitEditorProps = {
 export default function BenefitEditor({
   choices,
   references,
-  error,
   onChange,
   value,
 }: BenefitEditorProps) {
@@ -45,15 +44,23 @@ export default function BenefitEditor({
   }
   return (
     <>
-      <Input
-        aria-label={t("name")}
-        bgColor="bg.info"
-        placeholder={t("name")}
-        size="xs"
-        aria-invalid={!!error && !Object.values(name).some((text) => text?.trim())}
-        value={name[lang] ?? ""}
-        onValueChange={(text) => update({ name: { ...name, [lang]: text } })}
-      />
+      <HStack>
+        <Input
+          groupProps={{ flex: 1, minW: 0 }}
+          aria-label={t("name")}
+          bgColor="bg.info"
+          placeholder={t("name")}
+          size="xs"
+          value={name[lang] ?? ""}
+          onValueChange={(text) => update({ name: { ...name, [lang]: text } })}
+        />
+        <Checkbox
+          flexShrink={0}
+          label={t("hide_name")}
+          value={value.hide_name ?? false}
+          onValueChange={(hide_name) => update({ hide_name })}
+        />
+      </HStack>
       <HStack gap={1}>
         <ChoiceOptionSelector
           choices={choices}
@@ -131,6 +138,7 @@ export default function BenefitEditor({
 const i18nContext = {
   level: { en: "Minimum level", it: "Livello minimo" },
   condition: { en: "Benefit condition (optional)", it: "Condizione del beneficio (facoltativa)" },
+  hide_name: { en: "Hide name in description", it: "Nascondi nella descrizione" },
   name: { en: "Benefit name", it: "Nome del beneficio" },
   placeholder: {
     en: "Describe the benefit and when it applies",

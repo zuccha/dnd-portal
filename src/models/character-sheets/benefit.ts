@@ -105,6 +105,7 @@ export const benefitSchema = z
     condition: z.string().trim().min(1).optional(),
     contributions: z.array(benefitContributionSchema).default([]),
     description: i18nStringSchema.default({}),
+    hide_name: z.boolean().optional(),
     id: z.uuid(),
     minimum_level: z.number().int().positive().optional(),
     name: i18nStringSchema,

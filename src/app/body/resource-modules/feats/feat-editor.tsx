@@ -144,7 +144,6 @@ export function createFeatEditor(form: Form<FeatFormData>) {
         />
         <BenefitsEditor
           choices={choices.value}
-          error={benefits.error}
           onChange={benefits.onValueChange}
           value={benefits.value}
         />

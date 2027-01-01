@@ -91,7 +91,6 @@ export function validateBenefits(
           !Object.values(v.description).some((t) => t?.trim()),
       ) ||
       !benefitSchema.safeParse(benefit).success ||
-      !Object.values(benefit.name).some((name) => name?.trim()) ||
       benefit.uses?.recharge.some(
         ({ amount, condition }) =>
           !validRechargeFormula(amount, "number", choices) ||

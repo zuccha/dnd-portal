@@ -18,7 +18,6 @@ import { useEditorList } from "./use-editor-list";
 type BenefitsEditorProps = {
   choices: Choice[];
   references?: FormulaReferences;
-  error?: string;
   onChange: (next: Benefit[]) => void;
   value: Benefit[];
 };
@@ -30,7 +29,6 @@ type BenefitsEditorProps = {
 export default function BenefitsEditor({
   choices,
   references,
-  error,
   value,
   onChange,
 }: BenefitsEditorProps) {
@@ -60,7 +58,10 @@ export default function BenefitsEditor({
         </Text>
       )}
       {value.map((item, index) => {
-        const title = item.name[lang] || Object.values(item.name).find(Boolean) || t("benefit");
+        const title =
+          item.name[lang] ||
+          Object.values(item.name).find(Boolean) ||
+          `${t("benefit")} ${index + 1}`;
         const { activation, contributions, group, uses } = item;
         const parent = choices.find((c) => c.id === group?.choice_id);
         const option = parent
@@ -86,7 +87,6 @@ export default function BenefitsEditor({
             <BenefitEditor
               references={references}
               choices={choices}
-              error={error}
               value={item}
               onChange={(next) => replace(index, next)}
             />

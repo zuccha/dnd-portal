@@ -7,6 +7,7 @@ import { groupBenefits } from "~/models/character-sheets/benefits/list";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { explicitOptions } from "~/models/character-sheets/choices/sources";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { contextualBenefitText } from "~/models/resources/describe-benefits";
 import { localizeResourceText } from "~/models/resources/localized-resource";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
@@ -56,10 +57,10 @@ export default function SheetBenefits({
         item.origin.benefit_id === id,
     );
     const circumstance = grantPath ? undefined : b.circumstance?.[lang];
-    const name = localizeResourceText(b.name, context);
+    const name = b.hide_name ? "" : localizeResourceText(b.name, context);
     const title =
-      b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`;
-    const body = localizeResourceText(b.description, context);
+      b.unlock_level === null ? name : `${name} (${ti("level", String(b.unlock_level))})`.trim();
+    const body = contextualBenefitText(localizeResourceText(b.description, context), "description");
     return (
       <Box
         key={b.id}
@@ -67,33 +68,37 @@ export default function SheetBenefits({
         py={3}
         opacity={b.unlock_level === null ? undefined : 0.6}
       >
-        <HStack wrap="wrap" mb={body ? 1 : 0}>
-          <Tooltip content={circumstance} disabled={!circumstance} showArrow>
-            <Text
-              textDecoration={circumstance ? "underline dotted" : undefined}
-              fontSize="sm"
-              fontWeight="bold"
-            >
-              {title}
-            </Text>
-          </Tooltip>
-          {benefit && (
-            <Box alignSelf="center">
-              <BenefitUses
-                checkboxSize={3}
-                benefit={benefit}
-                label={title}
-                palette={palette}
-                onChange={onChange}
-              />
-            </Box>
-          )}
-          {benefit && benefit.recharge.length > 0 && (
-            <Text fontSize="sm" color="fg.muted">
-              [{benefit.recharge.map(({ event }) => t(event)).join(", ")}]
-            </Text>
-          )}
-        </HStack>
+        {(title || benefit) && (
+          <HStack wrap="wrap" mb={body ? 1 : 0}>
+            {title && (
+              <Tooltip content={circumstance} disabled={!circumstance} showArrow>
+                <Text
+                  textDecoration={circumstance ? "underline dotted" : undefined}
+                  fontSize="sm"
+                  fontWeight="bold"
+                >
+                  {title}
+                </Text>
+              </Tooltip>
+            )}
+            {benefit && (
+              <Box alignSelf="center">
+                <BenefitUses
+                  checkboxSize={3}
+                  benefit={benefit}
+                  label={title || localizeResourceText(b.name, context)}
+                  palette={palette}
+                  onChange={onChange}
+                />
+              </Box>
+            )}
+            {benefit && benefit.recharge.length > 0 && (
+              <Text fontSize="sm" color="fg.muted">
+                [{benefit.recharge.map(({ event }) => t(event)).join(", ")}]
+              </Text>
+            )}
+          </HStack>
+        )}
         {body && <ChoiceDescription unpadded answers={choices} text={body} />}
       </Box>
     );

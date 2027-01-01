@@ -36,10 +36,14 @@ export function formatBenefitText(
   answers: ResolvedChoice[] = [],
 ) {
   function formatBenefit(benefit: Benefit) {
-    const name = localizeResourceText(benefit.name, context);
+    const name = benefit.hide_name ? "" : localizeResourceText(benefit.name, context);
     const level = benefit.minimum_level;
-    const title = level && level > 1 ? `${name} (${context.ti("level", String(level))})` : name;
-    return [title && `**${title}.**`, localizeResourceText(benefit.description, context)]
+    const title =
+      level && level > 1 ? `${name} (${context.ti("level", String(level))})`.trim() : name;
+    return [
+      title && `**${title}.**`,
+      contextualBenefitText(localizeResourceText(benefit.description, context), "description"),
+    ]
       .filter(Boolean)
       .join(" ");
   }
@@ -71,4 +75,17 @@ export function formatBenefitText(
     ];
   });
   return formatDescription(description, ...entries);
+}
+
+//------------------------------------------------------------------------------
+// Contextual Benefit Text
+//------------------------------------------------------------------------------
+
+export function contextualBenefitText(text: string, context: "description" | "benefit") {
+  // A choice reference can contain its own fallback separator.
+  return text.replace(
+    /<<((?:\[\[[^\]]*\]\]|\[(?!\[)|[^[|<>\n])*)\|([^<>\n]*)>>/g,
+    (_, description: string, benefit: string) =>
+      context === "description" ? description : benefit,
+  );
 }

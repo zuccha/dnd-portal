@@ -274,7 +274,6 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
         <BenefitsEditor
           references={equipmentSelfReferences}
           choices={choices.value}
-          error={benefits.error}
           onChange={benefits.onValueChange}
           value={benefits.value}
         />

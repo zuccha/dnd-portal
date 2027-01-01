@@ -8,6 +8,17 @@ import { resolveChoices } from "../src/models/character-sheets/choices/resolve.t
 import { choiceSchema } from "../src/models/character-sheets/choices/schema.ts";
 import { evaluateConditions } from "../src/models/character-sheets/contributions/conditions.ts";
 import { validateBenefitList } from "../src/models/character-sheets/validate-benefits.ts";
+import { contextualBenefitText } from "../src/models/resources/describe-benefits.ts";
+
+test("benefit text selects the rendering context without changing choice fallbacks", () => {
+  const text = "<<In addition, you|You>> gain <<[[#skill|a skill]]|proficiency>><<| now>>.";
+  assert.equal(
+    contextualBenefitText(text, "description"),
+    "In addition, you gain [[#skill|a skill]].",
+  );
+  assert.equal(contextualBenefitText(text, "benefit"), "You gain proficiency now.");
+  assert.equal(contextualBenefitText("<<Also, |>>test", "benefit"), "test");
+});
 
 test("version 20 keeps IDs, order and DSL conditions without inferring hierarchy", () => {
   const choice = { id: crypto.randomUUID() };
