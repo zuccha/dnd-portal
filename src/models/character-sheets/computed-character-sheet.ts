@@ -9,6 +9,7 @@ import { computeDefenses } from "./contributions/defenses";
 import { computeSpells } from "./contributions/spells";
 import { computeInventoryItems } from "./inventory";
 import { collectContributions } from "./sources/collect";
+import { attackProfiles, type AttackProfile } from "./statistics/definitions";
 import { resolveStatistics } from "./statistics/resolve";
 import type { CreatureAbility } from "../types/creature-ability";
 import type { CharacterSheet, CharacterDefense } from "./character-sheet";
@@ -42,6 +43,14 @@ export type ComputedCharacterSheet = ReturnType<typeof resolveStatistics>["trait
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  attacks: Record<
+    AttackProfile,
+    {
+      attack_bonus: ComputedStatistic;
+      damage_bonus: ComputedStatistic;
+      save_dc: ComputedStatistic;
+    }
+  >;
   attunement: { maximum: ComputedStatistic; used: number };
   background_tool_variant_id: string | null;
   carrying_capacity: {
@@ -158,6 +167,15 @@ function buildComputedCharacterSheet(
     };
   }
 
+  const attacks = {} as ComputedCharacterSheet["attacks"];
+  for (const profile of attackProfiles) {
+    attacks[profile] = {
+      attack_bonus: resultFor(`attacks.${profile}.attack_bonus`),
+      damage_bonus: resultFor(`attacks.${profile}.damage_bonus`),
+      save_dc: resultFor(`attacks.${profile}.save_dc`),
+    };
+  }
+
   const activeFeats = evaluateConditions(feats, values).filter(
     (grant) => grant.status === "applied",
   );
@@ -182,6 +200,7 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    attacks,
     attunement: {
       maximum: resultFor("attunement.maximum"),
       used: inventory.items.reduce((n, i) => (i.attuned ? n + i.attunement_cost : n), 0),

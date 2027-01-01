@@ -132,10 +132,25 @@ senza sommarlo agli altri: con BC +3, Factotum concede +1, ma se il personaggio
 ha già maestria mantiene +6. Per le altre abilità sostituisci `insight` con la
 chiave dell'abilità, per esempio `sleight_of_hand`.
 
+## Profili di attacco
+
+Ogni profilo espone tre statistiche. Per esempio, per gli attacchi senz'armi:
+
+| Target                         | Variabile               | Valore predefinito |
+| ------------------------------ | ----------------------- | ------------------ |
+| `attacks.unarmed.attack_bonus` | `@unarmed_attack_bonus` | `@str_mod`         |
+| `attacks.unarmed.damage_bonus` | `@unarmed_damage_bonus` | `@str_mod`         |
+| `attacks.unarmed.save_dc`      | `@unarmed_save_dc`      | `8 + @str_mod`     |
+
+Sostituisci `unarmed` nel target e nella variabile con `melee_weapon`, `thrown_weapon`
+o `ranged_weapon`. Solo `ranged_weapon` usa `@dex_mod` al posto di `@str_mod`.
+Il BC non fa parte del profilo: la sua applicazione al tiro per colpire e alla CD
+dipende dal singolo attacco.
+
 ## Effetti sui tiri
 
 Le quattro operazioni seguenti si applicano a `initiative`, `abilities.<nome>.modifier`,
-`abilities.<nome>.save` e `skills.<nome>.modifier`. Come le altre Contributions,
+`abilities.<nome>.save`, `skills.<nome>.modifier` e `attacks.<profilo>.attack_bonus`. Come le altre Contributions,
 possono avere una `condition` booleana.
 
 ```json

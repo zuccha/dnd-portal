@@ -48,7 +48,7 @@ const paths = {
 } satisfies Record<
   Exclude<
     Target,
-    `${"abilities" | "skills" | "speed" | "senses" | "equipment_capacity"}.${string}`
+    `${"abilities" | "attacks" | "skills" | "speed" | "senses" | "equipment_capacity"}.${string}`
   >,
   [string, string]
 >;
@@ -147,6 +147,14 @@ export function formulaVariables() {
 
 const i18nContext = {
   abilities: { en: "Ability", it: "Caratteristica" },
+  attack_bonus: { en: "Attack Bonus", it: "Bonus di Attacco" },
+  attacks: { en: "Attack", it: "Attacco" },
+  damage_bonus: { en: "Damage Bonus", it: "Bonus ai Danni" },
+  melee_weapon: { en: "Melee Weapon", it: "Arma da Mischia" },
+  ranged_weapon: { en: "Ranged Weapon", it: "Arma a Distanza" },
+  save_dc: { en: "Save DC", it: "CD del Tiro Salvezza" },
+  thrown_weapon: { en: "Thrown Weapon", it: "Arma da Lancio" },
+  unarmed: { en: "Unarmed Strike", it: "Senz'Armi" },
   all: { en: "All", it: "Tutte" },
   all_saves: { en: "All", it: "Tutti" },
   age: { en: "Age (years)", it: "Età (anni)" },

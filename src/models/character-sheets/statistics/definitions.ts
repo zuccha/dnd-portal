@@ -42,6 +42,18 @@ function abilityVariable(ability: string) {
 }
 
 //------------------------------------------------------------------------------
+// Attack Profiles
+//------------------------------------------------------------------------------
+
+export const attackProfiles = [
+  "unarmed",
+  "melee_weapon",
+  "thrown_weapon",
+  "ranged_weapon",
+] as const;
+export type AttackProfile = (typeof attackProfiles)[number];
+
+//------------------------------------------------------------------------------
 // Character Statistics
 //------------------------------------------------------------------------------
 
@@ -58,6 +70,14 @@ const definitions = {
       },
       save_proficiency: { default: "0", variable: `${score}_save_prof` },
       score: { default: "10", maximum: `${score}_max`, variable: score },
+    };
+  }),
+  ...repeated("attacks", attackProfiles, (profile) => {
+    const modifier = profile === "ranged_weapon" ? "@dex_mod" : "@str_mod";
+    return {
+      attack_bonus: { default: modifier, roll: true, variable: `@${profile}_attack_bonus` },
+      damage_bonus: { default: modifier, variable: `@${profile}_damage_bonus` },
+      save_dc: { default: `8 + ${modifier}`, variable: `@${profile}_save_dc` },
     };
   }),
   ...repeated("skills", creatureSkills, (skill) => {

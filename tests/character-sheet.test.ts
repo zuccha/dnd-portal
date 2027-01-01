@@ -27,6 +27,54 @@ const sheet = {
   source_id: crypto.randomUUID(),
 };
 
+test("attack profiles exclude proficiency and resolve independent contributions", () => {
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "14", operation: "set_base", target: "abilities.strength.score" },
+      { formula: "18", operation: "set_base", target: "abilities.dexterity.score" },
+      { formula: "3", operation: "set_base", target: "proficiency_bonus" },
+    ],
+  });
+  const { attacks } = computeCharacterSheet(character);
+  for (const [key, profile] of Object.entries(attacks)) {
+    const modifier = key === "ranged_weapon" ? 4 : 2;
+    assert.equal(profile.attack_bonus.value, modifier);
+    assert.equal(profile.damage_bonus.value, modifier);
+    assert.equal(profile.save_dc.value, 8 + modifier);
+  }
+
+  const changed = computeCharacterSheet(
+    characterSheetSchema.parse({
+      ...character,
+      custom: [
+        {
+          id: crypto.randomUUID(),
+          formula: "@dex_mod",
+          operation: "set_base_if_better",
+          target: "attacks.unarmed.attack_bonus",
+        },
+        {
+          id: crypto.randomUUID(),
+          formula: "1",
+          operation: "add",
+          target: "attacks.unarmed.damage_bonus",
+        },
+        {
+          id: crypto.randomUUID(),
+          formula: "8 + @unarmed_attack_bonus",
+          operation: "set_base",
+          target: "attacks.unarmed.save_dc",
+        },
+      ],
+    }),
+  ).attacks;
+  assert.equal(changed.unarmed.attack_bonus.value, 4);
+  assert.equal(changed.unarmed.damage_bonus.value, 3);
+  assert.equal(changed.unarmed.save_dc.value, 12);
+  assert.equal(changed.melee_weapon.damage_bonus.value, 2);
+});
+
 test("an incomplete sheet does not invent scores or store derived values", () => {
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
   assert.deepEqual(parsed, {
