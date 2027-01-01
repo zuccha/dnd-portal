@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
+import { weaponFilterSchema } from "../resources/equipment/weapons/weapon-filter";
 import { armorTypeSchema } from "../types/armor-type";
 import { creatureAbilitySchema } from "../types/creature-ability";
 import { creatureAlignmentSchema } from "../types/creature-alignment";
@@ -87,25 +88,13 @@ const proficiencyOperation = z.object({
 });
 
 //------------------------------------------------------------------------------
-// Proficiency Text
-//------------------------------------------------------------------------------
-
-export const proficiencyTextSchema = i18nStringSchema.refine((text) =>
-  Object.values(text).some((v) => v?.trim()),
-);
-
-//------------------------------------------------------------------------------
 // Proficiency Contribution Schema
 //------------------------------------------------------------------------------
 
 const proficiencyContributionSchema = z.discriminatedUnion("target", [
   proficiencyOperation.extend({
-    target: z.literal("proficiencies.armor_text"),
-    value: proficiencyTextSchema,
-  }),
-  proficiencyOperation.extend({
-    target: z.literal("proficiencies.weapon_text"),
-    value: proficiencyTextSchema,
+    target: z.literal("proficiencies.weapon_filter"),
+    value: weaponFilterSchema,
   }),
   proficiencyOperation.extend({
     target: z.literal("proficiencies.armor_types"),

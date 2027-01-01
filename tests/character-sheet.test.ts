@@ -911,36 +911,37 @@ test("carrying size follows final size until explicitly set, and both respect si
   assert.equal(changed.carrying_capacity.size, "tiny");
 });
 
-test("a localized text proficiency can be revoked without changing other proficiencies", () => {
+test("revoking a weapon filter ignores property order and preserves other proficiencies", () => {
+  const armorId = crypto.randomUUID();
   const parsed = characterSheetSchema.parse({
     ...sheet,
     base: [
       {
         operation: "grant",
-        target: "proficiencies.weapon_text",
-        value: { en: "Elven weapons", it: "Armi elfiche" },
+        target: "proficiencies.weapon_filter",
+        value: { category: "martial", properties_any: ["finesse", "light"] },
       },
       {
         operation: "grant",
-        target: "proficiencies.armor_text",
-        value: { it: "Armature leggere speciali" },
+        target: "proficiencies.armor_ids",
+        value: armorId,
       },
     ],
     custom: [
       {
         id: crypto.randomUUID(),
         operation: "revoke",
-        target: "proficiencies.weapon_text",
-        value: { it: "Armi elfiche" },
+        target: "proficiencies.weapon_filter",
+        value: { category: "martial", properties_any: ["light", "finesse"] },
       },
     ],
   });
   const { proficiencies } = computeCharacterSheet(parsed);
-  assert.equal(proficiencies.weapon_text.length, 0);
-  assert.equal(proficiencies.armor_text.length, 1);
-  assert.equal(
-    computeCharacterSheet({ ...parsed, custom: [] }).proficiencies.weapon_text[0]?.value["en"],
-    "Elven weapons",
+  assert.equal(proficiencies.weapon_filter.length, 0);
+  assert.equal(proficiencies.armors[0]?.value, armorId);
+  assert.deepEqual(
+    computeCharacterSheet({ ...parsed, custom: [] }).proficiencies.weapon_filter[0]?.value,
+    { category: "martial", properties_any: ["finesse", "light"] },
   );
 });
 

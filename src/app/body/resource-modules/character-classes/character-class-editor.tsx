@@ -1,10 +1,13 @@
-import { HStack } from "@chakra-ui/react";
+import { HStack, Text } from "@chakra-ui/react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { EquipmentBundle } from "~/models/other/equipment-bundle";
 import type { CharacterClass } from "~/models/resources/character-classes/character-class";
 import { type CharacterClassFormData } from "~/models/resources/character-classes/character-class-form";
 import { characterClassStore } from "~/models/resources/character-classes/character-class-store";
+import { armorStore } from "~/models/resources/equipment/armors/armor-store";
 import { toolStore } from "~/models/resources/equipment/tools/tool-store";
+import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import { spellStore } from "~/models/resources/spells/spell-store";
 import { useArmorTypeOptions } from "~/models/types/armor-type";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
@@ -12,6 +15,7 @@ import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 import { useDieTypeOptions } from "~/models/types/die-type";
 import { useWeaponTypeOptions } from "~/models/types/weapon-type";
 import Field from "~/ui/field";
+import IconButton from "~/ui/icon-button";
 import type { Form } from "~/utils/form";
 import { createResourceEditor } from "../resource-editor";
 import {
@@ -24,6 +28,7 @@ import {
   createSelectEnumField,
 } from "../resource-editor-form";
 import { useResourceEditorLang } from "../resource-editor-language-context";
+import WeaponFilterEditor from "../weapon-filter-editor";
 import StartingEquipmentEditor from "./starting-equipment-editor";
 
 const { useRelatedEntries: useCharacterClassRelatedEntries } = characterClassStore;
@@ -87,22 +92,15 @@ export function createCharacterClassEditor(form: Form<CharacterClassFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Armor Proficiencies Extra Field
+  // Armor Proficiency IDs Field
   //----------------------------------------------------------------------------
-
-  const ArmorProficienciesExtraField = createInputField({
+  const ArmorProficiencyIdsField = createResourceSearchField({
     i18nContext: {
-      label: {
-        en: "Other",
-        it: "Altro",
-      },
-      placeholder: {
-        en: "None",
-        it: "Nessuna",
-      },
+      label: { en: "Specific Armor", it: "Armature Specifiche" },
+      placeholder: { en: "Search armor", it: "Cerca armatura" },
     },
-    translatable: true,
-    useField: form.createUseField("armor_proficiencies_extra"),
+    useField: form.createUseField("armor_proficiency_ids"),
+    useOptions: armorStore.useResourceOptions,
   });
 
   //----------------------------------------------------------------------------
@@ -273,23 +271,71 @@ export function createCharacterClassEditor(form: Form<CharacterClassFormData>) {
   });
 
   //----------------------------------------------------------------------------
-  // Weapon Proficiencies Extra Field
+  // Weapon Proficiency IDs Field
   //----------------------------------------------------------------------------
-
-  const WeaponProficienciesExtraField = createInputField({
+  const WeaponProficiencyIdsField = createResourceSearchField({
     i18nContext: {
-      label: {
-        en: "Other",
-        it: "Altro",
-      },
-      placeholder: {
-        en: "None",
-        it: "Nessuna",
-      },
+      label: { en: "Specific Weapons", it: "Armi Specifiche" },
+      placeholder: { en: "Search weapon", it: "Cerca arma" },
     },
-    translatable: true,
-    useField: form.createUseField("weapon_proficiencies_extra"),
+    useField: form.createUseField("weapon_proficiency_ids"),
+    useOptions: weaponStore.useResourceOptions,
   });
+
+  //----------------------------------------------------------------------------
+  // Weapon Proficiency Filters Field
+  //----------------------------------------------------------------------------
+  const useFilters = form.createUseField("weapon_proficiency_filters");
+  function WeaponProficiencyFiltersField({
+    defaultValue,
+  }: {
+    defaultValue: CharacterClass["weapon_proficiency_filters"];
+  }) {
+    const { value, onValueChange, error } = useFilters(defaultValue);
+    const { t } = useI18nLangContext(i18nContext);
+    return (
+      <Field
+        error={error ? t(error) : undefined}
+        label={
+          <HStack position="relative" pe={8}>
+            {t("filters")}
+            <IconButton
+              Icon={PlusIcon}
+              position="absolute"
+              insetEnd={0}
+              size="xs"
+              variant="ghost"
+              label={t("add")}
+              onClick={() =>
+                onValueChange([...value, { category: "martial", properties_any: ["light"] }])
+              }
+            />
+          </HStack>
+        }
+      >
+        {value.length === 0 && (
+          <Text color="fg.muted" fontSize="sm">
+            {t("empty")}
+          </Text>
+        )}
+        {value.map((filter, index) => (
+          <HStack key={index} w="full">
+            <WeaponFilterEditor
+              value={filter}
+              onChange={(next) => onValueChange(value.map((v, i) => (i === index ? next : v)))}
+            />
+            <IconButton
+              Icon={XIcon}
+              label={t("remove")}
+              size="xs"
+              variant="ghost"
+              onClick={() => onValueChange(value.filter((_, i) => i !== index))}
+            />
+          </HStack>
+        ))}
+      </Field>
+    );
+  }
 
   //----------------------------------------------------------------------------
   // Character Class Editor
@@ -319,17 +365,21 @@ export function createCharacterClassEditor(form: Form<CharacterClassFormData>) {
           />
         </HStack>
 
-        <HStack gap={2} w="full">
+        <HStack align="start" gap={2} w="full">
           <WeaponProficienciesField defaultValue={resource.weapon_proficiencies} />
-          <WeaponProficienciesExtraField
-            defaultValue={resource.weapon_proficiencies_extra[lang] ?? ""}
+          <WeaponProficiencyIdsField
+            defaultValue={resource.weapon_proficiency_ids}
+            sourceId={sourceId}
           />
         </HStack>
 
-        <HStack gap={2} w="full">
+        <WeaponProficiencyFiltersField defaultValue={resource.weapon_proficiency_filters} />
+
+        <HStack align="start" gap={2} w="full">
           <ArmorProficienciesField defaultValue={resource.armor_proficiencies} />
-          <ArmorProficienciesExtraField
-            defaultValue={resource.armor_proficiencies_extra[lang] ?? ""}
+          <ArmorProficiencyIdsField
+            defaultValue={resource.armor_proficiency_ids}
+            sourceId={sourceId}
           />
         </HStack>
 
@@ -350,6 +400,10 @@ export function createCharacterClassEditor(form: Form<CharacterClassFormData>) {
 //----------------------------------------------------------------------------
 
 const i18nContext = {
+  "add": { en: "Add filter", it: "Aggiungi filtro" },
+  "empty": { en: "No filters defined.", it: "Nessun filtro definito." },
+  "filters": { en: "Weapon Proficiency Filters", it: "Filtri di Competenza nelle Armi" },
+  "remove": { en: "Remove filter", it: "Rimuovi filtro" },
   "starting_equipment.label": {
     en: "Starting Equipment",
     it: "Equipaggiamento Iniziale",

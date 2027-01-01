@@ -1,7 +1,6 @@
 import { HStack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
 import { armorTypes } from "~/models/types/armor-type";
 import type { Palette } from "~/utils/palette";
 import ProficiencyList from "./proficiency-list";
@@ -27,11 +26,8 @@ export default function ArmorProficienciesBox({
   palette,
   proficiencies,
 }: ArmorProficienciesBoxProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const extra = proficiencies.armor_text
-    .map(({ value }) => proficiencyText(value, lang))
-    .filter(Boolean)
-    .join(", ");
+  const { t } = useI18nLangContext(i18nContext);
+
   const resources = proficiencies.armors;
   const trained = proficiencies.armor_types;
 
@@ -48,10 +44,8 @@ export default function ArmorProficienciesBox({
             />
           ))}
         </HStack>
-        {(extra || resources.length > 0) && (
+        {resources.length > 0 && (
           <Text fontSize="sm" textAlign="center">
-            {extra}
-            {extra && resources.length > 0 && ", "}
             {resources.length > 0 && <ProficiencyList entries={resources} />}
           </Text>
         )}

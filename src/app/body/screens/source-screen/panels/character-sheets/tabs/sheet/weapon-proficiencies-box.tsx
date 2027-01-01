@@ -1,7 +1,7 @@
 import { HStack, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
-import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
+import { useFormatWeaponFilter } from "~/models/resources/equipment/weapons/weapon-filter";
 import { weaponTypes } from "~/models/types/weapon-type";
 import type { Palette } from "~/utils/palette";
 import ProficiencyList from "./proficiency-list";
@@ -27,9 +27,10 @@ export default function WeaponProficienciesBox({
   palette,
   proficiencies,
 }: WeaponProficienciesBoxProps) {
-  const { lang, t } = useI18nLangContext(i18nContext);
-  const extra = proficiencies.weapon_text
-    .map(({ value }) => proficiencyText(value, lang))
+  const { t } = useI18nLangContext(i18nContext);
+  const formatFilter = useFormatWeaponFilter();
+  const extra = proficiencies.weapon_filter
+    .map(({ value }) => formatFilter(value))
     .filter(Boolean)
     .join(", ");
   const resources = proficiencies.weapons;

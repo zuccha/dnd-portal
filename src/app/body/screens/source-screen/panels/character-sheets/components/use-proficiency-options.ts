@@ -38,10 +38,9 @@ export function isProficiencyEntry(
 //------------------------------------------------------------------------------
 
 export function proficiencyTargets(target: Category): ProficiencyContribution["target"][] {
-  if (target === "proficiencies.armor_ids")
-    return ["proficiencies.armor_types", target, "proficiencies.armor_text"];
+  if (target === "proficiencies.armor_ids") return ["proficiencies.armor_types", target];
   if (target === "proficiencies.weapon_ids")
-    return ["proficiencies.weapon_types", target, "proficiencies.weapon_text"];
+    return ["proficiencies.weapon_types", target, "proficiencies.weapon_filter"];
   return [target];
 }
 
@@ -56,7 +55,9 @@ export function useProficiencyOptions(target: EditableStatistic) {
   const weapon = useWeaponTypeOptions();
   if (!isProficiencyCategory(target)) return null;
   const types = proficiencyTargets(target).map((value) => ({
-    label: t(value.endsWith("_types") ? "category" : value.endsWith("_text") ? "text" : "specific"),
+    label: t(
+      value.endsWith("_types") ? "category" : value.endsWith("_filter") ? "filter" : "specific",
+    ),
     value,
   }));
   const options: { label: string; value: string }[] = [];
@@ -82,7 +83,7 @@ const labels = {
   category: { en: "Category", it: "Categoria" },
   language: { en: "Languages", it: "Lingue" },
   specific: { en: "Specific", it: "Specifica" },
-  text: { en: "Text", it: "Testuale" },
+  filter: { en: "Filter", it: "Filtro" },
   tool: { en: "Tools", it: "Strumenti" },
   unnamed: { en: "<Unnamed>", it: "<Senza Nome>" },
   weapon: { en: "Weapons", it: "Armi" },

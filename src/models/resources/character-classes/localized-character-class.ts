@@ -13,8 +13,11 @@ import { useTranslateCreatureAbility } from "../../types/creature-ability";
 import { useTranslateCreatureSkill } from "../../types/creature-skill";
 import { dieTypeSchema, useTranslateDieType } from "../../types/die-type";
 import { useTranslateWeaponType } from "../../types/weapon-type";
+import { armorStore } from "../equipment/armors/armor-store";
 import { equipmentReferenceStore } from "../equipment/equipment-reference-store";
 import { toolStore } from "../equipment/tools/tool-store";
+import { useFormatWeaponFilter } from "../equipment/weapons/weapon-filter";
+import { weaponStore } from "../equipment/weapons/weapon-store";
 import {
   type ResourceLocalizationContext,
   formatDescription,
@@ -63,6 +66,9 @@ type CharacterClassLocalizationContext = ResourceLocalizationContext & {
   formatCp: ReturnType<typeof useFormatCp>;
   featureEntries: string;
   localizedEquipmentEntries: ReturnType<typeof useLocalizedEquipmentEntries>;
+  armorNames: string[];
+  weaponNames: string[];
+  formatWeaponFilter: ReturnType<typeof useFormatWeaponFilter>;
   localizedToolNames: Record<string, string>;
   translateArmorType: ReturnType<typeof useTranslateArmorType>;
   translateCreatureAbility: ReturnType<typeof useTranslateCreatureAbility>;
@@ -85,6 +91,9 @@ export function useCharacterClassLocalizationContext(
     linkNames: true,
   });
   const localizedEquipmentEntries = useLocalizedEquipmentEntries(context.lang);
+  const armorNames = armorStore.useLocalizedResourceNames(characterClass.armor_proficiency_ids);
+  const weaponNames = weaponStore.useLocalizedResourceNames(characterClass.weapon_proficiency_ids);
+  const formatWeaponFilter = useFormatWeaponFilter();
   const toolNames = useLocalizedToolNames(characterClass.tool_proficiency_ids);
   const localizedToolNames = useMemo(
     () =>
@@ -105,7 +114,10 @@ export function useCharacterClassLocalizationContext(
       formatCp,
       featureEntries,
       localizedEquipmentEntries,
+      armorNames,
+      formatWeaponFilter,
       localizedToolNames,
+      weaponNames,
       translateArmorType,
       translateCreatureAbility,
       translateCreatureSkill,
@@ -117,7 +129,10 @@ export function useCharacterClassLocalizationContext(
       formatCp,
       featureEntries,
       localizedEquipmentEntries,
+      armorNames,
+      formatWeaponFilter,
       localizedToolNames,
+      weaponNames,
       translateArmorType,
       translateCreatureAbility,
       translateCreatureSkill,
@@ -147,14 +162,15 @@ export function localizeCharacterClass(
 
   const armorProficiencies = [
     ...characterClass.armor_proficiencies.map(context.translateArmorType),
-    translate(characterClass.armor_proficiencies_extra, context.lang),
+    ...context.armorNames,
   ]
     .filter((text) => text)
     .join(", ");
 
   const weaponProficiencies = [
     ...characterClass.weapon_proficiencies.map(context.translateWeaponType),
-    translate(characterClass.weapon_proficiencies_extra, context.lang),
+    ...context.weaponNames,
+    ...characterClass.weapon_proficiency_filters.map(context.formatWeaponFilter),
   ]
     .filter((text) => text)
     .join(", ");
@@ -178,15 +194,15 @@ export function localizeCharacterClass(
     label: context.tp(
       "weapon_proficiencies",
       characterClass.weapon_proficiencies.length +
-        (characterClass.weapon_proficiencies_extra ? 1 : 0),
+        context.weaponNames.length +
+        characterClass.weapon_proficiency_filters.length,
     ),
     value: weaponProficiencies,
   };
   const armorProficienciesField = {
     label: context.tp(
       "armor_proficiencies",
-      characterClass.armor_proficiencies.length +
-        (characterClass.armor_proficiencies_extra ? 1 : 0),
+      characterClass.armor_proficiencies.length + context.armorNames.length,
     ),
     value: armorProficiencies,
   };

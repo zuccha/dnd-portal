@@ -361,9 +361,10 @@ I target `proficiencies.armor_types` e `proficiencies.weapon_types` richiedono
 un valore del rispettivo enum. Per `proficiencies.armor_ids`, `proficiencies.language_ids`,
 `proficiencies.tool_ids` e `proficiencies.weapon_ids` si usa l'UUID della risorsa.
 
-Per `proficiencies.armor_text` e `proficiencies.weapon_text` si usa un testo
-localizzato, ad esempio `value: { it: "Armi elfiche", en: "Elven weapons" }`.
-Per la revoca basta una traduzione coincidente nella stessa lingua.
+Per `proficiencies.weapon_filter` si specifica una categoria facoltativa e almeno
+una proprietà, ad esempio `value: { category: "martial", properties_any: ["finesse", "light"] }`.
+L'arma deve appartenere alla categoria indicata e avere almeno una delle proprietà.
+La revoca confronta la categoria e l'insieme delle proprietà, indipendentemente dall'ordine.
 
 L'ordine è base, background, classe iniziale, modifiche personalizzate.
 Per ogni coppia target/valore conta l'ultima operazione applicabile.

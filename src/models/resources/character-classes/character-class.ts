@@ -6,6 +6,7 @@ import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { dieTypeSchema } from "../../types/die-type";
 import { weaponTypeSchema } from "../../types/weapon-type";
+import { weaponFilterSchema } from "../equipment/weapons/weapon-filter";
 import {
   type TranslationFields,
   defaultResource,
@@ -20,7 +21,7 @@ import {
 export const characterClassBaseSchema = resourceSchema.extend({
   abbreviation: i18nStringSchema,
   armor_proficiencies: z.array(armorTypeSchema),
-  armor_proficiencies_extra: i18nStringSchema,
+  armor_proficiency_ids: z.array(z.uuid()).default([]),
   hit_point_die: dieTypeSchema,
   kind: z.literal("character_class"),
   primary_abilities: z.array(creatureAbilitySchema),
@@ -29,7 +30,8 @@ export const characterClassBaseSchema = resourceSchema.extend({
   skill_proficiencies_pool_quantity: z.number(),
   tool_proficiency_ids: z.array(z.uuid()),
   weapon_proficiencies: z.array(weaponTypeSchema),
-  weapon_proficiencies_extra: i18nStringSchema,
+  weapon_proficiency_filters: z.array(weaponFilterSchema).default([]),
+  weapon_proficiency_ids: z.array(z.uuid()).default([]),
 });
 
 export const characterClassSchema = characterClassBaseSchema.extend({
@@ -46,7 +48,7 @@ export const defaultCharacterClass: CharacterClass = {
   ...defaultResource,
   abbreviation: {},
   armor_proficiencies: [],
-  armor_proficiencies_extra: {},
+  armor_proficiency_ids: [],
   hit_point_die: "d8",
   kind: "character_class",
   primary_abilities: [],
@@ -56,7 +58,8 @@ export const defaultCharacterClass: CharacterClass = {
   starting_equipment: [],
   tool_proficiency_ids: [],
   weapon_proficiencies: [],
-  weapon_proficiencies_extra: {},
+  weapon_proficiency_filters: [],
+  weapon_proficiency_ids: [],
 };
 
 //------------------------------------------------------------------------------
@@ -66,6 +69,4 @@ export const defaultCharacterClass: CharacterClass = {
 export const characterClassTranslationFields: TranslationFields<CharacterClass>[] = [
   ...resourceTranslationFields,
   "abbreviation",
-  "armor_proficiencies_extra",
-  "weapon_proficiencies_extra",
 ];

@@ -1,4 +1,3 @@
-import { proficiencyTextSchema } from "../character-sheet";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
 import type { CharacterSheet } from "../character-sheet";
 import type { ApplyContribution } from "./collect";
@@ -85,12 +84,11 @@ function collectClassProficiencies(
         classOrigin,
       );
     }
-    for (const [target, value] of [
-      ["proficiencies.armor_text", initial.armor_proficiencies_extra],
-      ["proficiencies.weapon_text", initial.weapon_proficiencies_extra],
-    ] as const) {
-      if (proficiencyTextSchema.safeParse(value).success)
-        apply({ operation: "grant", target, value }, classOrigin);
-    }
+    for (const value of initial.armor_proficiency_ids)
+      apply({ operation: "grant", target: "proficiencies.armor_ids", value }, classOrigin);
+    for (const value of initial.weapon_proficiency_ids)
+      apply({ operation: "grant", target: "proficiencies.weapon_ids", value }, classOrigin);
+    for (const value of initial.weapon_proficiency_filters)
+      apply({ operation: "grant", target: "proficiencies.weapon_filter", value }, classOrigin);
   }
 }

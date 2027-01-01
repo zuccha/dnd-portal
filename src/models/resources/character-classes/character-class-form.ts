@@ -6,6 +6,7 @@ import { creatureAbilitySchema } from "../../types/creature-ability";
 import { creatureSkillSchema } from "../../types/creature-skill";
 import { dieTypeSchema } from "../../types/die-type";
 import { weaponTypeSchema } from "../../types/weapon-type";
+import { weaponFilterSchema } from "../equipment/weapons/weapon-filter";
 import { featureEntrySchema } from "../features/feature-entry";
 import {
   createResourceFormDataI18nValue,
@@ -25,7 +26,7 @@ import type { CharacterClass } from "./character-class";
 export const characterClassFormDataSchema = resourceFormDataSchema.extend({
   abbreviation: z.string().default(""),
   armor_proficiencies: z.array(armorTypeSchema).default([]),
-  armor_proficiencies_extra: z.string().default(""),
+  armor_proficiency_ids: z.array(z.uuid()).default([]),
   feature_entries: z.array(featureEntrySchema).default([]),
   hit_point_die: dieTypeSchema.default("d8"),
   primary_abilities: z.array(creatureAbilitySchema).default([]),
@@ -36,7 +37,8 @@ export const characterClassFormDataSchema = resourceFormDataSchema.extend({
   starting_equipment: z.array(z.array(equipmentBundleSchema)).default([]),
   tool_proficiency_ids: z.array(z.uuid()).default([]),
   weapon_proficiencies: z.array(weaponTypeSchema).default([]),
-  weapon_proficiencies_extra: z.string().default(""),
+  weapon_proficiency_filters: z.array(weaponFilterSchema).default([]),
+  weapon_proficiency_ids: z.array(z.uuid()).default([]),
 });
 
 export type CharacterClassFormData = z.infer<typeof characterClassFormDataSchema>;
@@ -54,10 +56,7 @@ export function characterClassFormDataToResource(
     ...resourceFormDataToResource(resourceData, lang),
     abbreviation: createResourceFormDataI18nValue(data.abbreviation, lang),
     armor_proficiencies: data.armor_proficiencies,
-    armor_proficiencies_extra: createResourceFormDataI18nValue(
-      data.armor_proficiencies_extra,
-      lang,
-    ),
+    armor_proficiency_ids: data.armor_proficiency_ids,
     hit_point_die: data.hit_point_die,
     primary_abilities: data.primary_abilities,
     saving_throw_proficiencies: data.saving_throw_proficiencies,
@@ -66,10 +65,8 @@ export function characterClassFormDataToResource(
     starting_equipment: data.starting_equipment,
     tool_proficiency_ids: data.tool_proficiency_ids,
     weapon_proficiencies: data.weapon_proficiencies,
-    weapon_proficiencies_extra: createResourceFormDataI18nValue(
-      data.weapon_proficiencies_extra,
-      lang,
-    ),
+    weapon_proficiency_filters: data.weapon_proficiency_filters,
+    weapon_proficiency_ids: data.weapon_proficiency_ids,
   });
   const relations = [
     ...createRelationEndpointUpdates("character_classes_and_features", feature_entries),

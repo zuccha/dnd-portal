@@ -1,12 +1,11 @@
 import { Box, HStack } from "@chakra-ui/react";
 import BenefitResourceSearch from "~/app/body/resource-modules/benefits/benefit-resource-search";
+import WeaponFilterEditor from "~/app/body/resource-modules/weapon-filter-editor";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type {
   CustomContribution,
   ProficiencyContribution,
 } from "~/models/character-sheets/character-sheet";
-import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
-import Input from "~/ui/input";
 import Select from "~/ui/select";
 import type { useProficiencyOptions } from "./use-proficiency-options";
 
@@ -25,7 +24,7 @@ type ProficiencyFieldsProps = {
 //------------------------------------------------------------------------------
 
 export default function ProficiencyFields({ entry, proficiency, update }: ProficiencyFieldsProps) {
-  const { lang, t } = useI18nLangContext(labels);
+  const { t } = useI18nLangContext(labels);
   const { armor, options, title, types, weapon } = proficiency;
   return (
     <HStack gridColumn="1 / -1" gap={2} minW={0} wrap="nowrap">
@@ -54,11 +53,12 @@ export default function ProficiencyFields({ entry, proficiency, update }: Profic
                 update({ ...entry, target, value: "light" });
               else if (target === "proficiencies.weapon_types")
                 update({ ...entry, target, value: "simple" });
-              else if (
-                target === "proficiencies.armor_text" ||
-                target === "proficiencies.weapon_text"
-              )
-                update({ ...entry, target, value: {} });
+              else if (target === "proficiencies.weapon_filter")
+                update({
+                  ...entry,
+                  target,
+                  value: { category: "martial", properties_any: ["light"] },
+                });
               else update({ ...entry, target, value: "" });
             }}
           />
@@ -85,16 +85,10 @@ export default function ProficiencyFields({ entry, proficiency, update }: Profic
             value={entry.value}
             onValueChange={(value) => update({ ...entry, value })}
           />
-        ) : entry.target === "proficiencies.armor_text" ||
-          entry.target === "proficiencies.weapon_text" ? (
-          <Input
-            minW={0}
-            size="xs"
-            aria-label={t("text")}
-            placeholder={t("text")}
-            value={entry.value[lang] ?? proficiencyText(entry.value, lang)}
-            aria-invalid={!proficiencyText(entry.value, lang)}
-            onValueChange={(value) => update({ ...entry, value: { [lang]: value } })}
+        ) : entry.target === "proficiencies.weapon_filter" ? (
+          <WeaponFilterEditor
+            value={entry.value}
+            onChange={(value) => update({ ...entry, value })}
           />
         ) : (
           <BenefitResourceSearch
@@ -117,7 +111,6 @@ const labels = {
   grant: { en: "Grant", it: "Concedi" },
   operation: { en: "Operation", it: "Operazione" },
   revoke: { en: "Revoke", it: "Revoca" },
-  text: { en: "Proficiency", it: "Competenza" },
   type: { en: "Type", it: "Tipo" },
 };
 

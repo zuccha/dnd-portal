@@ -17,7 +17,6 @@ import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import type { I18nString } from "~/i18n/i18n-string";
 import {
   customContributionSchema,
   type CharacterSheet,
@@ -25,7 +24,6 @@ import {
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
 import type { ContributionOrigin } from "~/models/character-sheets/contribution";
 import { computeDefenses } from "~/models/character-sheets/contributions/defenses";
-import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
 import {
   isSpeedExemption,
   isSpeedExemptionEntry,
@@ -40,6 +38,10 @@ import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency"
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
+import {
+  useFormatWeaponFilter,
+  type WeaponFilter,
+} from "~/models/resources/equipment/weapons/weapon-filter";
 import { useCreatureAlignmentOptions } from "~/models/types/creature-alignment";
 import { useCreatureSizeOptions } from "~/models/types/creature-size";
 import Button from "~/ui/button";
@@ -84,6 +86,7 @@ export default function StatisticEditor({
   target,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
+  const formatFilter = useFormatWeaponFilter();
   const [formal, setFormal] = useState(false);
   const { title, variable, formatFormula, formatValue } = useStatisticPresentation(target, formal);
   const sizes = useCreatureSizeOptions();
@@ -157,9 +160,9 @@ export default function StatisticEditor({
     return t(origin.kind);
   }
 
-  function displayValue(value: boolean | number | string | I18nString, key?: string) {
+  function displayValue(value: boolean | number | string | WeaponFilter, key?: string) {
     if (typeof value === "boolean") return t(value ? "enabled" : "disabled");
-    if (typeof value === "object") return proficiencyText(value, lang) || "—";
+    if (typeof value === "object") return formatFilter(value) || "—";
     if (proficiency) {
       const options =
         key === "proficiencies.armor_types"

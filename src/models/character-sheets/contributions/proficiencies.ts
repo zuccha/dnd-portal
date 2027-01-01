@@ -1,6 +1,6 @@
-import type { I18nString } from "~/i18n/i18n-string";
 import { conditionalGroups, type RegisterTarget } from "./conditions";
 import type { ActiveSourceCatalogue } from "../../catalogue/catalogue";
+import type { WeaponFilter } from "../../resources/equipment/weapons/weapon-filter";
 import type { ProficiencyContribution } from "../character-sheet";
 import type { ContributionOrigin } from "../contribution";
 import type { FormulaValue } from "../formula";
@@ -43,7 +43,6 @@ export function registerProficiencies(
   }
 
   return {
-    armor_text: group("proficiencies.armor_text", collectText),
     armor_types: group("proficiencies.armor_types", (items) => collect(items)),
     armors: group("proficiencies.armor_ids", (items) =>
       collect(items).map((entry) => ({
@@ -64,7 +63,7 @@ export function registerProficiencies(
         resource: catalogue?.tool.get(entry.value),
       })),
     ),
-    weapon_text: group("proficiencies.weapon_text", collectText),
+    weapon_filter: group("proficiencies.weapon_filter", collectFilters),
     weapon_types: group("proficiencies.weapon_types", (items) => collect(items)),
     weapons: group("proficiencies.weapon_ids", (items) =>
       collect(items).map((entry) => ({
@@ -82,18 +81,19 @@ export function registerProficiencies(
 type SourcedProficiency = ProficiencyContribution & { origin: ContributionOrigin };
 
 //------------------------------------------------------------------------------
-// Collect Text Proficiencies
+// Collect Weapon Filters
 //------------------------------------------------------------------------------
 
-function collectText(
-  entries: { operation: "grant" | "revoke"; origin: ContributionOrigin; value: I18nString }[],
+function collectFilters(
+  entries: { operation: "grant" | "revoke"; origin: ContributionOrigin; value: WeaponFilter }[],
 ) {
-  const active: { origins: ContributionOrigin[]; value: I18nString }[] = [];
+  const active: { origins: ContributionOrigin[]; value: WeaponFilter }[] = [];
   for (const { operation, origin, value } of entries) {
-    const index = active.findIndex((item) =>
-      Object.entries(value).some(
-        ([lang, text]) => text?.trim() && text.trim() === item.value[lang]?.trim(),
-      ),
+    const index = active.findIndex(
+      (item) =>
+        item.value.category === value.category &&
+        item.value.properties_any.every((p) => value.properties_any.includes(p)) &&
+        value.properties_any.every((p) => item.value.properties_any.includes(p)),
     );
     if (operation === "revoke") {
       if (index >= 0) active.splice(index, 1);
@@ -101,18 +101,4 @@ function collectText(
     else active[index]!.origins.push(origin);
   }
   return active;
-}
-
-//------------------------------------------------------------------------------
-// Proficiency Text Label
-//------------------------------------------------------------------------------
-
-export function proficiencyText(value: I18nString, lang: string) {
-  return (
-    value[lang]?.trim() ||
-    Object.values(value)
-      .find((v) => v?.trim())
-      ?.trim() ||
-    ""
-  );
 }

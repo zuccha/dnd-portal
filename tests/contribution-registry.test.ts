@@ -67,12 +67,14 @@ test("every editor operation produces a valid contribution after resource select
   for (const target of contributionTargets) {
     const draft = withTarget({ formula: "1", operation: "add", target: "armor_class" }, target);
     assert.equal(draft.target, target);
-    if (
-      draft.target === "proficiencies.armor_text" ||
-      draft.target === "proficiencies.weapon_text"
-    ) {
-      assert(!contributionWithTargetSchema.safeParse(draft).success);
-      draft.value = { it: "Competenza di prova" };
+    if (draft.target === "proficiencies.weapon_filter") {
+      assert(contributionWithTargetSchema.safeParse(draft).success);
+      assert(
+        !contributionWithTargetSchema.safeParse({
+          ...draft,
+          value: { properties_any: [] },
+        }).success,
+      );
     }
     if (draft.target === "spells") draft.value.spell_id = crypto.randomUUID();
     const entry =

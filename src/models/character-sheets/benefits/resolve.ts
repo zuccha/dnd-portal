@@ -76,11 +76,7 @@ export function applyBenefits(
 //------------------------------------------------------------------------------
 
 function* expand(entry: BenefitContribution, scope: ChoiceScope) {
-  if (
-    entry.target === "currencies" ||
-    entry.target === "proficiencies.armor_text" ||
-    entry.target === "proficiencies.weapon_text"
-  ) {
+  if (entry.target === "currencies" || entry.target === "proficiencies.weapon_filter") {
     yield { definition: entry, selection: undefined };
     return;
   }
