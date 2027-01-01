@@ -14,18 +14,25 @@ export function resolveNumeric(
   let base: { entry: ComputedContribution; value: number } | undefined;
   let override: ComputedContribution | undefined;
   const alternatives: { entry: ComputedContribution; value: number }[] = [];
+  let finalCandidate: { entry: ComputedContribution; value: number } | undefined;
+  const better = (candidate: number, current: number) =>
+    best === "min" ? candidate < current : candidate > current;
 
   for (const entry of contributions) {
     if (entry.status !== "superseded" || entry.value === undefined) continue;
     const value = entry.value;
     switch (entry.operation) {
-      case "set":
+      case "set_base":
         base = { entry, value };
         break;
-      case "alternative":
+      case "set_base_if_better":
         alternatives.push({ entry, value });
         break;
-      case "override":
+      case "set_final_if_better":
+        if (!finalCandidate || better(value, finalCandidate.value))
+          finalCandidate = { entry, value };
+        break;
+      case "set_final":
         override = entry;
         break;
       case "add":
@@ -42,15 +49,15 @@ export function resolveNumeric(
   }
 
   for (const candidate of alternatives) {
-    if (!base || (best === "min" ? candidate.value < base.value : candidate.value > base.value))
-      base = candidate;
+    if (!base || better(candidate.value, base.value)) base = candidate;
   }
   if (!base) {
     for (const { entry } of additions) {
       entry.status = "error";
       entry.error = "Missing base value";
     }
-    return undefined;
+    if (finalCandidate) finalCandidate.entry.status = "applied";
+    return finalCandidate?.value;
   }
   base.entry.status = "applied";
   let value = base.value;
@@ -65,6 +72,14 @@ export function resolveNumeric(
     entry.applied_amount = delta;
     entry.status = "applied";
     value += delta;
+  }
+  if (finalCandidate && better(finalCandidate.value, value)) {
+    base.entry.status = "superseded";
+    for (const { entry } of additions) {
+      if (entry.status === "applied") entry.status = "overridden";
+    }
+    finalCandidate.entry.status = "applied";
+    return finalCandidate.value;
   }
   return value;
 }

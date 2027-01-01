@@ -32,7 +32,11 @@ test("a feat cycle stops locally and independent grants retain their choices and
             benefit(a),
             {
               contributions: [
-                { formula: "1", operation: "alternative", target: "skills.#training.proficiency" },
+                {
+                  formula: "1",
+                  operation: "set_base_if_better",
+                  target: "skills.#training.proficiency",
+                },
               ],
               id: crypto.randomUUID(),
               name,
@@ -196,7 +200,7 @@ test("a feat granted first in base applies after base defenses and scores but be
     base: [
       { operation: "grant", target: "feats", value: id },
       { operation: "vulnerability", target, value: damage },
-      { formula: "14", operation: "set", target: "abilities.dexterity.score" },
+      { formula: "14", operation: "set_base", target: "abilities.dexterity.score" },
     ],
     custom: [{ id: crypto.randomUUID(), operation: "immunity", target, value: damage }],
     id: crypto.randomUUID(),

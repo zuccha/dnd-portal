@@ -54,7 +54,7 @@ export const contributionSchema = z.discriminatedUnion("operation", [
     operation: rollOperationSchema.extract(["add_dice", "subtract_dice"]),
   }),
   expressionSchema.extend({
-    operation: z.enum(["set", "alternative", "override"]),
+    operation: z.enum(["set_base", "set_base_if_better", "set_final", "set_final_if_better"]),
   }),
   expressionSchema.extend({
     maximum: z.string().trim().min(1).optional(),

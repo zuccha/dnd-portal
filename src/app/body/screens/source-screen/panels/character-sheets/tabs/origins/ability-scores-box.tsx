@@ -134,7 +134,7 @@ function groupScores(entries: ComputedContribution[]) {
     else if (kind === "background") background.push(entry);
     else if (entry.status === "applied") other.push(entry);
   }
-  if (base.some((entry) => entry.origin.kind === "base" && entry.operation === "set"))
+  if (base.some((entry) => entry.origin.kind === "base" && entry.operation === "set_base"))
     return [base.filter((entry) => entry.origin.kind !== "default"), background, other];
   return [base, background, other];
 }

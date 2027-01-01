@@ -38,7 +38,10 @@ export function collectArmor(sheet: CharacterSheet, catalogue?: SheetCatalogue) 
 export function applyArmor({ worn }: ReturnType<typeof collectArmor>, apply: ApplyContribution) {
   for (const { armor, id } of worn) {
     const origin = { id, kind: "equipment" } as const;
-    apply({ formula: armorClassFormula(armor), operation: "set", target: "armor_class" }, origin);
+    apply(
+      { formula: armorClassFormula(armor), operation: "set_base", target: "armor_class" },
+      origin,
+    );
     if (armor.imposes_stealth_disadvantage) {
       apply({ operation: "disadvantage", target: "skills.stealth.modifier" }, origin);
     }

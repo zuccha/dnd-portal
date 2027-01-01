@@ -33,7 +33,7 @@ export function collectBackground(
     apply(
       {
         formula: "1",
-        operation: "alternative",
+        operation: "set_base_if_better",
         target: `skills.${skill}.proficiency`,
       },
       origin,

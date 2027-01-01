@@ -14,8 +14,8 @@ import {
 
 const sheet = characterSheetSchema.parse({
   base: [
-    { formula: "19", operation: "set", target: "abilities.dexterity.score" },
-    { formula: "9", operation: "set", target: "abilities.wisdom.score" },
+    { formula: "19", operation: "set_base", target: "abilities.dexterity.score" },
+    { formula: "9", operation: "set_base", target: "abilities.wisdom.score" },
   ],
   id: crypto.randomUUID(),
   name: "Aldara",
@@ -47,7 +47,7 @@ test("background contributions follow the active background and preserve experti
     background: { ability_increases: { dexterity: 2, strength: 1 }, equipment_indices: [0], id },
     base: [
       ...sheet.base,
-      { formula: "2", operation: "alternative", target: "skills.athletics.proficiency" },
+      { formula: "2", operation: "set_base_if_better", target: "skills.athletics.proficiency" },
     ],
   });
   const active = computeCharacterSheet(character, catalogue);
@@ -127,7 +127,7 @@ test("initiative starts at the Dexterity modifier and accepts independent bonuse
     base: [
       ...sheet.base,
       { formula: "2", operation: "add", target: "initiative" },
-      { formula: "@initiative", operation: "set", target: "armor_class" },
+      { formula: "@initiative", operation: "set_base", target: "armor_class" },
     ],
   });
   assert.equal(result.initiative.value, 6);
@@ -199,10 +199,18 @@ test("saving throws use the ability modifier and the total level proficiency bon
       ...sheet,
       base: [
         ...sheet.base,
-        { formula: "1", operation: "alternative", target: "abilities.dexterity.save_proficiency" },
-        { formula: "0.5", operation: "alternative", target: "abilities.wisdom.save_proficiency" },
+        {
+          formula: "1",
+          operation: "set_base_if_better",
+          target: "abilities.dexterity.save_proficiency",
+        },
+        {
+          formula: "0.5",
+          operation: "set_base_if_better",
+          target: "abilities.wisdom.save_proficiency",
+        },
         { formula: "2", operation: "add", target: "abilities.dexterity.save" },
-        { formula: "@dex_save", operation: "set", target: "armor_class" },
+        { formula: "@dex_save", operation: "set_base", target: "armor_class" },
       ],
       levels: [level, level, level, level, { ...level, class_id: crypto.randomUUID() }],
     }),
@@ -224,11 +232,19 @@ test("standard skills use their ability and the highest proficiency alternative"
       ...sheet,
       base: [
         ...sheet.base,
-        { formula: "0.5", operation: "alternative", target: "skills.insight.proficiency" },
-        { formula: "1", operation: "alternative", target: "skills.perception.proficiency" },
-        { formula: "2", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
-        { formula: "0.5", operation: "alternative", target: "skills.sleight_of_hand.proficiency" },
-        { formula: "@insight_passive", operation: "set", target: "armor_class" },
+        { formula: "0.5", operation: "set_base_if_better", target: "skills.insight.proficiency" },
+        { formula: "1", operation: "set_base_if_better", target: "skills.perception.proficiency" },
+        {
+          formula: "2",
+          operation: "set_base_if_better",
+          target: "skills.sleight_of_hand.proficiency",
+        },
+        {
+          formula: "0.5",
+          operation: "set_base_if_better",
+          target: "skills.sleight_of_hand.proficiency",
+        },
+        { formula: "@insight_passive", operation: "set_base", target: "armor_class" },
       ],
       levels: Array(5).fill(level),
     }),
@@ -261,7 +277,7 @@ test("formulas read the modified proficiency bonus at level 20", () => {
   const result = computeCharacterSheet(
     characterSheetSchema.parse({
       ...sheet,
-      base: [{ formula: "@pb", operation: "set", target: "armor_class" }],
+      base: [{ formula: "@pb", operation: "set_base", target: "armor_class" }],
       custom: [
         { formula: "1", id: crypto.randomUUID(), operation: "add", target: "proficiency_bonus" },
       ],
@@ -315,7 +331,7 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
         operation: "add",
         target: "hit_points.maximum",
       },
-      { formula: "@max_hp", id: crypto.randomUUID(), operation: "set", target: "armor_class" },
+      { formula: "@max_hp", id: crypto.randomUUID(), operation: "set_base", target: "armor_class" },
     ],
     levels: [
       { class_id, hit_points: 10, hit_points_method: "maximum" },
@@ -328,7 +344,9 @@ test("recomputes HP per level with the current Constitution, a minimum of one an
   ] as const) {
     const result = computeCharacterSheet({
       ...input,
-      base: [{ formula: String(score), operation: "set", target: "abilities.constitution.score" }],
+      base: [
+        { formula: String(score), operation: "set_base", target: "abilities.constitution.score" },
+      ],
     });
     assert.equal(result.hit_points.maximum.value, expected);
     assert.equal(result.armor_class.value, expected);
@@ -379,7 +397,7 @@ test("two copies of the same equipment keep independent choices", () => {
   };
   const benefit = benefitSchema.parse({
     contributions: [
-      { formula: "1", operation: "alternative", target: "skills.#training.proficiency" },
+      { formula: "1", operation: "set_base_if_better", target: "skills.#training.proficiency" },
     ],
     id: crypto.randomUUID(),
     name: { en: "Training" },
@@ -528,9 +546,9 @@ test("armor reduces walking speed once until all ability requirements are met", 
   const walk = () => computeCharacterSheet(input, catalogue).speed.walk;
   assert.equal(walk().value, 600);
   assert.deepEqual(walk().contributions.at(-1)?.origin, { id, kind: "equipment" });
-  input.base.push({ formula: "15", operation: "set", target: "abilities.strength.score" });
+  input.base.push({ formula: "15", operation: "set_base", target: "abilities.strength.score" });
   assert.equal(walk().value, 600);
-  input.base.push({ formula: "12", operation: "set", target: "abilities.wisdom.score" });
+  input.base.push({ formula: "12", operation: "set_base", target: "abilities.wisdom.score" });
   assert.equal(walk().value, 900);
   input.base.pop();
   input.inventory.items[0]!.equipped = false;
@@ -679,7 +697,7 @@ test("tracks dependencies in conditions and explicit limits", () => {
       {
         formula: "22",
         id: crypto.randomUUID(),
-        operation: "set",
+        operation: "set_base",
         target: "abilities.strength.score",
       },
     ],
@@ -697,7 +715,7 @@ test("reports invalid formulas while retaining valid overrides", () => {
         operation: "add",
         target: "abilities.dexterity.score",
       },
-      { formula: "12", id: crypto.randomUUID(), operation: "override", target: "armor_class" },
+      { formula: "12", id: crypto.randomUUID(), operation: "set_final", target: "armor_class" },
     ],
   });
   const result = computeCharacterSheet(input);
@@ -815,7 +833,7 @@ test("conditional proficiencies use final statistics and retain source order", (
     ],
     custom: [
       { ...armor, condition: "@ac > 12", id: crypto.randomUUID(), operation: "revoke" },
-      { formula: "12", id: crypto.randomUUID(), operation: "override", target: "armor_class" },
+      { formula: "12", id: crypto.randomUUID(), operation: "set_final", target: "armor_class" },
     ],
   });
   const { proficiencies } = computeCharacterSheet(input);

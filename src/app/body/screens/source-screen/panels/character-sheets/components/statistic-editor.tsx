@@ -607,7 +607,7 @@ export default function StatisticEditor({
                       setCustom([
                         ...custom,
                         preview?.value === undefined
-                          ? { ...draft, operation: "set" }
+                          ? { ...draft, operation: "set_base" }
                           : { ...draft, operation: "add" },
                       ]);
                     }}
@@ -711,7 +711,6 @@ const labels = {
   add: { en: "Add", it: "Aggiungi" },
   add_dice: { en: "Add dice", it: "Aggiungi dadi" },
   advantage: { en: "Advantage", it: "Vantaggio" },
-  alternative: { en: "Set if better", it: "Imposta se migliore" },
   background: { en: "Background", it: "Background" },
   base: { en: "Base", it: "Base" },
   cancel: { en: "Cancel", it: "Annulla" },
@@ -744,13 +743,16 @@ const labels = {
   operation: { en: "Operation", it: "Operazione" },
   option: { en: "Option", it: "Opzione" },
   overridden: { en: "Overridden", it: "Ignorato" },
-  override: { en: "Set and ignore additions", it: "Imposta e ignora aggiunte" },
   quick: { en: "Quick selection", it: "Selezione rapida" },
   remove: { en: "Remove", it: "Rimuovi" },
   save: { en: "Save", it: "Salva" },
   decrease: { en: "Decrease", it: "Decrementa" },
   increase: { en: "Increase", it: "Incrementa" },
   set: { en: "Set", it: "Imposta" },
+  set_base: { en: "Set base value", it: "Imposta valore base" },
+  set_base_if_better: { en: "Set base value if better", it: "Imposta valore base se migliore" },
+  set_final: { en: "Set final value", it: "Imposta valore finale" },
+  set_final_if_better: { en: "Set final value if better", it: "Imposta valore finale se migliore" },
   species: { en: "Species", it: "Specie" },
   subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
   superseded: { en: "Superseded", it: "Sovrascritto" },

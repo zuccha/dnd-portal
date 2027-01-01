@@ -94,9 +94,10 @@ export function operationsFor(target: BenefitContribution["target"]): string[] {
     }
   }
   return [
-    "set",
-    "alternative",
-    "override",
+    "set_base",
+    "set_base_if_better",
+    "set_final",
+    "set_final_if_better",
     "add",
     ...((
       target.includes("#")
@@ -207,9 +208,10 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       });
     }
     case "add":
-    case "set":
-    case "alternative":
-    case "override": {
+    case "set_base":
+    case "set_base_if_better":
+    case "set_final":
+    case "set_final_if_better": {
       const formula =
         "formula" in entry && !rollOperationSchema.safeParse(entry.operation).success
           ? entry.formula.trim() || "0"

@@ -103,7 +103,7 @@ test("multiple skill selections expand independently with their origin", () => {
   });
   const benefit = benefitSchema.parse({
     contributions: [
-      { formula: "1", operation: "alternative", target: "skills.#training.proficiency" },
+      { formula: "1", operation: "set_base_if_better", target: "skills.#training.proficiency" },
     ],
     id: crypto.randomUUID(),
     name,

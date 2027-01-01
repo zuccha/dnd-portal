@@ -28,7 +28,7 @@ export function collectSpecies(
 
   if (!species) return { activatableBenefits: [], choices: [], speciesBenefits: [] };
   const origin = { id: species.id, kind: "species" } as const;
-  apply({ formula: String(species.speed), operation: "set", target: "speed.walk" }, origin);
+  apply({ formula: String(species.speed), operation: "set_base", target: "speed.walk" }, origin);
   const scope = resolveChoices(
     species.choices,
     sheet.species?.choices ?? {},

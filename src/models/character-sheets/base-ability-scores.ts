@@ -9,7 +9,7 @@ import type { CharacterSheet } from "./character-sheet";
 export function baseAbilityScores(base: CharacterSheet["base"]) {
   const indices = new Map<string, number>();
   base.forEach((entry, index) => {
-    if (entry.operation === "set" && !entry.condition) indices.set(entry.target, index);
+    if (entry.operation === "set_base" && !entry.condition) indices.set(entry.target, index);
   });
   return creatureAbilities.map((ability) => {
     const target = `abilities.${ability}.score` as const;
@@ -33,7 +33,7 @@ export function updateBaseAbilityScores(
   for (const { ability, index, target, value } of baseAbilityScores(base)) {
     const score = changes[ability];
     if (score === undefined || score === Number(value)) continue;
-    const entry = { formula: String(score), operation: "set", target } as const;
+    const entry = { formula: String(score), operation: "set_base", target } as const;
     if (index < 0) missing.push(entry);
     else next[index] = entry;
   }

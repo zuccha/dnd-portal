@@ -85,6 +85,18 @@ e il metodo scelto (`maximum`, `average` o `roll`). Un tiro di 6, per esempio,
 genera il contributo `max(1, 6 + @con_mod)`. Cambiare la Costituzione aggiorna
 tutti i livelli senza ripetere i tiri.
 
+## Operazioni numeriche
+
+1. `set_base`: l'ultimo valore base applicabile sostituisce i precedenti.
+2. `set_base_if_better`: confronta le alternative con la base prima delle aggiunte.
+3. `add`: applica le aggiunte in ordine, rispettando il limite di ciascuna.
+4. `set_final_if_better`: confronta le alternative finali con il risultato delle aggiunte.
+5. `set_final`: l'ultimo valore finale imposto prevale su tutte le altre operazioni numeriche.
+
+Entrambi i confronti preferiscono il valore maggiore (minore con `best_value: "min"`).
+A parità resta il valore corrente. Per esempio, con base 16 e aggiunta +2,
+un'alternativa base di 19 produce 21, mentre un'alternativa finale di 19 produce 19.
+
 ## Tiri salvezza
 
 Ogni caratteristica espone il grado di competenza e il modificatore del tiro
@@ -109,7 +121,7 @@ Ogni abilità standard espone tre statistiche. Per esempio, per Intuizione:
 | `skills.insight.passive`     | `@insight_passive` | `10 + @insight`                         |
 
 Il grado moltiplica il Bonus di Competenza: `0` nessuna competenza, `0.5` mezza
-competenza, `1` competenza, `2` maestria. Usa `alternative` per concedere un grado
+competenza, `1` competenza, `2` maestria. Usa `set_base_if_better` per concedere un grado
 senza sommarlo agli altri: con BC +3, Factotum concede +1, ma se il personaggio
 ha già maestria mantiene +6. Per le altre abilità sostituisci `insight` con la
 chiave dell'abilità, per esempio `sleight_of_hand`.
@@ -134,7 +146,7 @@ Per i dadi, `formula` indica un solo gruppo `NdM` con interi positivi. Il segno
 dipende dall'operazione. I gruppi rimangono in ordine e non si compensano.
 
 Gli effetti non eseguono lanci né modificano il valore numerico, anche in presenza
-di un `override`. Non si propagano alle statistiche dipendenti: per esempio,
+di un `set_final`. Non si propagano alle statistiche dipendenti: per esempio,
 `@perception` non include dadi extra nel calcolo della Percezione passiva.
 
 ## Benefici della specie
@@ -439,7 +451,7 @@ si arrotondano per difetto. Ridurre il limite non rimuove gli oggetti già equip
 
 - `armor`, `cloak`, `clothing`, `footwear`, `gloves`, `headwear`: 1 posto.
 - `held`: 2 posti. Un'arma a due mani li occupa entrambi.
-- `accessory`: -1 (illimitati). Usare `set` per impostare un limite finito.
+- `accessory`: -1 (illimitati). Usare `set_base` per impostare un limite finito.
 
 Per concedere due posti aggiuntivi agli impugnabili:
 

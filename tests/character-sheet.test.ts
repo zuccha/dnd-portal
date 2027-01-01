@@ -100,7 +100,7 @@ test("removing custom contributions restores physical traits and defenses", () =
   const parsed = characterSheetSchema.parse({
     ...sheet,
     base: [
-      { formula: "42", operation: "set", target: "age" },
+      { formula: "42", operation: "set_base", target: "age" },
       { operation: "set", target: "alignment", value: "lawful_good" },
       { operation: "resistance", target: "damage_defenses", value },
     ],
@@ -200,8 +200,8 @@ test("retains the hit point choice and subclass acquisition on each level", () =
 
 test("base and custom contributions retain their order and limits across a JSON round trip", () => {
   const base = [
-    { formula: "16", operation: "set", target: "abilities.dexterity.score" },
-    { formula: "20", operation: "set", target: "abilities.strength.score" },
+    { formula: "16", operation: "set_base", target: "abilities.dexterity.score" },
+    { formula: "20", operation: "set_base", target: "abilities.strength.score" },
   ];
   const parsed = characterSheetSchema.parse({
     ...sheet,
@@ -218,7 +218,7 @@ test("base and custom contributions retain their order and limits across a JSON 
         description: "Curse",
         formula: "12",
         id: crypto.randomUUID(),
-        operation: "override",
+        operation: "set_final",
         target: "armor_class",
       },
       {
@@ -251,7 +251,7 @@ test("base and custom contributions retain their order and limits across a JSON 
 });
 
 test("only custom contributions require an ID", () => {
-  const entry = { formula: "10", operation: "set", target: "armor_class" };
+  const entry = { formula: "10", operation: "set_base", target: "armor_class" };
   assert.ok(characterSheetSchema.safeParse({ ...sheet, base: [entry] }).success);
   assert.equal(characterSheetSchema.safeParse({ ...sheet, custom: [entry] }).success, false);
 });
@@ -336,7 +336,7 @@ test("equipment capacities are numerical statistics including unlimited accessor
       {
         formula: "@held_capacity",
         id: crypto.randomUUID(),
-        operation: "set",
+        operation: "set_base",
         target: "equipment_capacity.gloves",
       },
     ],
@@ -758,7 +758,7 @@ test("quick proficiency overrides replace each other without removing manual for
   const save = "abilities.wisdom.save_proficiency";
   const parsed = characterSheetSchema.parse({
     ...sheet,
-    custom: [{ formula: "1", id: crypto.randomUUID(), operation: "override", target: skill }],
+    custom: [{ formula: "1", id: crypto.randomUUID(), operation: "set_final", target: skill }],
   });
   const initial = setQuickProficiency(parsed.custom, save, 1);
   let custom = initial;
@@ -826,7 +826,7 @@ test("carrying and lifting limits use Strength and each carrying size", () => {
       ...sheet,
       base: [
         { operation: "set", target: "size", value },
-        { formula: "16", operation: "set", target: "abilities.strength.score" },
+        { formula: "16", operation: "set_base", target: "abilities.strength.score" },
       ],
     });
     const { carrying_capacity } = computeCharacterSheet(character);
@@ -850,7 +850,7 @@ test("conditional carrying size and additional carrying weight do not alter actu
         target: "carrying_capacity.size",
         value: "1",
       },
-      { formula: "16", operation: "set", target: "abilities.strength.score" },
+      { formula: "16", operation: "set_base", target: "abilities.strength.score" },
       { formula: "5kg", operation: "add", target: "carrying_capacity.maximum" },
     ],
   });
@@ -948,11 +948,11 @@ test("editing base ability scores preserves conditional sets, bonuses and custom
   const character = characterSheetSchema.parse({
     ...sheet,
     base: [
-      { formula: "13", operation: "set", target: "abilities.strength.score" },
+      { formula: "13", operation: "set_base", target: "abilities.strength.score" },
       {
         condition: "@level > 5",
         formula: "18",
-        operation: "set",
+        operation: "set_base",
         target: "abilities.strength.score",
       },
       { formula: "1", operation: "add", target: "abilities.dexterity.score" },

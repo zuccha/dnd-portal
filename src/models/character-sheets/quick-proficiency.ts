@@ -56,6 +56,6 @@ export function setQuickProficiency(
   // The last override wins, including after a manually added override.
   return [
     ...retained,
-    { description: "", formula: String(level), id, operation: "override", target },
+    { description: "", formula: String(level), id, operation: "set_final", target },
   ];
 }

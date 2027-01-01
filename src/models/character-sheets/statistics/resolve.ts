@@ -49,7 +49,9 @@ export function defaultContributions() {
   const groups: Record<string, StatisticContribution[]> = {};
   for (const { default: formula, variable } of Object.values(statistics)) {
     groups[variable] =
-      formula === undefined ? [] : [{ formula, operation: "set", origin: { kind: "default" } }];
+      formula === undefined
+        ? []
+        : [{ formula, operation: "set_base", origin: { kind: "default" } }];
   }
 
   return groups;
