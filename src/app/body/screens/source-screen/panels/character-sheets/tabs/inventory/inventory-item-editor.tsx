@@ -57,13 +57,20 @@ export default function InventoryItemEditor({
   const [rolls, setRolls] = useState<Record<string, string>>({});
   const limits =
     resource?.counters.flatMap((counter) => {
-      const limit = initialUses(counter.maximum);
-      if (!limit || item?.initial_uses?.[counter.id] !== undefined) return [];
-      const value = rolls[counter.id] ?? "";
-      const valid =
-        /^\d+$/.test(value) && Number(value) >= limit.minimum && Number(value) <= limit.maximum;
+      const dice = initialUses(counter.maximum);
+      const saved = item?.initial_uses?.[counter.id];
+      if (counter.maximum !== "manual" && (!dice || saved !== undefined)) return [];
+      const value = rolls[counter.id] ?? (dice ? "" : String(saved ?? 0));
+      const valid = /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
       return [
-        { ...limit, id: counter.id, name: counter.name[lang] || resource.name[lang], valid, value },
+        {
+          dice,
+          id: counter.id,
+          name: counter.name[lang] || resource.name[lang],
+          saved,
+          valid,
+          value,
+        },
       ];
     }) ?? [];
   const answers = resource?.choices.length
@@ -182,29 +189,35 @@ export default function InventoryItemEditor({
                     onChange={(e) => setName(e.target.value)}
                   />
                 </Field>
-                {limits.map(({ id, maximum, minimum, name, roll, source, valid, value }) => (
-                  <Field key={id} label={`${name} · ${t("maximum")} (${source})`}>
+                {limits.map(({ dice, id, name, valid, value }) => (
+                  <Field
+                    key={id}
+                    label={`${name} · ${t("maximum")}${dice ? ` (${dice.source})` : ""}`}
+                  >
                     <HStack w="full">
                       <NumberInput.Root
                         size="sm"
                         flex={1}
                         inputMode="numeric"
-                        min={minimum}
-                        max={maximum}
                         invalid={!!value && !valid}
                         value={value}
                         onValueChange={({ value }) => setRolls({ ...rolls, [id]: value })}
                       >
                         <NumberInput.Control />
-                        <NumberInput.Input pr={6} placeholder={`${minimum}–${maximum}`} />
+                        <NumberInput.Input
+                          pr={6}
+                          placeholder={dice ? `${dice.minimum}–${dice.maximum}` : "0"}
+                        />
                       </NumberInput.Root>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setRolls({ ...rolls, [id]: String(roll()) })}
-                      >
-                        {t("roll")}
-                      </Button>
+                      {dice && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setRolls({ ...rolls, [id]: String(dice.roll()) })}
+                        >
+                          {t("roll")}
+                        </Button>
+                      )}
                     </HStack>
                   </Field>
                 ))}
@@ -252,7 +265,7 @@ export default function InventoryItemEditor({
                   limits.some((limit) => !limit.valid) ||
                   answers.some((a) => a.status === "invalid" || a.status === "incomplete") ||
                   (item &&
-                    !limits.length &&
+                    limits.every(({ saved, value }) => saved === Number(value)) &&
                     customName === item.name &&
                     notes === item.notes &&
                     choices === item.choices)

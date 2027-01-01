@@ -235,6 +235,50 @@ test("roll effects require a rollable target and unsigned dice notation", () => 
   }
 });
 
+test("manual maxima distinguish absent equipment benefits from spent uses", () => {
+  const equipment_id = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const data = {
+    benefits: [
+      benefitSchema.parse({
+        activation: { type: "bonus_action" },
+        counter_ids: [id],
+        id: crypto.randomUUID(),
+        name: { en: "Bead" },
+      }),
+    ],
+    choices: [],
+    counters: [
+      {
+        id,
+        key: "bead",
+        maximum: "manual",
+        name: { en: "Beads" },
+        recharge: [{ event: "dawn" as const }],
+      },
+    ],
+  };
+  assert.equal(validateBenefitList(data, equipmentSelfReferences), undefined);
+  assert.equal(validateBenefitList(data), "invalid_benefit");
+  const catalogue = {
+    item: new Map([[equipment_id, { ...data, kind: "item" }]]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const items = [0, 2].map((n) => ({
+    equipment_id,
+    id: crypto.randomUUID(),
+    initial_uses: { [id]: n },
+  }));
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items },
+    spent_uses: { [`${items[1]!.id}/${id}`]: [true, true] },
+  });
+  const benefits = computeCharacterSheet(input, catalogue).activatable_benefits;
+  assert.equal(benefits.length, 1);
+  assert.equal(benefits[0]?.status, "applied");
+  assert.deepEqual(benefits[0]?.counters[0]?.checked, [true, true]);
+});
+
 test("saving throws use the ability modifier and the total level proficiency bonus", () => {
   const level = { class_id: crypto.randomUUID(), hit_points: 6, hit_points_method: "average" };
   const result = computeCharacterSheet(

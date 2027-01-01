@@ -29,18 +29,20 @@ export function bindCounters(
   counters: Counter[] = [],
   spent: CharacterSheet["spent_uses"] = {},
   path?: string,
-  rolls?: Record<string, number>,
+  initialUsesById?: Record<string, number>,
 ) {
   const bound = new Map<string, Counter>();
   for (const counter of counters) {
     const id = path ? `${path}/${counter.id}` : counter.id;
     const saved = spent[id] ?? 0;
     const used = typeof saved === "number" ? saved : saved.filter(Boolean).length;
-    const rolled = rolls?.[counter.id];
+    const initial = initialUsesById?.[counter.id];
     const maximum =
-      rolled !== undefined && initialUses(counter.maximum)
-        ? String(rolled)
-        : bindFormula(counter.maximum, scope);
+      counter.maximum === "manual"
+        ? String(initial ?? 0)
+        : initial !== undefined && initialUses(counter.maximum)
+          ? String(initial)
+          : bindFormula(counter.maximum, scope);
     if (maximum)
       scope.formulas.set(`remaining("${counter.key}")`, `max(0, (${maximum}) - ${used})`);
     bound.set(counter.id, {

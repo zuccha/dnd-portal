@@ -60,7 +60,7 @@ export function validMaximumUses(
 ) {
   return (
     isValidFormula(source, "number", choices) ||
-    (!!references?.["$self.equipped"] && !!initialUses(source))
+    (!!references?.["$self.equipped"] && (source === "manual" || !!initialUses(source)))
   );
 }
 

@@ -228,7 +228,11 @@ contenere anche cifre. Se si cambia una chiave, vanno aggiornate le formule.
 
 Solo per l'equipaggiamento, `maximum` del contatore accetta anche `NdM` con un eventuale
 bonus o malus intero (es. `1d6 + 4`, minimo possibile 1). Il giocatore tira
-o inserisce il totale quando aggiunge la copia. Il risultato è salvato in
+o inserisce il totale quando aggiunge la copia. L'intervallo dei dadi è
+indicativo: si può inserire qualsiasi intero non negativo.
+Con `maximum: "manual"` il campo parte da zero, senza tiro, e resta modificabile
+nell'inventario. Se tutti i contatori associati hanno massimo zero, il beneficio
+è assente. Esaurire gli utilizzi di un contatore non nasconde il beneficio. Il risultato è salvato in
 `initial_uses[counter_id]` sulla voce d'inventario, separato dagli utilizzi
 spesi. Queste copie non vengono aggregate. Le formule senza dadi continuano
 a essere ricalcolate normalmente.

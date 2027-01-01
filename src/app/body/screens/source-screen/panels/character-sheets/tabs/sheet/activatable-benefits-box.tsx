@@ -254,7 +254,7 @@ const i18nContext = {
   empty: { en: "No active capabilities", it: "Nessuna capacità attivabile" },
   free: { en: "Free Actions", it: "Azioni Gratuite" },
   reaction: { en: "Reactions", it: "Reazioni" },
-  multiple: { en: "Counters", it: "Contatori" },
+  multiple: { en: "Various", it: "Vari" },
   recharge: { en: "Recharge", it: "Ricarica" },
   special: { en: "Special Activations", it: "Attivazioni Speciali" },
   unnamed: { en: "Unnamed", it: "Senza nome" },

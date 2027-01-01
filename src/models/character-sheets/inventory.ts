@@ -16,7 +16,7 @@ export const inventoryItemSchema = z
     equipment_id: z.uuid(),
     equipped: z.boolean().default(false),
     id: z.uuid(),
-    initial_uses: z.record(z.uuid(), z.number().int().positive()).optional(),
+    initial_uses: z.record(z.uuid(), z.number().int().nonnegative()).optional(),
     name: z.string().trim().nullable().default(null),
     notes: z.string().default(""),
     quantity: z.number().int().nonnegative().default(1),

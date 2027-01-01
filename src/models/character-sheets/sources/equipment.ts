@@ -43,9 +43,14 @@ export function collectEquipmentBenefits(
     scope.formulas.set("$self.equipped", item.equipped);
     scope.formulas.set("$self.attuned", item.attuned);
     bindCounters(scope, resource.counters, sheet.spent_uses, item.id, item.initial_uses);
+    // A zero initial maximum means absent, not spent. Spent copies must still recharge.
+    const benefits = resource.benefits.filter(
+      ({ counter_ids }) =>
+        !counter_ids?.length || counter_ids.some((id) => scope.counters?.get(id)?.maximum !== "0"),
+    );
     activations.push(
       ...applyBenefits(
-        resource.benefits,
+        benefits,
         {
           grant_path: item.id,
           id: item.id,
