@@ -98,6 +98,7 @@ export default function BenefitEditor({
       />
 
       <BenefitUsageEditor
+        references={references}
         choices={choices}
         activation={activation}
         uses={uses}

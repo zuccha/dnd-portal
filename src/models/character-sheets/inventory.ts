@@ -16,10 +16,12 @@ export const inventoryItemSchema = z
     equipment_id: z.uuid(),
     equipped: z.boolean().default(false),
     id: z.uuid(),
+    initial_uses: z.record(z.uuid(), z.number().int().positive()).optional(),
     name: z.string().trim().nullable().default(null),
     notes: z.string().default(""),
     quantity: z.number().int().nonnegative().default(1),
   })
+  .refine((item) => !item.initial_uses || item.quantity <= 1)
   .refine((item) => !item.attuned || item.quantity === 1)
   .refine((item) => !item.equipped || (item.quantity === 1 && item.container_id === null));
 type InventoryItem = z.infer<typeof inventoryItemSchema>;
@@ -41,6 +43,7 @@ export function mergeInventoryItems(
   for (const item of items) {
     if (
       occupied.has(item.id) ||
+      item.initial_uses ||
       item.attuned ||
       item.equipped ||
       (item.choices && Object.keys(item.choices).length)
@@ -69,7 +72,7 @@ export function mergeInventoryItems(
 export function editInventoryItem(
   items: InventoryItem[],
   id: string,
-  changes: Pick<InventoryItem, "choices" | "name" | "notes">,
+  changes: Pick<InventoryItem, "choices" | "initial_uses" | "name" | "notes">,
   quantity: number,
   splitId: string,
 ): InventoryItem[] {

@@ -1,4 +1,5 @@
 import { benefitSchema, type BenefitData, type Benefit } from "./benefit";
+import { initialUses } from "./benefits/initial-uses";
 import { validChoice } from "./choices/references";
 import { choiceVariables, choiceReferences, resourceTargets } from "./choices/references";
 import { explicitOptions } from "./choices/sources";
@@ -39,6 +40,21 @@ export function isValidFormula(
   } catch {
     return false;
   }
+}
+
+//------------------------------------------------------------------------------
+// Validate Maximum Uses
+//------------------------------------------------------------------------------
+
+export function validMaximumUses(
+  source: string | undefined,
+  choices: Choice[],
+  references?: FormulaReferences,
+) {
+  return (
+    isValidFormula(source, "number", choices) ||
+    (!!references?.["$self.equipped"] && !!initialUses(source))
+  );
 }
 
 //------------------------------------------------------------------------------
@@ -109,7 +125,7 @@ export function validateBenefits(
           !validRechargeFormula(amount, "number", choices) ||
           !validRechargeFormula(condition, "boolean", choices),
       ) ||
-      !isValidFormula(benefit.uses?.maximum, "number", choices) ||
+      !validMaximumUses(benefit.uses?.maximum, choices, references) ||
       !isValidFormula(benefit.condition, "boolean", choices, references)
     )
       return "invalid_benefit";

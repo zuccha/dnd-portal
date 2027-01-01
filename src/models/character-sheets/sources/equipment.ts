@@ -1,3 +1,4 @@
+import { initialUses } from "../benefits/initial-uses";
 import { applyBenefits } from "../benefits/resolve";
 import { resolveChoices } from "../choices/resolve";
 import { equipment } from "../inventory";
@@ -43,7 +44,12 @@ export function collectEquipmentBenefits(
     scope.formulas.set("$self.attuned", item.attuned);
     activations.push(
       ...applyBenefits(
-        resource.benefits,
+        resource.benefits.map((benefit) => {
+          const saved = item.initial_uses?.[benefit.id];
+          if (saved === undefined || !benefit.uses || !initialUses(benefit.uses.maximum))
+            return benefit;
+          return { ...benefit, uses: { ...benefit.uses, maximum: String(saved) } };
+        }),
         {
           grant_path: item.id,
           id: item.id,

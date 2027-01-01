@@ -170,6 +170,7 @@ function Row({
             size="sm"
             w="full"
             label={`${t("quantity")}: ${label}`}
+            max={item.initial_uses ? 1 : undefined}
             readOnly={locked}
             value={quantity}
             onValueChange={onQuantityChange}

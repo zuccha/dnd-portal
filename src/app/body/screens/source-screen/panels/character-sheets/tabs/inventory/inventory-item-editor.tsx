@@ -1,8 +1,9 @@
-import { Dialog, Grid, HStack, Input, Portal, Text, VStack } from "@chakra-ui/react";
+import { Dialog, Grid, HStack, Input, NumberInput, Portal, Text, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import ResourceLinkSearchDialog from "~/app/body/resource-modules/resource-link-search-dialog";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useActiveSourceReferenceResources } from "~/models/catalogue/catalogue";
+import { initialUses } from "~/models/character-sheets/benefits/initial-uses";
 import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import { resolveChoices } from "~/models/character-sheets/choices/resolve";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
@@ -30,7 +31,7 @@ type InventoryItemEditorProps = {
   onSave: (
     values: Pick<
       CharacterSheet["inventory"]["items"][number],
-      "choices" | "equipment_id" | "name" | "notes" | "quantity"
+      "choices" | "equipment_id" | "initial_uses" | "name" | "notes" | "quantity"
     >,
   ) => void;
 };
@@ -53,6 +54,18 @@ export default function InventoryItemEditor({
   const [notes, setNotes] = useState(item?.notes ?? "");
   const [choices, setChoices] = useState<Answers | undefined>(item?.choices);
   const resource = id ? equipment(id, catalogue) : undefined;
+  const [rolls, setRolls] = useState<Record<string, string>>({});
+  const limits =
+    resource?.benefits.flatMap((benefit) => {
+      const limit = initialUses(benefit.uses?.maximum);
+      if (!limit || item?.initial_uses?.[benefit.id] !== undefined) return [];
+      const value = rolls[benefit.id] ?? "";
+      const valid =
+        /^\d+$/.test(value) && Number(value) >= limit.minimum && Number(value) <= limit.maximum;
+      return [
+        { ...limit, id: benefit.id, name: benefit.name[lang] || resource.name[lang], valid, value },
+      ];
+    }) ?? [];
   const answers = resource?.choices.length
     ? resolveChoices(
         resource.choices,
@@ -64,9 +77,9 @@ export default function InventoryItemEditor({
       ).answers
     : [];
   const [amount, setAmount] = useState("1");
-  const quantity = item && item.quantity <= 1 ? item.quantity : Number(amount);
+  const quantity = item && item.quantity <= 1 ? item.quantity : limits.length ? 1 : Number(amount);
   const valid =
-    amount !== "" &&
+    (limits.length > 0 || amount !== "") &&
     Number.isSafeInteger(quantity) &&
     quantity >= 0 &&
     (!item || item.quantity <= 1 || (quantity >= 1 && quantity <= item.quantity));
@@ -115,37 +128,46 @@ export default function InventoryItemEditor({
                         onFilter={(o, q) => normalizeString(o.label).includes(normalizeString(q))}
                         value={id}
                         onValueChange={(next) => {
-                          if (next !== id) setChoices(undefined);
+                          if (next !== id) {
+                            setChoices(undefined);
+                            setRolls({});
+                          }
                           setId(next);
                         }}
                       />
                     </Field>
                     <Field label={t("quantity")}>
-                      <Input
+                      <NumberInput.Root
                         size="sm"
-                        type="number"
                         w={24}
-                        step={1}
-                        aria-invalid={!valid}
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                      />
+                        inputMode="numeric"
+                        invalid={!valid}
+                        readOnly={!!limits.length}
+                        value={limits.length ? "1" : amount}
+                        onValueChange={({ value }) => setAmount(value)}
+                      >
+                        <NumberInput.Control />
+                        <NumberInput.Input pr={6} />
+                      </NumberInput.Root>
                     </Field>
                   </Grid>
                 )}
                 {item && item.quantity > 1 && (
                   <Field label={t("apply")}>
                     <HStack>
-                      <Input
+                      <NumberInput.Root
                         size="sm"
-                        type="number"
                         w={24}
+                        inputMode="numeric"
+                        invalid={!valid}
                         min={1}
                         max={item.quantity}
-                        aria-invalid={!valid}
                         value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                      />
+                        onValueChange={({ value }) => setAmount(value)}
+                      >
+                        <NumberInput.Control />
+                        <NumberInput.Input pr={6} />
+                      </NumberInput.Root>
                       <Text>
                         {t("of")} {item.quantity}
                       </Text>
@@ -160,6 +182,32 @@ export default function InventoryItemEditor({
                     onChange={(e) => setName(e.target.value)}
                   />
                 </Field>
+                {limits.map(({ id, maximum, minimum, name, roll, source, valid, value }) => (
+                  <Field key={id} label={`${name} · ${t("maximum")} (${source})`}>
+                    <HStack w="full">
+                      <NumberInput.Root
+                        size="sm"
+                        flex={1}
+                        inputMode="numeric"
+                        min={minimum}
+                        max={maximum}
+                        invalid={!!value && !valid}
+                        value={value}
+                        onValueChange={({ value }) => setRolls({ ...rolls, [id]: value })}
+                      >
+                        <NumberInput.Control />
+                        <NumberInput.Input pr={6} placeholder={`${minimum}–${maximum}`} />
+                      </NumberInput.Root>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setRolls({ ...rolls, [id]: String(roll()) })}
+                      >
+                        {t("roll")}
+                      </Button>
+                    </HStack>
+                  </Field>
+                ))}
                 <ChoiceFields
                   answers={answers}
                   resources={resources}
@@ -201,15 +249,30 @@ export default function InventoryItemEditor({
                 disabled={
                   !id ||
                   !valid ||
+                  limits.some((limit) => !limit.valid) ||
                   answers.some((a) => a.status === "invalid" || a.status === "incomplete") ||
                   (item &&
+                    !limits.length &&
                     customName === item.name &&
                     notes === item.notes &&
                     choices === item.choices)
                 }
                 onClick={() => {
                   if (!id) return;
-                  onSave({ choices, equipment_id: id, name: customName, notes, quantity });
+                  const initial_uses = limits.length
+                    ? {
+                        ...item?.initial_uses,
+                        ...Object.fromEntries(limits.map(({ id, value }) => [id, Number(value)])),
+                      }
+                    : item?.initial_uses;
+                  onSave({
+                    choices,
+                    equipment_id: id,
+                    initial_uses,
+                    name: customName,
+                    notes,
+                    quantity,
+                  });
                   onClose();
                 }}
               >
@@ -234,10 +297,12 @@ const labels = {
   edit: { en: "Edit inventory item", it: "Modifica voce dell’inventario" },
   empty: { en: "No equipment found", it: "Nessun equipaggiamento trovato" },
   equipment: { en: "Equipment", it: "Equipaggiamento" },
+  maximum: { en: "Max uses", it: "Utilizzi massimi" },
   name: { en: "Custom name", it: "Nome personalizzato" },
   notes: { en: "Notes", it: "Note" },
   of: { en: "of", it: "di" },
   quantity: { en: "Quantity", it: "Quantità" },
+  roll: { en: "Roll", it: "Tira" },
   save: { en: "Save", it: "Salva" },
   search: { en: "Search equipment...", it: "Cerca equipaggiamento..." },
   title: { en: "Add equipment", it: "Aggiungi equipaggiamento" },

@@ -299,7 +299,7 @@ export default function CharacterInventoryPanel({
               character={character}
               item={editingItem}
               onClose={() => setEditingItemId(undefined)}
-              onSave={({ name, notes, quantity, choices }) => {
+              onSave={({ choices, initial_uses, name, notes, quantity }) => {
                 const splitId = createUuid();
                 onChange((sheet) => ({
                   ...sheet,
@@ -308,7 +308,7 @@ export default function CharacterInventoryPanel({
                     items: editInventoryItem(
                       sheet.inventory.items,
                       editingItem.id,
-                      { choices, name, notes },
+                      { choices, initial_uses, name, notes },
                       quantity,
                       splitId,
                     ),

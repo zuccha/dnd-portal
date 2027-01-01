@@ -11,7 +11,11 @@ import {
 import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { diceFormulaSchema } from "~/models/character-sheets/contribution";
-import { isValidFormula, validRechargeFormula } from "~/models/character-sheets/validate-benefits";
+import type { FormulaReferences } from "~/models/character-sheets/formula";
+import {
+  validMaximumUses,
+  validRechargeFormula,
+} from "~/models/character-sheets/validate-benefits";
 import Select from "~/ui/select";
 import TimeInput from "~/ui/time-input";
 import FormulaInput from "./formula-input";
@@ -22,6 +26,7 @@ import FormulaInput from "./formula-input";
 
 type BenefitUsageEditorProps = Pick<Benefit, "activation" | "uses"> & {
   choices: Choice[];
+  references?: FormulaReferences;
   onChange: (patch: Partial<Benefit>) => void;
 };
 
@@ -32,6 +37,7 @@ type BenefitUsageEditorProps = Pick<Benefit, "activation" | "uses"> & {
 export default function BenefitUsageEditor({
   activation,
   choices,
+  references,
   uses,
   onChange,
 }: BenefitUsageEditorProps) {
@@ -77,7 +83,7 @@ export default function BenefitUsageEditor({
             size="xs"
             aria-label={t("maximum")}
             placeholder={t("maximum")}
-            aria-invalid={!isValidFormula(uses?.maximum, "number", choices)}
+            aria-invalid={!validMaximumUses(uses?.maximum, choices, references)}
             value={uses?.maximum ?? ""}
             onValueChange={(maximum) => updateUses(maximum, rules)}
           />

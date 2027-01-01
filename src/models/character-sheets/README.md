@@ -202,6 +202,15 @@ precedenti per questi ID restano invariate. Le operazioni sono `resistance`, `vu
 Per annullare una difesa ereditata, aggiungere un contributo `revoke` in
 `custom`. Rimuovendolo torna a valere la difesa precedente.
 
+## Utilizzi iniziali dell'equipaggiamento
+
+Solo per l'equipaggiamento, `uses.maximum` accetta anche `NdM` con un eventuale
+bonus o malus intero (es. `1d6 + 4`, minimo possibile 1). Il giocatore tira
+o inserisce il totale quando aggiunge la copia. Il risultato è salvato in
+`initial_uses[benefit_id]` sulla voce d'inventario, separato dagli utilizzi
+spesi. Queste copie non vengono aggregate. Le formule senza dadi continuano
+a essere ricalcolate normalmente.
+
 ## Ricarica dei benefici
 
 `uses.recharge` elenca gli eventi che recuperano utilizzi. Una lista vuota

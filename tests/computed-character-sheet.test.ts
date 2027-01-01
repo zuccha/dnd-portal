@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { benefitSchema } from "../src/models/character-sheets/benefit.ts";
+import { initialUses } from "../src/models/character-sheets/benefits/initial-uses.ts";
 import { characterSheetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import { computeCharacterSheet } from "../src/models/character-sheets/computed-character-sheet.ts";
+import { mergeInventoryItems } from "../src/models/character-sheets/inventory.ts";
 import {
   equipmentSelfReferences,
   validateBenefitList,
@@ -916,4 +918,50 @@ test("background feat warnings follow active choices and disappear on revocation
   character.custom.pop();
   character.feat_choices[path] = { [choice.id]: ["stealth"] };
   assert.deepEqual(issues(), []);
+});
+
+test("equipment use rolls survive serialization and stay separate per copy", () => {
+  const maximum = "1d6 + 4";
+  const limit = initialUses(maximum)!;
+  assert.equal(limit.minimum, 5);
+  assert.equal(limit.maximum, 10);
+  const rolled = limit.roll();
+  assert.ok(rolled >= 5 && rolled <= 10);
+  assert.equal(initialUses("1d6 - 1"), undefined);
+  const equipment_id = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const benefit = benefitSchema.parse({
+    activation: { type: "action" },
+    contributions: [],
+    id,
+    name: { en: "Dust" },
+    uses: { maximum, recharge: [] },
+  });
+  const data = { benefits: [benefit], choices: [] };
+  assert.equal(validateBenefitList(data, equipmentSelfReferences), undefined);
+  assert.equal(validateBenefitList(data), "invalid_benefit");
+  const catalogue = {
+    item: new Map([[equipment_id, { ...data, kind: "item" }]]),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const items = [rolled, 7].map((value) => ({
+    equipment_id,
+    id: crypto.randomUUID(),
+    initial_uses: { [id]: value },
+  }));
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    inventory: { items },
+    spent_uses: { [`${items[0]!.id}/${id}`]: 2 },
+  });
+  assert.equal(mergeInventoryItems(input.inventory.items).length, 2);
+  for (const copy of [input, characterSheetSchema.parse(JSON.parse(JSON.stringify(input)))]) {
+    const result = computeCharacterSheet(copy, catalogue);
+    assert.deepEqual(
+      result.activatable_benefits.map((b) => [b.maximum, b.spent]),
+      [
+        [rolled, 2],
+        [7, 0],
+      ],
+    );
+  }
 });
