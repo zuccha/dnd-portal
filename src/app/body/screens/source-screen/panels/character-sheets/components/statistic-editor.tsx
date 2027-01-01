@@ -27,6 +27,10 @@ import type { ContributionOrigin } from "~/models/character-sheets/contribution"
 import { computeDefenses } from "~/models/character-sheets/contributions/defenses";
 import { proficiencyText } from "~/models/character-sheets/contributions/proficiencies";
 import {
+  isSpeedExemption,
+  isSpeedExemptionEntry,
+} from "~/models/character-sheets/contributions/speed";
+import {
   operationsFor,
   sizeContributionOptions,
   withOperation,
@@ -92,7 +96,7 @@ export default function StatisticEditor({
         ? alignments
         : null;
   const defenses = target === "defenses";
-  const nonNumeric = !!(traitOptions || proficiency || defenses);
+  const nonNumeric = !!(traitOptions || proficiency || defenses || isSpeedExemption(target));
   const operations = defenses ? [] : operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
   const [custom, setCustom] = useState(character.custom);
@@ -153,7 +157,8 @@ export default function StatisticEditor({
     return t(origin.kind);
   }
 
-  function displayValue(value: number | string | I18nString, key?: string) {
+  function displayValue(value: boolean | number | string | I18nString, key?: string) {
+    if (typeof value === "boolean") return t(value ? "enabled" : "disabled");
     if (typeof value === "object") return proficiencyText(value, lang) || "—";
     if (proficiency) {
       const options =
@@ -171,7 +176,9 @@ export default function StatisticEditor({
   function result(
     entry: NonNullable<ReturnType<typeof previewStatistic>>["contributions"][number],
   ) {
-    const amount = ("applied_amount" in entry ? entry.applied_amount : undefined) ?? entry.value;
+    const amount =
+      ("applied_amount" in entry ? entry.applied_amount : undefined) ??
+      ("value" in entry ? entry.value : entry.operation === "grant");
     function valueLabel() {
       if (
         "target" in entry &&
@@ -540,7 +547,7 @@ export default function StatisticEditor({
                                       />
                                     )}
                                   </Grid>
-                                  {(!("value" in entry) ||
+                                  {((!("value" in entry) && !isSpeedExemptionEntry(entry)) ||
                                     entry.target === "damage_defenses" ||
                                     entry.target === "condition_defenses") && (
                                     <VStack align="stretch" gap={1}>
@@ -607,6 +614,18 @@ export default function StatisticEditor({
                             operation: "resistance",
                             target: "damage_defenses",
                             value: "",
+                          },
+                        ]);
+                        return;
+                      }
+                      if (isSpeedExemption(target)) {
+                        setCustom([
+                          ...custom,
+                          {
+                            description: "",
+                            id,
+                            operation: preview?.value ? "revoke" : "grant",
+                            target,
                           },
                         ]);
                         return;
@@ -719,6 +738,8 @@ function previewStatistic(
           target === "carrying_capacity.size" ? computed.carrying_capacity.size : computed[target],
       };
     }
+    if (isSpeedExemption(target))
+      return { ...resolved.speedFlags[target], advantage: undefined, dice: "" };
     return resolved.resultFor(target);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Circular dependency:"))
@@ -734,6 +755,8 @@ function previewStatistic(
 const labels = {
   condition_defenses: { en: "All conditions", it: "Tutte le condizioni" },
   damage_defenses: { en: "All damage", it: "Tutti i danni" },
+  disabled: { en: "No", it: "No" },
+  enabled: { en: "Yes", it: "Sì" },
   defenses: { en: "Defenses", it: "Difese" },
   except: { en: "except", it: "tranne" },
   immunity: { en: "Immunity", it: "Immunità" },

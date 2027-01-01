@@ -6,6 +6,7 @@ import {
 import { conditionalGroups, type RegisterTarget } from "../contributions/conditions";
 import { registerProficiencies } from "../contributions/proficiencies";
 import { resolveRoll } from "../contributions/roll";
+import { registerSpeedExemptions } from "../contributions/speed";
 import {
   computeAlignment,
   defaultCarryingSize,
@@ -103,7 +104,7 @@ function insertEquipment<T extends StatisticContribution>(entries: T[], addition
 
 export function resolveStatistics(
   sheet: CharacterSheet,
-  { groups, traits, proficiencies, armor }: ReturnType<typeof collectContributions>,
+  { groups, traits, proficiencies, armor, exemptions }: ReturnType<typeof collectContributions>,
   catalogue?: SheetCatalogue,
 ) {
   const compiled = new Map<string, CompiledFormula>();
@@ -122,6 +123,7 @@ export function resolveStatistics(
   const register: RegisterTarget = (key, conditions, resolve, extra = []) => {
     graph[key] = { references: [...dependencies(conditions), ...extra], resolve };
   };
+  const speedFlags = registerSpeedExemptions(exemptions, values, register);
   const computedProficiencies = registerProficiencies(proficiencies, values, register, catalogue);
 
   for (const { maximum, variable } of Object.values(statistics)) {
@@ -203,6 +205,7 @@ export function resolveStatistics(
   return {
     proficiencies: computedProficiencies,
     resultFor,
+    speedFlags,
     traits: {
       alignment: resolvedTraits.alignment,
       carrying_capacity: { size: resolvedTraits.carrying },

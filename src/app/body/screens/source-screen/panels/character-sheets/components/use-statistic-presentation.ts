@@ -2,10 +2,12 @@ import { useContributionTargets } from "~/app/body/resource-modules/benefits/use
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatCm } from "~/measures/distance";
 import { useFormatGrams } from "~/measures/weight";
+import { isSpeedExemption } from "~/models/character-sheets/contributions/speed";
 import { equipmentLabels } from "~/models/character-sheets/equipment-variables";
 import { FormulaError } from "~/models/character-sheets/formula";
 import { readMeasurement } from "~/models/character-sheets/formulas/parser";
 import { tokenize } from "~/models/character-sheets/formulas/tokenizer";
+import { speedExemptions } from "~/models/character-sheets/statistics/definitions";
 import {
   statistics,
   type CharacterStatistic,
@@ -27,7 +29,10 @@ export function useStatisticPresentation(target: EditableStatistic, formal: bool
   const abilityName = useTranslateCreatureAbilityShort(lang);
   const { variable, measure } = isStatistic(target)
     ? statistics[target]
-    : { variable: undefined, measure: undefined };
+    : {
+        variable: isSpeedExemption(target) ? speedExemptions[target] : undefined,
+        measure: undefined,
+      };
   const formatDistance = useFormatCm();
   const formatWeight = useFormatGrams();
   let title = variable ?? target;
@@ -38,6 +43,7 @@ export function useStatisticPresentation(target: EditableStatistic, formal: bool
       for (const field of item.fields) {
         const key = field.value;
         if (!isStatistic(key)) {
+          if (isSpeedExemption(key)) names.set(speedExemptions[key], item.label);
           if (key === target)
             title =
               key === "carrying_capacity.size" ? `${group.label} · ${item.label}` : item.label;

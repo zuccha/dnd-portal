@@ -52,7 +52,7 @@ export function applyArmor({ worn }: ReturnType<typeof collectArmor>, apply: App
     if (requirements.length) {
       apply(
         {
-          condition: requirements.join(" || "),
+          condition: `!@ignore_armor_penalty && (${requirements.join(" || ")})`,
           formula: "-3m",
           operation: "add",
           target: "speed.walk",

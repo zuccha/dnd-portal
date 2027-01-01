@@ -4,6 +4,7 @@ import { characterDefenseSchema, type ContributionWithTarget } from "../characte
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema, statistics } from "../statistics/definitions";
 import { standardCurrencies } from "./currencies";
+import { isSpeedExemption, isSpeedExemptionEntry, speedExemptionSchema } from "./speed";
 
 //------------------------------------------------------------------------------
 // Value Targets
@@ -62,6 +63,7 @@ export const contributionTargets = [
   "currencies" as const,
   "spells" as const,
   ...characterStatisticSchema.options,
+  ...speedExemptionSchema.shape.target.options,
   ...(Object.keys(initialValues) as ValueContribution["target"][]),
 ];
 
@@ -81,6 +83,7 @@ function isValueTarget(
 export function operationsFor(target: BenefitContribution["target"]): string[] {
   if (target === "size" || target === "carrying_capacity.size")
     return ["set", "increase", "decrease"];
+  if (isSpeedExemption(target)) return ["grant", "revoke"];
   if (target === "currencies") return ["grant", "alter", "revoke"];
   if (target === "spells" || target === "feats") return ["grant"];
   if (isValueTarget(target)) {
@@ -119,6 +122,7 @@ export function withTarget(
 ): BenefitContribution {
   const { circumstance, condition } = entry;
   if (target === entry.target) return entry;
+  if (isSpeedExemption(target)) return { circumstance, condition, operation: "grant", target };
   if (target === "currencies")
     return { circumstance, condition, operation: "alter", target, value: standardCurrencies[0]! };
   if (target === "spells")
@@ -147,6 +151,7 @@ export function withTarget(
 
 export function withOperation(entry: BenefitContribution, operation: string): BenefitContribution {
   if (entry.operation === operation || entry.target === "spells") return entry;
+  if (isSpeedExemptionEntry(entry)) return benefitContributionSchema.parse({ ...entry, operation });
   if (entry.target === "size" || entry.target === "carrying_capacity.size") {
     const { target, condition, circumstance } = entry;
     if (operation === "increase" || operation === "decrease")

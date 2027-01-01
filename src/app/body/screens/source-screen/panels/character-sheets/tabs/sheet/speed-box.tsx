@@ -31,11 +31,18 @@ export default function SpeedBox({ editor, speed }: SpeedBoxProps) {
           editor={editor}
           title={t("speed")}
           format={format}
-          items={(["walk", ...additionalSpeeds] as const).map((kind) => ({
-            label: t(kind),
-            statistic: speed[kind],
-            target: `speed.${kind}`,
-          }))}
+          items={[
+            ...(["walk", ...additionalSpeeds] as const).map((kind) => ({
+              label: t(kind),
+              statistic: speed[kind],
+              target: `speed.${kind}` as const,
+            })),
+            ...(["ignore_armor_penalty", "ignore_encumbrance_penalty"] as const).map((kind) => ({
+              label: t(kind),
+              statistic: { ...speed[kind], value: t(speed[kind].value ? "enabled" : "disabled") },
+              target: `speed.${kind}` as const,
+            })),
+          ]}
         />
       }
       title={t("speed")}
@@ -83,6 +90,13 @@ const additionalSpeeds = ["fly", "swim", "climb", "burrow"] as const;
 //------------------------------------------------------------------------------
 
 const i18nContext = {
+  ignore_armor_penalty: { en: "Ignore Armor Penalty", it: "Ignora Penalità da Armatura" },
+  ignore_encumbrance_penalty: {
+    en: "Ignore Encumbrance Penalty",
+    it: "Ignora Penalità da Sovraccarico",
+  },
+  disabled: { en: "No", it: "No" },
+  enabled: { en: "Yes", it: "Sì" },
   burrow: { en: "Burrow", it: "Scavo" },
   climb: { en: "Climb", it: "Scalata" },
   fly: { en: "Fly", it: "Volo" },

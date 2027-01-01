@@ -24,6 +24,12 @@ con valore predefinito 900. `@fly_speed`, `@swim_speed`, `@climb_speed` e
 `@burrow_speed` partono da 0. Per volare alla stessa velocità con cui si cammina,
 usare `@speed` come formula per `speed.fly`.
 
+`speed.ignore_armor_penalty` e `speed.ignore_encumbrance_penalty` espongono
+`@ignore_armor_penalty` e `@ignore_encumbrance_penalty`. Partono da `false`:
+vale l’ultimo `grant` (vero) o `revoke` (falso) con condizione soddisfatta.
+Il primo esclude solo la penalità per requisiti dell’armatura non soddisfatti.
+Il secondo è disponibile nelle formule, senza penalità automatica da sovraccarico.
+
 I raggi dei sensi (`@darkvision`, `@tremorsense`, `@blindsight` e `@truesight`)
 sono in centimetri e partono da 0. Per esempio, una contribution su
 `senses.darkvision` con formula `1800` assegna 18 m di Scurovisione.

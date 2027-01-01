@@ -1,6 +1,7 @@
 import { applyBenefits, resolvedBenefits } from "../benefits/resolve";
 import { resolveChoices, type ResolvedChoice } from "../choices/resolve";
 import { standardCurrencies, type CurrencyContribution } from "../contributions/currencies";
+import { isSpeedExemptionEntry, type SpeedExemption } from "../contributions/speed";
 import { statistics } from "../statistics/definitions";
 import { defaultContributions } from "../statistics/resolve";
 import { applyArmor, collectArmor } from "./armor";
@@ -60,6 +61,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const activeFeats = new Set<string>();
   const featUses: ReturnType<typeof applyBenefits> = [];
   const groups = defaultContributions();
+  const exemptions: (SpeedExemption & { origin: ContributionOrigin })[] = [];
   const spells: (SpellContribution & { origin: ContributionOrigin })[] = [];
   const currencies: (CurrencyContribution & { origin: ContributionOrigin })[] = [];
   const defenses: (DefenseContribution & { origin: ContributionOrigin })[] = [];
@@ -72,7 +74,9 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     minimumLevel = 1,
     grantedLevel?: number | null,
   ) {
-    if (!("value" in entry)) {
+    if (isSpeedExemptionEntry(entry)) {
+      exemptions.push({ ...entry, origin });
+    } else if (!("value" in entry)) {
       const { target, ...definition } = entry;
       groups[statistics[target].variable]!.push({ ...definition, origin });
     } else if (entry.target === "currencies") {
@@ -175,6 +179,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
     defenses,
     feats,
     groups,
+    exemptions,
     proficiencies,
     spells,
     traits,

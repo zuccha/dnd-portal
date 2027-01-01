@@ -135,11 +135,23 @@ export const rollTargetSchema = characterStatisticSchema.refine(
   (target) => !!statistics[target].roll,
 );
 //------------------------------------------------------------------------------
+// Speed Exemption Targets
+//------------------------------------------------------------------------------
+
+export const speedExemptions = {
+  "speed.ignore_armor_penalty": "@ignore_armor_penalty",
+  "speed.ignore_encumbrance_penalty": "@ignore_encumbrance_penalty",
+} as const;
+
+//------------------------------------------------------------------------------
 // Allowed Variables
 //------------------------------------------------------------------------------
 
 export const allowedStatisticReferences = {
   ...equipmentReferences,
+  ...Object.fromEntries(
+    Object.values(speedExemptions).map((variable) => [variable, "boolean" as const]),
+  ),
   ...illuminationReferences,
   ...Object.fromEntries(
     [

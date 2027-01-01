@@ -87,6 +87,12 @@ export type ComputedCharacterSheet = ReturnType<typeof resolveStatistics>["trait
     burrow: ComputedStatistic;
     climb: ComputedStatistic;
     fly: ComputedStatistic;
+    ignore_armor_penalty: ReturnType<
+      typeof resolveStatistics
+    >["speedFlags"]["speed.ignore_armor_penalty"];
+    ignore_encumbrance_penalty: ReturnType<
+      typeof resolveStatistics
+    >["speedFlags"]["speed.ignore_encumbrance_penalty"];
     swim: ComputedStatistic;
     walk: ComputedStatistic;
   };
@@ -126,6 +132,7 @@ function buildComputedCharacterSheet(
   {
     proficiencies,
     resultFor,
+    speedFlags,
     traits: computedTraits,
     values,
   }: ReturnType<typeof resolveStatistics>,
@@ -223,6 +230,8 @@ function buildComputedCharacterSheet(
       burrow: resultFor("speed.burrow"),
       climb: resultFor("speed.climb"),
       fly: resultFor("speed.fly"),
+      ignore_armor_penalty: speedFlags["speed.ignore_armor_penalty"],
+      ignore_encumbrance_penalty: speedFlags["speed.ignore_encumbrance_penalty"],
       swim: resultFor("speed.swim"),
       walk: resultFor("speed.walk"),
     },

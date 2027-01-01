@@ -4,6 +4,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import { proficiencyTextSchema } from "~/models/character-sheets/character-sheet";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { isSpeedExemptionEntry } from "~/models/character-sheets/contributions/speed";
 import {
   operationsFor,
   withTarget,
@@ -188,7 +189,7 @@ export default function ContributionEditor({
           value={value.circumstance}
           onChange={(circumstance) => onChange({ ...value, circumstance })}
         />
-        {(!("value" in value) ||
+        {((!("value" in value) && !isSpeedExemptionEntry(value)) ||
           value.target === "damage_defenses" ||
           value.target === "condition_defenses") && (
           <Checkbox

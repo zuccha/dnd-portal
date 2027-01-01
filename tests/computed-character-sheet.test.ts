@@ -24,6 +24,47 @@ const sheet = characterSheetSchema.parse({
   source_id: crypto.randomUUID(),
 });
 
+test("speed exemptions respect conditions and revocations without clearing other penalties", () => {
+  const equipment_id = crypto.randomUUID();
+  const armor = {
+    armor_class_modifier: 0,
+    base_armor_class: 16,
+    kind: "armor",
+    required_str: 15,
+    type: "heavy",
+  };
+  const catalogue = { armor: new Map([[equipment_id, armor]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const input = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "12m", operation: "set_base", target: "speed.walk" },
+      { formula: "-1m", operation: "add", target: "speed.walk" },
+      {
+        condition: "@ignore_encumbrance_penalty",
+        operation: "grant",
+        target: "speed.ignore_armor_penalty",
+      },
+    ],
+    inventory: { items: [{ equipment_id, equipped: true, id: crypto.randomUUID() }] },
+  });
+  const speed = () => computeCharacterSheet(input, catalogue).speed;
+  assert.equal(speed().ignore_encumbrance_penalty.value, false);
+  assert.equal(speed().walk.value, 800);
+  input.base.push({ operation: "grant", target: "speed.ignore_encumbrance_penalty" });
+  assert.equal(speed().walk.value, 1100);
+  input.custom.push({
+    description: "",
+    id: crypto.randomUUID(),
+    operation: "revoke",
+    target: "speed.ignore_armor_penalty",
+  });
+  assert.equal(speed().walk.value, 800);
+  assert.equal(speed().ignore_encumbrance_penalty.value, true);
+  assert.equal(speed().ignore_armor_penalty.contributions.at(-1)?.origin.kind, "custom");
+});
+
 test("background contributions follow the active background and preserve expertise", () => {
   const id = crypto.randomUUID();
   const feat = crypto.randomUUID();

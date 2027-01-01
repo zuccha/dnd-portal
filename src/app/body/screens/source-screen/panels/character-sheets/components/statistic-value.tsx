@@ -7,6 +7,7 @@ import type {
   ProficiencyContribution,
 } from "~/models/character-sheets/character-sheet";
 import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import type { SpeedExemption } from "~/models/character-sheets/contributions/speed";
 import type {
   ProficiencyLevel,
   ProficiencyTarget,
@@ -131,5 +132,6 @@ export type StatisticControls = {
 export type EditableStatistic =
   | "defenses"
   | CharacterStatistic
+  | SpeedExemption["target"]
   | TraitContribution["target"]
   | Extract<ProficiencyContribution["target"], `proficiencies.${string}_ids`>;

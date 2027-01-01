@@ -2,6 +2,7 @@ import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { BenefitContribution } from "~/models/character-sheets/benefit";
 import { choiceReferences } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { isSpeedExemption } from "~/models/character-sheets/contributions/speed";
 import { contributionTargets } from "~/models/character-sheets/contributions/targets";
 import { statistics } from "~/models/character-sheets/statistics/definitions";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
@@ -122,7 +123,9 @@ export function groupContributionTargets(
   return Array.from(groups, ([group, entries]) => {
     const items = [...entries.values()].sort(
       (a, b) =>
-        Number(b.value.includes(".all.")) - Number(a.value.includes(".all.")) || compare(a, b),
+        Number(b.value.includes(".all.")) - Number(a.value.includes(".all.")) ||
+        Number(isSpeedExemption(a.value)) - Number(isSpeedExemption(b.value)) ||
+        compare(a, b),
     );
     for (const item of items) {
       item.fields.sort(compare);
@@ -186,6 +189,11 @@ const i18nContext = {
   senses: { en: "Senses", it: "Sensi" },
   size: { en: "Size", it: "Taglia" },
   skills: { en: "Skill", it: "Abilità" },
+  ignore_armor_penalty: { en: "Ignore Armor Penalty", it: "Ignora Penalità da Armatura" },
+  ignore_encumbrance_penalty: {
+    en: "Ignore Encumbrance Penalty",
+    it: "Ignora Penalità da Sovraccarico",
+  },
   speed: { en: "Speed", it: "Velocità" },
   spell: { en: "Spell", it: "Incantesimo" },
   swim: { en: "Swim", it: "Nuoto" },
