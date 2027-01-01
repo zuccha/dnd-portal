@@ -3,10 +3,16 @@ import { LinkIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
+import { formatBenefitText } from "~/models/resources/describe-benefits";
 import { armorStore } from "~/models/resources/equipment/armors/armor-store";
+import type { Equipment } from "~/models/resources/equipment/equipment";
 import { itemStore } from "~/models/resources/equipment/items/item-store";
 import { toolStore } from "~/models/resources/equipment/tools/tool-store";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
+import {
+  localizeResourceText,
+  type ResourceLocalizationContext,
+} from "~/models/resources/localized-resource";
 import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import { useTranslateEquipmentArea } from "~/models/types/equipment-area";
 import type { Palette } from "~/utils/palette";
@@ -14,6 +20,7 @@ import { equipmentIcon } from "../../components/equipment-area-icons";
 import SheetDescription from "../../components/sheet-description";
 import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import SheetNumberInput from "../../components/sheet-number-input";
+import { useChoiceText } from "../../use-choice-text";
 import InventoryItemMenu from "./inventory-item-menu";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -46,52 +53,16 @@ type InventoryItemRowProps = {
 export default function InventoryItemRow(props: InventoryItemRowProps) {
   switch (props.item.resource?.kind) {
     case "armor":
-      return <ArmorRow {...props} />;
+      return <ArmorRow {...props} equipment={props.item.resource} />;
     case "weapon":
-      return <WeaponRow {...props} />;
+      return <WeaponRow {...props} equipment={props.item.resource} />;
     case "item":
-      return <ItemRow {...props} />;
+      return <ItemRow {...props} equipment={props.item.resource} />;
     case "tool":
-      return <ToolRow {...props} />;
+      return <ToolRow {...props} equipment={props.item.resource} />;
     default:
       return <Row {...props} />;
   }
-}
-
-//------------------------------------------------------------------------------
-// Armor Row
-//------------------------------------------------------------------------------
-
-function ArmorRow(props: InventoryItemRowProps) {
-  const resource = useArmor(props.item.equipment_id);
-  return <Row {...props} resource={resource} />;
-}
-
-//------------------------------------------------------------------------------
-// Weapon Row
-//------------------------------------------------------------------------------
-
-function WeaponRow(props: InventoryItemRowProps) {
-  const resource = useWeapon(props.item.equipment_id);
-  return <Row {...props} resource={resource} />;
-}
-
-//------------------------------------------------------------------------------
-// Item Row
-//------------------------------------------------------------------------------
-
-function ItemRow(props: InventoryItemRowProps) {
-  const resource = useItem(props.item.equipment_id);
-  return <Row {...props} resource={resource} />;
-}
-
-//------------------------------------------------------------------------------
-// Tool Row
-//------------------------------------------------------------------------------
-
-function ToolRow(props: InventoryItemRowProps) {
-  const resource = useTool(props.item.equipment_id);
-  return <Row {...props} resource={resource} />;
 }
 
 //------------------------------------------------------------------------------
@@ -309,13 +280,45 @@ function equipmentDetails(resource: LocalizedEquipment) {
 }
 
 //------------------------------------------------------------------------------
-// Equipment Hooks
+// Equipment Rows
 //------------------------------------------------------------------------------
 
-const { useLocalizedResource: useArmor } = armorStore;
-const { useLocalizedResource: useItem } = itemStore;
-const { useLocalizedResource: useTool } = toolStore;
-const { useLocalizedResource: useWeapon } = weaponStore;
+function createEquipmentRow<E extends Equipment, C extends ResourceLocalizationContext>({
+  localizeResource,
+  useLocalizationContext,
+}: {
+  localizeResource: (equipment: E, context: C) => LocalizedEquipment;
+  useLocalizationContext: (equipment: E) => C;
+}) {
+  return function EquipmentRow({ equipment, ...props }: InventoryItemRowProps & { equipment: E }) {
+    const context = useLocalizationContext(equipment);
+    const interpolate = useChoiceText(context.lang);
+    const { answers, benefits } = props.item;
+    const benefitText =
+      props.open && benefits
+        ? interpolate(
+            formatBenefitText(
+              localizeResourceText(equipment.description, context),
+              benefits,
+              equipment.choices,
+              context,
+              answers,
+            ),
+            answers,
+          )
+        : undefined;
+    return <Row {...props} resource={localizeResource(equipment, { ...context, benefitText })} />;
+  };
+}
+
+//------------------------------------------------------------------------------
+// Row Components
+//------------------------------------------------------------------------------
+
+const ArmorRow = createEquipmentRow(armorStore);
+const ItemRow = createEquipmentRow(itemStore);
+const ToolRow = createEquipmentRow(toolStore);
+const WeaponRow = createEquipmentRow(weaponStore);
 
 //------------------------------------------------------------------------------
 // Translations

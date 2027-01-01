@@ -2,11 +2,10 @@ import { creatureAbilities } from "../../types/creature-ability";
 import { creatureSkills } from "../../types/creature-skill";
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
-import { evaluateConditions } from "../contributions/conditions";
+import { bindVariants } from "./description";
 import { matchesOption } from "./list";
 import type { Benefit, BenefitContribution } from "../benefit";
 import type { ContributionOrigin } from "../contribution";
-import type { FormulaValue } from "../formula";
 import type { ApplyContribution } from "../sources/collect";
 
 //------------------------------------------------------------------------------
@@ -141,35 +140,4 @@ export function resolvedBenefits(entries: Benefit[], scope: ChoiceScope) {
       id: b.id,
       name: b.name,
     }));
-}
-
-//------------------------------------------------------------------------------
-// Bind Description Variants
-//------------------------------------------------------------------------------
-
-function bindVariants(benefit: Benefit, scope: ChoiceScope) {
-  return benefit.description_variants
-    ?.filter((variant) =>
-      Object.values(variant.description).every((text) => {
-        const references = (text ?? "").matchAll(/\[\[#(\w+)/g);
-        return Array.from(references).every(([, key]) =>
-          scope.answers.some((answer) => answer.choice.key === key && answer.status === "complete"),
-        );
-      }),
-    )
-    .map((variant) => ({ ...variant, condition: bindFormula(variant.condition, scope)! }));
-}
-
-//------------------------------------------------------------------------------
-// Resolve Benefit Description
-//------------------------------------------------------------------------------
-
-export function resolveBenefitDescription(
-  entry: Pick<Benefit, "description" | "description_variants">,
-  values: Record<string, FormulaValue>,
-) {
-  return (
-    evaluateConditions(entry.description_variants ?? [], values).find((v) => v.status === "applied")
-      ?.description ?? entry.description
-  );
 }

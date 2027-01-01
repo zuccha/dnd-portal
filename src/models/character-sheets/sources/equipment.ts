@@ -23,14 +23,10 @@ export function collectEquipmentBenefits(
     containers.filter((container) => !container.carried).map((container) => container.id),
   );
   const activations: ReturnType<typeof applyBenefits> = [];
+  const scopes = new Map<string, ReturnType<typeof resolveChoices>>();
   for (const item of items) {
-    if (!item.quantity) continue;
     const resource = equipment(item.equipment_id, catalogue);
     if (!resource?.benefits?.length) continue;
-    // Walk the saved hierarchy even if an intermediate container is missing from the catalogue.
-    let parent = item.container_id;
-    while (parent && parents.has(parent)) parent = parents.get(parent)!;
-    if (parent && stored.has(parent)) continue;
 
     const scope = resolveChoices(
       resource.choices,
@@ -43,6 +39,13 @@ export function collectEquipmentBenefits(
     scope.formulas.set("$self.equipped", item.equipped);
     scope.formulas.set("$self.attuned", item.attuned);
     bindCounters(scope, resource.counters, sheet.spent_uses, item.id, item.initial_uses);
+    // Stored items still need their own choices for the inventory description.
+    scopes.set(item.id, scope);
+    if (!item.quantity) continue;
+    let parent = item.container_id;
+    while (parent && parents.has(parent)) parent = parents.get(parent)!;
+    if (parent && stored.has(parent)) continue;
+
     // A zero initial maximum means absent, not spent. Spent copies must still recharge.
     const benefits = resource.benefits.filter(
       ({ counter_ids }) =>
@@ -61,5 +64,5 @@ export function collectEquipmentBenefits(
       ),
     );
   }
-  return activations;
+  return { activations, scopes };
 }

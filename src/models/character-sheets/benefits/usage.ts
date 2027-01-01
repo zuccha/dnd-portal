@@ -1,7 +1,7 @@
 import { evaluateConditions } from "../contributions/conditions";
 import { compileFormula, compileRechargeAmount } from "../formula";
 import { allowedStatisticReferences } from "../statistics/definitions";
-import { resolveBenefitDescription } from "./resolve";
+import { resolveBenefitDescription } from "./description";
 import type { Counter, Recharge, RechargeEvent } from "../benefit";
 import type { CharacterSheet } from "../character-sheet";
 import type { FormulaValue } from "../formula";

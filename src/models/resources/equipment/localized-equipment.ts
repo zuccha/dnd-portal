@@ -52,6 +52,7 @@ export type LocalizedEquipment<E extends Equipment> = z.infer<
 //------------------------------------------------------------------------------
 
 export type EquipmentLocalizationContext = ResourceLocalizationContext & {
+  benefitText?: string;
   formatCost: ReturnType<typeof useFormatCp>;
   formatWeight: ReturnType<typeof useFormatGrams>;
   translateRarity: (value: Equipment["rarity"]) => string;
@@ -119,12 +120,13 @@ export function localizeEquipment<E extends Equipment>(
     ...localizedResource,
     description: formatDescription(
       attunement,
-      describeBenefits(
-        localizedResource.description,
-        equipment.benefits,
-        equipment.choices,
-        context,
-      ),
+      context.benefitText ??
+        describeBenefits(
+          localizedResource.description,
+          equipment.benefits,
+          equipment.choices,
+          context,
+        ),
     ),
 
     attunement: {

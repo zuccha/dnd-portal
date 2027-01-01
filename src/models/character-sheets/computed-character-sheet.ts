@@ -1,6 +1,6 @@
 import type { EquipmentArea } from "~/models/types/equipment-area";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
-import { resolveBenefitDescription } from "./benefits/resolve";
+import { resolveBenefitDescription } from "./benefits/description";
 import { computeActivatableBenefits } from "./benefits/usage";
 import { choiceIssues } from "./choices/issues";
 import { evaluateConditions } from "./contributions/conditions";
@@ -125,6 +125,7 @@ function buildComputedCharacterSheet(
     classes,
     currencies,
     defenses,
+    equipmentScopes,
     feats,
     spells,
     activatableBenefits,
@@ -161,7 +162,7 @@ function buildComputedCharacterSheet(
     (grant) => grant.status === "applied",
   );
   const coins = computeCurrencies(currencies, values, sheet.inventory);
-  const inventory = computeInventoryItems(sheet.inventory, catalogue);
+  const inventory = computeInventoryItems(sheet.inventory, catalogue, equipmentScopes, values);
 
   return {
     abilities: {

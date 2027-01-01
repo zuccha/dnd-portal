@@ -1,8 +1,11 @@
 import { z } from "zod";
 import { getEquipmentUsage } from "../resources/equipment/equipment-usage";
+import { resolveBenefitDescription } from "./benefits/description";
 import { answersSchema } from "./choices/schema";
 import type { CharacterSheet } from "./character-sheet";
+import type { ChoiceScope } from "./choices/resolve";
 import type { SheetCatalogue } from "./choices/resources";
+import type { FormulaValue } from "./formula";
 
 //------------------------------------------------------------------------------
 // Inventory Item
@@ -235,15 +238,25 @@ export function removeInventoryEntry(inventory: CharacterSheet["inventory"], id:
 
 export function computeInventoryItems(
   inventory: CharacterSheet["inventory"],
-  catalogue?: SheetCatalogue,
+  catalogue: SheetCatalogue | undefined,
+  scopes: ReadonlyMap<string, ChoiceScope>,
+  values: Record<string, FormulaValue>,
 ) {
   const occupied = new Set(inventory.items.map((item) => item.container_id));
   const items = inventory.items.map((item) => {
     const resource = equipment(item.equipment_id, catalogue);
+    const scope = scopes.get(item.id);
     return {
       ...item,
       ...(resource ? getEquipmentUsage(resource) : { equipment_area: null, equipment_cost: 1 }),
+      answers: scope?.answers ?? [],
       attunement_cost: Math.max(0, resource?.required_attunement_slots ?? 0),
+      benefits:
+        scope &&
+        resource?.benefits.map((benefit) => ({
+          ...benefit,
+          description: resolveBenefitDescription(benefit, values, scope),
+        })),
       occupied: occupied.has(item.id),
       resource,
       weight_g: (resource?.weight ?? 0) * item.quantity,

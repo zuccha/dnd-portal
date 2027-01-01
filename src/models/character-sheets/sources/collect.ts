@@ -159,7 +159,7 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
   const classes = collectLevels(sheet, collect, catalogue);
   for (const grant of pendingFeats) apply(...grant);
   applyArmor(armor, apply);
-  const equipmentUses = collectEquipmentBenefits(sheet, armor, apply, catalogue);
+  const equipment = collectEquipmentBenefits(sheet, armor, apply, catalogue);
   for (const { description: _description, id, ...entry } of sheet.custom) {
     if (entry.target === "feats" && entry.operation === "revoke") continue;
     apply(entry, {
@@ -173,7 +173,8 @@ export function collectContributions(sheet: CharacterSheet, catalogue?: SheetCat
 
   return {
     ...species,
-    activatableBenefits: [...species.activatableBenefits, ...featUses, ...equipmentUses],
+    activatableBenefits: [...species.activatableBenefits, ...featUses, ...equipment.activations],
+    equipmentScopes: equipment.scopes,
     armor,
     backgroundToolVariant,
     classes,
