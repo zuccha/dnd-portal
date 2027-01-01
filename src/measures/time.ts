@@ -7,7 +7,7 @@ import { useI18nLangContext } from "../i18n/i18n-lang-context";
 // Time Unit
 //------------------------------------------------------------------------------
 
-export const timeUnitSchema = z.enum(["s", "rnd", "min", "hr", "d"]);
+export const timeUnitSchema = z.enum(["s", "rnd", "min", "hr", "d", "yr"]);
 
 export type TimeUnit = z.infer<typeof timeUnitSchema>;
 
@@ -32,6 +32,7 @@ const secondsInRound = 6;
 const secondsInMinute = secondsInRound * 10;
 const secondsInHour = secondsInMinute * 60;
 const secondsInDay = secondsInHour * 24;
+const secondsInYear = secondsInDay * 365;
 
 const secondsIn = {
   d: secondsInDay,
@@ -39,6 +40,7 @@ const secondsIn = {
   min: secondsInMinute,
   rnd: secondsInRound,
   s: 1,
+  yr: secondsInYear,
 };
 
 //------------------------------------------------------------------------------
@@ -58,6 +60,7 @@ export function secondsToTime(s: number): Time {
   if (s < secondsInMinute) return { unit: "s", value: s };
   if (s < secondsInHour) return { unit: "min", value: s / secondsInMinute };
   if (s < secondsInDay) return { unit: "hr", value: s / secondsInHour };
+  if (s % secondsInYear === 0) return { unit: "yr", value: s / secondsInYear };
   return { unit: "d", value: s / secondsInDay };
 }
 
@@ -126,12 +129,14 @@ const i18nContext = {
   "min.unit.long": { en: "Minutes", it: "Minuti" },
   "rnd.unit.long": { en: "Rounds", it: "Round" },
   "s.unit.long": { en: "Seconds", it: "Secondi" },
+  "yr.unit.long": { en: "Years", it: "Anni" },
 
   "d.unit.short": { en: "d", it: "g" },
   "hr.unit.short": { en: "hr", it: "h" },
   "min.unit.short": { en: "min", it: "min" },
   "rnd.unit.short": { en: "rnd", it: "rnd" },
   "s.unit.short": { en: "s", it: "s" },
+  "yr.unit.short": { en: "yr", it: "a" },
 
   "d.long/*": { en: "<1> days", it: "<1> giorni" },
   "d.long/1": { en: "<1> day", it: "<1> giorno" },
@@ -143,6 +148,8 @@ const i18nContext = {
   "rnd.long/1": { en: "<1> round", it: "<1> round" },
   "s.long/*": { en: "<1> seconds", it: "<1> secondi" },
   "s.long/1": { en: "<1> second", it: "<1> secondo" },
+  "yr.long/*": { en: "<1> years", it: "<1> anni" },
+  "yr.long/1": { en: "<1> year", it: "<1> anno" },
 
   "d.short/*": { en: "<1> days", it: "<1> giorni" },
   "d.short/1": { en: "<1> day", it: "<1> giorno" },
@@ -154,4 +161,6 @@ const i18nContext = {
   "rnd.short/1": { en: "<1> round", it: "<1> round" },
   "s.short/*": { en: "<1> s", it: "<1> s" },
   "s.short/1": { en: "<1> s", it: "<1> s" },
+  "yr.short/*": { en: "<1> years", it: "<1> anni" },
+  "yr.short/1": { en: "<1> year", it: "<1> anno" },
 };
