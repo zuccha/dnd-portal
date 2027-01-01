@@ -81,11 +81,11 @@ export function useContributionTargets(choices: Choice[], current: Target) {
   );
   const targets = new Set<Target>(contributionTargets);
   targets.add(current);
-  for (const ref of choiceReferences(choices, "enum", "ability")) {
+  for (const ref of ["all", ...choiceReferences(choices, "enum", "ability")]) {
     for (const prop of ["score", "maximum", "modifier", "save", "save_proficiency"] as const)
       targets.add(`abilities.${ref}.${prop}`);
   }
-  for (const ref of choiceReferences(choices, "enum", "skill")) {
+  for (const ref of ["all", ...choiceReferences(choices, "enum", "skill")]) {
     for (const prop of ["modifier", "passive", "proficiency"] as const)
       targets.add(`skills.${ref}.${prop}`);
   }
@@ -114,13 +114,16 @@ export function groupContributionTargets(
     const [group, key, property] = pathFor(value);
     const items = groups.get(group) ?? new Map<string, Item>();
     groups.set(group, items);
-    const label = t(key);
+    const label = t(key === "all" && group === "saving_throw" ? "all_saves" : key);
     const item = items.get(key) ?? { fields: [], label, value };
     item.fields.push({ label: property ? t(property) : label, value });
     items.set(key, item);
   }
   return Array.from(groups, ([group, entries]) => {
-    const items = [...entries.values()].sort(compare);
+    const items = [...entries.values()].sort(
+      (a, b) =>
+        Number(b.value.includes(".all.")) - Number(a.value.includes(".all.")) || compare(a, b),
+    );
     for (const item of items) {
       item.fields.sort(compare);
       item.value = item.fields[0]!.value;
@@ -142,6 +145,8 @@ export function formulaVariables() {
 
 const i18nContext = {
   abilities: { en: "Ability", it: "Caratteristica" },
+  all: { en: "All", it: "Tutte" },
+  all_saves: { en: "All", it: "Tutti" },
   age: { en: "Age (years)", it: "Età (anni)" },
   alignment: { en: "Alignment", it: "Allineamento" },
   armor_category: { en: "Armor (Category)", it: "Armatura (Categoria)" },

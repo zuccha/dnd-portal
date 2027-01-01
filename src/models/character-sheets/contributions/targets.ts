@@ -100,7 +100,7 @@ export function operationsFor(target: BenefitContribution["target"]): string[] {
     "set_final_if_better",
     "add",
     ...((
-      target.includes("#")
+      target.includes("#") || target.includes(".all.")
         ? /\.(modifier|save)$/.test(target)
         : statistics[characterStatisticSchema.parse(target)].roll
     )

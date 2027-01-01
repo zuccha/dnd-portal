@@ -3,7 +3,7 @@ import { i18nStringSchema } from "~/i18n/i18n-string";
 import { timeUnitSchema } from "~/measures/time";
 import { contributionWithTargetSchema } from "./character-sheet";
 import { choiceReferenceSchema, choiceSchema, optionRequirementSchema } from "./choices/schema";
-import { contributionSchema, diceFormulaSchema } from "./contribution";
+import { contributionSchema, diceFormulaSchema, rollOperationSchema } from "./contribution";
 import { spellTemplateSchema } from "./contributions/spells";
 
 //------------------------------------------------------------------------------
@@ -60,6 +60,14 @@ export const rechargeSchema = z
 export type Recharge = z.infer<typeof rechargeSchema>;
 
 //------------------------------------------------------------------------------
+// Ability and Skill Selectors
+//------------------------------------------------------------------------------
+
+const statisticSelector = z
+  .string()
+  .regex(/(?:all|#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?)/);
+
+//------------------------------------------------------------------------------
 // Benefit Contribution Templates
 //------------------------------------------------------------------------------
 
@@ -73,24 +81,30 @@ export const benefitContributionSchema = z
       value: choiceReferenceSchema,
     }),
     spellTemplateSchema,
-    contributionSchema.and(
-      z.object({
-        target: z.union([
-          z.templateLiteral([
-            "skills.",
-            z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
-            ".",
-            z.enum(["modifier", "proficiency", "passive"]),
+    contributionSchema
+      .and(
+        z.object({
+          target: z.union([
+            z.templateLiteral([
+              "skills.",
+              statisticSelector,
+              ".",
+              z.enum(["modifier", "proficiency", "passive"]),
+            ]),
+            z.templateLiteral([
+              "abilities.",
+              statisticSelector,
+              ".",
+              z.enum(["score", "maximum", "modifier", "save", "save_proficiency"]),
+            ]),
           ]),
-          z.templateLiteral([
-            "abilities.",
-            z.string().regex(/#[a-zA-Z_]\w*(?:\/[a-zA-Z_]\w*)?(?::[a-zA-Z_]\w*)?/),
-            ".",
-            z.enum(["score", "maximum", "modifier", "save", "save_proficiency"]),
-          ]),
-        ]),
-      }),
-    ),
+        }),
+      )
+      .refine(
+        ({ operation, target }) =>
+          !rollOperationSchema.safeParse(operation).success || /\.(modifier|save)$/.test(target),
+        { path: ["target"] },
+      ),
     z.object({
       condition: z.string().optional(),
       is_situational: z.boolean().optional(),

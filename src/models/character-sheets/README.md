@@ -155,6 +155,12 @@ Specie e talenti dichiarano due liste ordinate indipendenti: `choices` per le
 domande e `benefits` per gli effetti e il testo della risorsa. Solo i benefici
 contengono contributi. Una scelta può alimentare più benefici.
 
+Nei target dei benefici, `all` al posto del nome di una caratteristica o abilità
+applica lo stesso contributo a ciascuna voce. Per esempio, `abilities.all.save`
+modifica tutti i tiri salvezza e `skills.all.modifier` tutti i modificatori
+delle abilità. L'espansione conserva ordine, provenienza e condizioni.
+`all` non è una variabile del DSL né un target dei contributi personalizzati.
+
 Una scelta dipendente usa `requires_option: { choice_id, option_id }`. Un beneficio
 usa `group: { choice_id, option_id }` per apparire sotto una specifica opzione
 e applicarsi solo quando è selezionata. Il gruppo compare alla prima occorrenza.

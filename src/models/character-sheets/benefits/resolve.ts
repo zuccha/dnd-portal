@@ -1,3 +1,5 @@
+import { creatureAbilities } from "../../types/creature-ability";
+import { creatureSkills } from "../../types/creature-skill";
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
 import { evaluateConditions } from "../contributions/conditions";
@@ -99,13 +101,22 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
     return;
   }
   const ref = "value" in entry ? entry.value : entry.target.split(".")[1];
-  const dynamic = ref?.startsWith("#");
-  const bindings = dynamic ? (scope.bindings.get(ref!) ?? []) : [undefined];
+  // Only statistic targets expand here. Defense values use their own "all" semantics.
+  const bindings =
+    !("value" in entry) && ref === "all"
+      ? entry.target.startsWith("skills.")
+        ? creatureSkills
+        : creatureAbilities
+      : ref?.startsWith("#")
+        ? (scope.bindings.get(ref) ?? [])
+        : [undefined];
   for (const binding of bindings) {
     const resolved = { ...entry };
+    const selection = typeof binding === "object" ? binding : undefined;
     if (binding) {
-      if ("value" in resolved) resolved.value = binding.value;
-      else Object.assign(resolved, { target: entry.target.replace(ref!, binding.value) });
+      const value = typeof binding === "string" ? binding : binding.value;
+      if ("value" in resolved) resolved.value = value;
+      else Object.assign(resolved, { target: entry.target.replace(ref!, value) });
     }
     if ("formula" in resolved) resolved.formula = bindFormula(resolved.formula, scope)!;
     if (resolved.operation === "add") resolved.maximum = bindFormula(resolved.maximum, scope);
@@ -113,7 +124,7 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
     if (result.success)
       yield {
         definition: result.data,
-        selection: binding && { choice_id: binding.choice_id, option_id: binding.option_id },
+        selection: selection && { choice_id: selection.choice_id, option_id: selection.option_id },
       };
   }
 }

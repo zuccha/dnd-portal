@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { groupContributionTargets } from "../src/app/body/resource-modules/benefits/use-contribution-targets.ts";
+import { benefitContributionSchema } from "../src/models/character-sheets/benefit.ts";
 import { applyBenefits } from "../src/models/character-sheets/benefits/resolve.ts";
 import { contributionWithTargetSchema } from "../src/models/character-sheets/character-sheet.ts";
 import {
@@ -11,6 +12,47 @@ import {
 } from "../src/models/character-sheets/contributions/targets.ts";
 import { statistics } from "../src/models/character-sheets/statistics/definitions.ts";
 import { isValidFormula } from "../src/models/character-sheets/validate-benefits.ts";
+import { creatureAbilities } from "../src/models/types/creature-ability.ts";
+import { creatureSkills } from "../src/models/types/creature-skill.ts";
+
+test("all selectors expand in place only for benefit contributions", () => {
+  const id = crypto.randomUUID();
+  const source = { id: crypto.randomUUID(), kind: "equipment" } as const;
+  const entries = [
+    { formula: "1", operation: "add", target: "skills.all.modifier" },
+    { operation: "advantage", target: "abilities.all.save" },
+    { formula: "1", is_situational: true, operation: "add", target: "abilities.all.modifier" },
+  ] as const;
+  const targets: string[] = [];
+  applyBenefits(
+    [
+      {
+        contributions: entries.map((e) => benefitContributionSchema.parse(e)),
+        description: {},
+        id,
+        name: {},
+      },
+    ],
+    source,
+    (entry, origin) => {
+      assert.deepEqual(origin, { ...source, benefit_id: id });
+      targets.push(entry.target);
+      if (entry.target.startsWith("abilities.") && entry.target.endsWith(".modifier"))
+        assert.ok("is_situational" in entry && entry.is_situational);
+    },
+  );
+  assert.deepEqual(targets, [
+    ...creatureSkills.map((skill) => `skills.${skill}.modifier`),
+    ...creatureAbilities.map((ability) => `abilities.${ability}.save`),
+    ...creatureAbilities.map((ability) => `abilities.${ability}.modifier`),
+  ]);
+  for (const entry of entries) assert(!contributionWithTargetSchema.safeParse(entry).success);
+  assert(!isValidFormula("@all", "number"));
+  assert(
+    !benefitContributionSchema.safeParse({ operation: "advantage", target: "abilities.all.score" })
+      .success,
+  );
+});
 
 test("every contribution target has exactly one path in the editor", () => {
   const groups = groupContributionTargets("it", (key) => key);
