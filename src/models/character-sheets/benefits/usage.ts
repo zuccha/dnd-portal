@@ -50,10 +50,12 @@ export function computeActivatableBenefits(
         origin,
         recharge:
           uses?.recharge.map((rule) => ({
+            dice: rule.dice,
             event: rule.event,
             interval: rule.interval,
             recover: (spent: number, rollDie?: (sides: number) => number) =>
               recoveryAmount(rule, maximum, spent, values, rollDie),
+            unit: rule.unit,
           })) ?? [],
         spent: typeof saved === "number" ? saved : saved.filter(Boolean).length,
         status,
@@ -111,7 +113,13 @@ function recoveryAmount(
 // Recharge Event Matching
 //------------------------------------------------------------------------------
 
-function matchesEvent(trigger: RechargeEvent, event: Exclude<RechargeEvent, "interval">) {
+type InstantRechargeEvent = Exclude<RechargeEvent, "interval" | "random_interval">;
+
+//------------------------------------------------------------------------------
+// Match Recharge Event
+//------------------------------------------------------------------------------
+
+function matchesEvent(trigger: RechargeEvent, event: InstantRechargeEvent) {
   return (
     trigger === event ||
     (event === "long_rest" && trigger === "short_rest") ||
@@ -126,7 +134,7 @@ function matchesEvent(trigger: RechargeEvent, event: Exclude<RechargeEvent, "int
 export function rechargeBenefits(
   spent: CharacterSheet["spent_uses"],
   entries: ReturnType<typeof computeActivatableBenefits>,
-  event: Exclude<RechargeEvent, "interval">,
+  event: InstantRechargeEvent,
   rollDie?: (sides: number) => number,
 ) {
   const next = { ...spent };

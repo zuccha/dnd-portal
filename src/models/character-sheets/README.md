@@ -227,6 +227,10 @@ solo se ne rimangono meno di due. Un Riposo Lungo li recupera tutti.
   Solo questo evento richiede il campo `interval` (secondi interi positivi).
   Come per gli altri eventi sono disponibili `amount` e `condition`. Il tempo
   trascorso non viene tracciato: il giocatore ripristina gli utilizzi manualmente.
+- `{ event: "random_interval", dice: "1d8", unit: "hr" }` indica una ricarica
+  dopo 1d8 ore. Il giocatore tira i dadi e tiene traccia del tempo. Solo questo
+  evento richiede `dice` e `unit` (`s`, `rnd`, `min`, `hr`, `d`). La durata è
+  distinta da `amount`, che indica quanti utilizzi vengono recuperati.
 
 ## Scelte
 

@@ -1,14 +1,16 @@
-import { Grid, HStack, Text, VStack } from "@chakra-ui/react";
+import { Grid, HStack, Input, Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
-import { secondsToTime } from "~/measures/time";
+import { secondsToTime, useTimeUnitOptions } from "~/measures/time";
 import {
   activationTypeSchema,
   rechargeEventSchema,
   type Recharge,
+  type RechargeEvent,
   type Benefit,
 } from "~/models/character-sheets/benefit";
 import { benefitLabels } from "~/models/character-sheets/benefits/labels";
 import type { Choice } from "~/models/character-sheets/choices/schema";
+import { diceFormulaSchema } from "~/models/character-sheets/contribution";
 import { isValidFormula, validRechargeFormula } from "~/models/character-sheets/validate-benefits";
 import Select from "~/ui/select";
 import TimeInput from "~/ui/time-input";
@@ -34,6 +36,7 @@ export default function BenefitUsageEditor({
   onChange,
 }: BenefitUsageEditorProps) {
   const { t } = useI18nLangContext(i18nContext);
+  const units = useTimeUnitOptions("long");
   const activationOptions = ["none", ...activationTypeSchema.options] as const;
 
   const rules = uses?.recharge ?? [];
@@ -92,9 +95,7 @@ export default function BenefitUsageEditor({
               updateUses(
                 uses?.maximum,
                 events.map(
-                  (event) =>
-                    rules.find((rule) => rule.event === event) ??
-                    (event === "interval" ? { event, interval: 86400 } : { event }),
+                  (event) => rules.find((rule) => rule.event === event) ?? defaultRecharge(event),
                 ),
               )
             }
@@ -103,8 +104,28 @@ export default function BenefitUsageEditor({
       </HStack>
       {rules.length > 0 && (
         <Grid templateColumns="max-content repeat(2, minmax(0, 1fr))" alignItems="center" gap={1}>
-          {rules.flatMap(({ amount, condition, event, interval }, index) => [
-            event === "interval" ? (
+          {rules.flatMap(({ amount, condition, dice, event, interval, unit }, index) => [
+            event === "random_interval" ? (
+              <HStack key={event} gap={1}>
+                <Input
+                  aria-label={t("dice")}
+                  aria-invalid={!diceFormulaSchema.safeParse(dice).success}
+                  placeholder="1d8"
+                  size="xs"
+                  value={dice ?? ""}
+                  w={14}
+                  onChange={(e) => updateRule(index, { dice: e.target.value })}
+                />
+                <Select.Enum
+                  aria-label={t("unit")}
+                  options={units}
+                  size="xs"
+                  value={unit ?? "hr"}
+                  w={24}
+                  onValueChange={(unit) => updateRule(index, { unit })}
+                />
+              </HStack>
+            ) : event === "interval" ? (
               <TimeInput
                 key={event}
                 aria-label={t(event)}
@@ -150,6 +171,16 @@ export default function BenefitUsageEditor({
 }
 
 //------------------------------------------------------------------------------
+// Default Recharge
+//------------------------------------------------------------------------------
+
+function defaultRecharge(event: RechargeEvent): Recharge {
+  if (event === "interval") return { event, interval: 86400 };
+  if (event === "random_interval") return { dice: "1d8", event, unit: "hr" };
+  return { event };
+}
+
+//------------------------------------------------------------------------------
 // Translations
 //------------------------------------------------------------------------------
 
@@ -158,8 +189,10 @@ const i18nContext = {
   activation: { en: "Activation", it: "Attivazione" },
   amount: { en: "Amount (all)", it: "Quantità (tutti)" },
   condition: { en: "Condition (always)", it: "Condizione (sempre)" },
+  dice: { en: "Interval dice", it: "Dadi dell'intervallo" },
   maximum: { en: "Max uses", it: "Utilizzi massimi" },
   no_activation: { en: "No activation", it: "Nessuna Attivazione" },
   no_recharge: { en: "No recharge", it: "Nessuna ricarica" },
   recharge: { en: "Recharge", it: "Ricarica" },
+  unit: { en: "Time unit", it: "Unità di tempo" },
 };

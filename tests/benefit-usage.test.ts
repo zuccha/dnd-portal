@@ -15,17 +15,24 @@ import {
 test("interval recharges retain their duration without triggering on rests or dawn", () => {
   const id = crypto.randomUUID();
   const rule = { event: "interval", interval: 604800 };
+  const random = { dice: "1d8", event: "random_interval", unit: "hr" };
   const data = {
     activation: { type: "action" },
     id,
     name: {},
-    uses: { maximum: "1", recharge: [rule] },
+    uses: { maximum: "1", recharge: [rule, random] },
   };
   for (const invalid of [
     { event: "interval" },
     { ...rule, interval: 0 },
     { ...rule, interval: 1.5 },
     { ...rule, event: "dawn" },
+    { ...random, dice: undefined },
+    { ...random, dice: "1d0" },
+    { ...random, unit: undefined },
+    { ...random, unit: "week" },
+    { ...random, interval: 3600 },
+    { ...random, event: "dawn" },
   ]) {
     assert.equal(
       benefitSchema.safeParse({ ...data, uses: { ...data.uses, recharge: [invalid] } }).success,
@@ -40,6 +47,8 @@ test("interval recharges retain their duration without triggering on rests or da
   const spent = { [id]: 1 };
   const rows = computeActivatableBenefits(entries, {}, spent);
   assert.equal(rows[0]?.recharge[0]?.interval, rule.interval);
+  assert.equal(rows[0]?.recharge[1]?.dice, random.dice);
+  assert.equal(rows[0]?.recharge[1]?.unit, random.unit);
   assert.deepEqual(rechargeBenefits(spent, rows, "long_rest"), spent);
   assert.deepEqual(rechargeBenefits(spent, rows, "dawn"), spent);
 });

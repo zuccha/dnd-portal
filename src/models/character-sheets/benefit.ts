@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { i18nStringSchema } from "~/i18n/i18n-string";
+import { timeUnitSchema } from "~/measures/time";
 import { contributionWithTargetSchema } from "./character-sheet";
 import { choiceReferenceSchema, choiceSchema, optionRequirementSchema } from "./choices/schema";
-import { contributionSchema } from "./contribution";
+import { contributionSchema, diceFormulaSchema } from "./contribution";
 import { spellTemplateSchema } from "./contributions/spells";
 
 //------------------------------------------------------------------------------
@@ -29,6 +30,7 @@ export const rechargeEventSchema = z.enum([
   "long_rest",
   "dawn",
   "interval",
+  "random_interval",
 ]);
 export type RechargeEvent = z.infer<typeof rechargeEventSchema>;
 
@@ -40,11 +42,19 @@ export const rechargeSchema = z
   .object({
     amount: z.string().trim().optional(),
     condition: z.string().trim().optional(),
+    dice: diceFormulaSchema.optional(),
     event: rechargeEventSchema,
     interval: z.int().positive().optional(),
+    unit: timeUnitSchema.optional(),
   })
   .refine(({ event, interval }) => (event === "interval") === (interval !== undefined), {
     path: ["interval"],
+  })
+  .refine(({ dice, event }) => (event === "random_interval") === (dice !== undefined), {
+    path: ["dice"],
+  })
+  .refine(({ event, unit }) => (event === "random_interval") === (unit !== undefined), {
+    path: ["unit"],
   });
 export type Recharge = z.infer<typeof rechargeSchema>;
 
