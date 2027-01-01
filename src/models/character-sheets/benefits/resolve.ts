@@ -82,14 +82,14 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
   }
   if (entry.target === "spells") {
     const { ability, spell_id } = entry.value;
-    const stat = ability.startsWith("#") ? scope.bindings.get(ability)?.[0]?.value : ability;
+    const stat = ability?.startsWith("#") ? scope.bindings.get(ability)?.[0]?.value : ability;
     const spells = spell_id.startsWith("#") ? (scope.bindings.get(spell_id) ?? []) : [undefined];
     for (const binding of spells) {
       const result = contributionWithTargetSchema.safeParse({
         ...entry,
         value: { ...entry.value, ability: stat, spell_id: binding?.value ?? spell_id },
       });
-      const source = binding ?? scope.bindings.get(ability)?.[0];
+      const source = binding ?? (ability ? scope.bindings.get(ability)?.[0] : undefined);
       if (result.success)
         yield {
           definition: result.data,

@@ -11,6 +11,7 @@ import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-
 import { equipment } from "~/models/character-sheets/inventory";
 import { contextualBenefitText } from "~/models/resources/describe-benefits";
 import { localizeResourceText } from "~/models/resources/localized-resource";
+import { useTranslateCreatureAbilityShort } from "~/models/types/creature-ability";
 import Tooltip from "~/ui/tooltip";
 import type { Palette } from "~/utils/palette";
 import BenefitUses from "../../components/benefit-uses";
@@ -23,6 +24,7 @@ import { useChoiceText } from "../../use-choice-text";
 //------------------------------------------------------------------------------
 
 type ActivatableBenefitsBoxProps = {
+  spells: ComputedCharacterSheet["spells"];
   inventory: CharacterSheet["inventory"];
   onChange: (update: (sheet: CharacterSheet) => CharacterSheet) => void;
   palette: Palette;
@@ -35,6 +37,7 @@ type ActivatableBenefitsBoxProps = {
 
 export default function ActivatableBenefitsBox({
   activatableBenefits,
+  spells,
   inventory,
   onChange,
   palette,
@@ -44,6 +47,22 @@ export default function ActivatableBenefitsBox({
   const [expandedId, setExpandedId] = useState<string>();
   const interpolate = useChoiceText(lang);
   const catalogue = useActiveSourceCatalogue();
+  const abilityLabel = useTranslateCreatureAbilityShort(lang);
+
+  function spellText(spell: ActivatableBenefitsBoxProps["spells"][number]) {
+    const name = localized(catalogue.spell.get(spell.spell_id)?.name) || t("unnamed");
+    const options = spell.casting_options.map(({ ability, attack_bonus, save_dc }) =>
+      [
+        ability && abilityLabel(ability),
+        save_dc !== undefined && `${t("dc")} ${save_dc}`,
+        attack_bonus !== undefined &&
+          `${t("attack")} ${attack_bonus >= 0 ? "+" : ""}${attack_bonus}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+    return [`[[spell:${spell.spell_id}:${name}]]`, options.join(" / ")].filter(Boolean).join(" · ");
+  }
   function localized(name?: I18nString) {
     return (
       name?.[lang]?.trim() ||
@@ -116,13 +135,23 @@ export default function ActivatableBenefitsBox({
                 </chakra.tr>
                 {rows.map((row) => {
                   const { choices, description, id, label, recharge } = row;
-                  const text = interpolate(
+                  const descriptionText = interpolate(
                     contextualBenefitText(
                       localizeResourceText(description, { lang, system }),
                       "benefit",
                     ),
                     choices,
                   );
+                  const granted = spells.filter(
+                    ({ origin }) =>
+                      "benefit_id" in origin &&
+                      origin.benefit_id === row.origin.benefit_id &&
+                      origin.grant_path === row.origin.grant_path &&
+                      origin.id === row.origin.id,
+                  );
+                  const text = [descriptionText, ...granted.map(spellText)]
+                    .filter(Boolean)
+                    .join("\n");
                   const circumstance = row.circumstance?.[lang];
                   const name = (
                     <chakra.span
@@ -201,7 +230,9 @@ const i18nContext = {
   ...benefitLabels,
   activatable_benefits: { en: "Benefits", it: "Benefici" },
   action: { en: "Actions", it: "Azioni" },
+  attack: { en: "Attack", it: "Attacco" },
   bonus_action: { en: "Bonus Actions", it: "Azioni Bonus" },
+  dc: { en: "DC", it: "CD" },
   empty: { en: "No active capabilities", it: "Nessuna capacità attivabile" },
   free: { en: "Free Actions", it: "Azioni Gratuite" },
   reaction: { en: "Reactions", it: "Reazioni" },

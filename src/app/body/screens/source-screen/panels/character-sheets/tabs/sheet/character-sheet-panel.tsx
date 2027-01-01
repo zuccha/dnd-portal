@@ -110,6 +110,7 @@ export default function CharacterSheetPanel({
         />
 
         <ActivatableBenefitsBox
+          spells={computed.spells}
           inventory={character.inventory}
           activatableBenefits={computed.activatable_benefits}
           onChange={onChange}

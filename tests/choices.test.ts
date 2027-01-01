@@ -9,6 +9,7 @@ import { choiceSchema } from "../src/models/character-sheets/choices/schema.ts";
 import { interpolateChoices } from "../src/models/character-sheets/choices/text.ts";
 import {
   computeSpells,
+  spellGrantSchema,
   type SpellContribution,
 } from "../src/models/character-sheets/contributions/spells.ts";
 import { validateBenefits } from "../src/models/character-sheets/validate-benefits.ts";
@@ -20,6 +21,45 @@ import type { ContributionOrigin } from "../src/models/character-sheets/contribu
 
 const source = { id: crypto.randomUUID(), kind: "species" } as const;
 const name = { en: "Example" };
+
+test("item spells use proficiency alone or each available casting ability", () => {
+  const item = {
+    operation: "grant",
+    origin: { id: crypto.randomUUID(), kind: "equipment" },
+    target: "spells",
+    value: { casting: "spellcasting", spell_id: crypto.randomUUID() },
+  } as const;
+  const values = { "@int_mod": 4, "@pb": 3, "@wis_mod": 2 };
+  assert.deepEqual(computeSpells([item], values)[0]?.casting_options, [
+    { ability: undefined, attack_bonus: 3, save_dc: 11 },
+  ]);
+  const grants = (["intelligence", "wisdom", "wisdom"] as const).map((ability) => ({
+    ...item,
+    origin: source,
+    value: { ability, spell_id: crypto.randomUUID() },
+  }));
+  assert.deepEqual(computeSpells([item, ...grants], values)[0]?.casting_options, [
+    { ability: "intelligence", attack_bonus: 7, save_dc: 15 },
+    { ability: "wisdom", attack_bonus: 5, save_dc: 13 },
+  ]);
+});
+
+test("fixed item spells require a DC or attack bonus and preserve localized notes", () => {
+  const base = { casting: "fixed", spell_id: crypto.randomUUID() };
+  assert.equal(spellGrantSchema.safeParse(base).success, false);
+  const notes = { en: "Only on yourself.", it: "Solo su se stesso." };
+  for (const fixed of [{ save_dc: 13 }, { attack_bonus: 0 }, { attack_bonus: 5, save_dc: 13 }]) {
+    const value = spellGrantSchema.parse({ ...base, ...fixed, notes });
+    const [spell] = computeSpells(
+      [{ operation: "grant", origin: source, target: "spells", value }],
+      { "@pb": 4 },
+    );
+    assert.deepEqual(spell?.notes, notes);
+    assert.deepEqual(spell?.casting_options, [
+      { ability: undefined, attack_bonus: value.attack_bonus, save_dc: value.save_dc },
+    ]);
+  }
+});
 
 test("a choice can replace a linked default without leaving trailing brackets", () => {
   const fallback = `[[spell:${crypto.randomUUID()}:Prestidigitation]]`;

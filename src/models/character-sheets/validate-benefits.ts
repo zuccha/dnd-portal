@@ -110,7 +110,7 @@ export function validateBenefits(
       if (entry.target === "spells") {
         const { ability, spell_id } = entry.value;
         if (
-          ability.startsWith("#") &&
+          ability?.startsWith("#") &&
           !choiceReferences(
             choices.filter((c) => c.count === 1),
             "enum",
