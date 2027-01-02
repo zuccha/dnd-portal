@@ -191,6 +191,13 @@ export function resolveStatistics(
     return results[statistics[target].variable]!;
   }
 
+  function withEquipment(target: CharacterStatistic, additions: StatisticContribution[]) {
+    if (!additions.length) return resultFor(target);
+    const contributions = [...groups[statistics[target].variable]!];
+    insertEquipment(contributions, additions);
+    return computeStatistic({ contributions }, allowedStatisticReferences, values, compiled);
+  }
+
   // Roll effects do not change numeric values used by training conditions.
   const { penalties, targets } = armorPenalties(armor.worn, computedProficiencies);
   if (penalties.length) {
@@ -205,6 +212,7 @@ export function resolveStatistics(
   return {
     proficiencies: computedProficiencies,
     resultFor,
+    withEquipment,
     speedFlags,
     traits: {
       alignment: resolvedTraits.alignment,

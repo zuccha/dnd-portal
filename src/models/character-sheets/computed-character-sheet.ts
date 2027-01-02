@@ -1,5 +1,6 @@
 import type { EquipmentArea } from "~/models/types/equipment-area";
 import { creatureSkills, type CreatureSkill } from "../types/creature-skill";
+import { computeAttackActions } from "./attacks";
 import { resolveBenefitDescription } from "./benefits/description";
 import { computeActivatableBenefits } from "./benefits/usage";
 import { choiceIssues } from "./choices/issues";
@@ -43,6 +44,7 @@ export type ComputedCharacterSheet = ReturnType<typeof resolveStatistics>["trait
   activatable_benefits: ReturnType<typeof computeActivatableBenefits>;
   age: ComputedStatistic;
   armor_class: ComputedStatistic;
+  attack_actions: ReturnType<typeof computeAttackActions>;
   attacks: Record<
     AttackProfile,
     {
@@ -145,6 +147,7 @@ function buildComputedCharacterSheet(
     speedFlags,
     traits: computedTraits,
     values,
+    withEquipment,
   }: ReturnType<typeof resolveStatistics>,
   catalogue?: SheetCatalogue,
 ): ComputedCharacterSheet {
@@ -200,6 +203,7 @@ function buildComputedCharacterSheet(
     activatable_benefits: computeActivatableBenefits(activatableBenefits, values, sheet.spent_uses),
     age: resultFor("age"),
     armor_class: resultFor("armor_class"),
+    attack_actions: computeAttackActions(inventory, proficiencies, withEquipment),
     attacks,
     attunement: {
       maximum: resultFor("attunement.maximum"),

@@ -75,6 +75,62 @@ test("attack profiles exclude proficiency and resolve independent contributions"
   assert.equal(changed.melee_weapon.damage_bonus.value, 2);
 });
 
+test("attack actions apply proficiency per roll or save without changing the profile", () => {
+  const storage = crypto.randomUUID();
+  const dagger = {
+    damage: "1d4",
+    id: crypto.randomUUID(),
+    is_melee: true,
+    is_ranged: true,
+    kind: "weapon",
+    properties: ["throw", "finesse"],
+    type: "simple",
+  };
+  const bow = { ...dagger, id: crypto.randomUUID(), is_melee: false, properties: [] };
+  const catalogue = {
+    weapon: new Map([dagger, bow].map((w) => [w.id, w])),
+  } as unknown as Parameters<typeof computeCharacterSheet>[1];
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "14", operation: "set_base", target: "abilities.strength.score" },
+      { formula: "18", operation: "set_base", target: "abilities.dexterity.score" },
+      { formula: "3", operation: "set_base", target: "proficiency_bonus" },
+      {
+        operation: "grant",
+        target: "proficiencies.weapon_filter",
+        value: { category: "simple", properties_any: ["finesse"] },
+      },
+    ],
+    inventory: {
+      containers: [{ carried: false, id: storage, name: "Depot" }],
+      items: [
+        { equipment_id: dagger.id, id: crypto.randomUUID(), quantity: 3 },
+        { equipment_id: bow.id, id: crypto.randomUUID() },
+        { container_id: storage, equipment_id: dagger.id, id: crypto.randomUUID() },
+        { equipment_id: bow.id, id: crypto.randomUUID(), quantity: 0 },
+      ],
+    },
+  });
+  const { attack_actions, attacks } = computeCharacterSheet(character, catalogue);
+  assert.equal(attacks.melee_weapon.attack_bonus.value, 2);
+  assert.deepEqual(
+    attack_actions.map((action) =>
+      action.resolution === "saving_throw"
+        ? [action.kind, action.save_dc.value]
+        : [action.profile, action.attack_bonus.value, action.damage_bonus.value],
+    ),
+    [
+      ["unarmed", 5, 2],
+      ["grapple", 13],
+      ["shove", 13],
+      ["melee_weapon", 7, 4],
+      ["thrown_weapon", 7, 4],
+      ["ranged_weapon", 4, 4],
+    ],
+  );
+});
+
 test("an incomplete sheet does not invent scores or store derived values", () => {
   const parsed = characterSheetSchema.parse({ ...sheet, armor_class: 15 });
   assert.deepEqual(parsed, {
