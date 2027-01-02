@@ -1,5 +1,5 @@
 import { createIcon } from "@chakra-ui/react";
-import { GemIcon, HandIcon, ShirtIcon } from "lucide-react";
+import { GemIcon, HandFistIcon, ShirtIcon } from "lucide-react";
 import type { EquipmentArea } from "~/models/types/equipment-area";
 import type { IconButtonProps } from "~/ui/icon-button";
 
@@ -110,7 +110,7 @@ export const areaIcons = {
   footwear: BootIcon,
   gloves: GloveIcon,
   headwear: HelmetIcon,
-  held: HandIcon,
+  held: HandFistIcon,
 } satisfies Record<EquipmentArea, IconButtonProps["Icon"]>;
 
 //------------------------------------------------------------------------------

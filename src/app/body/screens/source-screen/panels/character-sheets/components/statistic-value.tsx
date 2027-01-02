@@ -6,7 +6,10 @@ import type {
   TraitContribution,
   ProficiencyContribution,
 } from "~/models/character-sheets/character-sheet";
-import type { ComputedStatistic } from "~/models/character-sheets/contribution";
+import type {
+  ComputedStatistic,
+  StatisticContribution,
+} from "~/models/character-sheets/contribution";
 import type { SpeedExemption } from "~/models/character-sheets/contributions/speed";
 import type {
   ProficiencyLevel,
@@ -15,6 +18,7 @@ import type {
 import Tooltip from "~/ui/tooltip";
 import { formatSigned } from "~/utils/number";
 import type { Palette } from "~/utils/palette";
+import { formatDamage } from "./format-damage";
 
 //------------------------------------------------------------------------------
 // Statistic Value Props
@@ -26,7 +30,7 @@ type StatisticValueProps = {
   editor: StatisticControls;
   target: CharacterStatistic;
   signed?: boolean;
-  statistic: ComputedStatistic;
+  statistic: ComputedStatistic & { virtual?: StatisticContribution[] };
 };
 
 //------------------------------------------------------------------------------
@@ -45,8 +49,14 @@ export default function StatisticValue({
   const custom = statistic.contributions.some(({ origin }) => origin.kind === "custom");
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
-  const number = value === undefined ? "—" : formatValue(value);
+  const damage = target.endsWith(".damage");
+  const number = damage
+    ? formatDamage(value, dice)
+    : value === undefined
+      ? "—"
+      : formatValue(value);
   function describe(roll: Omit<ComputedStatistic, "contributions">) {
+    if (damage) return formatDamage(roll.value, roll.dice);
     const base = roll.value === undefined ? "—" : formatValue(roll.value);
     const result = roll.dice ? `${base} ${roll.dice}` : base;
     return roll.advantage ? ti(roll.advantage, result) : result;
@@ -59,7 +69,7 @@ export default function StatisticValue({
     if (preview) situations.push(`${describe(preview)} · ${text || t("situational")}`);
     if (status === "applied" && text) circumstances.add(text);
   }
-  const annotated = dice || circumstances.size || situations.length;
+  const annotated = (!damage && dice) || circumstances.size || situations.length;
   const details = advantage || annotated;
   const summary = [describe(statistic), ...circumstances].join(" · ");
   const lines = [...(details ? [summary] : []), ...situations, ...(custom ? [t("custom")] : [])];
@@ -84,7 +94,7 @@ export default function StatisticValue({
         whiteSpace="nowrap"
         textDecoration={annotated ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
-        onClick={() => open(target)}
+        onClick={() => open(target, statistic.virtual)}
         type="button"
       >
         {number}
@@ -121,7 +131,7 @@ const i18nContext = {
 export type StatisticControls = {
   hasQuickProficiency: (target: ProficiencyTarget) => boolean;
   setProficiency: (target: ProficiencyTarget, level: ProficiencyLevel | null) => void;
-  open: (target: EditableStatistic) => void;
+  open: (target: EditableStatistic, virtual?: StatisticContribution[]) => void;
   palette: Palette;
 };
 

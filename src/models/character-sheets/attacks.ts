@@ -1,4 +1,5 @@
 import { matchesWeaponFilter } from "../resources/equipment/weapons/weapon-filter";
+import { diceFormulaSchema } from "./contribution";
 import type { Weapon } from "../resources/equipment/weapons/weapon";
 import type { ComputedStatistic, ContributionOrigin, StatisticContribution } from "./contribution";
 import type { computeInventoryItems } from "./inventory";
@@ -18,17 +19,17 @@ export type AttackAction = {
       kind: "grapple" | "shove";
       profile: "unarmed";
       resolution: "saving_throw";
-      save_dc: ComputedStatistic;
+      save_dc: AttackStatistic;
     }
   | ({
-      attack_bonus: ComputedStatistic;
-      damage: string;
-      damage_bonus: ComputedStatistic;
+      attack_bonus: AttackStatistic;
+      damage: AttackStatistic;
       resolution: "attack_roll";
     } & (
       | { kind: "unarmed"; profile: "unarmed" }
       | {
-          damage_versatile: string | null;
+          damage_versatile: AttackStatistic | null;
+          equipped_ids: string[];
           item_id: string;
           kind: "weapon";
           profile: Exclude<AttackProfile, "unarmed">;
@@ -38,14 +39,24 @@ export type AttackAction = {
 );
 
 //------------------------------------------------------------------------------
+// Attack Statistic
+//------------------------------------------------------------------------------
+
+type AttackStatistic = ComputedStatistic & { virtual: StatisticContribution[] };
+
+//------------------------------------------------------------------------------
 // Compute Attack Actions
 //------------------------------------------------------------------------------
 
 export function computeAttackActions(
   inventory: ReturnType<typeof computeInventoryItems>,
   proficiencies: ReturnType<typeof resolveStatistics>["proficiencies"],
-  withEquipment: ReturnType<typeof resolveStatistics>["withEquipment"],
+  resolve: ReturnType<typeof resolveStatistics>["withEquipment"],
 ) {
+  function withEquipment(target: Parameters<typeof resolve>[0], virtual: StatisticContribution[]) {
+    return { ...resolve(target, virtual), virtual };
+  }
+
   const training: StatisticContribution = {
     formula: "@pb",
     operation: "add",
@@ -54,8 +65,9 @@ export function computeAttackActions(
   const actions: AttackAction[] = [
     {
       attack_bonus: withEquipment("attacks.unarmed.attack_bonus", [training]),
-      damage: "1",
-      damage_bonus: withEquipment("attacks.unarmed.damage_bonus", []),
+      damage: withEquipment("attacks.unarmed.damage", [
+        { formula: "1", operation: "add", origin: { kind: "base" } },
+      ]),
       equipped: true,
       id: "unarmed",
       kind: "unarmed",
@@ -79,14 +91,23 @@ export function computeAttackActions(
   const carried = new Set(
     inventory.groups.filter((group) => group.carried).map((group) => group.id),
   );
+  const groups = new Map<string, { equippedIds: string[]; firstId: string; weapon: Weapon }>();
   for (const item of inventory.items) {
     const weapon = item.resource;
     if (!item.quantity || weapon?.kind !== "weapon" || !carried.has(item.container_id)) continue;
+    const choices = Object.entries(item.choices ?? {}).sort(([a], [b]) => a.localeCompare(b));
+    const key = JSON.stringify([weapon.id, choices]);
+    const group = groups.get(key) ?? { equippedIds: [], firstId: item.id, weapon };
+    if (item.equipped) group.equippedIds.push(item.id);
+    groups.set(key, group);
+  }
+  for (const [key, { equippedIds, firstId, weapon }] of groups) {
+    const itemId = equippedIds[0] ?? firstId;
     const proficient =
       proficiencies.weapon_types.some(({ value }) => value === weapon.type) ||
       proficiencies.weapons.some(({ value }) => value === weapon.id) ||
       proficiencies.weapon_filter.some(({ value }) => matchesWeaponFilter(weapon, value));
-    const origin: ContributionOrigin = { id: item.id, kind: "equipment" };
+    const origin: ContributionOrigin = { id: itemId, kind: "equipment" };
     for (const profile of weaponProfiles(weapon)) {
       const modifiers: StatisticContribution[] = [];
       if (weapon.properties.includes("finesse")) {
@@ -97,14 +118,24 @@ export function computeAttackActions(
         });
       }
       const attack = proficient ? [...modifiers, { ...training, origin }] : modifiers;
+      const damage = (formula: string) => {
+        const dice = diceFormulaSchema.safeParse(formula);
+        const additions = [...modifiers];
+        if (dice.success) additions.push({ formula: dice.data, operation: "add_dice", origin });
+        else if (formula.trim()) additions.push({ formula, operation: "add", origin });
+        return withEquipment(`attacks.${profile}.damage`, additions);
+      };
       actions.push({
         attack_bonus: withEquipment(`attacks.${profile}.attack_bonus`, attack),
-        damage: weapon.damage,
-        damage_bonus: withEquipment(`attacks.${profile}.damage_bonus`, modifiers),
-        damage_versatile: profile === "melee_weapon" ? (weapon.damage_versatile ?? null) : null,
-        equipped: item.equipped,
-        id: `${item.id}/${profile}`,
-        item_id: item.id,
+        damage: damage(weapon.damage),
+        damage_versatile:
+          profile === "melee_weapon" && weapon.damage_versatile
+            ? damage(weapon.damage_versatile)
+            : null,
+        equipped: equippedIds.length > 0,
+        equipped_ids: equippedIds,
+        id: `${key}/${profile}`,
+        item_id: itemId,
         kind: "weapon",
         profile,
         proficient,

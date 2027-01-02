@@ -76,7 +76,7 @@ const definitions = {
     const modifier = profile === "ranged_weapon" ? "@dex_mod" : "@str_mod";
     return {
       attack_bonus: { default: modifier, roll: true, variable: `@${profile}_attack_bonus` },
-      damage_bonus: { default: modifier, variable: `@${profile}_damage_bonus` },
+      damage: { default: modifier, variable: `@${profile}_damage` },
       save_dc: { default: `8 + ${modifier}`, variable: `@${profile}_save_dc` },
     };
   }),

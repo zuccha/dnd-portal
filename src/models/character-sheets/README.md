@@ -139,13 +139,16 @@ Ogni profilo espone tre statistiche. Per esempio, per gli attacchi senz'armi:
 | Target                         | Variabile               | Valore predefinito |
 | ------------------------------ | ----------------------- | ------------------ |
 | `attacks.unarmed.attack_bonus` | `@unarmed_attack_bonus` | `@str_mod`         |
-| `attacks.unarmed.damage_bonus` | `@unarmed_damage_bonus` | `@str_mod`         |
+| `attacks.unarmed.damage`       | `@unarmed_damage`       | `@str_mod`         |
 | `attacks.unarmed.save_dc`      | `@unarmed_save_dc`      | `8 + @str_mod`     |
 
 Sostituisci `unarmed` nel target e nella variabile con `melee_weapon`, `thrown_weapon`
 o `ranged_weapon`. Solo `ranged_weapon` usa `@dex_mod` al posto di `@str_mod`.
 Il BC non fa parte del profilo: la sua applicazione al tiro per colpire e alla CD
-dipende dal singolo attacco.
+dipende dal singolo attacco. Anche il danno fisso o i dadi dell'arma sono contributi
+del singolo attacco (`add` o `add_dice`). Per le armi versatili le due impugnature
+usano lo stesso profilo e gli stessi contributi personalizzati, ma dadi diversi.
+La variabile numerica del danno non include i dadi.
 
 ## Effetti sui tiri
 

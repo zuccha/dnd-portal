@@ -49,7 +49,7 @@ export type ComputedCharacterSheet = ReturnType<typeof resolveStatistics>["trait
     AttackProfile,
     {
       attack_bonus: ComputedStatistic;
-      damage_bonus: ComputedStatistic;
+      damage: ComputedStatistic;
       save_dc: ComputedStatistic;
     }
   >;
@@ -174,7 +174,7 @@ function buildComputedCharacterSheet(
   for (const profile of attackProfiles) {
     attacks[profile] = {
       attack_bonus: resultFor(`attacks.${profile}.attack_bonus`),
-      damage_bonus: resultFor(`attacks.${profile}.damage_bonus`),
+      damage: resultFor(`attacks.${profile}.damage`),
       save_dc: resultFor(`attacks.${profile}.save_dc`),
     };
   }

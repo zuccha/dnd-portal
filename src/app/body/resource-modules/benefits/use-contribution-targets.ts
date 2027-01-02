@@ -149,7 +149,6 @@ const i18nContext = {
   abilities: { en: "Ability", it: "Caratteristica" },
   attack_bonus: { en: "Attack Bonus", it: "Bonus di Attacco" },
   attacks: { en: "Attack", it: "Attacco" },
-  damage_bonus: { en: "Damage Bonus", it: "Bonus ai Danni" },
   melee_weapon: { en: "Melee Weapon", it: "Arma da Mischia" },
   ranged_weapon: { en: "Ranged Weapon", it: "Arma a Distanza" },
   save_dc: { en: "Save DC", it: "CD del Tiro Salvezza" },

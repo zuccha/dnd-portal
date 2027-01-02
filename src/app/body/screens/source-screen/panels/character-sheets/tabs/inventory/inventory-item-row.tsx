@@ -1,4 +1,4 @@
-import { chakra, Span, VStack } from "@chakra-ui/react";
+import { chakra, Span } from "@chakra-ui/react";
 import { LinkIcon } from "lucide-react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import { useFormatGrams } from "~/measures/weight";
@@ -9,14 +9,12 @@ import { itemStore } from "~/models/resources/equipment/items/item-store";
 import { toolStore } from "~/models/resources/equipment/tools/tool-store";
 import { weaponStore } from "~/models/resources/equipment/weapons/weapon-store";
 import type { ResourceLocalizationContext } from "~/models/resources/localized-resource";
-import type { LocalizedResourceUnion } from "~/models/resources/resource-union";
 import { useTranslateEquipmentArea } from "~/models/types/equipment-area";
 import type { Palette } from "~/utils/palette";
-import BenefitCounters from "../../components/benefit-counters";
-import ChoiceDescription from "../../components/choice-description";
 import { equipmentIcon } from "../../components/equipment-area-icons";
-import SheetBenefits from "../../components/sheet-benefits";
-import SheetDescription from "../../components/sheet-description";
+import EquipmentDescription, {
+  type LocalizedEquipment,
+} from "../../components/equipment-description";
 import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import SheetNumberInput from "../../components/sheet-number-input";
 import InventoryItemMenu from "./inventory-item-menu";
@@ -27,7 +25,7 @@ import type { ComponentProps, ReactNode } from "react";
 //------------------------------------------------------------------------------
 
 type InventoryItemRowProps = {
-  onChange: ComponentProps<typeof SheetBenefits>["onChange"];
+  onChange: ComponentProps<typeof EquipmentDescription>["onChange"];
   drop?: ComponentProps<typeof chakra.tr>;
   handle?: ReactNode;
   item: ComputedCharacterSheet["inventory"]["items"][number] & { label: string };
@@ -63,15 +61,6 @@ export default function InventoryItemRow(props: InventoryItemRowProps) {
       return <Row {...props} />;
   }
 }
-
-//------------------------------------------------------------------------------
-// Localized Equipment
-//------------------------------------------------------------------------------
-
-type LocalizedEquipment = Extract<
-  LocalizedResourceUnion,
-  { kind: "weapon" | "armor" | "item" | "tool" }
->;
 
 //------------------------------------------------------------------------------
 // Row Props
@@ -114,7 +103,6 @@ function Row({
         ? resource.damage.value
         : "";
   const locked = item.attuned || item.occupied || item.equipped;
-  const shared = open ? Array.from(item.counters.values()).filter((counter) => counter.shared) : [];
   const expandable = !!(resource || notes);
   return (
     <>
@@ -220,77 +208,17 @@ function Row({
       {open && expandable && (
         <chakra.tr bg="bg.panel" borderWidth="thin">
           <chakra.td colSpan={handle ? 7 : 6} px={4}>
-            <VStack align="stretch" gap={0} divideY="thin">
-              {resource && <SheetDescription text={equipmentDetails(resource)} />}
-              {resource?.description && (
-                <ChoiceDescription answers={item.answers} text={resource.description} />
-              )}
-              {shared.length > 0 && (
-                <chakra.div px={3}>
-                  <BenefitCounters counters={shared} onChange={onChange} palette={palette} />
-                </chakra.div>
-              )}
-              {item.benefits && (
-                <SheetBenefits
-                  entries={item.benefits}
-                  benefits={item.benefits}
-                  choices={item.answers}
-                  inventoryCounters={item.counters}
-                  onChange={onChange}
-                  palette={palette}
-                />
-              )}
-              {notes && <SheetDescription text={notes} />}
-            </VStack>
+            <EquipmentDescription
+              item={item}
+              onChange={onChange}
+              palette={palette}
+              resource={resource}
+            />
           </chakra.td>
         </chakra.tr>
       )}
     </>
   );
-}
-
-//------------------------------------------------------------------------------
-// Equipment Details
-//------------------------------------------------------------------------------
-
-function equipmentDetails(resource: LocalizedEquipment) {
-  const rows = [[resource.cost, resource.weight]];
-  if (resource.container)
-    rows.push([resource.container.capacity, resource.container.weight_multiplier]);
-  switch (resource.kind) {
-    case "armor":
-      rows.push([resource.armor_class], [resource.requirements], [resource.stealth]);
-      break;
-    case "weapon":
-      rows.push(
-        [resource.damage, resource.damage_versatile],
-        [resource.properties],
-        [resource.range, resource.ammunition],
-      );
-      break;
-    case "tool":
-      rows.push([resource.ability]);
-      break;
-    case "item":
-      rows.push(
-        resource.is_consumable
-          ? [resource.usage_count, resource.consumable_status]
-          : [resource.usage_count],
-      );
-      break;
-  }
-  return [
-    `[[${resource.kind}:${resource.id}:${resource.name}]]`,
-    resource.descriptor && `__${resource.descriptor}__`,
-    ...rows.map((fields) =>
-      fields
-        .filter((field) => field.value)
-        .map((field) => `**${field.label}:** ${field.value}`)
-        .join(" · "),
-    ),
-  ]
-    .filter(Boolean)
-    .join("\n");
 }
 
 //------------------------------------------------------------------------------

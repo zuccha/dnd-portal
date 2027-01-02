@@ -25,7 +25,7 @@ export default function SheetGroupedTable({
 }: SheetGroupedTableProps) {
   return (
     <VStack align="stretch" gap={0.5}>
-      <Box position="relative">
+      <Box className="group" position="relative">
         <Text
           as="h2"
           bg="bg.panel"

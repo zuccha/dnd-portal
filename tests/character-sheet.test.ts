@@ -40,7 +40,7 @@ test("attack profiles exclude proficiency and resolve independent contributions"
   for (const [key, profile] of Object.entries(attacks)) {
     const modifier = key === "ranged_weapon" ? 4 : 2;
     assert.equal(profile.attack_bonus.value, modifier);
-    assert.equal(profile.damage_bonus.value, modifier);
+    assert.equal(profile.damage.value, modifier);
     assert.equal(profile.save_dc.value, 8 + modifier);
   }
 
@@ -58,7 +58,7 @@ test("attack profiles exclude proficiency and resolve independent contributions"
           id: crypto.randomUUID(),
           formula: "1",
           operation: "add",
-          target: "attacks.unarmed.damage_bonus",
+          target: "attacks.unarmed.damage",
         },
         {
           id: crypto.randomUUID(),
@@ -70,9 +70,9 @@ test("attack profiles exclude proficiency and resolve independent contributions"
     }),
   ).attacks;
   assert.equal(changed.unarmed.attack_bonus.value, 4);
-  assert.equal(changed.unarmed.damage_bonus.value, 3);
+  assert.equal(changed.unarmed.damage.value, 3);
   assert.equal(changed.unarmed.save_dc.value, 12);
-  assert.equal(changed.melee_weapon.damage_bonus.value, 2);
+  assert.equal(changed.melee_weapon.damage.value, 2);
 });
 
 test("attack actions apply proficiency per roll or save without changing the profile", () => {
@@ -114,14 +114,32 @@ test("attack actions apply proficiency per roll or save without changing the pro
   });
   const { attack_actions, attacks } = computeCharacterSheet(character, catalogue);
   assert.equal(attacks.melee_weapon.attack_bonus.value, 2);
+  const melee = attack_actions.find((action) => action.profile === "melee_weapon");
+  assert.ok(melee?.kind === "weapon");
+  assert.deepEqual(
+    melee.attack_bonus.virtual.map((c) => [c.operation, "formula" in c && c.formula]),
+    [
+      ["set_base_if_better", "@dex_mod"],
+      ["add", "@pb"],
+    ],
+  );
+  assert.deepEqual(
+    melee.damage.virtual.map((c) => [c.operation, "formula" in c && c.formula]),
+    [
+      ["set_base_if_better", "@dex_mod"],
+      ["add_dice", "1d4"],
+    ],
+  );
+  assert.equal(melee.damage.dice, "+ 1d4");
+  assert.ok(melee.attack_bonus.virtual.every((c) => c.origin.kind === "equipment"));
   assert.deepEqual(
     attack_actions.map((action) =>
       action.resolution === "saving_throw"
         ? [action.kind, action.save_dc.value]
-        : [action.profile, action.attack_bonus.value, action.damage_bonus.value],
+        : [action.profile, action.attack_bonus.value, action.damage.value],
     ),
     [
-      ["unarmed", 5, 2],
+      ["unarmed", 5, 3],
       ["grapple", 13],
       ["shove", 13],
       ["melee_weapon", 7, 4],
@@ -129,6 +147,92 @@ test("attack actions apply proficiency per roll or save without changing the pro
       ["ranged_weapon", 4, 4],
     ],
   );
+});
+
+test("equipping copies keeps one attack per profile and distinct weapon choices", () => {
+  const weapon = {
+    damage: "1d6",
+    id: crypto.randomUUID(),
+    is_melee: true,
+    is_ranged: true,
+    kind: "weapon",
+    properties: ["throw"],
+  };
+  const catalogue = { weapon: new Map([[weapon.id, weapon]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const stack = inventoryItemSchema.parse({
+    equipment_id: weapon.id,
+    id: crypto.randomUUID(),
+    quantity: 5,
+  });
+  const other = { ...stack, choices: { [crypto.randomUUID()]: ["fire"] }, id: crypto.randomUUID() };
+  const attacks = (items: (typeof stack)[]) =>
+    computeCharacterSheet(
+      characterSheetSchema.parse({ ...sheet, inventory: { items } }),
+      catalogue,
+    ).attack_actions.filter((action) => action.kind === "weapon");
+  const initial = [stack, other];
+  const before = attacks(initial);
+  const first = crypto.randomUUID();
+  const second = crypto.randomUUID();
+  const once = setInventoryItemState("equipped", initial, stack.id, true, first);
+  const twice = setInventoryItemState("equipped", once, stack.id, true, second);
+  for (const items of [initial, once, twice]) {
+    const rows = attacks(items);
+    assert.deepEqual(
+      rows.map((row) => row.profile),
+      ["melee_weapon", "thrown_weapon", "melee_weapon", "thrown_weapon"],
+    );
+    assert.deepEqual(
+      rows.map((row) => row.id),
+      before.map((row) => row.id),
+    );
+  }
+  const rows = attacks(twice);
+  assert.deepEqual(rows[0]?.equipped_ids, [first, second]);
+  assert.equal(rows[1]?.item_id, first);
+  assert.equal(rows[2]?.equipped, false);
+  const cleared = rows[0]!.equipped_ids.reduce(
+    (items, id) => setInventoryItemState("equipped", items, id, false, crypto.randomUUID()),
+    twice,
+  );
+  assert.deepEqual(cleared, initial);
+});
+
+test("versatile damage uses different locked dice with the same custom profile bonus", () => {
+  const weapon = {
+    damage: "1d8",
+    damage_versatile: "1d10",
+    id: crypto.randomUUID(),
+    is_melee: true,
+    kind: "weapon",
+    properties: ["versatile"],
+  };
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [{ formula: "16", operation: "set_base", target: "abilities.strength.score" }],
+    custom: [
+      {
+        formula: "2",
+        id: crypto.randomUUID(),
+        operation: "add",
+        target: "attacks.melee_weapon.damage",
+      },
+    ],
+    inventory: { items: [{ equipment_id: weapon.id, id: crypto.randomUUID() }] },
+  });
+  const catalogue = { weapon: new Map([[weapon.id, weapon]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const action = computeCharacterSheet(character, catalogue).attack_actions.find(
+    (a) => a.kind === "weapon",
+  );
+  assert.ok(action?.kind === "weapon" && action.damage_versatile);
+  assert.equal(action.damage.value, 5);
+  assert.equal(action.damage_versatile.value, 5);
+  assert.equal(action.damage.dice, "+ 1d8");
+  assert.equal(action.damage_versatile.dice, "+ 1d10");
 });
 
 test("an incomplete sheet does not invent scores or store derived values", () => {

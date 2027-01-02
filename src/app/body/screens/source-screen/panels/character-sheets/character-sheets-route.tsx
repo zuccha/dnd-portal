@@ -19,7 +19,7 @@ import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabiliti
 import CharacterInventoryPanel from "./tabs/inventory/character-inventory-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
-import type { EditableStatistic, StatisticControls } from "./components/statistic-value";
+import type { StatisticControls } from "./components/statistic-value";
 
 //------------------------------------------------------------------------------
 // Character Sheets Route
@@ -34,13 +34,13 @@ export default function CharacterSheetsRoute() {
     if (selected !== lastSelected) setSelected(selected);
   }, [lastSelected, selected, setSelected]);
   const [character, setCharacter] = usePreviewCharacter(selected);
-  const [editing, setEditing] = useState<EditableStatistic>();
+  const [editing, setEditing] = useState<Parameters<StatisticControls["open"]>>();
   const editor: StatisticControls = {
     hasQuickProficiency: (target) => {
       const id = quickProficiencyId(target);
       return character.custom.some((entry) => entry.id === id);
     },
-    open: setEditing,
+    open: (...args) => setEditing(args),
     palette,
     setProficiency: (target, level) =>
       setCharacter((current) => ({
@@ -127,7 +127,8 @@ export default function CharacterSheetsRoute() {
             key={selected}
             catalogue={sheetCatalogue}
             character={character}
-            target={editing}
+            target={editing[0]}
+            virtual={editing[1]}
             onClose={() => setEditing(undefined)}
             onSave={(custom) => setCharacter((current) => ({ ...current, custom }))}
           />

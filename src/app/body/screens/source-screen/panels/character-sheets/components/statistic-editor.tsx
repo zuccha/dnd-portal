@@ -22,7 +22,10 @@ import {
   type CharacterSheet,
 } from "~/models/character-sheets/character-sheet";
 import type { SheetCatalogue } from "~/models/character-sheets/choices/resources";
-import type { ContributionOrigin } from "~/models/character-sheets/contribution";
+import type {
+  ContributionOrigin,
+  StatisticContribution,
+} from "~/models/character-sheets/contribution";
 import { computeDefenses } from "~/models/character-sheets/contributions/defenses";
 import {
   isSpeedExemption,
@@ -52,6 +55,7 @@ import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
 import { createUuid } from "~/utils/uuid";
 import DefenseFields from "./defense-fields";
+import { formatDamage } from "./format-damage";
 import ProficiencyFields from "./proficiency-fields";
 import {
   proficiencyTargets,
@@ -72,6 +76,7 @@ type StatisticEditorProps = {
   onClose: () => void;
   onSave: (custom: CharacterSheet["custom"]) => void;
   target: EditableStatistic;
+  virtual?: StatisticContribution[];
 };
 
 //------------------------------------------------------------------------------
@@ -84,6 +89,7 @@ export default function StatisticEditor({
   onClose,
   onSave,
   target,
+  virtual,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const formatFilter = useFormatWeaponFilter();
@@ -112,7 +118,7 @@ export default function StatisticEditor({
       ? [{ entry, index, operation: entry.operation }]
       : [];
   });
-  const preview = previewStatistic({ ...character, custom }, catalogue, target);
+  const preview = previewStatistic({ ...character, custom }, catalogue, target, virtual);
   const inherited = preview?.contributions
     .filter((c) => c.origin.kind !== "custom")
     .map((entry) =>
@@ -136,6 +142,7 @@ export default function StatisticEditor({
     if (origin.kind === "equipment") {
       const item = character.inventory.items.find((item) => item.id === origin.id);
       const resource = item && equipment(item.equipment_id, catalogue);
+      if (resource?.kind === "weapon" && !origin.benefit_id) return t("weapon");
       const benefit = resource?.benefits.find((b) => b.id === origin.benefit_id);
       return [item?.name || resource?.name[lang] || t("equipment"), benefit?.name[lang]]
         .filter(Boolean)
@@ -271,8 +278,10 @@ export default function StatisticEditor({
                     ? undefined
                     : preview?.value == null
                       ? "—"
-                      : displayValue(preview.value),
-                  preview?.dice,
+                      : target.endsWith(".damage") && typeof preview.value === "number"
+                        ? formatDamage(preview.value, preview.dice)
+                        : displayValue(preview.value),
+                  target.endsWith(".damage") ? undefined : preview?.dice,
                   preview?.advantage && t(preview.advantage),
                 ]
                   .filter((v) => v !== undefined && v !== "")
@@ -708,6 +717,7 @@ function previewStatistic(
   sheet: CharacterSheet,
   catalogue: SheetCatalogue,
   target: EditableStatistic,
+  virtual: StatisticContribution[] = [],
 ) {
   const collected = collectContributions(sheet, catalogue);
   try {
@@ -743,7 +753,7 @@ function previewStatistic(
     }
     if (isSpeedExemption(target))
       return { ...resolved.speedFlags[target], advantage: undefined, dice: "" };
-    return resolved.resultFor(target);
+    return resolved.withEquipment(target, virtual);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Circular dependency:"))
       return undefined;
@@ -783,6 +793,7 @@ const labels = {
   disadvantage: { en: "Disadvantage", it: "Svantaggio" },
   empty: { en: "No custom contributions.", it: "Nessun contributo personalizzato." },
   equipment: { en: "Equipment", it: "Equipaggiamento" },
+  weapon: { en: "Weapon", it: "Arma" },
   error: { en: "Invalid expression", it: "Espressione non valida" },
   expression: { en: "Formula", it: "Formula" },
   feat: { en: "Feat", it: "Talento" },

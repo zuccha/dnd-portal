@@ -3,6 +3,7 @@ import type { CharacterSheet } from "~/models/character-sheets/character-sheet";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
 import ActivatableBenefitsBox from "./activatable-benefits-box";
+import AttacksBox from "./attacks-box";
 import BardicInspirationBox from "./bardic-inspiration-box";
 import CharacterAbilities from "./character-abilities";
 import ConditionsBox from "./conditions-box";
@@ -109,6 +110,7 @@ export default function CharacterSheetPanel({
           palette={palette}
         />
 
+        <AttacksBox computed={computed} editor={editor} onChange={onChange} />
         <ActivatableBenefitsBox
           spells={computed.spells}
           inventory={character.inventory}
