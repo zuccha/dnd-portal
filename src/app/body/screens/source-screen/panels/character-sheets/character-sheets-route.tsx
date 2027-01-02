@@ -19,6 +19,7 @@ import CharacterCapabilitiesPanel from "./tabs/capabilities/character-capabiliti
 import CharacterInventoryPanel from "./tabs/inventory/character-inventory-panel";
 import CharacterOriginsPanel from "./tabs/origins/character-origins-panel";
 import CharacterSheetPanel from "./tabs/sheet/character-sheet-panel";
+import CharacterSpellsPanel from "./tabs/spells/character-spells-panel";
 import type { StatisticControls } from "./components/statistic-value";
 
 //------------------------------------------------------------------------------
@@ -118,6 +119,14 @@ export default function CharacterSheetsRoute() {
                 computed={computed}
                 onChange={(update) => setCharacter(update)}
                 palette={palette}
+              />
+            ),
+            spells: (
+              <CharacterSpellsPanel
+                key={selected}
+                inventory={character.inventory}
+                palette={palette}
+                spells={computed.spells}
               />
             ),
           }}
