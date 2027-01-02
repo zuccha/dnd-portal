@@ -73,7 +73,7 @@ export default function StatisticValue({
   const circumstances = new Set<string>();
   const situations: string[] = [];
   for (const { circumstance, origin, preview, status } of statistic.contributions) {
-    const text = ("circumstance" in origin && origin.circumstance?.[lang]) || circumstance?.[lang];
+    const text = circumstance?.[lang] || ("circumstance" in origin && origin.circumstance?.[lang]);
     if (preview) situations.push(`${describe(preview)} · ${text || t("situational")}`);
     if (status === "applied" && text) circumstances.add(text);
   }

@@ -7,6 +7,8 @@ export const targetFilterLabels = {
   all: { en: "All", it: "Tutte" },
   and: { en: "and", it: "e" },
   any: { en: "Any", it: "Almeno una" },
+  damage_type: { en: "Damage type", it: "Tipo di danno" },
+  no_damage_types: { en: "No damage types", it: "Nessun tipo di danno" },
   empty: { en: "No weapons", it: "Nessuna arma" },
   filter: { en: "Filter", it: "Filtro" },
   filters: { en: "Filters", it: "Filtri" },

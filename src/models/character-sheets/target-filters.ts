@@ -22,6 +22,11 @@ export const targetFilterSchema = z.discriminatedUnion("kind", [
     operator: comparison,
     values: z.array(weaponTypeSchema).min(1),
   }),
+  z.object({
+    kind: z.literal("damage_type"),
+    operator: comparison,
+    values: z.array(z.uuid()).min(1),
+  }),
   z.object({ kind: z.literal("weapon"), operator: comparison, values: z.array(z.uuid()).min(1) }),
   z.object({
     kind: z.literal("weapon_property"),
@@ -48,6 +53,7 @@ export type TargetFilters = z.infer<typeof targetFiltersSchema>;
 //------------------------------------------------------------------------------
 
 export function filterKinds(target: string, self: boolean): TargetFilter["kind"][] {
+  if (target === "attacks.unarmed.damage") return ["damage_type"];
   if (!/^attacks\.(melee|ranged|thrown)_weapon\./.test(target)) return [];
   const kinds: TargetFilter["kind"][] = [
     "weapon_category",
@@ -56,6 +62,7 @@ export function filterKinds(target: string, self: boolean): TargetFilter["kind"]
     "weapon_property",
   ];
   if (target.startsWith("attacks.melee_weapon.")) kinds.push("grip");
+  if (target.endsWith(".damage")) kinds.push("damage_type");
   if (self) kinds.push("self");
   return kinds;
 }
@@ -77,10 +84,14 @@ export type WeaponContext = {
 export function matchesTargetFilters(
   filters: TargetFilters,
   origin: ContributionOrigin,
-  context: WeaponContext,
+  context?: WeaponContext,
+  damageType = context?.weapon.damage_type,
 ) {
-  const { grip, itemId, weapon } = context;
   function matches(filter: TargetFilter) {
+    if (filter.kind === "damage_type")
+      return !!damageType && filter.values.includes(damageType) === (filter.operator === "is");
+    if (!context) return false;
+    const { grip, itemId, weapon } = context;
     switch (filter.kind) {
       case "self":
         return origin.kind === "equipment" && origin.id === itemId;

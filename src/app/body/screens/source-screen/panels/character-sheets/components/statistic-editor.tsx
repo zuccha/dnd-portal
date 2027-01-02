@@ -216,6 +216,7 @@ export default function StatisticEditor({
   function result(
     entry: NonNullable<ReturnType<typeof previewStatistic>>["contributions"][number],
   ) {
+    if (entry.operation === "note" && entry.status === "applied") return "—";
     const amount =
       ("applied_amount" in entry ? entry.applied_amount : undefined) ??
       ("value" in entry ? entry.value : entry.operation === "grant");
@@ -363,7 +364,9 @@ export default function StatisticEditor({
                             ? entry.condition
                               ? formatFormula(entry.condition)
                               : "—"
-                            : "formula" in entry && formatFormula(entry.formula)}
+                            : entry.operation === "note"
+                              ? entry.circumstance?.[lang]
+                              : "formula" in entry && formatFormula(entry.formula)}
                           {"target_filters" in entry && !!entry.target_filters?.length && (
                             <TargetFiltersSummary filters={entry.target_filters} />
                           )}
@@ -453,7 +456,9 @@ export default function StatisticEditor({
                                 ? entry.condition
                                   ? formatFormula(entry.condition)
                                   : "—"
-                                : ("formula" in entry && formatFormula(entry.formula)) || "—"}
+                                : entry.operation === "note"
+                                  ? entry.circumstance?.[lang]
+                                  : ("formula" in entry && formatFormula(entry.formula)) || "—"}
                               {"target_filters" in entry && !!entry.target_filters?.length && (
                                 <TargetFiltersSummary filters={entry.target_filters} />
                               )}
@@ -541,7 +546,8 @@ export default function StatisticEditor({
                                           });
                                           if (
                                             "target_filters" in next &&
-                                            ("formula" in draft ||
+                                            (draft.operation === "note" ||
+                                              "formula" in draft ||
                                               draft.operation === "advantage" ||
                                               draft.operation === "disadvantage")
                                           )
@@ -660,18 +666,24 @@ export default function StatisticEditor({
                                           }
                                         />
                                       )}
-                                      <Checkbox
-                                        label={t("situational")}
-                                        value={entry.is_situational ?? false}
-                                        onValueChange={(checked) =>
-                                          update({ ...entry, is_situational: checked || undefined })
-                                        }
-                                        size="xs"
-                                      />
+                                      {entry.operation !== "note" && (
+                                        <Checkbox
+                                          label={t("situational")}
+                                          value={entry.is_situational ?? false}
+                                          onValueChange={(checked) =>
+                                            update({
+                                              ...entry,
+                                              is_situational: checked || undefined,
+                                            })
+                                          }
+                                          size="xs"
+                                        />
+                                      )}
                                     </VStack>
                                   )}
                                   {target.startsWith("attacks.") &&
-                                    ("formula" in entry ||
+                                    (entry.operation === "note" ||
+                                      "formula" in entry ||
                                       entry.operation === "advantage" ||
                                       entry.operation === "disadvantage") && (
                                       <TargetFiltersEditor
@@ -923,6 +935,7 @@ const labels = {
   species: { en: "Species", it: "Specie" },
   subtract_dice: { en: "Subtract dice", it: "Sottrai dadi" },
   superseded: { en: "Superseded", it: "Sovrascritto" },
+  note: { en: "Note", it: "Nota" },
   situational: { en: "Situational", it: "Situazionale" },
   type: { en: "Type", it: "Tipo" },
 };

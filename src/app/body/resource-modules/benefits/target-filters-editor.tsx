@@ -45,6 +45,7 @@ export default function TargetFiltersEditor({
     .map((kind) => ({ label: t(kind), value: kind }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
   if (!kinds.length) return null;
+  const defaultKind = target === "attacks.unarmed.damage" ? "damage_type" : "weapon_category";
   const comparison = (["is", "is_not"] as const).map((value) => ({ label: t(value), value }));
   function fields(filter: TargetFilter, update: (next: TargetFilter) => void) {
     if (filter.kind === "self") return null;
@@ -138,9 +139,10 @@ export default function TargetFiltersEditor({
             />
           </>
         );
+      case "damage_type":
       case "weapon": {
         const options = resources
-          .filter((r) => r.kind === "weapon")
+          .filter((r) => r.kind === filter.kind)
           .map((r) => ({ label: translate(r.name, lang), value: r.id }))
           .sort((a, b) => a.label.localeCompare(b.label, lang));
         return (
@@ -150,16 +152,16 @@ export default function TargetFiltersEditor({
               multiple
               withinDialog
               size="xs"
-              aria-label={t("weapon")}
+              aria-label={t(filter.kind)}
               aria-invalid={!filter.values.length}
-              emptyLabel={t("empty")}
+              emptyLabel={t(filter.kind === "weapon" ? "empty" : "no_damage_types")}
               options={options}
               value={filter.values}
               placeholder={
                 options
                   .filter((o) => filter.values.includes(o.value))
                   .map((o) => o.label)
-                  .join(", ") || t("weapon")
+                  .join(", ") || t(filter.kind)
               }
               onFilter={(item, query) =>
                 normalizeString(item.label).includes(normalizeString(query))
@@ -181,7 +183,7 @@ export default function TargetFiltersEditor({
           size="2xs"
           h={5}
           variant="ghost"
-          onClick={() => onChange([...value, { all: [initialFilter("weapon_category")] }])}
+          onClick={() => onChange([...value, { all: [initialFilter(defaultKind)] }])}
         >
           {t("group")}
         </Button>
@@ -225,7 +227,7 @@ export default function TargetFiltersEditor({
               size="2xs"
               h={5}
               variant="ghost"
-              onClick={() => change([...all, initialFilter("weapon_category")])}
+              onClick={() => change([...all, initialFilter(defaultKind)])}
             >
               {t("add")}
             </Button>
@@ -246,6 +248,7 @@ function initialFilter(kind: TargetFilter["kind"]): TargetFilter {
       return { kind };
     case "weapon_kind":
       return { kind, operator: "is", value: "ranged" };
+    case "damage_type":
     case "weapon":
       return { kind, operator: "is", values: [] };
     case "weapon_category":

@@ -2,6 +2,7 @@ import { chakra, Popover, Portal, Span, VStack } from "@chakra-ui/react";
 import { useRef, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { AttackAction } from "~/models/character-sheets/attacks";
+import Tooltip from "~/ui/tooltip";
 import { formatSigned } from "~/utils/number";
 import { formatDamage } from "../../components/format-damage";
 import type { StatisticControls } from "../../components/statistic-value";
@@ -29,7 +30,7 @@ export default function VersatileStatistic({
   suffix = "",
   versatileSuffix = "",
 }: VersatileStatisticProps) {
-  const { t } = useI18nLangContext(labels);
+  const { lang, t } = useI18nLangContext(labels);
   const [open, setOpen] = useState(false);
   const selected = useRef<typeof action.damage | null>(null);
   const first = action[field];
@@ -49,6 +50,18 @@ export default function VersatileStatistic({
       .filter(Boolean)
       .join(" ");
   }
+  function notes(stat: typeof first) {
+    return stat.contributions.flatMap((entry) => {
+      const text = entry.circumstance?.[lang];
+      return entry.operation === "note" && entry.status === "applied" && text ? [text] : [];
+    });
+  }
+  const lines = new Map<string, string>();
+  for (const text of notes(first)) lines.set(text, t("one"));
+  for (const text of notes(second)) lines.set(text, lines.has(text) ? "" : t("two"));
+  const tooltip = Array.from(lines, ([text, grip]) => (grip ? `${grip}: ${text}` : text)).join(
+    "\n",
+  );
   const one = display(first, suffix);
   const two = display(second, versatileSuffix);
   const compact =
@@ -78,16 +91,20 @@ export default function VersatileStatistic({
         selected.current = null;
       }}
     >
-      <Popover.Trigger asChild>
-        <chakra.button
-          type="button"
-          cursor="pointer"
-          textAlign="start"
-          color={custom ? { base: editor.palette[800], _dark: editor.palette[100] } : undefined}
-        >
-          {summary}
-        </chakra.button>
-      </Popover.Trigger>
+      <Tooltip content={tooltip} contentProps={{ whiteSpace: "pre-line" }} showArrow>
+        <Popover.Trigger asChild>
+          <chakra.button
+            type="button"
+            cursor="pointer"
+            textAlign="start"
+            textDecoration={tooltip ? "underline dotted" : "none"}
+            textUnderlineOffset="0.16em"
+            color={custom ? { base: editor.palette[800], _dark: editor.palette[100] } : undefined}
+          >
+            {summary}
+          </chakra.button>
+        </Popover.Trigger>
+      </Tooltip>
       <Portal>
         <Popover.Positioner>
           <Popover.Content w="fit-content">

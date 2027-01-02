@@ -99,7 +99,15 @@ export function operationsFor(target: BenefitContribution["target"]): string[] {
         ? rollOperationSchema.options
         : []
       : rollOperationsFor(characterStatisticSchema.parse(target));
-  return ["set_base", "set_base_if_better", "set_final", "set_final_if_better", "add", ...effects];
+  return [
+    "set_base",
+    "set_base_if_better",
+    "set_final",
+    "set_final_if_better",
+    "add",
+    ...effects,
+    "note",
+  ];
 }
 
 //------------------------------------------------------------------------------
@@ -157,7 +165,10 @@ function statisticDraft({
   const result = benefitContributionSchema.parse(fields);
   if (
     target_filters &&
-    ("formula" in result || result.operation === "advantage" || result.operation === "disadvantage")
+    (result.operation === "note" ||
+      "formula" in result ||
+      result.operation === "advantage" ||
+      result.operation === "disadvantage")
   )
     result.target_filters = target_filters;
   return result;
@@ -217,12 +228,13 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       ? { damage_type_id: entry.damage_type_id }
       : {};
   switch (operation) {
+    case "note":
     case "advantage":
     case "disadvantage":
       return statisticDraft({
         circumstance,
         condition,
-        is_situational,
+        is_situational: operation === "note" ? undefined : is_situational,
         operation,
         target,
         target_filters: entry.target_filters,

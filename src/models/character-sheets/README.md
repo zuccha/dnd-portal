@@ -176,6 +176,8 @@ Esempio: usare Destrezza se migliore per le armi semplici o da guerra leggere.
 }
 ```
 
+- `damage_type`: `is` o `is_not` su una lista di UUID. Verifica il tipo di danno
+  principale dell'attacco, anche senz'armi, solo per i target `.damage`.
 - `weapon_category` e `weapon`: `is` o `is_not` su una lista di categorie o UUID.
 - `weapon_kind`: `is` o `is_not` con `value` pari a `melee` o `ranged`. Un'arma da
   mischia resta tale anche quando viene lanciata (Giavellotto), mentre il Dardo
@@ -185,8 +187,12 @@ Esempio: usare Destrezza se migliore per le armi semplici o da guerra leggere.
 - `self`: solo l'esemplare che concede il beneficio, senza operatore né valore.
 
 Senza filtri, il contributo si applica anche al profilo generale. I contributi
-filtrati sono valutati solo per l'arma concreta, non nel valore della variabile
-DSL del profilo. Gli attacchi senz'armi non supportano filtri.
+filtrati sono valutati solo per l'attacco concreto, non nel valore della variabile
+DSL del profilo.
+
+L'operazione `note` mostra il testo localizzato di `circumstance` nella tooltip
+della statistica senza modificare valori o dadi. Non richiede `formula` e
+rispetta `condition` e `target_filters`.
 
 ## Effetti sui tiri
 

@@ -7,6 +7,7 @@ import {
   contributionWithTargetSchema,
   customContributionSchema,
 } from "../src/models/character-sheets/character-sheet.ts";
+import { computeStatistic } from "../src/models/character-sheets/contribution.ts";
 import {
   contributionTargets,
   operationsFor,
@@ -46,6 +47,33 @@ test("weapon filter availability and draft changes follow the target", () => {
   );
   assert.ok(!benefitContributionSchema.safeParse(changed).success);
   assert.ok("target_filters" in changed && changed.target_filters?.length);
+});
+
+test("damage notes respect conditions and primary damage type without changing the roll", () => {
+  const damage = crypto.randomUUID();
+  const note = benefitContributionSchema.parse({
+    circumstance: { en: "Ignore resistance" },
+    operation: "note",
+    target: "attacks.unarmed.damage",
+    target_filters: [{ all: [{ kind: "damage_type", operator: "is", values: [damage] }] }],
+  });
+  assert.ok(note.operation === "note");
+  const calculate = (damage_type_id: string, condition: string) => {
+    return computeStatistic({
+      contributions: [
+        { formula: "4", operation: "set_base", origin: { kind: "base" } },
+        { ...note, condition, origin: { kind: "base" } },
+      ],
+      damage_type_id,
+    });
+  };
+  const result = calculate(damage, "true");
+  assert.equal(result.contributions[1]?.status, "applied");
+  assert.equal(result.value, 4);
+  assert.equal(result.dice, "");
+  assert.equal(result.advantage, undefined);
+  assert.equal(calculate(damage, "false").contributions[1]?.status, "condition_not_met");
+  assert.equal(calculate(crypto.randomUUID(), "true").contributions[1]?.status, "filtered");
 });
 
 test("damage type follows additive operations but not unrelated targets", () => {

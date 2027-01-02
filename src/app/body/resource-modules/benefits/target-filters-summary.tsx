@@ -31,7 +31,9 @@ export default function TargetFiltersSummary({ filters }: TargetFiltersSummaryPr
           ? filter.values.map(property)
           : filter.kind === "grip" || filter.kind === "weapon_kind"
             ? [t(filter.value)]
-            : filter.values.map((id) => translate(catalogue.weapon.get(id)?.name ?? {}, lang, "—"));
+            : filter.values.map((id) =>
+                translate(catalogue[filter.kind].get(id)?.name ?? {}, lang, "—"),
+              );
     return `${t(filter.kind)}: ${t(filter.operator).toLocaleLowerCase(lang)} ${values.join(", ")}`;
   }
   return (

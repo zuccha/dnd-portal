@@ -51,7 +51,7 @@ export const diceFormulaSchema = z
 
 export const contributionSchema = z.discriminatedUnion("operation", [
   conditionalSchema.extend({
-    operation: rollOperationSchema.extract(["advantage", "disadvantage"]),
+    operation: z.enum(["advantage", "disadvantage", "note"]),
   }),
   conditionalSchema.extend({
     damage_type_id: z.uuid().optional(),
@@ -161,8 +161,12 @@ export function computeStatistic(
     contributions.push(entry);
     if (
       entry.target_filters?.length &&
-      (!statistic.weaponContext ||
-        !matchesTargetFilters(entry.target_filters, entry.origin, statistic.weaponContext))
+      !matchesTargetFilters(
+        entry.target_filters,
+        entry.origin,
+        statistic.weaponContext,
+        statistic.damage_type_id,
+      )
     ) {
       entry.status = "filtered";
       continue;
@@ -176,6 +180,11 @@ export function computeStatistic(
           entry.status = "condition_not_met";
           continue;
         }
+      }
+
+      if (entry.operation === "note") {
+        entry.status = "applied";
+        continue;
       }
 
       if (

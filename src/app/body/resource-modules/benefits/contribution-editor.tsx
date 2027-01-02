@@ -199,20 +199,22 @@ export default function ContributionEditor({
           value={value.circumstance}
           onChange={(circumstance) => onChange({ ...value, circumstance })}
         />
-        {((!("value" in value) && !isSpeedExemptionEntry(value)) ||
-          value.target === "damage_defenses" ||
-          value.target === "condition_defenses") && (
-          <Checkbox
-            label={t("situational")}
-            value={value.is_situational ?? false}
-            onValueChange={(checked) =>
-              onChange({ ...value, is_situational: checked || undefined })
-            }
-            size="xs"
-          />
-        )}
+        {value.operation !== "note" &&
+          ((!("value" in value) && !isSpeedExemptionEntry(value)) ||
+            value.target === "damage_defenses" ||
+            value.target === "condition_defenses") && (
+            <Checkbox
+              label={t("situational")}
+              value={value.is_situational ?? false}
+              onValueChange={(checked) =>
+                onChange({ ...value, is_situational: checked || undefined })
+              }
+              size="xs"
+            />
+          )}
         {target.startsWith("attacks.") &&
-        ("formula" in value ||
+        (value.operation === "note" ||
+          "formula" in value ||
           value.operation === "advantage" ||
           value.operation === "disadvantage") ? (
           <TargetFiltersEditor
@@ -249,6 +251,7 @@ const i18nContext = {
   maximum: { en: "Maximum", it: "Massimo" },
   operation: { en: "Operation", it: "Operazione" },
   remove: { en: "Remove contribution", it: "Rimuovi contributo" },
+  note: { en: "Note", it: "Nota" },
   situational: { en: "Situational", it: "Situazionale" },
   resistance: { en: "Resistance", it: "Resistenza" },
   revoke: { en: "Revoke", it: "Revoca" },
