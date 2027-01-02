@@ -1,4 +1,4 @@
-import { Box, Text, VStack } from "@chakra-ui/react";
+import { Text, VStack } from "@chakra-ui/react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { ComputedCharacterSheet } from "~/models/character-sheets/computed-character-sheet";
 import type { Palette } from "~/utils/palette";
@@ -64,7 +64,6 @@ export default function ProficienciesBox({
         palette={palette}
         proficiencies={proficiencies}
       />
-      <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} />
     </VStack>
   );
 }

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 type SheetGroupedTableProps = {
   actions?: ReactNode;
   children: ReactNode;
-  empty: ReactNode;
+  empty?: ReactNode;
   footer?: ReactNode;
   title: string;
 };
@@ -56,9 +56,11 @@ export default function SheetGroupedTable({
           {children}
         </chakra.table>
       )}
-      <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} alignContent="center">
-        {footer}
-      </Box>
+      {footer && (
+        <Box bg="bg.panel" borderWidth="thin" roundedBottom="md" h={8} alignContent="center">
+          {footer}
+        </Box>
+      )}
     </VStack>
   );
 }
