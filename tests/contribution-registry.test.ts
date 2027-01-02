@@ -10,10 +10,30 @@ import {
   withOperation,
   withTarget,
 } from "../src/models/character-sheets/contributions/targets.ts";
-import { statistics } from "../src/models/character-sheets/statistics/definitions.ts";
+import {
+  attackProfiles,
+  statistics,
+} from "../src/models/character-sheets/statistics/definitions.ts";
 import { isValidFormula } from "../src/models/character-sheets/validate-benefits.ts";
 import { creatureAbilities } from "../src/models/types/creature-ability.ts";
 import { creatureSkills } from "../src/models/types/creature-skill.ts";
+
+test("damage profiles support dice but not advantage in both editors", () => {
+  for (const profile of attackProfiles) {
+    const target = `attacks.${profile}.damage` as const;
+    const operations = operationsFor(target);
+    for (const schema of [contributionWithTargetSchema, benefitContributionSchema]) {
+      for (const operation of ["add_dice", "subtract_dice"]) {
+        assert.ok(operations.includes(operation));
+        assert.ok(schema.safeParse({ formula: "1d6", operation, target }).success);
+      }
+      for (const operation of ["advantage", "disadvantage"]) {
+        assert.ok(!operations.includes(operation));
+        assert.ok(!schema.safeParse({ operation, target }).success);
+      }
+    }
+  }
+});
 
 test("all selectors expand in place only for benefit contributions", () => {
   const id = crypto.randomUUID();

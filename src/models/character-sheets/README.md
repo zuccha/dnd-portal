@@ -152,6 +152,9 @@ La variabile numerica del danno non include i dadi.
 
 ## Effetti sui tiri
 
+Su `attacks.<profilo>.damage` si possono aggiungere o sottrarre dadi con
+`add_dice` e `subtract_dice`, ma non assegnare Vantaggio o Svantaggio.
+
 Le quattro operazioni seguenti si applicano a `initiative`, `abilities.<nome>.modifier`,
 `abilities.<nome>.save`, `skills.<nome>.modifier` e `attacks.<profilo>.attack_bonus`. Come le altre Contributions,
 possono avere una `condition` booleana.

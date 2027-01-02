@@ -15,7 +15,11 @@ import { speedExemptionSchema } from "./contributions/speed";
 import { spellContributionSchema } from "./contributions/spells";
 import { illuminationSchema } from "./illumination";
 import { inventoryItemSchema, mergeInventoryItems } from "./inventory";
-import { characterStatisticSchema, rollTargetSchema } from "./statistics/definitions";
+import {
+  characterStatisticSchema,
+  statistics,
+  type CharacterStatistic,
+} from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
 // Bardic Inspiration Die
@@ -34,6 +38,16 @@ export {
 } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
+// Roll Operations
+//------------------------------------------------------------------------------
+
+export function rollOperationsFor(target: CharacterStatistic): string[] {
+  const roll = statistics[target].roll;
+  if (roll === "dice") return ["add_dice", "subtract_dice"];
+  return roll ? rollOperationSchema.options : [];
+}
+
+//------------------------------------------------------------------------------
 // Statistic With Target
 //------------------------------------------------------------------------------
 
@@ -42,7 +56,7 @@ const statisticWithTargetSchema = contributionSchema
   .refine(
     ({ operation, target }) =>
       !rollOperationSchema.safeParse(operation).success ||
-      rollTargetSchema.safeParse(target).success,
+      rollOperationsFor(target).includes(operation),
     { message: "Roll effects require a rollable statistic", path: ["target"] },
   );
 

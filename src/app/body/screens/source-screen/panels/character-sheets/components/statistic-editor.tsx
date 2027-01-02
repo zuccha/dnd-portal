@@ -105,6 +105,9 @@ export default function StatisticEditor({
         ? alignments
         : null;
   const defenses = target === "defenses";
+  const damage = target.endsWith(".damage");
+  const columns = damage ? 6 : 5;
+  const damageType = damage ? attackDamageType() : undefined;
   const nonNumeric = !!(traitOptions || proficiency || defenses || isSpeedExemption(target));
   const operations = defenses ? [] : operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
@@ -137,6 +140,16 @@ export default function StatisticEditor({
         (entry.operation !== "add" || isValidFormula(entry.maximum, "number")),
     ) &&
     !preview.contributions.some((c) => c.origin.kind === "custom" && c.status === "error");
+
+  function attackDamageType() {
+    if (target === "attacks.unarmed.damage") return t("bludgeoning");
+    const origin = virtual?.find((c) => c.origin.kind === "equipment")?.origin;
+    if (origin?.kind !== "equipment") return t("inherited");
+    const item = character.inventory.items.find((entry) => entry.id === origin.id);
+    const weapon = item && catalogue.weapon.get(item.equipment_id);
+    if (!weapon?.damage_type) return "—";
+    return catalogue.damage_type.get(weapon.damage_type)?.name[lang] || t("missing");
+  }
 
   function source(origin: ContributionOrigin) {
     if (origin.kind === "equipment") {
@@ -278,10 +291,10 @@ export default function StatisticEditor({
                     ? undefined
                     : preview?.value == null
                       ? "—"
-                      : target.endsWith(".damage") && typeof preview.value === "number"
+                      : damage && typeof preview.value === "number"
                         ? formatDamage(preview.value, preview.dice)
                         : displayValue(preview.value),
-                  target.endsWith(".damage") ? undefined : preview?.dice,
+                  damage ? undefined : preview?.dice,
                   preview?.advantage && t(preview.advantage),
                 ]
                   .filter((v) => v !== undefined && v !== "")
@@ -300,6 +313,7 @@ export default function StatisticEditor({
                       <Table.ColumnHeader>
                         {t(nonNumeric ? "condition" : "expression")}
                       </Table.ColumnHeader>
+                      {damage && <Table.ColumnHeader>{t("damage_type")}</Table.ColumnHeader>}
                       <Table.ColumnHeader textAlign="end">{t("computed")}</Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
@@ -333,12 +347,13 @@ export default function StatisticEditor({
                             </Text>
                           )}
                         </Table.Cell>
+                        {damage && <Table.Cell>{damageType}</Table.Cell>}
                         <Table.Cell textAlign="end">{result(entry)}</Table.Cell>
                       </Table.Row>
                     ))}
                     {!rows.length && (
                       <Table.Row>
-                        <Table.Cell colSpan={5}>
+                        <Table.Cell colSpan={columns}>
                           <Text color="fg.muted" fontSize="sm">
                             {t("empty")}
                           </Text>
@@ -404,13 +419,14 @@ export default function StatisticEditor({
                                   : "—"
                                 : ("formula" in entry && formatFormula(entry.formula)) || "—"}
                             </Table.Cell>
+                            {damage && <Table.Cell>{damageType}</Table.Cell>}
                             <Table.Cell textAlign="end">
                               {computed ? result(computed) : "—"}
                             </Table.Cell>
                           </Table.Row>
                           {open && (
                             <Table.Row>
-                              <Table.Cell colSpan={5} py={3}>
+                              <Table.Cell colSpan={columns} py={3}>
                                 <VStack align="stretch" gap={2}>
                                   <HStack gap={1}>
                                     <Input
@@ -766,6 +782,9 @@ function previewStatistic(
 //------------------------------------------------------------------------------
 
 const labels = {
+  bludgeoning: { en: "Bludgeoning", it: "Contundenti" },
+  damage_type: { en: "Damage Type", it: "Tipo di danno" },
+  inherited: { en: "Inherited", it: "Ereditato" },
   condition_defenses: { en: "All conditions", it: "Tutte le condizioni" },
   damage_defenses: { en: "All damage", it: "Tutti i danni" },
   disabled: { en: "No", it: "No" },

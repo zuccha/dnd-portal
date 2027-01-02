@@ -1,8 +1,8 @@
 import { benefitContributionSchema, type BenefitContribution } from "../benefit";
-import { sizeSteps } from "../character-sheet";
+import { rollOperationsFor, sizeSteps } from "../character-sheet";
 import { characterDefenseSchema, type ContributionWithTarget } from "../character-sheet";
 import { rollOperationSchema } from "../contribution";
-import { characterStatisticSchema, statistics } from "../statistics/definitions";
+import { characterStatisticSchema } from "../statistics/definitions";
 import { standardCurrencies } from "./currencies";
 import { isSpeedExemption, isSpeedExemptionEntry, speedExemptionSchema } from "./speed";
 
@@ -92,20 +92,13 @@ export function operationsFor(target: BenefitContribution["target"]): string[] {
         return ["grant", "revoke"];
     }
   }
-  return [
-    "set_base",
-    "set_base_if_better",
-    "set_final",
-    "set_final_if_better",
-    "add",
-    ...((
-      target.includes("#") || target.includes(".all.")
-        ? /\.(modifier|save)$/.test(target)
-        : statistics[characterStatisticSchema.parse(target)].roll
-    )
-      ? rollOperationSchema.options
-      : []),
-  ];
+  const effects =
+    target.includes("#") || target.includes(".all.")
+      ? /\.(modifier|save)$/.test(target)
+        ? rollOperationSchema.options
+        : []
+      : rollOperationsFor(characterStatisticSchema.parse(target));
+  return ["set_base", "set_base_if_better", "set_final", "set_final_if_better", "add", ...effects];
 }
 
 //------------------------------------------------------------------------------
