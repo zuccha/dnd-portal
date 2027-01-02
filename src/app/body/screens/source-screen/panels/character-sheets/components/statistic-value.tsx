@@ -30,6 +30,7 @@ type StatisticValueProps = {
   editor: StatisticControls;
   target: CharacterStatistic;
   signed?: boolean;
+  suffix?: string;
   statistic: ComputedStatistic & { virtual?: StatisticContribution[] };
 };
 
@@ -44,6 +45,7 @@ export default function StatisticValue({
   target,
   signed,
   statistic,
+  suffix,
 }: StatisticValueProps) {
   const { lang, t, ti } = useI18nLangContext(i18nContext);
   const custom = statistic.contributions.some(({ origin }) => origin.kind === "custom");
@@ -84,20 +86,21 @@ export default function StatisticValue({
     >
       <chakra.button
         alignItems="center"
-        aria-label={`${label}: ${summary}${custom ? ` · ${t("custom")}` : ""}`}
+        aria-label={`${label}: ${summary}${suffix ? ` ${suffix}` : ""}${custom ? ` · ${t("custom")}` : ""}`}
         color={custom ? { base: palette[800], _dark: palette[100] } : undefined}
         cursor="pointer"
         display="inline-flex"
         focusVisibleRing="outside"
         gap="0.16em"
         me={advantage ? "-0.83em" : undefined}
-        whiteSpace="nowrap"
+        whiteSpace={suffix ? "normal" : "nowrap"}
+        textAlign="start"
         textDecoration={annotated ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
         onClick={() => open(target, statistic.virtual)}
         type="button"
       >
-        {number}
+        {suffix ? `${number} ${suffix}` : number}
         {advantage && (
           <Icon
             as={TriangleIcon}

@@ -65,7 +65,12 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
       const rows = computed.attack_actions
         .filter((action) => action.profile === profile)
         .map((action) => {
-          if (action.kind !== "weapon") return { action, name: t(action.kind), notes: "" };
+          if (action.kind !== "weapon")
+            return {
+              action,
+              name: t(action.kind === "unarmed" ? "unarmed_strike" : action.kind),
+              notes: "",
+            };
           const weapon = action.weapon;
           const name = items.get(action.item_id)?.name || translate(weapon.name, lang);
           const range =
@@ -93,13 +98,14 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
             <StatisticMenu
               editor={editor}
               title={t("attacks")}
-              items={attackProfiles.flatMap((profile) =>
-                (["attack_bonus", "damage", "save_dc"] as const).map((key) => ({
-                  label: `${t(profile)} · ${t(key)}`,
+              items={attackProfiles.map((profile) => ({
+                items: (["attack_bonus", "damage", "save_dc"] as const).map((key) => ({
+                  label: t(key),
                   statistic: computed.attacks[profile][key],
                   target: `attacks.${profile}.${key}` as const,
                 })),
-              )}
+                label: t(profile),
+              }))}
             />
           </Box>
         }
@@ -129,7 +135,7 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
                   fontWeight="bold"
                   textAlign="start"
                 >
-                  {t(profile === "unarmed" ? "unarmed_attacks" : profile)}
+                  {t(profile)}
                 </chakra.th>
                 <chakra.th scope="col" fontWeight="normal" textAlign="end">
                   {t("attack")}
@@ -220,20 +226,16 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
                       <chakra.td px={3}>
                         {save ? (
                           "—"
+                        ) : action.kind === "weapon" && action.damage_versatile ? (
+                          <VersatileDamage action={action} damageType={type} editor={editor} />
                         ) : (
-                          <>
-                            {action.kind === "weapon" && action.damage_versatile ? (
-                              <VersatileDamage action={action} editor={editor} />
-                            ) : (
-                              <StatisticValue
-                                editor={editor}
-                                label={t("damage")}
-                                statistic={action.damage}
-                                target={`attacks.${profile}.damage`}
-                              />
-                            )}{" "}
-                            {type}
-                          </>
+                          <StatisticValue
+                            editor={editor}
+                            label={t("damage")}
+                            statistic={action.damage}
+                            suffix={type}
+                            target={`attacks.${profile}.damage`}
+                          />
                         )}
                       </chakra.td>
                       <chakra.td pe={3} color="fg.muted" fontSize="xs" overflowWrap="anywhere">
@@ -327,11 +329,11 @@ const labels = {
     it: "Il personaggio sceglie un bersaglio entro <1> che sia al massimo di una taglia più grande di lui. Se il bersaglio fallisce un tiro salvezza su Forza o Destrezza (a sua scelta), il personaggio può spingerlo di <1> lontano da sé oppure renderlo <2>.",
   },
   thrown_weapon: { en: "Thrown Weapons", it: "Armi da Lancio" },
-  unarmed: { en: "Unarmed Strike", it: "Colpo senz’Armi" },
+  unarmed: { en: "Unarmed", it: "Senz’Armi" },
   unequip: { en: "Unequip", it: "Disequipaggia" },
   unarmed_rules: {
     en: "Make a melee attack roll against a target within <1> using a punch, kick, headbutt, or similar blow. On a hit, the target takes Bludgeoning damage equal to 1 plus your Strength modifier.",
     it: "Il personaggio effettua un tiro per colpire in mischia contro un bersaglio entro <1> con un pugno, un calcio, una testata o un colpo simile. Se colpisce, infligge danni Contundenti pari a 1 più il suo modificatore di Forza.",
   },
-  unarmed_attacks: { en: "Unarmed", it: "Senz’Armi" },
+  unarmed_strike: { en: "Unarmed Strike", it: "Colpo senz’Armi" },
 };

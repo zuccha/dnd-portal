@@ -11,6 +11,7 @@ import type { StatisticControls } from "../../components/statistic-value";
 
 type VersatileDamageProps = {
   action: Extract<AttackAction, { kind: "weapon" }>;
+  damageType: string;
   editor: StatisticControls;
 };
 
@@ -18,7 +19,7 @@ type VersatileDamageProps = {
 // Versatile Damage
 //------------------------------------------------------------------------------
 
-export default function VersatileDamage({ action, editor }: VersatileDamageProps) {
+export default function VersatileDamage({ action, damageType, editor }: VersatileDamageProps) {
   const { t } = useI18nLangContext(labels);
   const [open, setOpen] = useState(false);
   const selected = useRef<typeof action.damage | null>(null);
@@ -47,9 +48,10 @@ export default function VersatileDamage({ action, editor }: VersatileDamageProps
         <chakra.button
           type="button"
           cursor="pointer"
+          textAlign="start"
           color={custom ? { base: editor.palette[800], _dark: editor.palette[100] } : undefined}
         >
-          {summary}
+          {summary} {damageType}
         </chakra.button>
       </Popover.Trigger>
       <Portal>
