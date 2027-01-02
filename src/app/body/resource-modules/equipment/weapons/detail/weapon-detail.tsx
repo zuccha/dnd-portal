@@ -31,7 +31,7 @@ export default function WeaponDetail({
               {weapon.damage_versatile.value}
             </ResourceDetailField>
           )}
-          {weapon.is_ranged && weapon.range.value && (
+          {weapon.range.value && (
             <ResourceDetailField label={weapon.range.label}>
               {weapon.range.value}
             </ResourceDetailField>

@@ -71,6 +71,21 @@ export default function TargetFiltersEditor({
         />
       );
     switch (filter.kind) {
+      case "weapon_kind":
+        return (
+          <>
+            {operator}
+            <Select.Enum
+              withinDialog
+              size="xs"
+              minW={0}
+              aria-label={t(filter.kind)}
+              options={(["melee", "ranged"] as const).map((value) => ({ label: t(value), value }))}
+              value={filter.value}
+              onValueChange={(value) => update({ ...filter, value })}
+            />
+          </>
+        );
       case "grip":
         return (
           <>
@@ -229,6 +244,8 @@ function initialFilter(kind: TargetFilter["kind"]): TargetFilter {
   switch (kind) {
     case "self":
       return { kind };
+    case "weapon_kind":
+      return { kind, operator: "is", value: "ranged" };
     case "weapon":
       return { kind, operator: "is", values: [] };
     case "weapon_category":

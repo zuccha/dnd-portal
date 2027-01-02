@@ -16,6 +16,10 @@ import {
   setInventoryItemState,
 } from "../src/models/character-sheets/inventory.ts";
 import { setQuickProficiency } from "../src/models/character-sheets/quick-proficiency.ts";
+import {
+  matchesTargetFilters,
+  type WeaponContext,
+} from "../src/models/character-sheets/target-filters.ts";
 
 //------------------------------------------------------------------------------
 // Character Sheet Fixture
@@ -81,12 +85,18 @@ test("attack actions apply proficiency per roll or save without changing the pro
     damage: "1d4",
     id: crypto.randomUUID(),
     is_melee: true,
-    is_ranged: true,
+    is_ranged: false,
     kind: "weapon",
     properties: ["throw", "finesse"],
     type: "simple",
   };
-  const bow = { ...dagger, id: crypto.randomUUID(), is_melee: false, properties: [] };
+  const bow = {
+    ...dagger,
+    id: crypto.randomUUID(),
+    is_melee: false,
+    is_ranged: true,
+    properties: [],
+  };
   const catalogue = {
     weapon: new Map([dagger, bow].map((w) => [w.id, w])),
   } as unknown as Parameters<typeof computeCharacterSheet>[1];
@@ -198,6 +208,32 @@ test("damage combines matching types and resolves additional damage independentl
   assert.equal(action.damage_versatile.dice, "+ 1d10");
 });
 
+test("ranged weapon filters use the weapon classification independently of throwing", () => {
+  for (const [melee, ranged] of [
+    [true, false],
+    [false, true],
+    [true, true],
+  ] as const) {
+    const context: WeaponContext = {
+      grip: "one_handed",
+      itemId: crypto.randomUUID(),
+      weapon: {
+        is_melee: melee,
+        is_ranged: ranged,
+        properties: ["throw"],
+      } as WeaponContext["weapon"],
+    };
+    assert.equal(
+      matchesTargetFilters(
+        [{ all: [{ kind: "weapon_kind", operator: "is", value: "ranged" }] }],
+        { kind: "base" },
+        context,
+      ),
+      ranged,
+    );
+  }
+});
+
 test("weapon filters apply once per matching attack and preserve the profile", () => {
   const target = "attacks.melee_weapon.damage";
   const sword = {
@@ -297,7 +333,7 @@ test("equipping copies keeps one attack per profile and distinct weapon choices"
     damage: "1d6",
     id: crypto.randomUUID(),
     is_melee: true,
-    is_ranged: true,
+    is_ranged: false,
     kind: "weapon",
     properties: ["throw"],
   };

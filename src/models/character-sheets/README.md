@@ -177,6 +177,9 @@ Esempio: usare Destrezza se migliore per le armi semplici o da guerra leggere.
 ```
 
 - `weapon_category` e `weapon`: `is` o `is_not` su una lista di categorie o UUID.
+- `weapon_kind`: `is` o `is_not` con `value` pari a `melee` o `ranged`. Un'arma da
+  mischia resta tale anche quando viene lanciata (Giavellotto), mentre il Dardo
+  è un'arma a distanza con la proprietà Lancio.
 - `weapon_property`: `any`, `all` o `none` sulle proprietà indicate.
 - `grip`: `is` o `is_not` con `value` pari a `one_handed` o `two_handed`, solo in mischia.
 - `self`: solo l'esemplare che concede il beneficio, senza operatore né valore.

@@ -196,7 +196,7 @@ export function createWeaponEditor(form: Form<WeaponFormData>) {
           <RangedField defaultValue={resource.is_ranged} />
         </HStack>
 
-        <HStack align="flex-start" gap={4} hidden={!ranged}>
+        <HStack align="flex-start" gap={4} hidden={!ranged && !properties.includes("throw")}>
           <RangeShortField defaultValue={resource.range_short ?? 0} />
           <RangeLongField defaultValue={resource.range_long ?? 0} />
         </HStack>

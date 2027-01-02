@@ -138,7 +138,9 @@ export function localizeWeapon(
   const damageLine = weapon.damage_versatile
     ? `${weapon.damage} (${weapon.damage_versatile}) + ${damageModifier}`
     : `${weapon.damage} + ${damageModifier}`;
-  const hasRange = !!(weapon.range_long || weapon.range_short);
+  const hasRange =
+    (weapon.is_ranged || weapon.properties.includes("throw")) &&
+    !!(weapon.range_long || weapon.range_short);
   const ms = cmToDistanceValue(weapon.range_short ?? 0, "m");
   const ml = cmToDistanceValue(weapon.range_long ?? 0, "m");
   const is = cmToDistanceValue(weapon.range_short ?? 0, "ft");

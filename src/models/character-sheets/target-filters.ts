@@ -13,6 +13,11 @@ const comparison = z.enum(["is", "is_not"]);
 export const targetFilterSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("self") }),
   z.object({
+    kind: z.literal("weapon_kind"),
+    operator: comparison,
+    value: z.enum(["melee", "ranged"]),
+  }),
+  z.object({
     kind: z.literal("weapon_category"),
     operator: comparison,
     values: z.array(weaponTypeSchema).min(1),
@@ -44,7 +49,12 @@ export type TargetFilters = z.infer<typeof targetFiltersSchema>;
 
 export function filterKinds(target: string, self: boolean): TargetFilter["kind"][] {
   if (!/^attacks\.(melee|ranged|thrown)_weapon\./.test(target)) return [];
-  const kinds: TargetFilter["kind"][] = ["weapon_category", "weapon", "weapon_property"];
+  const kinds: TargetFilter["kind"][] = [
+    "weapon_category",
+    "weapon_kind",
+    "weapon",
+    "weapon_property",
+  ];
   if (target.startsWith("attacks.melee_weapon.")) kinds.push("grip");
   if (self) kinds.push("self");
   return kinds;
@@ -76,6 +86,10 @@ export function matchesTargetFilters(
         return origin.kind === "equipment" && origin.id === itemId;
       case "weapon_category":
         return filter.values.includes(weapon.type) === (filter.operator === "is");
+      case "weapon_kind": {
+        const matchesKind = filter.value === "melee" ? weapon.is_melee : weapon.is_ranged;
+        return matchesKind === (filter.operator === "is");
+      }
       case "weapon":
         return filter.values.includes(weapon.id) === (filter.operator === "is");
       case "grip":
