@@ -154,6 +154,10 @@ La variabile numerica del danno non include i dadi.
 
 Su `attacks.<profilo>.damage` si possono aggiungere o sottrarre dadi con
 `add_dice` e `subtract_dice`, ma non assegnare Vantaggio o Svantaggio.
+Per `add`, `add_dice` e `subtract_dice`, il campo facoltativo `damage_type_id`
+indica l'UUID del tipo di danno. Senza questo campo il contributo eredita il tipo
+dell'attacco. I contributi dello stesso tipo vengono sommati; i tipi diversi
+formano gruppi separati, senza replicare il modificatore di caratteristica.
 
 Le quattro operazioni seguenti si applicano a `initiative`, `abilities.<nome>.modifier`,
 `abilities.<nome>.save`, `skills.<nome>.modifier` e `attacks.<profilo>.attack_bonus`. Come le altre Contributions,

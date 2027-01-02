@@ -52,6 +52,7 @@ export const contributionSchema = z.discriminatedUnion("operation", [
     operation: rollOperationSchema.extract(["advantage", "disadvantage"]),
   }),
   conditionalSchema.extend({
+    damage_type_id: z.uuid().optional(),
     formula: diceFormulaSchema,
     operation: rollOperationSchema.extract(["add_dice", "subtract_dice"]),
   }),
@@ -59,6 +60,7 @@ export const contributionSchema = z.discriminatedUnion("operation", [
     operation: z.enum(["set_base", "set_base_if_better", "set_final", "set_final_if_better"]),
   }),
   expressionSchema.extend({
+    damage_type_id: z.uuid().optional(),
     maximum: z.string().trim().min(1).optional(),
     operation: z.literal("add"),
   }),
@@ -114,6 +116,7 @@ export type ComputedContribution = Contribution & {
 export type Statistic = {
   best_value?: "max" | "min";
   contributions: readonly StatisticContribution[];
+  damage_type_id?: string;
   maximum?: number;
 };
 
@@ -122,6 +125,7 @@ export type Statistic = {
 //------------------------------------------------------------------------------
 
 export type ComputedStatistic = {
+  additional_damage?: { damage_type_id: string; dice: string; value: number }[];
   advantage: "advantage" | "disadvantage" | undefined;
   contributions: ComputedContribution[];
   dice: string;
@@ -194,17 +198,53 @@ export function computeStatistic(
       const limit = limits.get(c);
       if (limit !== undefined) previewLimits.set(copy, limit);
     });
-    entry.preview = {
-      ...resolveRoll(copies),
-      value: resolveNumeric(copies, statistic.best_value, previewLimits),
-    };
+    entry.preview = resolveValues(copies, statistic, previewLimits);
   }
-  const roll = resolveRoll(contributions);
-  return {
-    ...roll,
-    contributions,
-    value: resolveNumeric(contributions, statistic.best_value, limits),
+  return { ...resolveValues(contributions, statistic, limits), contributions };
+}
+
+//------------------------------------------------------------------------------
+// Resolve Values By Damage Type
+//------------------------------------------------------------------------------
+
+function resolveValues(
+  entries: ComputedContribution[],
+  statistic: Statistic,
+  limits: Map<ComputedContribution, number>,
+): Omit<ComputedStatistic, "contributions"> {
+  const groups = new Map<string, ComputedContribution[]>();
+  const primary = entries.filter((entry) => {
+    if (
+      !("damage_type_id" in entry) ||
+      !entry.damage_type_id ||
+      entry.damage_type_id === statistic.damage_type_id
+    )
+      return true;
+    const group = groups.get(entry.damage_type_id) ?? [];
+    group.push(entry);
+    groups.set(entry.damage_type_id, group);
+    return false;
+  });
+  const result = {
+    ...resolveRoll(primary),
+    value: resolveNumeric(primary, statistic.best_value, limits),
   };
+  if (!groups.size) return result;
+  const additional_damage = [];
+  for (const [damage_type_id, group] of groups) {
+    const { dice } = resolveRoll(group);
+    // Extra damage has no ability modifier of its own.
+    const zero: ComputedContribution = {
+      formula: "0",
+      operation: "set_base",
+      origin: { kind: "base" },
+      status: "superseded",
+      value: 0,
+    };
+    const value = resolveNumeric([zero, ...group], undefined, limits) ?? 0;
+    if (dice || value) additional_damage.push({ damage_type_id, dice, value });
+  }
+  return { ...result, additional_damage };
 }
 
 //------------------------------------------------------------------------------

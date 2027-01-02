@@ -66,7 +66,12 @@ export function computeAttackActions(
     {
       attack_bonus: withEquipment("attacks.unarmed.attack_bonus", [training]),
       damage: withEquipment("attacks.unarmed.damage", [
-        { formula: "1", operation: "add", origin: { kind: "base" } },
+        {
+          damage_type_id: "e7f365c8-88e0-5f60-8b93-007a0a7c1202",
+          formula: "1",
+          operation: "add",
+          origin: { kind: "base" },
+        },
       ]),
       equipped: true,
       id: "unarmed",
@@ -121,8 +126,11 @@ export function computeAttackActions(
       const damage = (formula: string) => {
         const dice = diceFormulaSchema.safeParse(formula);
         const additions = [...modifiers];
-        if (dice.success) additions.push({ formula: dice.data, operation: "add_dice", origin });
-        else if (formula.trim()) additions.push({ formula, operation: "add", origin });
+        const damage_type_id = weapon.damage_type ?? undefined;
+        if (dice.success)
+          additions.push({ damage_type_id, formula: dice.data, operation: "add_dice", origin });
+        else if (formula.trim())
+          additions.push({ damage_type_id, formula, operation: "add", origin });
         return withEquipment(`attacks.${profile}.damage`, additions);
       };
       actions.push({

@@ -15,6 +15,7 @@ import {
 } from "@chakra-ui/react";
 import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
+import DamageTypeSelect from "~/app/body/resource-modules/benefits/damage-type-select";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import {
@@ -55,7 +56,7 @@ import SortableListHandle from "~/ui/sortable-list-handle";
 import { useSortableList } from "~/ui/use-sortable-list";
 import { createUuid } from "~/utils/uuid";
 import DefenseFields from "./defense-fields";
-import { formatDamage } from "./format-damage";
+import { formatAdditionalDamage, formatDamage } from "./format-damage";
 import ProficiencyFields from "./proficiency-fields";
 import {
   proficiencyTargets,
@@ -108,6 +109,11 @@ export default function StatisticEditor({
   const damage = target.endsWith(".damage");
   const columns = damage ? 6 : 5;
   const damageType = damage ? attackDamageType() : undefined;
+  function damageLabel(entry: object) {
+    return "damage_type_id" in entry && typeof entry.damage_type_id === "string"
+      ? catalogue.damage_type.get(entry.damage_type_id)?.name[lang] || t("missing")
+      : damageType;
+  }
   const nonNumeric = !!(traitOptions || proficiency || defenses || isSpeedExemption(target));
   const operations = defenses ? [] : operationsFor(target);
   const [expanded, setExpanded] = useState<string>();
@@ -292,7 +298,18 @@ export default function StatisticEditor({
                     : preview?.value == null
                       ? "—"
                       : damage && typeof preview.value === "number"
-                        ? formatDamage(preview.value, preview.dice)
+                        ? [
+                            formatDamage(preview.value, preview.dice),
+                            damageType === t("inherited") ? "" : damageType,
+                            "additional_damage" in preview &&
+                              formatAdditionalDamage(
+                                preview.additional_damage,
+                                catalogue.damage_type,
+                                lang,
+                              ),
+                          ]
+                            .filter(Boolean)
+                            .join(" ")
                         : displayValue(preview.value),
                   damage ? undefined : preview?.dice,
                   preview?.advantage && t(preview.advantage),
@@ -347,7 +364,7 @@ export default function StatisticEditor({
                             </Text>
                           )}
                         </Table.Cell>
-                        {damage && <Table.Cell>{damageType}</Table.Cell>}
+                        {damage && <Table.Cell>{damageLabel(entry)}</Table.Cell>}
                         <Table.Cell textAlign="end">{result(entry)}</Table.Cell>
                       </Table.Row>
                     ))}
@@ -369,6 +386,11 @@ export default function StatisticEditor({
                       }
                       const { dragHandleProps, dropPosition, itemProps } = sortable(entry.id, i);
                       const open = expanded === entry.id;
+                      const typedDamage =
+                        damage &&
+                        (entry.operation === "add" ||
+                          entry.operation === "add_dice" ||
+                          entry.operation === "subtract_dice");
                       const toggle = () => setExpanded(open ? undefined : entry.id);
                       return (
                         <Fragment key={entry.id}>
@@ -419,7 +441,7 @@ export default function StatisticEditor({
                                   : "—"
                                 : ("formula" in entry && formatFormula(entry.formula)) || "—"}
                             </Table.Cell>
-                            {damage && <Table.Cell>{damageType}</Table.Cell>}
+                            {damage && <Table.Cell>{damageLabel(entry)}</Table.Cell>}
                             <Table.Cell textAlign="end">
                               {computed ? result(computed) : "—"}
                             </Table.Cell>
@@ -450,7 +472,12 @@ export default function StatisticEditor({
                                     />
                                   </HStack>
                                   <Grid
-                                    templateColumns={{ base: "1fr", sm: "repeat(2,minmax(0,1fr))" }}
+                                    templateColumns={{
+                                      base: "1fr",
+                                      sm: typedDamage
+                                        ? "repeat(3,minmax(0,1fr))"
+                                        : "repeat(2,minmax(0,1fr))",
+                                    }}
                                     gap={2}
                                   >
                                     {entry.target === "damage_defenses" ||
@@ -498,6 +525,15 @@ export default function StatisticEditor({
                                         }
                                       />
                                     )}
+                                    {typedDamage && (
+                                      <DamageTypeSelect
+                                        withinDialog
+                                        value={entry.damage_type_id}
+                                        onChange={(damage_type_id) =>
+                                          update({ ...entry, damage_type_id })
+                                        }
+                                      />
+                                    )}
                                     {(entry.target === "size" ||
                                       entry.target === "carrying_capacity.size") && (
                                       <Select.Enum
@@ -538,9 +574,12 @@ export default function StatisticEditor({
                                       ))}
                                     <Box
                                       gridColumn={
-                                        entry.target === "alignment" || entry.operation === "add"
-                                          ? undefined
-                                          : "1 / -1"
+                                        typedDamage && entry.operation === "add"
+                                          ? { base: "1 / -1", sm: "span 2" }
+                                          : entry.target === "alignment" ||
+                                              entry.operation === "add"
+                                            ? undefined
+                                            : "1 / -1"
                                       }
                                       minW={0}
                                     >

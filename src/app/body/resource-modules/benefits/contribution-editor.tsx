@@ -20,6 +20,7 @@ import CurrencyFields from "../currency-fields";
 import { useResourceEditorLang } from "../resource-editor-language-context";
 import CircumstanceInput from "./circumstance-input";
 import ContributionValueSelect from "./contribution-value-select";
+import DamageTypeSelect from "./damage-type-select";
 import FormulaInput from "./formula-input";
 import SpellGrantEditor from "./spell-grant-editor";
 import { useContributionTargets } from "./use-contribution-targets";
@@ -58,6 +59,11 @@ export default function ContributionEditor({
   )!;
   const item = category.items.find((item) => item.fields.some((field) => field.value === target))!;
   const operations = operationsFor(target);
+  const typedDamage =
+    target.endsWith(".damage") &&
+    (value.operation === "add" ||
+      value.operation === "add_dice" ||
+      value.operation === "subtract_dice");
   function changeTarget(next: BenefitContribution["target"]) {
     if (next !== target) onChange(withTarget(value, next));
   }
@@ -99,7 +105,10 @@ export default function ContributionEditor({
             onChange={(next) => onChange({ ...value, value: next })}
           />
         ) : (
-          <Grid templateColumns="repeat(2,minmax(0,1fr))" gap={1}>
+          <Grid
+            templateColumns={typedDamage ? "repeat(3,minmax(0,1fr))" : "repeat(2,minmax(0,1fr))"}
+            gap={1}
+          >
             <Select.Enum
               size="xs"
               minW={0}
@@ -152,6 +161,12 @@ export default function ContributionEditor({
                 placeholder={t("value")}
                 value={value.formula}
                 onValueChange={(formula) => onChange({ ...value, formula })}
+              />
+            )}
+            {typedDamage && (
+              <DamageTypeSelect
+                value={value.damage_type_id}
+                onChange={(damage_type_id) => onChange({ ...value, damage_type_id })}
               />
             )}
           </Grid>

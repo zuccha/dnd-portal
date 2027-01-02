@@ -124,7 +124,11 @@ export function withTarget(
     };
   if (isValueTarget(target)) return { ...initialValues[target], circumstance, condition };
   if (!("value" in entry) && operationsFor(target).includes(entry.operation))
-    return benefitContributionSchema.parse({ ...entry, target });
+    return benefitContributionSchema.parse({
+      ...entry,
+      ...(!target.endsWith(".damage") && { damage_type_id: undefined }),
+      target,
+    });
   return benefitContributionSchema.parse({
     circumstance,
     condition,
@@ -183,6 +187,10 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
       : entry;
   }
   const { circumstance, condition, is_situational, target } = entry;
+  const damageType =
+    "damage_type_id" in entry && entry.damage_type_id
+      ? { damage_type_id: entry.damage_type_id }
+      : {};
   switch (operation) {
     case "advantage":
     case "disadvantage":
@@ -200,6 +208,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
           ? entry.formula
           : "1d4";
       return benefitContributionSchema.parse({
+        ...damageType,
         circumstance,
         condition,
         formula,
@@ -218,6 +227,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
           ? entry.formula.trim() || "0"
           : "0";
       return benefitContributionSchema.parse({
+        ...damageType,
         circumstance,
         condition: condition?.trim() || undefined,
         formula,

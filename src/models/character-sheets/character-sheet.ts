@@ -54,6 +54,11 @@ export function rollOperationsFor(target: CharacterStatistic): string[] {
 const statisticWithTargetSchema = contributionSchema
   .and(z.object({ target: characterStatisticSchema }))
   .refine(
+    (entry) =>
+      !("damage_type_id" in entry && entry.damage_type_id) || entry.target.endsWith(".damage"),
+    { path: ["damage_type_id"] },
+  )
+  .refine(
     ({ operation, target }) =>
       !rollOperationSchema.safeParse(operation).success ||
       rollOperationsFor(target).includes(operation),

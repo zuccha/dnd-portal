@@ -82,6 +82,7 @@ export const benefitContributionSchema = z
     }),
     spellTemplateSchema,
     contributionSchema
+      .refine((entry) => !("damage_type_id" in entry && entry.damage_type_id))
       .and(
         z.object({
           target: z.union([

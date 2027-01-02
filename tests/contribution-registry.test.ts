@@ -18,6 +18,29 @@ import { isValidFormula } from "../src/models/character-sheets/validate-benefits
 import { creatureAbilities } from "../src/models/types/creature-ability.ts";
 import { creatureSkills } from "../src/models/types/creature-skill.ts";
 
+test("damage type follows additive operations but not unrelated targets", () => {
+  const damage_type_id = crypto.randomUUID();
+  const typed = {
+    damage_type_id,
+    formula: "2d6",
+    operation: "add_dice",
+    target: "attacks.melee_weapon.damage",
+  };
+  const entry = benefitContributionSchema.parse(typed);
+  for (const operation of ["add", "subtract_dice"]) {
+    const changed = withOperation(entry, operation);
+    assert.ok("damage_type_id" in changed);
+    assert.equal(changed.damage_type_id, damage_type_id);
+  }
+  assert.equal("damage_type_id" in withOperation(entry, "set_base"), false);
+  assert.equal(
+    benefitContributionSchema.safeParse({ ...typed, target: "initiative" }).success,
+    false,
+  );
+  const changed = withTarget(entry, "initiative");
+  assert.ok(!("damage_type_id" in changed) || changed.damage_type_id === undefined);
+});
+
 test("damage profiles support dice but not advantage in both editors", () => {
   for (const profile of attackProfiles) {
     const target = `attacks.${profile}.damage` as const;

@@ -195,7 +195,15 @@ export function resolveStatistics(
     if (!additions.length) return resultFor(target);
     const contributions = [...groups[statistics[target].variable]!];
     insertEquipment(contributions, additions);
-    return computeStatistic({ contributions }, allowedStatisticReferences, values, compiled);
+    const damage_type_id = additions.flatMap((entry) =>
+      "damage_type_id" in entry && entry.damage_type_id ? [entry.damage_type_id] : [],
+    )[0];
+    return computeStatistic(
+      { contributions, damage_type_id },
+      allowedStatisticReferences,
+      values,
+      compiled,
+    );
   }
 
   // Roll effects do not change numeric values used by training conditions.

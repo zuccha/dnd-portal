@@ -149,6 +149,55 @@ test("attack actions apply proficiency per roll or save without changing the pro
   );
 });
 
+test("damage combines matching types and resolves additional damage independently", () => {
+  const fire = crypto.randomUUID();
+  const slashing = crypto.randomUUID();
+  const weapon = {
+    damage: "1d8",
+    damage_type: slashing,
+    damage_versatile: "1d10",
+    id: crypto.randomUUID(),
+    is_melee: true,
+    kind: "weapon",
+    properties: ["versatile"],
+  };
+  const catalogue = { weapon: new Map([[weapon.id, weapon]]) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const target = "attacks.melee_weapon.damage";
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [
+      { formula: "16", operation: "set_base", target: "abilities.strength.score" },
+      { damage_type_id: slashing, formula: "2", operation: "add", target },
+      { damage_type_id: fire, formula: "2d6", operation: "add_dice", target },
+    ],
+    custom: [
+      { damage_type_id: fire, formula: "1", id: crypto.randomUUID(), operation: "add", target },
+      {
+        damage_type_id: fire,
+        formula: "1d4",
+        id: crypto.randomUUID(),
+        operation: "subtract_dice",
+        target,
+      },
+    ],
+    inventory: { items: [{ equipment_id: weapon.id, id: crypto.randomUUID() }] },
+  });
+  const action = computeCharacterSheet(character, catalogue).attack_actions.find(
+    (a) => a.kind === "weapon",
+  );
+  assert.ok(action?.kind === "weapon" && action.damage_versatile);
+  for (const stat of [action.damage, action.damage_versatile]) {
+    assert.equal(stat.value, 5);
+    assert.deepEqual(stat.additional_damage, [
+      { damage_type_id: fire, dice: "+ 2d6 - 1d4", value: 1 },
+    ]);
+  }
+  assert.equal(action.damage.dice, "+ 1d8");
+  assert.equal(action.damage_versatile.dice, "+ 1d10");
+});
+
 test("equipping copies keeps one attack per profile and distinct weapon choices", () => {
   const weapon = {
     damage: "1d6",

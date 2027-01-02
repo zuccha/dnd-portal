@@ -15,6 +15,7 @@ import { formatNumber } from "~/utils/number";
 import { equipmentIcon } from "../../components/equipment-area-icons";
 import EquipmentAssignmentDialog from "../../components/equipment-assignment-dialog";
 import EquipmentDescription from "../../components/equipment-description";
+import { formatAdditionalDamage } from "../../components/format-damage";
 import SheetDescription from "../../components/sheet-description";
 import SheetGroupedTable from "../../components/sheet-grouped-table";
 import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
@@ -156,12 +157,24 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
                   action.kind === "weapon" && action.weapon.damage_type
                     ? catalogue.damage_type.get(action.weapon.damage_type)
                     : undefined;
-                const type =
+                const primaryType =
                   action.kind === "unarmed"
                     ? t("bludgeoning")
                     : damageType
                       ? translate(damageType.display_name, lang) || translate(damageType.name, lang)
                       : "";
+                const type = save
+                  ? ""
+                  : [
+                      primaryType,
+                      formatAdditionalDamage(
+                        action.damage.additional_damage,
+                        catalogue.damage_type,
+                        lang,
+                      ),
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
                 return (
                   <Fragment key={action.id}>
                     <chakra.tr
