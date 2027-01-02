@@ -42,16 +42,55 @@ function abilityVariable(ability: string) {
 }
 
 //------------------------------------------------------------------------------
-// Attack Profiles
+// Physical Attack Profiles
 //------------------------------------------------------------------------------
 
-export const attackProfiles = [
+const physicalAttackProfiles = [
   "unarmed",
   "melee_weapon",
   "thrown_weapon",
   "ranged_weapon",
 ] as const;
+
+//------------------------------------------------------------------------------
+// Attack Profiles
+//------------------------------------------------------------------------------
+
+export const attackProfiles = physicalAttackProfiles;
 export type AttackProfile = (typeof attackProfiles)[number];
+
+//------------------------------------------------------------------------------
+// Attack Selectors
+//------------------------------------------------------------------------------
+
+const attackSelectors = {
+  all: attackProfiles,
+  all_physical: physicalAttackProfiles,
+};
+
+//------------------------------------------------------------------------------
+// Aggregate Attack Targets
+//------------------------------------------------------------------------------
+
+export const attackSelectorTargetSchema = z.enum(
+  (Object.keys(attackSelectors) as (keyof typeof attackSelectors)[]).flatMap((selector) =>
+    (["attack_bonus", "damage", "save_dc"] as const).map(
+      (field) => `attacks.${selector}.${field}` as const,
+    ),
+  ),
+);
+
+//------------------------------------------------------------------------------
+// Resolve Attack Selector
+//------------------------------------------------------------------------------
+
+export function selectedAttackTargets(target: string) {
+  const [group, selector, field] = target.split(".");
+  if (group !== "attacks" || !selector || !Object.hasOwn(attackSelectors, selector)) return;
+  return attackSelectors[selector as keyof typeof attackSelectors].map(
+    (profile) => `attacks.${profile}.${field}` as CharacterStatistic,
+  );
+}
 
 //------------------------------------------------------------------------------
 // Character Statistics

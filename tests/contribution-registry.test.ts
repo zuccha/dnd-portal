@@ -122,6 +122,12 @@ test("all selectors expand in place only for benefit contributions", () => {
   const entries = [
     { formula: "1", operation: "add", target: "skills.all.modifier" },
     { operation: "advantage", target: "abilities.all.save" },
+    { operation: "advantage", target: "attacks.all.attack_bonus" },
+    {
+      operation: "note",
+      target: "attacks.all_physical.damage",
+      target_filters: [{ all: [{ kind: "weapon_property", operator: "any", values: ["light"] }] }],
+    },
     { formula: "1", is_situational: true, operation: "add", target: "abilities.all.modifier" },
   ] as const;
   const targets: string[] = [];
@@ -145,10 +151,20 @@ test("all selectors expand in place only for benefit contributions", () => {
   assert.deepEqual(targets, [
     ...creatureSkills.map((skill) => `skills.${skill}.modifier`),
     ...creatureAbilities.map((ability) => `abilities.${ability}.save`),
+    ...attackProfiles.map((profile) => `attacks.${profile}.attack_bonus`),
+    ...["melee_weapon", "thrown_weapon", "ranged_weapon"].map(
+      (profile) => `attacks.${profile}.damage`,
+    ),
     ...creatureAbilities.map((ability) => `abilities.${ability}.modifier`),
   ]);
   for (const entry of entries) assert(!contributionWithTargetSchema.safeParse(entry).success);
   assert(!isValidFormula("@all", "number"));
+  assert(
+    !benefitContributionSchema.safeParse({ operation: "advantage", target: "attacks.all.damage" })
+      .success,
+  );
+  assert(operationsFor("attacks.all.damage").includes("add_dice"));
+  assert(!operationsFor("attacks.all_physical.save_dc").includes("advantage"));
   assert(
     !benefitContributionSchema.safeParse({ operation: "advantage", target: "abilities.all.score" })
       .success,

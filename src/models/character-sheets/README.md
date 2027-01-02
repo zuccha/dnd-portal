@@ -1,5 +1,16 @@
 # DSL delle formule della scheda personaggio
 
+### Selettori aggregati degli attacchi
+
+Solo nei benefici, `attacks.all` seleziona tutti i profili e `attacks.all_physical`
+seleziona quelli fisici (senz'armi, mischia, lancio e distanza). Oggi coincidono.
+Entrambi supportano `attack_bonus`, `damage` e `save_dc`. Non creano nuove
+statistiche o variabili del DSL. Per esempio, `attacks.all.attack_bonus` con
+`advantage` assegna Vantaggio ai tiri per colpire di tutti i profili.
+
+Un gruppo di filtri incompatibile con il profilo viene scartato per intero.
+Se non rimane alcun gruppo di quelli specificati, il contributo non si applica.
+
 Il [motore delle formule](./formula.ts) valuta una singola espressione e restituisce
 un numero o un booleano. Una formula numerica può calcolare una statistica; una
 condizione booleana può stabilire se un beneficio è applicabile.

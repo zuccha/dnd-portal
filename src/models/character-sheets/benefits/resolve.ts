@@ -2,6 +2,8 @@ import { creatureAbilities } from "../../types/creature-ability";
 import { creatureSkills } from "../../types/creature-skill";
 import { contributionWithTargetSchema } from "../character-sheet";
 import { bindFormula, resolveChoices, type ChoiceScope } from "../choices/resolve";
+import { selectedAttackTargets } from "../statistics/definitions";
+import { filterKinds } from "../target-filters";
 import { bindVariants } from "./description";
 import { matchesOption } from "./list";
 import type { Benefit, BenefitContribution } from "../benefit";
@@ -98,22 +100,34 @@ function* expand(entry: BenefitContribution, scope: ChoiceScope) {
     }
     return;
   }
+  const attacks = selectedAttackTargets(entry.target);
   const ref = "value" in entry ? entry.value : entry.target.split(".")[1];
   // Only statistic targets expand here. Defense values use their own "all" semantics.
   const bindings =
-    !("value" in entry) && ref === "all"
+    attacks ??
+    (!("value" in entry) && ref === "all"
       ? entry.target.startsWith("skills.")
         ? creatureSkills
         : creatureAbilities
       : ref?.startsWith("#")
         ? (scope.bindings.get(ref) ?? [])
-        : [undefined];
+        : [undefined]);
   for (const binding of bindings) {
     const resolved = { ...entry };
     const selection = typeof binding === "object" ? binding : undefined;
     if (binding) {
       const value = typeof binding === "string" ? binding : binding.value;
-      if ("value" in resolved) resolved.value = value;
+      if (attacks) {
+        Object.assign(resolved, { target: value });
+        // Discard incompatible OR groups without weakening any AND group.
+        if ("target_filters" in resolved && resolved.target_filters?.length) {
+          const allowed = filterKinds(value, true);
+          resolved.target_filters = resolved.target_filters.filter((group) =>
+            group.all.every((filter) => allowed.includes(filter.kind)),
+          );
+          if (!resolved.target_filters.length) continue;
+        }
+      } else if ("value" in resolved) resolved.value = value;
       else Object.assign(resolved, { target: entry.target.replace(ref!, value) });
     }
     if ("formula" in resolved) resolved.formula = bindFormula(resolved.formula, scope)!;

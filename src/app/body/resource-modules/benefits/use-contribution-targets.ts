@@ -4,7 +4,10 @@ import { choiceReferences } from "~/models/character-sheets/choices/references";
 import type { Choice } from "~/models/character-sheets/choices/schema";
 import { isSpeedExemption } from "~/models/character-sheets/contributions/speed";
 import { contributionTargets } from "~/models/character-sheets/contributions/targets";
-import { statistics } from "~/models/character-sheets/statistics/definitions";
+import {
+  attackSelectorTargetSchema,
+  statistics,
+} from "~/models/character-sheets/statistics/definitions";
 import { useCreatureAbilityOptions } from "~/models/types/creature-ability";
 import { useCreatureSkillOptions } from "~/models/types/creature-skill";
 import { useEquipmentAreaOptions } from "~/models/types/equipment-area";
@@ -81,6 +84,7 @@ export function useContributionTargets(choices: Choice[], current: Target) {
   );
   const targets = new Set<Target>(contributionTargets);
   targets.add(current);
+  for (const target of attackSelectorTargetSchema.options) targets.add(target);
   for (const ref of ["all", ...choiceReferences(choices, "enum", "ability")]) {
     for (const prop of ["score", "maximum", "modifier", "save", "save_proficiency"] as const)
       targets.add(`abilities.${ref}.${prop}`);
@@ -114,7 +118,9 @@ export function groupContributionTargets(
     const [group, key, property] = pathFor(value);
     const items = groups.get(group) ?? new Map<string, Item>();
     groups.set(group, items);
-    const label = t(key === "all" && group === "saving_throw" ? "all_saves" : key);
+    const label = t(
+      key === "all" && (group === "saving_throw" || group === "attacks") ? "all_saves" : key,
+    );
     const item = items.get(key) ?? { fields: [], label, value };
     item.fields.push({ label: property ? t(property) : label, value });
     items.set(key, item);
@@ -123,6 +129,7 @@ export function groupContributionTargets(
     const items = [...entries.values()].sort(
       (a, b) =>
         Number(b.value.includes(".all.")) - Number(a.value.includes(".all.")) ||
+        Number(b.value.includes(".all_physical.")) - Number(a.value.includes(".all_physical.")) ||
         Number(isSpeedExemption(a.value)) - Number(isSpeedExemption(b.value)) ||
         compare(a, b),
     );
@@ -155,6 +162,7 @@ const i18nContext = {
   thrown_weapon: { en: "Thrown Weapon", it: "Arma da Lancio" },
   unarmed: { en: "Unarmed Strike", it: "Senz'Armi" },
   all: { en: "All", it: "Tutte" },
+  all_physical: { en: "All physical attacks", it: "Tutti gli attacchi fisici" },
   all_saves: { en: "All", it: "Tutti" },
   age: { en: "Age (years)", it: "Età (anni)" },
   alignment: { en: "Alignment", it: "Allineamento" },

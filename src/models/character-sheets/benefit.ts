@@ -5,6 +5,7 @@ import { contributionWithTargetSchema } from "./character-sheet";
 import { choiceReferenceSchema, choiceSchema, optionRequirementSchema } from "./choices/schema";
 import { contributionSchema, diceFormulaSchema, rollOperationSchema } from "./contribution";
 import { spellTemplateSchema } from "./contributions/spells";
+import { attackSelectorTargetSchema, selectedAttackTargets } from "./statistics/definitions";
 
 //------------------------------------------------------------------------------
 // Benefit Activation
@@ -81,6 +82,13 @@ export const benefitContributionSchema = z
       value: choiceReferenceSchema,
     }),
     spellTemplateSchema,
+    contributionSchema
+      .and(z.object({ target: attackSelectorTargetSchema }))
+      .refine((entry) =>
+        selectedAttackTargets(entry.target)?.some(
+          (target) => contributionWithTargetSchema.safeParse({ ...entry, target }).success,
+        ),
+      ),
     contributionSchema
       .refine((entry) => !entry.target_filters?.length)
       .refine((entry) => !("damage_type_id" in entry && entry.damage_type_id))

@@ -54,14 +54,15 @@ export type TargetFilters = z.infer<typeof targetFiltersSchema>;
 
 export function filterKinds(target: string, self: boolean): TargetFilter["kind"][] {
   if (target === "attacks.unarmed.damage") return ["damage_type"];
-  if (!/^attacks\.(melee|ranged|thrown)_weapon\./.test(target)) return [];
+  const aggregate = /^attacks\.(all|all_physical)\./.test(target);
+  if (!aggregate && !/^attacks\.(melee|ranged|thrown)_weapon\./.test(target)) return [];
   const kinds: TargetFilter["kind"][] = [
     "weapon_category",
     "weapon_kind",
     "weapon",
     "weapon_property",
   ];
-  if (target.startsWith("attacks.melee_weapon.")) kinds.push("grip");
+  if (aggregate || target.startsWith("attacks.melee_weapon.")) kinds.push("grip");
   if (target.endsWith(".damage")) kinds.push("damage_type");
   if (self) kinds.push("self");
   return kinds;
