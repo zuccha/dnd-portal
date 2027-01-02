@@ -129,6 +129,7 @@ export default function CharacterSheetsRoute() {
             character={character}
             target={editing[0]}
             virtual={editing[1]}
+            weaponContext={editing[2]}
             onClose={() => setEditing(undefined)}
             onSave={(custom) => setCharacter((current) => ({ ...current, custom }))}
           />

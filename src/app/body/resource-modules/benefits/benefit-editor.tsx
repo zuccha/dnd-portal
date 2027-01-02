@@ -22,6 +22,7 @@ import FormulaInput from "./formula-input";
 type BenefitEditorProps = {
   choices: Choice[];
   counters: Counter[];
+  allowSelf?: boolean;
   references?: FormulaReferences;
   onChange: (value: Benefit) => void;
   value: Benefit;
@@ -34,6 +35,7 @@ type BenefitEditorProps = {
 export default function BenefitEditor({
   choices,
   counters,
+  allowSelf,
   references,
   onChange,
   value,
@@ -124,6 +126,7 @@ export default function BenefitEditor({
         onChange={(description_variants) => update({ description_variants })}
       />
       <ContributionsEditor
+        allowSelf={allowSelf}
         references={references}
         choices={choices}
         value={value.contributions}

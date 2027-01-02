@@ -28,6 +28,7 @@ import type { CharacterSheet } from "../character-sheet";
 import type { SheetCatalogue } from "../choices/resources";
 import type { FormulaValue } from "../formula";
 import type { collectContributions } from "../sources/collect";
+import type { WeaponContext } from "../target-filters";
 
 //------------------------------------------------------------------------------
 // Carrying Capacity in Grams per Strength Point
@@ -133,7 +134,9 @@ export function resolveStatistics(
         : entry,
     );
     const usesShield = variable === statistics.armor_class.variable && armor.shields.length > 0;
-    const references = dependencies(contributions.flatMap(expressions));
+    const references = dependencies(
+      contributions.flatMap((entry) => (entry.target_filters?.length ? [] : expressions(entry))),
+    );
     if (usesShield) references.push("proficiencies.armor_types", "proficiencies.armor_ids");
     graph[variable] = {
       references,
@@ -191,15 +194,19 @@ export function resolveStatistics(
     return results[statistics[target].variable]!;
   }
 
-  function withEquipment(target: CharacterStatistic, additions: StatisticContribution[]) {
-    if (!additions.length) return resultFor(target);
+  function withEquipment(
+    target: CharacterStatistic,
+    additions: StatisticContribution[],
+    weaponContext?: WeaponContext,
+  ) {
+    if (!additions.length && !weaponContext) return resultFor(target);
     const contributions = [...groups[statistics[target].variable]!];
     insertEquipment(contributions, additions);
     const damage_type_id = additions.flatMap((entry) =>
       "damage_type_id" in entry && entry.damage_type_id ? [entry.damage_type_id] : [],
     )[0];
     return computeStatistic(
-      { contributions, damage_type_id },
+      { contributions, damage_type_id, weaponContext },
       allowedStatisticReferences,
       values,
       compiled,

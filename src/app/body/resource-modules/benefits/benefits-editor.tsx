@@ -19,6 +19,7 @@ import { useEditorList } from "./use-editor-list";
 type BenefitsEditorProps = {
   choices: Choice[];
   counters: Counter[];
+  allowSelf?: boolean;
   references?: FormulaReferences;
   onChange: (next: Benefit[]) => void;
   value: Benefit[];
@@ -31,6 +32,7 @@ type BenefitsEditorProps = {
 export default function BenefitsEditor({
   choices,
   counters,
+  allowSelf,
   references,
   value,
   onChange,
@@ -88,6 +90,7 @@ export default function BenefitsEditor({
             invalid={invalid}
           >
             <BenefitEditor
+              allowSelf={allowSelf}
               references={counterReferences(counters, references)}
               counters={counters}
               choices={choices}

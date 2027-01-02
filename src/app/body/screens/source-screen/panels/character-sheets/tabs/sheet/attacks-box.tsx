@@ -22,7 +22,7 @@ import SheetIconCheckbox from "../../components/sheet-icon-checkbox";
 import StatisticMenu from "../../components/statistic-menu";
 import StatisticValue, { type StatisticControls } from "../../components/statistic-value";
 import { useEquipment } from "../../components/use-equipment";
-import VersatileDamage from "./versatile-damage";
+import VersatileStatistic from "./versatile-statistic";
 
 //------------------------------------------------------------------------------
 // Attacks Box Props
@@ -163,6 +163,12 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
                     : damageType
                       ? translate(damageType.display_name, lang) || translate(damageType.name, lang)
                       : "";
+                const gripBonus =
+                  action.kind === "weapon" &&
+                  action.attack_bonus_versatile &&
+                  action.attack_bonus.contributions.some((c) =>
+                    c.target_filters?.some((group) => group.all.some((f) => f.kind === "grip")),
+                  );
                 const type = save
                   ? ""
                   : [
@@ -228,19 +234,42 @@ export default function AttacksBox({ computed, editor, onChange }: AttacksBoxPro
                         fontWeight="semibold"
                       >
                         {save && `${t("dc")} `}
-                        <StatisticValue
-                          editor={editor}
-                          label={name}
-                          signed={!save}
-                          statistic={save ? action.save_dc : action.attack_bonus}
-                          target={`attacks.${profile}.${save ? "save_dc" : "attack_bonus"}`}
-                        />
+                        {gripBonus ? (
+                          <VersatileStatistic
+                            action={action}
+                            editor={editor}
+                            field="attack_bonus"
+                          />
+                        ) : (
+                          <StatisticValue
+                            editor={editor}
+                            label={name}
+                            signed={!save}
+                            statistic={save ? action.save_dc : action.attack_bonus}
+                            target={`attacks.${profile}.${save ? "save_dc" : "attack_bonus"}`}
+                          />
+                        )}
                       </chakra.td>
                       <chakra.td px={3}>
                         {save ? (
                           "—"
                         ) : action.kind === "weapon" && action.damage_versatile ? (
-                          <VersatileDamage action={action} damageType={type} editor={editor} />
+                          <VersatileStatistic
+                            action={action}
+                            field="damage"
+                            suffix={type}
+                            versatileSuffix={[
+                              primaryType,
+                              formatAdditionalDamage(
+                                action.damage_versatile.additional_damage,
+                                catalogue.damage_type,
+                                lang,
+                              ),
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                            editor={editor}
+                          />
                         ) : (
                           <StatisticValue
                             editor={editor}

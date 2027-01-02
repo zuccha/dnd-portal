@@ -2,36 +2,66 @@ import { chakra, Popover, Portal, Span, VStack } from "@chakra-ui/react";
 import { useRef, useState } from "react";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import type { AttackAction } from "~/models/character-sheets/attacks";
+import { formatSigned } from "~/utils/number";
 import { formatDamage } from "../../components/format-damage";
 import type { StatisticControls } from "../../components/statistic-value";
 
 //------------------------------------------------------------------------------
-// Versatile Damage Props
+// Versatile Statistic Props
 //------------------------------------------------------------------------------
 
-type VersatileDamageProps = {
+type VersatileStatisticProps = {
   action: Extract<AttackAction, { kind: "weapon" }>;
-  damageType: string;
+  field: "attack_bonus" | "damage";
+  suffix?: string;
+  versatileSuffix?: string;
   editor: StatisticControls;
 };
 
 //------------------------------------------------------------------------------
-// Versatile Damage
+// Versatile Statistic
 //------------------------------------------------------------------------------
 
-export default function VersatileDamage({ action, damageType, editor }: VersatileDamageProps) {
+export default function VersatileStatistic({
+  action,
+  field,
+  editor,
+  suffix = "",
+  versatileSuffix = "",
+}: VersatileStatisticProps) {
   const { t } = useI18nLangContext(labels);
   const [open, setOpen] = useState(false);
   const selected = useRef<typeof action.damage | null>(null);
-  const { damage, damage_versatile: versatile, weapon } = action;
-  if (!versatile) return null;
-  const custom = damage.contributions.some((c) => c.origin.kind === "custom");
-  const summary =
-    damage.value === versatile.value &&
-    damage.dice === `+ ${weapon.damage}` &&
-    versatile.dice === `+ ${weapon.damage_versatile}`
-      ? formatDamage(damage.value, `${weapon.damage} (${weapon.damage_versatile})`)
-      : `${formatDamage(damage.value, damage.dice)} (${formatDamage(versatile.value, versatile.dice)})`;
+  const first = action[field];
+  const second = field === "damage" ? action.damage_versatile : action.attack_bonus_versatile;
+  if (!second) return null;
+  const custom = [first, second].some((stat) =>
+    stat.contributions.some((c) => c.origin.kind === "custom" && c.status !== "filtered"),
+  );
+  function display(stat: typeof first, type: string) {
+    if (field === "damage")
+      return [formatDamage(stat.value, stat.dice), type].filter(Boolean).join(" ");
+    return [
+      stat.value === undefined ? "—" : formatSigned(stat.value),
+      stat.dice,
+      stat.advantage && t(stat.advantage),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  const one = display(first, suffix);
+  const two = display(second, versatileSuffix);
+  const compact =
+    field === "damage" &&
+    first.value === second.value &&
+    suffix === versatileSuffix &&
+    first.dice === `+ ${action.weapon.damage}` &&
+    second.dice === `+ ${action.weapon.damage_versatile}`;
+  const summary = compact
+    ? `${formatDamage(first.value, `${action.weapon.damage} (${action.weapon.damage_versatile})`)} ${suffix}`
+    : one === two
+      ? one
+      : `${one} (${two})`;
   return (
     <Popover.Root
       lazyMount
@@ -40,7 +70,11 @@ export default function VersatileDamage({ action, damageType, editor }: Versatil
       onOpenChange={(details) => setOpen(details.open)}
       onExitComplete={() => {
         if (!selected.current) return;
-        editor.open(`attacks.${action.profile}.damage`, selected.current.virtual);
+        editor.open(
+          `attacks.${action.profile}.${field}`,
+          selected.current.virtual,
+          selected.current.weaponContext,
+        );
         selected.current = null;
       }}
     >
@@ -51,7 +85,7 @@ export default function VersatileDamage({ action, damageType, editor }: Versatil
           textAlign="start"
           color={custom ? { base: editor.palette[800], _dark: editor.palette[100] } : undefined}
         >
-          {summary} {damageType}
+          {summary}
         </chakra.button>
       </Popover.Trigger>
       <Portal>
@@ -62,10 +96,10 @@ export default function VersatileDamage({ action, damageType, editor }: Versatil
               <VStack align="stretch" gap={1}>
                 {(
                   [
-                    ["one", damage],
-                    ["two", versatile],
+                    ["one", first, one],
+                    ["two", second, two],
                   ] as const
-                ).map(([key, stat]) => (
+                ).map(([key, stat, text]) => (
                   <chakra.button
                     key={key}
                     type="button"
@@ -83,7 +117,7 @@ export default function VersatileDamage({ action, damageType, editor }: Versatil
                     }}
                   >
                     {t(key)}
-                    <Span fontWeight="semibold">{formatDamage(stat.value, stat.dice)}</Span>
+                    <Span fontWeight="semibold">{text}</Span>
                   </chakra.button>
                 ))}
               </VStack>
@@ -100,6 +134,8 @@ export default function VersatileDamage({ action, damageType, editor }: Versatil
 //------------------------------------------------------------------------------
 
 const labels = {
+  advantage: { en: "Advantage", it: "Vantaggio" },
+  disadvantage: { en: "Disadvantage", it: "Svantaggio" },
   one: { en: "One-handed", it: "A una mano" },
   two: { en: "Two-handed", it: "A due mani" },
 };

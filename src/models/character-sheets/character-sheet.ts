@@ -20,6 +20,7 @@ import {
   statistics,
   type CharacterStatistic,
 } from "./statistics/definitions";
+import { filterKinds } from "./target-filters";
 
 //------------------------------------------------------------------------------
 // Bardic Inspiration Die
@@ -53,6 +54,14 @@ export function rollOperationsFor(target: CharacterStatistic): string[] {
 
 const statisticWithTargetSchema = contributionSchema
   .and(z.object({ target: characterStatisticSchema }))
+  .refine(
+    ({ target, target_filters }) =>
+      !target_filters?.length ||
+      target_filters.every((group) =>
+        group.all.every((filter) => filterKinds(target, true).includes(filter.kind)),
+      ),
+    { path: ["target_filters"] },
+  )
   .refine(
     (entry) =>
       !("damage_type_id" in entry && entry.damage_type_id) || entry.target.endsWith(".damage"),
@@ -222,6 +231,14 @@ export const customContributionSchema = z
       description: z.string().default(""),
       id: z.uuid(),
     }),
+  )
+  .refine(
+    (entry) =>
+      !(
+        "target_filters" in entry &&
+        entry.target_filters?.some((group) => group.all.some((f) => f.kind === "self"))
+      ),
+    { path: ["target_filters"] },
   );
 
 export type CustomContribution = z.infer<typeof customContributionSchema>;

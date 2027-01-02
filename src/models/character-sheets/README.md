@@ -150,6 +150,41 @@ del singolo attacco (`add` o `add_dice`). Per le armi versatili le due impugnatu
 usano lo stesso profilo e gli stessi contributi personalizzati, ma dadi diversi.
 La variabile numerica del danno non include i dadi.
 
+### Filtri degli attacchi
+
+`condition` valuta lo stato del personaggio. `target_filters` seleziona gli attacchi
+ai quali applicare il contributo. I gruppi sono alternativi (OR); tutti i criteri
+di un gruppo devono essere soddisfatti (AND). Anche quando corrispondono più
+gruppi, il contributo si applica una sola volta, nel suo ordine originale.
+
+Esempio: usare Destrezza se migliore per le armi semplici o da guerra leggere.
+
+```json
+{
+  "formula": "@dex_mod",
+  "operation": "set_base_if_better",
+  "target": "attacks.melee_weapon.attack_bonus",
+  "target_filters": [
+    { "all": [{ "kind": "weapon_category", "operator": "is", "values": ["simple"] }] },
+    {
+      "all": [
+        { "kind": "weapon_category", "operator": "is", "values": ["martial"] },
+        { "kind": "weapon_property", "operator": "all", "values": ["light"] }
+      ]
+    }
+  ]
+}
+```
+
+- `weapon_category` e `weapon`: `is` o `is_not` su una lista di categorie o UUID.
+- `weapon_property`: `any`, `all` o `none` sulle proprietà indicate.
+- `grip`: `is` o `is_not` con `value` pari a `one_handed` o `two_handed`, solo in mischia.
+- `self`: solo l'esemplare che concede il beneficio, senza operatore né valore.
+
+Senza filtri, il contributo si applica anche al profilo generale. I contributi
+filtrati sono valutati solo per l'arma concreta, non nel valore della variabile
+DSL del profilo. Gli attacchi senz'armi non supportano filtri.
+
 ## Effetti sui tiri
 
 Su `attacks.<profilo>.damage` si possono aggiungere o sottrarre dadi con

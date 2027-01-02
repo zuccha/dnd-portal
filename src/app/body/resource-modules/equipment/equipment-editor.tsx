@@ -285,6 +285,7 @@ export function createEquipmentEditor<E extends EquipmentFormData>(
           value={counters.value}
         />
         <BenefitsEditor
+          allowSelf={resource.kind === "weapon"}
           counters={counters.value}
           references={equipmentSelfReferences}
           choices={choices.value}

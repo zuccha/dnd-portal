@@ -198,6 +198,100 @@ test("damage combines matching types and resolves additional damage independentl
   assert.equal(action.damage_versatile.dice, "+ 1d10");
 });
 
+test("weapon filters apply once per matching attack and preserve the profile", () => {
+  const target = "attacks.melee_weapon.damage";
+  const sword = {
+    benefits: [
+      {
+        contributions: [
+          { formula: "3", operation: "add", target, target_filters: [{ all: [{ kind: "self" }] }] },
+        ],
+        description: {},
+        id: crypto.randomUUID(),
+        name: {},
+      },
+    ],
+    choices: [],
+    counters: [],
+    damage: "1d8",
+    damage_versatile: "1d10",
+    id: crypto.randomUUID(),
+    is_melee: true,
+    kind: "weapon",
+    properties: ["versatile"],
+    type: "martial",
+  };
+  const club = {
+    ...sword,
+    benefits: [],
+    damage: "1d4",
+    damage_versatile: null,
+    id: crypto.randomUUID(),
+    properties: ["light"],
+    type: "simple",
+  };
+  const weapons = [sword, club];
+  const catalogue = { weapon: new Map(weapons.map((w) => [w.id, w])) } as unknown as Parameters<
+    typeof computeCharacterSheet
+  >[1];
+  const character = characterSheetSchema.parse({
+    ...sheet,
+    base: [{ formula: "14", operation: "set_base", target: "abilities.strength.score" }],
+    custom: [
+      {
+        formula: "2",
+        id: crypto.randomUUID(),
+        operation: "add",
+        target,
+        target_filters: [
+          { all: [{ kind: "weapon", operator: "is", values: [sword.id] }] },
+          {
+            all: [
+              { kind: "weapon_category", operator: "is", values: ["martial"] },
+              { kind: "weapon_property", operator: "none", values: ["heavy"] },
+            ],
+          },
+        ],
+      },
+      {
+        formula: "1",
+        id: crypto.randomUUID(),
+        operation: "add",
+        target,
+        target_filters: [{ all: [{ kind: "grip", operator: "is", value: "two_handed" }] }],
+      },
+      {
+        formula: "1d6",
+        id: crypto.randomUUID(),
+        operation: "add_dice",
+        target,
+        target_filters: [
+          {
+            all: [
+              { kind: "weapon_category", operator: "is", values: ["simple"] },
+              { kind: "weapon_property", operator: "all", values: ["light"] },
+            ],
+          },
+        ],
+      },
+    ],
+    inventory: { items: weapons.map((w) => ({ equipment_id: w.id, id: crypto.randomUUID() })) },
+  });
+  const computed = computeCharacterSheet(character, catalogue);
+  assert.equal(computed.attacks.melee_weapon.damage.value, 2);
+  const [first, second] = computed.attack_actions.filter((a) => a.kind === "weapon");
+  assert.equal(first?.damage.value, 7);
+  assert.equal(first?.damage_versatile?.value, 8);
+  assert.equal(first?.damage.dice, "+ 1d8");
+  assert.equal(second?.damage.value, 2);
+  assert.equal(second?.damage.dice, "+ 1d4 + 1d6");
+  assert.ok(
+    second?.damage.contributions.some(
+      (c) => c.status === "filtered" && c.origin.kind === "equipment",
+    ),
+  );
+});
+
 test("equipping copies keeps one attack per profile and distinct weapon choices", () => {
   const weapon = {
     damage: "1d6",

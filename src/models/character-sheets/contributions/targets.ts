@@ -3,6 +3,7 @@ import { rollOperationsFor, sizeSteps } from "../character-sheet";
 import { characterDefenseSchema, type ContributionWithTarget } from "../character-sheet";
 import { rollOperationSchema } from "../contribution";
 import { characterStatisticSchema } from "../statistics/definitions";
+import { filterKinds, type TargetFilters } from "../target-filters";
 import { standardCurrencies } from "./currencies";
 import { isSpeedExemption, isSpeedExemptionEntry, speedExemptionSchema } from "./speed";
 
@@ -123,12 +124,18 @@ export function withTarget(
       value: { ability: "intelligence", spell_id: "" },
     };
   if (isValueTarget(target)) return { ...initialValues[target], circumstance, condition };
-  if (!("value" in entry) && operationsFor(target).includes(entry.operation))
-    return benefitContributionSchema.parse({
+  if (!("value" in entry) && operationsFor(target).includes(entry.operation)) {
+    const filters = "target_filters" in entry ? entry.target_filters : undefined;
+    const allowed = filterKinds(target, true);
+    return statisticDraft({
       ...entry,
       ...(!target.endsWith(".damage") && { damage_type_id: undefined }),
       target,
+      target_filters: filters?.every((group) => group.all.every((f) => allowed.includes(f.kind)))
+        ? filters
+        : undefined,
     });
+  }
   return benefitContributionSchema.parse({
     circumstance,
     condition,
@@ -136,6 +143,24 @@ export function withTarget(
     operation: "add",
     target,
   });
+}
+
+//------------------------------------------------------------------------------
+// Statistic Editor Draft
+//------------------------------------------------------------------------------
+
+// A weapon search may still be empty while another field is edited.
+function statisticDraft({
+  target_filters,
+  ...fields
+}: Record<string, unknown> & { target_filters?: TargetFilters }): BenefitContribution {
+  const result = benefitContributionSchema.parse(fields);
+  if (
+    target_filters &&
+    ("formula" in result || result.operation === "advantage" || result.operation === "disadvantage")
+  )
+    result.target_filters = target_filters;
+  return result;
 }
 
 //------------------------------------------------------------------------------
@@ -194,12 +219,13 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
   switch (operation) {
     case "advantage":
     case "disadvantage":
-      return benefitContributionSchema.parse({
+      return statisticDraft({
         circumstance,
         condition,
         is_situational,
         operation,
         target,
+        target_filters: entry.target_filters,
       });
     case "add_dice":
     case "subtract_dice": {
@@ -207,7 +233,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         entry.operation === "add_dice" || entry.operation === "subtract_dice"
           ? entry.formula
           : "1d4";
-      return benefitContributionSchema.parse({
+      return statisticDraft({
         ...damageType,
         circumstance,
         condition,
@@ -215,6 +241,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         is_situational,
         operation,
         target,
+        target_filters: entry.target_filters,
       });
     }
     case "add":
@@ -226,7 +253,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         "formula" in entry && !rollOperationSchema.safeParse(entry.operation).success
           ? entry.formula.trim() || "0"
           : "0";
-      return benefitContributionSchema.parse({
+      return statisticDraft({
         ...damageType,
         circumstance,
         condition: condition?.trim() || undefined,
@@ -234,6 +261,7 @@ export function withOperation(entry: BenefitContribution, operation: string): Be
         is_situational,
         operation,
         target,
+        target_filters: entry.target_filters,
       });
     }
     default:

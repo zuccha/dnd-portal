@@ -5,6 +5,7 @@ import type { ComputedStatistic, ContributionOrigin, StatisticContribution } fro
 import type { computeInventoryItems } from "./inventory";
 import type { AttackProfile } from "./statistics/definitions";
 import type { resolveStatistics } from "./statistics/resolve";
+import type { WeaponContext } from "./target-filters";
 
 //------------------------------------------------------------------------------
 // Attack Action
@@ -28,6 +29,7 @@ export type AttackAction = {
     } & (
       | { kind: "unarmed"; profile: "unarmed" }
       | {
+          attack_bonus_versatile: AttackStatistic | null;
           damage_versatile: AttackStatistic | null;
           equipped_ids: string[];
           item_id: string;
@@ -42,7 +44,10 @@ export type AttackAction = {
 // Attack Statistic
 //------------------------------------------------------------------------------
 
-type AttackStatistic = ComputedStatistic & { virtual: StatisticContribution[] };
+type AttackStatistic = ComputedStatistic & {
+  virtual: StatisticContribution[];
+  weaponContext?: WeaponContext;
+};
 
 //------------------------------------------------------------------------------
 // Compute Attack Actions
@@ -53,8 +58,12 @@ export function computeAttackActions(
   proficiencies: ReturnType<typeof resolveStatistics>["proficiencies"],
   resolve: ReturnType<typeof resolveStatistics>["withEquipment"],
 ) {
-  function withEquipment(target: Parameters<typeof resolve>[0], virtual: StatisticContribution[]) {
-    return { ...resolve(target, virtual), virtual };
+  function withEquipment(
+    target: Parameters<typeof resolve>[0],
+    virtual: StatisticContribution[],
+    weaponContext?: WeaponContext,
+  ) {
+    return { ...resolve(target, virtual, weaponContext), virtual, weaponContext };
   }
 
   const training: StatisticContribution = {
@@ -123,7 +132,14 @@ export function computeAttackActions(
         });
       }
       const attack = proficient ? [...modifiers, { ...training, origin }] : modifiers;
-      const damage = (formula: string) => {
+      const context: WeaponContext = {
+        grip: weapon.properties.includes("two-handed") ? "two_handed" : "one_handed",
+        itemId,
+        weapon,
+      };
+      const twoHands: WeaponContext = { ...context, grip: "two_handed" };
+      const versatile = profile === "melee_weapon" && weapon.damage_versatile;
+      const damage = (formula: string, grip: WeaponContext) => {
         const dice = diceFormulaSchema.safeParse(formula);
         const additions = [...modifiers];
         const damage_type_id = weapon.damage_type ?? undefined;
@@ -131,15 +147,15 @@ export function computeAttackActions(
           additions.push({ damage_type_id, formula: dice.data, operation: "add_dice", origin });
         else if (formula.trim())
           additions.push({ damage_type_id, formula, operation: "add", origin });
-        return withEquipment(`attacks.${profile}.damage`, additions);
+        return withEquipment(`attacks.${profile}.damage`, additions, grip);
       };
       actions.push({
-        attack_bonus: withEquipment(`attacks.${profile}.attack_bonus`, attack),
-        damage: damage(weapon.damage),
-        damage_versatile:
-          profile === "melee_weapon" && weapon.damage_versatile
-            ? damage(weapon.damage_versatile)
-            : null,
+        attack_bonus: withEquipment(`attacks.${profile}.attack_bonus`, attack, context),
+        attack_bonus_versatile: versatile
+          ? withEquipment(`attacks.${profile}.attack_bonus`, attack, twoHands)
+          : null,
+        damage: damage(weapon.damage, context),
+        damage_versatile: versatile ? damage(versatile, twoHands) : null,
         equipped: equippedIds.length > 0,
         equipped_ids: equippedIds,
         id: `${key}/${profile}`,

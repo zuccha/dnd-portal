@@ -3,7 +3,10 @@ import test from "node:test";
 import { groupContributionTargets } from "../src/app/body/resource-modules/benefits/use-contribution-targets.ts";
 import { benefitContributionSchema } from "../src/models/character-sheets/benefit.ts";
 import { applyBenefits } from "../src/models/character-sheets/benefits/resolve.ts";
-import { contributionWithTargetSchema } from "../src/models/character-sheets/character-sheet.ts";
+import {
+  contributionWithTargetSchema,
+  customContributionSchema,
+} from "../src/models/character-sheets/character-sheet.ts";
 import {
   contributionTargets,
   operationsFor,
@@ -17,6 +20,33 @@ import {
 import { isValidFormula } from "../src/models/character-sheets/validate-benefits.ts";
 import { creatureAbilities } from "../src/models/types/creature-ability.ts";
 import { creatureSkills } from "../src/models/types/creature-skill.ts";
+
+test("weapon filter availability and draft changes follow the target", () => {
+  const target = "attacks.melee_weapon.damage";
+  const entry = { formula: "1", operation: "add", target } as const;
+  const self = { ...entry, target_filters: [{ all: [{ kind: "self" }] }] };
+  assert.ok(benefitContributionSchema.safeParse(self).success);
+  assert.ok(!customContributionSchema.safeParse({ ...self, id: crypto.randomUUID() }).success);
+  const grip = benefitContributionSchema.parse({
+    ...entry,
+    target_filters: [{ all: [{ kind: "grip", operator: "is", value: "two_handed" }] }],
+  });
+  for (const other of [
+    "attacks.thrown_weapon.damage",
+    "attacks.unarmed.damage",
+    "initiative",
+  ] as const) {
+    assert.ok(!benefitContributionSchema.safeParse({ ...grip, target: other }).success);
+    const changed = withTarget(grip, other);
+    assert.ok(!("target_filters" in changed) || !changed.target_filters);
+  }
+  const changed = withOperation(
+    { ...entry, target_filters: [{ all: [{ kind: "weapon", operator: "is", values: [] }] }] },
+    "add_dice",
+  );
+  assert.ok(!benefitContributionSchema.safeParse(changed).success);
+  assert.ok("target_filters" in changed && changed.target_filters?.length);
+});
 
 test("damage type follows additive operations but not unrelated targets", () => {
   const damage_type_id = crypto.randomUUID();

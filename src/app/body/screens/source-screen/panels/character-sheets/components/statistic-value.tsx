@@ -15,6 +15,7 @@ import type {
   ProficiencyLevel,
   ProficiencyTarget,
 } from "~/models/character-sheets/quick-proficiency";
+import type { WeaponContext } from "~/models/character-sheets/target-filters";
 import Tooltip from "~/ui/tooltip";
 import { formatSigned } from "~/utils/number";
 import type { Palette } from "~/utils/palette";
@@ -31,7 +32,10 @@ type StatisticValueProps = {
   target: CharacterStatistic;
   signed?: boolean;
   suffix?: string;
-  statistic: ComputedStatistic & { virtual?: StatisticContribution[] };
+  statistic: ComputedStatistic & {
+    virtual?: StatisticContribution[];
+    weaponContext?: WeaponContext;
+  };
 };
 
 //------------------------------------------------------------------------------
@@ -48,7 +52,9 @@ export default function StatisticValue({
   suffix,
 }: StatisticValueProps) {
   const { lang, t, ti } = useI18nLangContext(i18nContext);
-  const custom = statistic.contributions.some(({ origin }) => origin.kind === "custom");
+  const custom = statistic.contributions.some(
+    ({ origin, status }) => origin.kind === "custom" && status !== "filtered",
+  );
   const { advantage, dice, value } = statistic;
   const formatValue = format ?? (signed ? formatSigned : String);
   const damage = target.endsWith(".damage");
@@ -97,7 +103,7 @@ export default function StatisticValue({
         textAlign="start"
         textDecoration={annotated ? "underline dotted" : "none"}
         textUnderlineOffset="0.16em"
-        onClick={() => open(target, statistic.virtual)}
+        onClick={() => open(target, statistic.virtual, statistic.weaponContext)}
         type="button"
       >
         {suffix ? `${number} ${suffix}` : number}
@@ -134,7 +140,11 @@ const i18nContext = {
 export type StatisticControls = {
   hasQuickProficiency: (target: ProficiencyTarget) => boolean;
   setProficiency: (target: ProficiencyTarget, level: ProficiencyLevel | null) => void;
-  open: (target: EditableStatistic, virtual?: StatisticContribution[]) => void;
+  open: (
+    target: EditableStatistic,
+    virtual?: StatisticContribution[],
+    weaponContext?: WeaponContext,
+  ) => void;
   palette: Palette;
 };
 

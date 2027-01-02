@@ -17,6 +17,8 @@ import { LockKeyholeIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, useState } from "react";
 import DamageTypeSelect from "~/app/body/resource-modules/benefits/damage-type-select";
 import FormulaInput from "~/app/body/resource-modules/benefits/formula-input";
+import TargetFiltersEditor from "~/app/body/resource-modules/benefits/target-filters-editor";
+import TargetFiltersSummary from "~/app/body/resource-modules/benefits/target-filters-summary";
 import { useI18nLangContext } from "~/i18n/i18n-lang-context";
 import {
   customContributionSchema,
@@ -41,6 +43,7 @@ import { equipment } from "~/models/character-sheets/inventory";
 import { isQuickProficiency } from "~/models/character-sheets/quick-proficiency";
 import { collectContributions } from "~/models/character-sheets/sources/collect";
 import { resolveStatistics } from "~/models/character-sheets/statistics/resolve";
+import type { WeaponContext } from "~/models/character-sheets/target-filters";
 import { hasValidFormula, isValidFormula } from "~/models/character-sheets/validate-benefits";
 import {
   useFormatWeaponFilter,
@@ -78,6 +81,7 @@ type StatisticEditorProps = {
   onSave: (custom: CharacterSheet["custom"]) => void;
   target: EditableStatistic;
   virtual?: StatisticContribution[];
+  weaponContext?: WeaponContext;
 };
 
 //------------------------------------------------------------------------------
@@ -91,6 +95,7 @@ export default function StatisticEditor({
   onSave,
   target,
   virtual,
+  weaponContext,
 }: StatisticEditorProps) {
   const { lang, t } = useI18nLangContext(labels);
   const formatFilter = useFormatWeaponFilter();
@@ -127,7 +132,13 @@ export default function StatisticEditor({
       ? [{ entry, index, operation: entry.operation }]
       : [];
   });
-  const preview = previewStatistic({ ...character, custom }, catalogue, target, virtual);
+  const preview = previewStatistic(
+    { ...character, custom },
+    catalogue,
+    target,
+    virtual,
+    weaponContext,
+  );
   const inherited = preview?.contributions
     .filter((c) => c.origin.kind !== "custom")
     .map((entry) =>
@@ -353,6 +364,9 @@ export default function StatisticEditor({
                               ? formatFormula(entry.condition)
                               : "—"
                             : "formula" in entry && formatFormula(entry.formula)}
+                          {"target_filters" in entry && !!entry.target_filters?.length && (
+                            <TargetFiltersSummary filters={entry.target_filters} />
+                          )}
                           {!nonNumeric && entry.condition && (
                             <Text fontSize="xs">
                               {t("condition")}: {formatFormula(entry.condition)}
@@ -440,6 +454,9 @@ export default function StatisticEditor({
                                   ? formatFormula(entry.condition)
                                   : "—"
                                 : ("formula" in entry && formatFormula(entry.formula)) || "—"}
+                              {"target_filters" in entry && !!entry.target_filters?.length && (
+                                <TargetFiltersSummary filters={entry.target_filters} />
+                              )}
                             </Table.Cell>
                             {damage && <Table.Cell>{damageLabel(entry)}</Table.Cell>}
                             <Table.Cell textAlign="end">
@@ -514,15 +531,23 @@ export default function StatisticEditor({
                                           value,
                                         }))}
                                         value={currentOperation}
-                                        onValueChange={(operation) =>
-                                          update(
-                                            customContributionSchema.parse({
-                                              ...withOperation(entry, operation),
-                                              description: entry.description,
-                                              id: entry.id,
-                                            }),
+                                        onValueChange={(operation) => {
+                                          const next = withOperation(entry, operation);
+                                          const draft = customContributionSchema.parse({
+                                            ...next,
+                                            description: entry.description,
+                                            id: entry.id,
+                                            target_filters: undefined,
+                                          });
+                                          if (
+                                            "target_filters" in next &&
+                                            ("formula" in draft ||
+                                              draft.operation === "advantage" ||
+                                              draft.operation === "disadvantage")
                                           )
-                                        }
+                                            draft.target_filters = next.target_filters;
+                                          update(draft);
+                                        }}
                                       />
                                     )}
                                     {typedDamage && (
@@ -641,9 +666,22 @@ export default function StatisticEditor({
                                         onValueChange={(checked) =>
                                           update({ ...entry, is_situational: checked || undefined })
                                         }
+                                        size="xs"
                                       />
                                     </VStack>
                                   )}
+                                  {target.startsWith("attacks.") &&
+                                    ("formula" in entry ||
+                                      entry.operation === "advantage" ||
+                                      entry.operation === "disadvantage") && (
+                                      <TargetFiltersEditor
+                                        target={target}
+                                        value={entry.target_filters}
+                                        onChange={(target_filters) =>
+                                          update({ ...entry, target_filters })
+                                        }
+                                      />
+                                    )}
                                 </VStack>
                               </Table.Cell>
                             </Table.Row>
@@ -773,6 +811,7 @@ function previewStatistic(
   catalogue: SheetCatalogue,
   target: EditableStatistic,
   virtual: StatisticContribution[] = [],
+  weaponContext?: WeaponContext,
 ) {
   const collected = collectContributions(sheet, catalogue);
   try {
@@ -808,7 +847,7 @@ function previewStatistic(
     }
     if (isSpeedExemption(target))
       return { ...resolved.speedFlags[target], advantage: undefined, dice: "" };
-    return resolved.withEquipment(target, virtual);
+    return resolved.withEquipment(target, virtual, weaponContext);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith("Circular dependency:"))
       return undefined;
@@ -841,6 +880,7 @@ const labels = {
   cancel: { en: "Cancel", it: "Annulla" },
   computed: { en: "Value", it: "Valore" },
   condition: { en: "Condition", it: "Condizione" },
+  filtered: { en: "Filtered out", it: "Escluso dal filtro" },
   condition_not_met: { en: "Condition not met", it: "Condizione non soddisfatta" },
   circumstance: { en: "Circumstance (optional)", it: "Circostanza (facoltativa)" },
   custom: { en: "Custom contributions", it: "Contributi personalizzati" },

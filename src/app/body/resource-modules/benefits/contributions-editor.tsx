@@ -16,6 +16,7 @@ import ContributionEditor from "./contribution-editor";
 
 type ContributionsEditorProps = {
   choices: Choice[];
+  allowSelf?: boolean;
   references?: FormulaReferences;
   onChange: (next: BenefitContribution[]) => void;
   value: BenefitContribution[];
@@ -27,6 +28,7 @@ type ContributionsEditorProps = {
 
 export default function ContributionsEditor({
   choices,
+  allowSelf,
   references,
   onChange,
   value,
@@ -71,6 +73,7 @@ export default function ContributionsEditor({
               {dropPosition && <SortableListDropIndicator gap={1.5} position={dropPosition} />}
               <SortableListHandle h={8} w={8} label={t("move")} {...dragHandleProps} />
               <ContributionEditor
+                allowSelf={allowSelf}
                 references={references}
                 choices={choices}
                 value={entry}

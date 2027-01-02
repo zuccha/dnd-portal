@@ -23,6 +23,7 @@ import ContributionValueSelect from "./contribution-value-select";
 import DamageTypeSelect from "./damage-type-select";
 import FormulaInput from "./formula-input";
 import SpellGrantEditor from "./spell-grant-editor";
+import TargetFiltersEditor from "./target-filters-editor";
 import { useContributionTargets } from "./use-contribution-targets";
 
 //------------------------------------------------------------------------------
@@ -31,6 +32,7 @@ import { useContributionTargets } from "./use-contribution-targets";
 
 type ContributionEditorProps = {
   choices: Choice[];
+  allowSelf?: boolean;
   references?: FormulaReferences;
   onChange: (value: BenefitContribution) => void;
   onRemove: () => void;
@@ -43,6 +45,7 @@ type ContributionEditorProps = {
 
 export default function ContributionEditor({
   choices,
+  allowSelf,
   references,
   onChange,
   onRemove,
@@ -208,6 +211,17 @@ export default function ContributionEditor({
             size="xs"
           />
         )}
+        {target.startsWith("attacks.") &&
+        ("formula" in value ||
+          value.operation === "advantage" ||
+          value.operation === "disadvantage") ? (
+          <TargetFiltersEditor
+            allowSelf={allowSelf}
+            target={target}
+            value={value.target_filters}
+            onChange={(target_filters) => onChange({ ...value, target_filters })}
+          />
+        ) : null}
       </VStack>
       <IconButton Icon={XIcon} label={t("remove")} onClick={onRemove} variant="ghost" size="xs" />
     </HStack>

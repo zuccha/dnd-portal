@@ -8,6 +8,7 @@ import {
   type FormulaReferences,
   type FormulaValue,
 } from "./formula.ts";
+import { matchesTargetFilters, targetFiltersSchema, type WeaponContext } from "./target-filters";
 
 //------------------------------------------------------------------------------
 // Contribution
@@ -17,6 +18,7 @@ const conditionalSchema = z.object({
   circumstance: i18nStringSchema.optional(),
   condition: z.string().trim().min(1).optional(),
   is_situational: z.boolean().optional(),
+  target_filters: targetFiltersSchema.optional(),
 });
 
 const expressionSchema = conditionalSchema.extend({
@@ -105,7 +107,14 @@ export type ComputedContribution = Contribution & {
   error?: string;
   origin: ContributionOrigin;
   preview?: Omit<ComputedStatistic, "contributions">;
-  status: "applied" | "condition_not_met" | "error" | "overridden" | "situational" | "superseded";
+  status:
+    | "applied"
+    | "condition_not_met"
+    | "error"
+    | "filtered"
+    | "overridden"
+    | "situational"
+    | "superseded";
   value?: number;
 };
 
@@ -118,6 +127,7 @@ export type Statistic = {
   contributions: readonly StatisticContribution[];
   damage_type_id?: string;
   maximum?: number;
+  weaponContext?: WeaponContext;
 };
 
 //------------------------------------------------------------------------------
@@ -149,6 +159,14 @@ export function computeStatistic(
   for (const { self, ...definition } of statistic.contributions) {
     const entry: ComputedContribution = { ...definition, status: "superseded" };
     contributions.push(entry);
+    if (
+      entry.target_filters?.length &&
+      (!statistic.weaponContext ||
+        !matchesTargetFilters(entry.target_filters, entry.origin, statistic.weaponContext))
+    ) {
+      entry.status = "filtered";
+      continue;
+    }
     try {
       const evaluate = createEvaluator(allowed, values, self, compiled);
       if (definition.condition !== undefined) {
